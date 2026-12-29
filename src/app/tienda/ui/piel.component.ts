@@ -57,11 +57,11 @@ export class PielComponent {
       <p><span>{{ texto() }}</span> <button type="button" class="n-enlace" (click)="piel.quitar()">{{ s().textos['quitar'] || 'Quitar' }}</button></p>
     }
   `,
-  styles: `:host { display: block; } p { display: flex; align-items: center; gap: 0 14px; font-size: var(--n-t-chico); line-height: 1.4; }`,
+  styles: `:host { display: block; } p { display: flex; align-items: center; gap: 0 14px; padding-bottom: 10px; font-size: var(--n-t-chico); line-height: 1.4; }`,
 })
 export class PielPuestaComponent {
   protected readonly piel = inject(PielService);
   private contenido = inject(ContenidoService);
   protected readonly s = computed(() => this.contenido.seccion('catalogo', 'piel'));
-  protected readonly texto = computed(() => (this.s().textos['puesta'] || 'Primero, lo indicado para {piel}.').replace('{piel}', this.piel.nombre().toLowerCase()));
+  protected readonly texto = computed(() => (this.s().textos['puesta'] || 'Primero, lo indicado para {piel}. Después, lo que sirve para todo tipo de piel.').replace('{piel}', this.piel.nombre().toLowerCase()));
 }

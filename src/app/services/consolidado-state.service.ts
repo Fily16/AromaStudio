@@ -20,6 +20,8 @@ export class ConsolidadoStateService {
   private api = inject(ApiService);
 
   state = signal<ConsolidadoPublic | null>(null);
+  /** Ya respondió (bien o mal): quien ordena por «abierto o cerrado» espera esto para no reordenar en pantalla. */
+  consultado = signal(false);
   modalVisible = signal(false);
   /** true en cuanto se decide mostrar el aviso (antes del delay): evita choques con otros popups. */
   modalClaimed = signal(false);
@@ -93,10 +95,11 @@ export class ConsolidadoStateService {
       next: (s) => {
         this.offsetMs = (s.serverNowMs ?? Date.now()) - Date.now();
         this.state.set(s);
+        this.consultado.set(true);
         this.startTicking();
         this.maybeShowModal();
       },
-      error: () => { /* sin aviso: la tienda funciona igual */ }
+      error: () => this.consultado.set(true) // sin aviso: la tienda funciona igual
     });
     this.startAutoRefresh();
   }

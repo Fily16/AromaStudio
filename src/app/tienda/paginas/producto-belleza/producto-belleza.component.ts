@@ -7,6 +7,7 @@ import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerProducto } from '../../nucleo/eventos';
 import { VistaProducto } from '../../nucleo/modelos';
+import { PielService } from '../../nucleo/piel.service';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
   AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, EnvioComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
@@ -32,6 +33,8 @@ export class ProductoBellezaComponent {
   private textos = inject(ContenidoService);
   protected readonly bolsa = inject(BolsaService);
   private vistos = inject(VistosService);
+  private pielElegida = inject(PielService);
+  private pista = viewChild<ElementRef<HTMLElement>>('pista');
   private compraEl = viewChild<string, ElementRef<HTMLElement>>('comprar', { read: ElementRef });
 
   private slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('slug') ?? '')), { initialValue: '' });
@@ -45,6 +48,17 @@ export class ProductoBellezaComponent {
   /** Foto principal y, después, las oficiales. */
   protected readonly fotos = computed(() => { const v = this.v(), b = this.b(); return v && b ? [v.foto ?? v.imagen, ...b.galeria] : []; });
   protected readonly foto = linkedSignal(() => { this.slug(); return 0; });
+  protected verFoto(i: number) {
+    this.foto.set(i);
+    const p = this.pista()?.nativeElement, li = p?.children[i] as HTMLElement | undefined;
+    if (p && li) p.scrollLeft = li.offsetLeft;
+  }
+  /** Celular: la foto que quedó a la vista al deslizar. */
+  protected deslizo(ev: Event) {
+    const p = ev.target as HTMLElement, paso = (p.children[1] as HTMLElement | undefined)?.offsetLeft ?? 0, primera = (p.children[0] as HTMLElement).offsetLeft;
+    // En computadora la fila no se desliza: manda la miniatura elegida.
+    if (paso > primera) this.foto.set(Math.min(this.fotos().length - 1, Math.round(p.scrollLeft / (paso - primera))));
+  }
 
   protected readonly dentro = computed(() => { const v = this.v(); return v ? this.bolsa.cantidadDe(v) : 0; });
   /** Los tres precios. Sin nada en la bolsa, «tu precio» es el que tendría al agregar esta unidad. */
@@ -53,7 +67,7 @@ export class ProductoBellezaComponent {
   protected readonly compraALaVista = aLaVista(this.compraEl);
 
   protected readonly ingredientes = computed(() => { const b = this.b(); return b ? enlazarIngredientes(b, this.catalogo.ingredientes()) : []; });
-  protected readonly piel = computed(() => paraPiel(this.b()?.piel ?? []));
+  protected readonly piel = computed(() => paraPiel(this.b()?.piel ?? [], this.pielElegida.nombre()));
   protected readonly contenido = computed(() => {
     const v = this.v(), b = this.b();
     return v && b ? [v.tamano ? `Contenido: ${v.tamano}` : '', b.duracionAbierto ? `Una vez abierto, dura ${b.duracionAbierto}` : ''].filter(Boolean) : [];
@@ -78,6 +92,8 @@ export class ProductoBellezaComponent {
 
   constructor() {
     usarSeo('producto', () => { const p = this.v(); return p ? `${p.marca} ${p.nombreCorto}` : ''; }, () => { const b = this.b(); return b ? `compartir/${b.slug}.jpg` : null; });
+    // Al pasar a otro producto, sus fotos empiezan por la primera.
+    effect(() => { this.slug(); const p = this.pista()?.nativeElement; if (p) p.scrollLeft = 0; });
     // Un solo evento por producto visto, aunque los datos se refresquen.
     let visto = '';
     effect(() => {

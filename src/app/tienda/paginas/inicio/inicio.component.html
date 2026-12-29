@@ -34,6 +34,13 @@
         <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">{{ t('vistos', 'Vistos recientemente') }}</h2></div><div class="n-estante">@for (v of recientes(); track v.clave) { <n-tarjeta [producto]="v" /> }</div></section>
       }
     }
+    @case ('vitrina') {
+      <nav class="vitrina n-marco" [attr.aria-label]="s.titulo">
+        @for (i of s.items; track i.id) {
+          @if (i.imagen && i.enlace; as e) { <a [routerLink]="e.destino"><n-imagen [imagen]="i.imagen" alt="" encaje="cubrir" [tamanos]="$first ? '(max-width: 700px) 100vw, 48vw' : '(max-width: 700px) 46vw, 24vw'" /><span>{{ e.texto }}</span></a> }
+        }
+      </nav>
+    }
     @case ('como-comprar') {
       <section class="como n-marco">
         <div class="pasos">

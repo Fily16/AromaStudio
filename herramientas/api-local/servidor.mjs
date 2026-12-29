@@ -71,7 +71,7 @@ function registrar(b) {
   if (b.requestKey && porClave.has(b.requestKey)) {
     const o = pedidos.get(porClave.get(b.requestKey));
     const igual = (k) => o[k] == null || o[k].replace(/\s+/g, '') === (b[k] ?? '').replace(/\s+/g, '');
-    return { ...o, detailsChanged: !['clientPhone', 'deliveryMethod', ...(b.deliveryMethod === 'LIMA' ? [] : ['shippingAgency', 'shippingName', 'shippingPhone', 'shippingDni'])].every(igual) };
+    return { ...o, detailsChanged: !['clientPhone', 'deliveryMethod', ...(b.deliveryMethod === 'LIMA' ? ['shippingAddress'] : ['shippingAgency', 'shippingName', 'shippingPhone', 'shippingDni'])].every(igual) };
   }
   const soloBelleza = !!b.beautyItems?.length && !b.items?.length && !b.promotions?.length;
   const previo = b.existingOrderCode ? pedidos.get(b.existingOrderCode) : null;

@@ -4,6 +4,7 @@ import { ApiService } from '../../services/api.service';
 import { CartService } from '../../services/cart.service';
 import { Order, OrderRequest, Product } from '../../models/api.models';
 import { SHALOM_AGENCIES, SHALOM_DEPARTMENTS, ShalomAgency } from '../../data/shalom-agencies';
+import { distritoEscrito } from '../../data/distritos-lima';
 import { removedItemsNotice, unavailableIdsFrom } from '../../shared/unavailable-items.util';
 import { waLink } from '../../shared/whatsapp.util';
 import { BolsaBellezaService } from './bolsa-belleza.service';
@@ -90,7 +91,11 @@ export class PedidoStore {
   readonly nombre = signal('');
   readonly celular = signal('');
   readonly entrega = signal<'LIMA' | 'SHALOM'>('LIMA');
-  /** Vacíos = recibe quien compra. El DNI no se guarda en el navegador. */
+  /** Solo con entrega en Lima: el costo de inDrive depende de él. Viaja en `shippingAddress`. */
+  readonly distrito = signal('');
+  /** Recibe otra persona. Se cambia con `cambiarQuienRecibe()`, que vacía los datos de la anterior. */
+  readonly recibeOtro = signal(false);
+  /** Nombre y celular solo cuentan con `recibeOtro()`. El DNI es de quien recibe y no se guarda en el navegador. */
   readonly recibeNombre = signal('');
   readonly recibeDni = signal('');
   readonly recibeCelular = signal('');
@@ -121,7 +126,9 @@ export class PedidoStore {
     const d = datosRecordados();
     if (d) {
       this.nombre.set(d.nombre); this.celular.set(d.celular); this.entrega.set(d.entrega); this.departamento.set(d.departamento);
-      this.agencia.set(d.agencia); this.recibeNombre.set(d.recibeNombre); this.recibeCelular.set(d.recibeCelular);
+      this.agencia.set(d.agencia); this.distrito.set(d.distrito);
+      const otro = !!d.recibeNombre && (d.recibeNombre !== d.nombre || d.recibeCelular !== d.celular);
+      if (otro) { this.recibeOtro.set(true); this.recibeNombre.set(d.recibeNombre); this.recibeCelular.set(d.recibeCelular); }
     }
     const previo = pedidoGuardado(this.bolsa.unidades(), (slug) => this.contenido.producto(slug));
     if (previo) { this.pedido.set(previo); this.fase.set('listo'); }
@@ -199,18 +206,30 @@ export class PedidoStore {
   elegirDepartamento(d: string): void { this.departamento.set(d); this.agencia.set(null); }
   elegirAgencia(nombre: string): void { this.agencia.set(this.agencias().find((a) => a.nombre === nombre) ?? null); }
 
+  /** El DNI, nombre y celular son de una persona: si cambia quién recibe, no pueden pasar a la otra. */
+  cambiarQuienRecibe(otro: boolean): void {
+    if (otro === this.recibeOtro()) return;
+    this.recibeOtro.set(otro);
+    for (const x of [this.recibeDni, this.recibeNombre, this.recibeCelular]) x.set('');
+  }
+
   /** '' si todo está bien. */
   revisar(): string {
     if (!this.puedeContinuar()) return this.bloqueado() ? MENSAJE_CERRADO : 'Tu bolsa no tiene nada para pedir ahora.';
     if (!this.nombre().trim() || !this.celular().trim()) return 'Completa tu nombre y número de WhatsApp.';
     if (this.sumarAPedido() && !this.codigoExistente().trim()) return 'Ingresa el código de tu pedido anterior (ej. AS-0012).';
+    if (this.entrega() === 'LIMA' && !this.distrito().trim()) return 'Escribe tu distrito.';
     if (this.entrega() === 'SHALOM') {
       if (!this.recibeDni().trim()) return 'Escribe el DNI de quien recibe el envío por Shalom.';
+      if (this.recibeOtro() && (!this.recibeNombre().trim() || !this.recibeCelular().trim())) return 'Escribe el nombre y el celular de quien recibe.';
       if (!this.agencia()) return 'Selecciona una agencia Shalom de la lista.';
     }
     return '';
   }
-  private recibe() { return { nombre: this.recibeNombre().trim() || this.nombre().trim(), celular: this.recibeCelular().trim() || this.celular().trim() }; }
+  private recibe() {
+    return this.recibeOtro() ? { nombre: this.recibeNombre().trim(), celular: this.recibeCelular().trim() }
+      : { nombre: this.nombre().trim(), celular: this.celular().trim() };
+  }
 
   /** Cuerpo de POST /orders. Mismas claves que siempre; la belleza va sin precio, lo pone el servidor. */
   cuerpo(): OrderRequest {
@@ -219,7 +238,7 @@ export class PedidoStore {
       clientName: this.nombre().trim(), clientPhone: this.celular().trim(),
       channel: conPerfumes ? this.cart.catalogType() || 'CONSOLIDADO' : 'STOCK', deliveryMethod: this.entrega(),
       shippingName: shalom ? quien.nombre : '', shippingDni: shalom ? this.recibeDni().trim() : '', shippingPhone: shalom ? quien.celular : '',
-      shippingAddress: a ? `Shalom ${a.nombre} - ${a.direccion}` : '',
+      shippingAddress: a ? `Shalom ${a.nombre} - ${a.direccion}` : shalom ? '' : distritoEscrito(this.distrito()),
       shippingDepartment: a?.departamento ?? '', shippingAgency: a?.nombre ?? '',
       items: conPerfumes ? this.cart.getOrderItems() : [], promotions: conPerfumes ? this.cart.getPromoLines() : [],
     };
@@ -253,7 +272,7 @@ export class PedidoStore {
       })),
       cliente: { nombre: this.nombre().trim(), celular: this.celular().trim() },
       entrega: { tipo: this.entrega(), nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
-        destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : '' },
+        destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : distritoEscrito(this.distrito()) },
       cambioPrecio: false, cambioDatos: false, intentoPrevio: false,
     };
   }
@@ -277,7 +296,7 @@ export class PedidoStore {
     ]));
     recordarDatos({
       nombre: foto.cliente.nombre, celular: foto.cliente.celular, entrega: this.entrega(), departamento: this.departamento(), agencia: this.agencia(),
-      recibeNombre: this.recibeNombre().trim(), recibeCelular: this.recibeCelular().trim(),
+      recibeNombre: this.recibeNombre().trim(), recibeCelular: this.recibeCelular().trim(), distrito: distritoEscrito(this.distrito()),
     });
     this.limpiarFallo();
     this.enviando.set(true);
@@ -401,7 +420,7 @@ export class PedidoStore {
   /** Borra de este navegador lo que se recuerda del cliente. */
   olvidarDatos(): void {
     olvidarDatos();
-    for (const x of [this.nombre, this.celular, this.recibeNombre, this.recibeDni, this.recibeCelular, this.departamento]) x.set('');
-    this.entrega.set('LIMA'); this.agencia.set(null);
+    for (const x of [this.nombre, this.celular, this.recibeNombre, this.recibeDni, this.recibeCelular, this.departamento, this.distrito]) x.set('');
+    this.entrega.set('LIMA'); this.agencia.set(null); this.recibeOtro.set(false);
   }
 }

@@ -14,10 +14,14 @@
         <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'LIMA'" (change)="s.entrega.set('LIMA')"><span><b>{{ td['lima'] }}</b>{{ td['lima_nota'] }}</span></label>
         <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'SHALOM'" (change)="s.entrega.set('SHALOM')"><span><b>{{ td['provincia'] }}</b>{{ td['provincia_nota'] }}</span></label>
       </fieldset>
+      @if (s.entrega() === 'LIMA') {
+        <label class="campo"><span>Distrito</span><input type="text" name="distrito" list="n-distritos" autocomplete="off" maxlength="60" placeholder="Ej. Miraflores" required [value]="s.distrito()" (input)="s.distrito.set($any($event.target).value)"></label>
+        <datalist id="n-distritos">@for (d of distritos; track d) { <option [value]="d"></option> }</datalist>
+      }
       @if (s.entrega() === 'SHALOM') {
         <div class="shalom">
+          <label class="opcion suelta entero"><input type="checkbox" [checked]="otro()" (change)="s.cambiarQuienRecibe($any($event.target).checked)"><span>{{ td['otro'] }}</span></label>
           <label class="campo entero"><span>{{ otro() ? 'DNI de quien recibe' : td['dni'] }}</span><input type="text" inputmode="numeric" maxlength="12" required aria-describedby="n-dni" [value]="s.recibeDni()" (input)="s.recibeDni.set($any($event.target).value)"><small id="n-dni">{{ td['dni_nota'] }}</small></label>
-          <label class="opcion suelta entero"><input type="checkbox" [checked]="otro()" (change)="otro.set($any($event.target).checked)"><span>{{ td['otro'] }}</span></label>
           @if (otro()) {
             <label class="campo"><span>Nombre de quien recibe</span><input type="text" required [value]="s.recibeNombre()" (input)="s.recibeNombre.set($any($event.target).value)"></label>
             <label class="campo"><span>Celular de quien recibe</span><input type="tel" inputmode="tel" required [value]="s.recibeCelular()" (input)="s.recibeCelular.set($any($event.target).value)"></label>

@@ -40,7 +40,9 @@ export class ContenidoService {
   private readonly porSlug = computed(() => new Map(this.belleza().map((p) => [p.slug, p])));
 
   constructor() {
-    this.recargar();
+    // La copia compilada ya sirve para pintar: la publicada se pide cuando la página terminó de cargar, para no frenarla.
+    if (document.readyState === 'complete') this.recargar();
+    else addEventListener('load', () => this.recargar(), { once: true });
   }
 
   recargar(): void {

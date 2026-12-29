@@ -34,28 +34,45 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-1.webp",
-          "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++, de frente",
-          "ancho": 800,
-          "alto": 800
-        },
-        {
-          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-2.webp",
-          "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++, con su caja",
-          "ancho": 955,
-          "alto": 955
-        },
-        {
-          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-3.webp",
+          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-3-1000.webp",
           "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++, textura del producto",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-4.webp",
+          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-2-955.webp",
+          "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++, con su caja",
+          "ancho": 955,
+          "alto": 955,
+          "foco": "85% 50%",
+          "anchos": [
+            480,
+            955
+          ]
+        },
+        {
+          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-4-955.webp",
           "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++, foto de ambiente",
           "ancho": 955,
-          "alto": 955
+          "alto": 955,
+          "anchos": [
+            480,
+            955
+          ]
+        },
+        {
+          "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/galeria-1-800.webp",
+          "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++, de frente",
+          "ancho": 800,
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
         }
       ],
       "datos": [
@@ -123,28 +140,45 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-1.webp",
-          "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++, de frente",
-          "ancho": 800,
-          "alto": 800
-        },
-        {
-          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-2.webp",
-          "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++, foto de ambiente",
-          "ancho": 955,
-          "alto": 955
-        },
-        {
-          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-3.webp",
+          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-3-955.webp",
           "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++, en uso",
           "ancho": 955,
-          "alto": 955
+          "alto": 955,
+          "anchos": [
+            480,
+            955
+          ]
         },
         {
-          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-4.webp",
+          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-4-955.webp",
           "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++, con su caja",
           "ancho": 955,
-          "alto": 955
+          "alto": 955,
+          "anchos": [
+            480,
+            955
+          ]
+        },
+        {
+          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-2-955.webp",
+          "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++, foto de ambiente",
+          "ancho": 955,
+          "alto": 955,
+          "foco": "85% 50%",
+          "anchos": [
+            480,
+            955
+          ]
+        },
+        {
+          "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-1-800.webp",
+          "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++, de frente",
+          "ancho": 800,
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
         }
       ],
       "datos": [
@@ -210,16 +244,24 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/beautyofjoseon-relief-sun/galeria-1.webp",
-          "alt": "Relief Sun: Rice + Niacinamide SPF50+ PA++++, de frente",
-          "ancho": 1400,
-          "alto": 1400
+          "src": "contenido/img/productos/beautyofjoseon-relief-sun/galeria-2-1000.webp",
+          "alt": "Relief Sun: Rice + Niacinamide SPF50+ PA++++, textura del producto",
+          "ancho": 1000,
+          "alto": 1250,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/beautyofjoseon-relief-sun/galeria-2.webp",
-          "alt": "Relief Sun: Rice + Niacinamide SPF50+ PA++++, textura del producto",
-          "ancho": 1400,
-          "alto": 1400
+          "src": "contenido/img/productos/beautyofjoseon-relief-sun/galeria-1-1000.webp",
+          "alt": "Relief Sun: Rice + Niacinamide SPF50+ PA++++, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -285,28 +327,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-1.webp",
-          "alt": "Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-2.webp",
+          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-2-1000.webp",
           "alt": "Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++, textura del producto",
-          "ancho": 1400,
-          "alto": 1400
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-3.webp",
+          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-3-800.webp",
           "alt": "Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++, textura del producto",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
         },
         {
-          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-4.webp",
+          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-4-800.webp",
           "alt": "Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++, foto de ambiente",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/galeria-1-1000.webp",
+          "alt": "Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -372,28 +430,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-1.webp",
-          "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++, de frente",
-          "ancho": 1400,
-          "alto": 1400
+          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-3-1000.webp",
+          "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++, textura del producto",
+          "ancho": 1000,
+          "alto": 1003,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-2.webp",
+          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-4-1000.webp",
+          "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++, foto de ambiente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-2-1000.webp",
           "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++, con su caja",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-3.webp",
-          "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++, textura del producto",
-          "ancho": 1396,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-4.webp",
-          "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++, foto de ambiente",
-          "ancho": 1334,
-          "alto": 1334
+          "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/galeria-1-1000.webp",
+          "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -462,28 +536,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-1.webp",
-          "alt": "Celimax The Vita-A Retinal Shot Tightening Booster, de frente",
-          "ancho": 1000,
-          "alto": 1000
-        },
-        {
-          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-2.webp",
-          "alt": "Celimax The Vita-A Retinal Shot Tightening Booster, con su caja",
-          "ancho": 1000,
-          "alto": 1000
-        },
-        {
-          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-3.webp",
-          "alt": "Celimax The Vita-A Retinal Shot Tightening Booster, textura del producto",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-4.webp",
+          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-4-1000.webp",
           "alt": "Celimax The Vita-A Retinal Shot Tightening Booster, foto de ambiente",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-3-1000.webp",
+          "alt": "Celimax The Vita-A Retinal Shot Tightening Booster, textura del producto",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-2-1000.webp",
+          "alt": "Celimax The Vita-A Retinal Shot Tightening Booster, con su caja",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/celimax-retinal-shot-booster/galeria-1-1000.webp",
+          "alt": "Celimax The Vita-A Retinal Shot Tightening Booster, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -545,22 +635,34 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/skin1004-poremizing-deep-cleansing-foam/galeria-1.webp",
-          "alt": "SKIN1004 Madagascar Centella Poremizing Deep Cleansing Foam, de frente",
-          "ancho": 979,
-          "alto": 979
-        },
-        {
-          "src": "contenido/img/productos/skin1004-poremizing-deep-cleansing-foam/galeria-2.webp",
+          "src": "contenido/img/productos/skin1004-poremizing-deep-cleansing-foam/galeria-2-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Poremizing Deep Cleansing Foam, textura del producto",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/skin1004-poremizing-deep-cleansing-foam/galeria-3.webp",
+          "src": "contenido/img/productos/skin1004-poremizing-deep-cleansing-foam/galeria-3-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Poremizing Deep Cleansing Foam, foto de ambiente",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-poremizing-deep-cleansing-foam/galeria-1-979.webp",
+          "alt": "SKIN1004 Madagascar Centella Poremizing Deep Cleansing Foam, de frente",
+          "ancho": 979,
+          "alto": 979,
+          "anchos": [
+            480,
+            979
+          ]
         }
       ],
       "datos": [
@@ -632,22 +734,34 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/skin1004-poremizing-clay-stick-mask/galeria-1.webp",
-          "alt": "SKIN1004 Madagascar Centella Poremizing Quick Clay Stick Mask, de frente",
-          "ancho": 1080,
-          "alto": 1080
-        },
-        {
-          "src": "contenido/img/productos/skin1004-poremizing-clay-stick-mask/galeria-2.webp",
+          "src": "contenido/img/productos/skin1004-poremizing-clay-stick-mask/galeria-2-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Poremizing Quick Clay Stick Mask, textura del producto",
-          "ancho": 1080,
-          "alto": 1080
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/skin1004-poremizing-clay-stick-mask/galeria-3.webp",
+          "src": "contenido/img/productos/skin1004-poremizing-clay-stick-mask/galeria-3-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Poremizing Quick Clay Stick Mask, foto de ambiente",
-          "ancho": 1080,
-          "alto": 1080
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-poremizing-clay-stick-mask/galeria-1-1000.webp",
+          "alt": "SKIN1004 Madagascar Centella Poremizing Quick Clay Stick Mask, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -716,28 +830,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-1.webp",
+          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-1-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++, textura y envase",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-2.webp",
-          "alt": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++, textura del producto",
-          "ancho": 800,
-          "alto": 800
-        },
-        {
-          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-3.webp",
+          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-3-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++, textura y envase",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-4.webp",
+          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-2-800.webp",
           "alt": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++, textura del producto",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/galeria-4-800.webp",
+          "alt": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++, textura del producto",
+          "ancho": 800,
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
         }
       ],
       "datos": [
@@ -799,22 +929,34 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/skin1004-centella-soothing-cream/galeria-1.webp",
-          "alt": "SKIN1004 Madagascar Centella Soothing Cream, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/skin1004-centella-soothing-cream/galeria-2.webp",
-          "alt": "SKIN1004 Madagascar Centella Soothing Cream, con su caja",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/skin1004-centella-soothing-cream/galeria-3.webp",
+          "src": "contenido/img/productos/skin1004-centella-soothing-cream/galeria-3-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Soothing Cream, en uso",
-          "ancho": 1400,
-          "alto": 1400
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-centella-soothing-cream/galeria-2-1000.webp",
+          "alt": "SKIN1004 Madagascar Centella Soothing Cream, con su caja",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-centella-soothing-cream/galeria-1-1000.webp",
+          "alt": "SKIN1004 Madagascar Centella Soothing Cream, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -883,28 +1025,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-1.webp",
-          "alt": "Medicube PDRN Pink Peptide Serum, de frente",
-          "ancho": 1000,
-          "alto": 1000
-        },
-        {
-          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-2.webp",
-          "alt": "Medicube PDRN Pink Peptide Serum, con su caja",
-          "ancho": 1000,
-          "alto": 1000
-        },
-        {
-          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-3.webp",
-          "alt": "Medicube PDRN Pink Peptide Serum, textura del producto",
-          "ancho": 1000,
-          "alto": 1000
-        },
-        {
-          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-4.webp",
+          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-4-800.webp",
           "alt": "Medicube PDRN Pink Peptide Serum, foto de ambiente",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-3-1000.webp",
+          "alt": "Medicube PDRN Pink Peptide Serum, textura del producto",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-2-1000.webp",
+          "alt": "Medicube PDRN Pink Peptide Serum, con su caja",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/galeria-1-1000.webp",
+          "alt": "Medicube PDRN Pink Peptide Serum, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -970,28 +1128,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-1.webp",
-          "alt": "Beauty of Joseon Glow Replenishing Rice Milk, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-2.webp",
-          "alt": "Beauty of Joseon Glow Replenishing Rice Milk, textura del producto",
-          "ancho": 800,
-          "alto": 800
-        },
-        {
-          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-3.webp",
+          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-3-800.webp",
           "alt": "Beauty of Joseon Glow Replenishing Rice Milk, en uso",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
         },
         {
-          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-4.webp",
+          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-2-800.webp",
+          "alt": "Beauty of Joseon Glow Replenishing Rice Milk, textura del producto",
+          "ancho": 800,
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-4-1000.webp",
           "alt": "Beauty of Joseon Glow Replenishing Rice Milk, foto de ambiente",
           "ancho": 1000,
-          "alto": 1000
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-1-1000.webp",
+          "alt": "Beauty of Joseon Glow Replenishing Rice Milk, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -1055,22 +1229,34 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-1.webp",
-          "alt": "Dr.Althea 345 Relief Cream, de frente",
-          "ancho": 1250,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-3.webp",
+          "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-3-800.webp",
           "alt": "Dr.Althea 345 Relief Cream, textura del producto",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
         },
         {
-          "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-4.webp",
+          "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-4-800.webp",
           "alt": "Dr.Althea 345 Relief Cream, foto de ambiente",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-1-1000.webp",
+          "alt": "Dr.Althea 345 Relief Cream, de frente",
+          "ancho": 1000,
+          "alto": 1120,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -1148,22 +1334,34 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/skin1004-light-cleansing-oil/galeria-1.webp",
-          "alt": "SKIN1004 Madagascar Centella Light Cleansing Oil, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/skin1004-light-cleansing-oil/galeria-2.webp",
+          "src": "contenido/img/productos/skin1004-light-cleansing-oil/galeria-2-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Light Cleansing Oil, con su caja",
-          "ancho": 1400,
-          "alto": 1400
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/skin1004-light-cleansing-oil/galeria-3.webp",
+          "src": "contenido/img/productos/skin1004-light-cleansing-oil/galeria-3-900.webp",
           "alt": "SKIN1004 Madagascar Centella Light Cleansing Oil, foto de ambiente",
           "ancho": 900,
-          "alto": 900
+          "alto": 900,
+          "anchos": [
+            480,
+            900
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-light-cleansing-oil/galeria-1-1000.webp",
+          "alt": "SKIN1004 Madagascar Centella Light Cleansing Oil, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -1230,22 +1428,34 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/anua-niacinamide-txa-serum/galeria-1.webp",
-          "alt": "Anua Niacinamide 10% + TXA 4% Serum, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/anua-niacinamide-txa-serum/galeria-2.webp",
+          "src": "contenido/img/productos/anua-niacinamide-txa-serum/galeria-2-1000.webp",
           "alt": "Anua Niacinamide 10% + TXA 4% Serum, textura del producto",
-          "ancho": 1400,
-          "alto": 1400
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/anua-niacinamide-txa-serum/galeria-3.webp",
+          "src": "contenido/img/productos/anua-niacinamide-txa-serum/galeria-3-1000.webp",
           "alt": "Anua Niacinamide 10% + TXA 4% Serum, foto de ambiente",
-          "ancho": 1400,
-          "alto": 1400
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
+        },
+        {
+          "src": "contenido/img/productos/anua-niacinamide-txa-serum/galeria-1-1000.webp",
+          "alt": "Anua Niacinamide 10% + TXA 4% Serum, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -1316,22 +1526,34 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/skin1004-tone-brightening-ampoule/galeria-1.webp",
+          "src": "contenido/img/productos/skin1004-tone-brightening-ampoule/galeria-2-900.webp",
+          "alt": "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule, foto de ambiente",
+          "ancho": 900,
+          "alto": 900,
+          "anchos": [
+            480,
+            900
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-tone-brightening-ampoule/galeria-3-900.webp",
+          "alt": "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule, foto de ambiente",
+          "ancho": 900,
+          "alto": 900,
+          "anchos": [
+            480,
+            900
+          ]
+        },
+        {
+          "src": "contenido/img/productos/skin1004-tone-brightening-ampoule/galeria-1-1000.webp",
           "alt": "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/skin1004-tone-brightening-ampoule/galeria-2.webp",
-          "alt": "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule, foto de ambiente",
-          "ancho": 900,
-          "alto": 900
-        },
-        {
-          "src": "contenido/img/productos/skin1004-tone-brightening-ampoule/galeria-3.webp",
-          "alt": "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule, foto de ambiente",
-          "ancho": 900,
-          "alto": 900
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -1403,28 +1625,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-1.webp",
-          "alt": "Beauty of Joseon Dynasty Cream, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-2.webp",
-          "alt": "Beauty of Joseon Dynasty Cream, de frente",
-          "ancho": 800,
-          "alto": 800
-        },
-        {
-          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-3.webp",
-          "alt": "Beauty of Joseon Dynasty Cream, textura del producto",
-          "ancho": 800,
-          "alto": 800
-        },
-        {
-          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-4.webp",
+          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-4-800.webp",
           "alt": "Beauty of Joseon Dynasty Cream, en uso",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-3-800.webp",
+          "alt": "Beauty of Joseon Dynasty Cream, textura del producto",
+          "ancho": 800,
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-2-800.webp",
+          "alt": "Beauty of Joseon Dynasty Cream, de frente",
+          "ancho": 800,
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-1-1000.webp",
+          "alt": "Beauty of Joseon Dynasty Cream, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -1493,28 +1731,44 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-1.webp",
-          "alt": "Medicube PDRN Pink Collagen Capsule Cream, de frente",
-          "ancho": 1400,
-          "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-2.webp",
+          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-2-800.webp",
           "alt": "Medicube PDRN Pink Collagen Capsule Cream, textura del producto",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
         },
         {
-          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-3.webp",
-          "alt": "Medicube PDRN Pink Collagen Capsule Cream, textura del producto",
-          "ancho": 800,
-          "alto": 800
-        },
-        {
-          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-4.webp",
+          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-4-800.webp",
           "alt": "Medicube PDRN Pink Collagen Capsule Cream, foto de ambiente",
           "ancho": 800,
-          "alto": 800
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-3-800.webp",
+          "alt": "Medicube PDRN Pink Collagen Capsule Cream, textura del producto",
+          "ancho": 800,
+          "alto": 800,
+          "anchos": [
+            480,
+            800
+          ]
+        },
+        {
+          "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/galeria-1-1000.webp",
+          "alt": "Medicube PDRN Pink Collagen Capsule Cream, de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [
@@ -1584,16 +1838,24 @@
       },
       "galeria": [
         {
-          "src": "contenido/img/productos/centellian24-madeca-cream-time-reverse/galeria-1.webp",
-          "alt": "Centellian24 Madeca Cream Time Reverse (Season 7), de frente",
-          "ancho": 1400,
-          "alto": 1400
+          "src": "contenido/img/productos/centellian24-madeca-cream-time-reverse/galeria-2-1000.webp",
+          "alt": "Centellian24 Madeca Cream Time Reverse (Season 7), textura del producto",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         },
         {
-          "src": "contenido/img/productos/centellian24-madeca-cream-time-reverse/galeria-2.webp",
-          "alt": "Centellian24 Madeca Cream Time Reverse (Season 7), textura del producto",
-          "ancho": 1400,
-          "alto": 1400
+          "src": "contenido/img/productos/centellian24-madeca-cream-time-reverse/galeria-1-1000.webp",
+          "alt": "Centellian24 Madeca Cream Time Reverse (Season 7), de frente",
+          "ancho": 1000,
+          "alto": 1000,
+          "anchos": [
+            480,
+            1000
+          ]
         }
       ],
       "datos": [

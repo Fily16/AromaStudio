@@ -4,12 +4,15 @@
     <div class="n-marco"><n-migas [pasos]="migas()" /></div>
     <section class="ficha n-marco">
       <div class="fotos" [class.sola]="fotos().length < 2">
-        @let f = fotos()[foto()];
-        <n-imagen class="grande" style="view-transition-name: n-producto" [imagen]="f" [encaje]="f.src.includes('/tarjetas/') ? 'cubrir' : 'contener'" prioridad tamanos="(max-width: 719px) 80vw, 50vw" />
+        <ul class="pista" #pista tabindex="0" aria-label="Fotos del producto" (scroll)="deslizo($event)">
+          @for (f of fotos(); track f.src; let i = $index) {
+            <li [class.vista]="foto() === i"><n-imagen class="grande" [style.view-transition-name]="foto() === i ? 'n-producto' : null" [imagen]="f" [encaje]="p.foto || i ? 'cubrir' : 'contener'" [prioridad]="!i" tamanos="(max-width: 719px) 80vw, 50vw" /></li>
+          }
+        </ul>
         @if (fotos().length > 1) {
-          <ul aria-label="Fotos del producto">
+          <ul aria-label="Elegir foto">
             @for (g of fotos(); track g.src; let i = $index) {
-              <li><button type="button" [attr.aria-label]="'Ver foto ' + (i + 1)" [attr.aria-pressed]="foto() === i" (click)="foto.set(i)"><n-imagen [imagen]="g" alt="" encaje="cubrir" tamanos="80px" /></button></li>
+              <li><button type="button" [attr.aria-label]="'Ver foto ' + (i + 1)" [attr.aria-pressed]="foto() === i" (click)="verFoto(i)"><n-imagen [imagen]="g" alt="" encaje="cubrir" tamanos="80px" /></button></li>
             }
           </ul>
         }

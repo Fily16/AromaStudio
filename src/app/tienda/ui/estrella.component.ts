@@ -15,7 +15,7 @@ export class EstrellaComponent { protected readonly d = ESTRELLA; }
 @Component({
   selector: 'n-logo',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<img [src]="claro() ? 'marca/nurevia-claro.svg' : 'marca/nurevia.svg'" alt="Nurevia" width="1522" height="413" decoding="async">`,
+  template: `<img [src]="claro() ? 'marca/nurevia-claro.svg' : 'marca/nurevia.svg'" alt="Nurevia" width="1522" height="413" decoding="async" [attr.loading]="claro() ? 'lazy' : null">`,
   styles: `:host { display: block; } img { display: block; width: 100%; height: auto; }`,
 })
 export class LogoComponent { readonly claro = input(false); }

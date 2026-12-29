@@ -1,7 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, Injector, afterNextRender, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, NavigationSkipped, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { ConsolidadoStateService } from './services/consolidado-state.service';
+import { quitarPrevia } from './tienda/movimiento/previa';
 import { AvisosComponent } from './tienda/ui/avisos.component';
 import { BuscadorComponent } from './tienda/ui/buscador.component';
 import { EncabezadoComponent } from './tienda/ui/encabezado.component';
@@ -33,6 +34,7 @@ export class App {
   constructor() {
     // En la primera carga el router todavía no resolvió la ruta: se mira la dirección real.
     this.update(this.doc.location?.pathname ?? this.router.url);
+    const inyector = inject(Injector);
     let rutaVieja = '';
     let atras = false;
     this.router.events.subscribe((e) => {
@@ -42,6 +44,7 @@ export class App {
       this.update(e.urlAfterRedirects);
       const [sinAncla, ancla] = e.urlAfterRedirects.split('#');
       const ruta = sinAncla.split('?')[0];
+      if (!rutaVieja) afterNextRender(() => void quitarPrevia(this.doc), { injector: inyector });
       // Página nueva de la tienda = arriba. Volver atrás y cambiar filtros conservan la posición.
       if (rutaVieja && ruta !== rutaVieja && !atras && !ancla && this.showChrome()) {
         try { this.doc.defaultView?.scrollTo({ top: 0, behavior: 'instant' }); } catch { /* sin ventana */ }

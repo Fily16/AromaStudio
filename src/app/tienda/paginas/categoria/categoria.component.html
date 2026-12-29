@@ -15,7 +15,7 @@
 
   @if (lista.verPromociones()) {
     <section class="n-marco promos"><h2 class="n-solo-lector">Promociones</h2><n-packs [promos]="catalogo.promociones()" /></section>
-  } @else if (productos().length || (dePerfumes() && catalogo.estadoPerfumes() === 'cargando')) {
+  } @else if (productos().length || (dePerfumes() && catalogo.estadoLista() === 'cargando')) {
     <section [attr.aria-label]="textos()['fichas'] || 'Productos'">
       <h2 class="n-solo-lector">{{ textos()['fichas'] || 'Productos' }}</h2>
       @if (dePerfumes()) { <n-lista-perfumes [productos]="productos()" arriba /> } @else { <n-lista-belleza [productos]="productos()" /> }

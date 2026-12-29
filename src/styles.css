@@ -266,11 +266,13 @@ input, select, textarea { font-family: inherit; }
    ======================================================================== */
 @font-face {
   font-family: 'Archivo Nurevia';
-  src: url('/fuentes/archivo-variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  src: url('/fuentes/archivo-nurevia.woff2') format('woff2');   /* Archivo a su ancho normal, pesos 400–700, letras latinas: 21 kB */
+  font-weight: 400 700;
   font-display: swap;
 }
+/* Mientras llega: la letra del equipo con el ancho y el alto de Archivo, para que nada cambie de renglón. */
+@font-face { font-family: 'Nurevia reserva'; src: local('Arial'), local('Roboto'); font-weight: 400; size-adjust: 98.5%; ascent-override: 89.1%; descent-override: 21.3%; line-gap-override: 0%; }
+@font-face { font-family: 'Nurevia reserva'; src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Roboto-Bold'); font-weight: 500 700; size-adjust: 95.5%; ascent-override: 91.9%; descent-override: 22%; line-gap-override: 0%; }
 
 :root {
   /* Color: blanco, papel y tinta. La tinta es también el único color de acción. */
@@ -290,7 +292,7 @@ input, select, textarea { font-family: inherit; }
   --n-tono: #ffffff;
 
   /* Letra: una sola familia, a su ancho normal. */
-  --n-letra: 'Archivo Nurevia', 'Arial Nova', Arial, sans-serif;
+  --n-letra: 'Archivo Nurevia', 'Nurevia reserva', 'Arial Nova', Arial, sans-serif;
   --n-ancho-titular: 100%;
   --n-ancho-dato: 100%;
   --n-t-1: clamp(1.625rem, 1.32rem + 1.3vw, 2.5rem);      /* título de página: 26 → 40 */

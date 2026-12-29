@@ -1,2 +1,4 @@
 .packs { padding-top: 12px; } .packs .n-t2 { margin-bottom: 20px; }
 n-franja-perfumes { margin-bottom: 20px; }
+/* En celular el conteo va siempre en su renglón: al sumarse los perfumes, la lista no salta. */
+@media (max-width: 460px) { .cuantos { flex-basis: 100%; } }

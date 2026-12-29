@@ -4,10 +4,12 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { Order, OrderRequest, Product } from '../../models/api.models';
 import { SHALOM_AGENCIES } from '../../data/shalom-agencies';
+import { DISTRITOS_LIMA, distritoEscrito } from '../../data/distritos-lima';
 import { AvisosPerfumesService } from './avisos-perfumes.service';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { EditarPedidoStore } from './editar-pedido.store';
 import { FichaPerfumeStore, PromocionStore } from './ficha-perfume.store';
+import { PedidoGuardado, mensajePedido } from './pedido-guardado';
 import { ESPERA_MS, PedidoStore } from './pedido.store';
 import { ApplicationRef, signal } from '@angular/core';
 import { Montaje, montar, pack, perfume } from './pruebas.ayuda';
@@ -23,7 +25,7 @@ function abrir<T>(tipo: new () => T, m: Montaje = {}): { s: T; cart: CartService
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); TestBed.resetTestingModule(); });
 
 describe('PedidoStore', () => {
-  const llenar = (s: PedidoStore) => { s.nombre.set(' Ana '); s.celular.set('987654321'); };
+  const llenar = (s: PedidoStore) => { s.nombre.set(' Ana '); s.celular.set('987654321'); s.distrito.set(' san  martin de porres '); };
 
   it('encargo: mínimo 3, separación S/ 20 por unidad y cuerpo de siempre', () => {
     let cuerpo: OrderRequest | null = null;
@@ -41,12 +43,35 @@ describe('PedidoStore', () => {
     s.confirmar();
     expect(cuerpo).toEqual({
       requestKey: expect.stringMatching(/^[a-f0-9]{32}$/), clientName: 'Ana', clientPhone: '987654321', channel: 'CONSOLIDADO', deliveryMethod: 'LIMA', shippingName: '', shippingDni: '',
-      shippingPhone: '', shippingAddress: '', shippingDepartment: '', shippingAgency: '',
+      shippingPhone: '', shippingAddress: 'San Martín de Porres', shippingDepartment: '', shippingAgency: '',
       items: [{ productId: 1, quantity: 3, unitPricePen: 90 }], promotions: [], existingOrderCode: 'AS-0012',
     });
     expect([s.fase(), cart.isEmpty(), s.pedido()!.codigo, s.pedido()!.sumado]).toEqual(['listo', true, 'AS-0050', true]);
     const m = s.mensajeWhatsApp();
-    for (const t of ['AS-0050', 'Por encargo (consolidado)', '- Lattafa Perfume 1 100ml x3: S/ 270.00', '*Separación (adelanto):* S/ 60.00', '*Resto por pagar:* S/ 210.00', 'Lima (coordinar)']) expect(m).toContain(t);
+    for (const t of ['AS-0050', 'Por encargo (consolidado)', '- Lattafa Perfume 1 100ml x3: S/ 270.00', '*Separación (adelanto):* S/ 60.00', '*Resto por pagar:* S/ 210.00', 'Lima (coordinar)\nDistrito: San Martín de Porres']) expect(m).toContain(t);
+  });
+  it('Lima: pide el distrito, acepta otro texto y lo recuerda; un pedido sin distrito se ve como antes', () => {
+    const { s, cart } = abrir(PedidoStore, { stock: { 1: 2 }, api: { createOrder: () => throwError(() => ({ status: 503 })) } });
+    cart.addItem(perfume(1), 1, 'STOCK', 105);
+    llenar(s); s.distrito.set('  ');
+    expect(s.revisar()).toBe('Escribe tu distrito.');
+    s.distrito.set('Huachipa *norte*');
+    s.confirmar();
+    const ventana = vi.spyOn(window, 'open').mockReturnValue(null);
+    s.enviarSinCodigo();
+    expect([s.cuerpo().shippingAddress, decodeURIComponent(ventana.mock.calls[0][0] as string).includes('Distrito: Huachipa norte\n')]).toEqual(['Huachipa *norte*', true]);
+    const v = TestBed.runInInjectionContext(() => new PedidoStore());
+    expect(v.distrito()).toBe('Huachipa *norte*');
+    v.olvidarDatos();
+    expect(v.distrito()).toBe('');
+    s.entrega.set('SHALOM');
+    expect(s.cuerpo().shippingAddress).toBe('');
+    const viejo = { codigo: 'AS-0001', lineas: [], belleza: null, totalEnviado: 0, separacion: 0, resto: 0, cliente: { nombre: 'Ana', celular: '9' }, entrega: { tipo: 'LIMA', nombre: '', destino: '', telefono: '' } };
+    const m = mensajePedido(viejo as unknown as PedidoGuardado);
+    expect([m.includes('*Entrega:* Lima (coordinar)\n\nQuiero'), m.includes('Distrito')]).toEqual([true, false]);
+  });
+  it('distritos: 43 de Lima y 7 del Callao, sin repetir', () => {
+    expect([DISTRITOS_LIMA.length, new Set(DISTRITOS_LIMA).size, distritoEscrito('RIMAC'), distritoEscrito('mi peru')]).toEqual([50, 50, 'Rímac', 'Mi Perú']);
   });
   it('Shalom: pide receptor y agencia, y arma la dirección', () => {
     const { s, cart } = abrir(PedidoStore, { stock: { 1: 2 } });
@@ -60,8 +85,15 @@ describe('PedidoStore', () => {
     s.elegirDepartamento('Cusco'); s.elegirAgencia(a.nombre);
     expect(s.revisar()).toBe('');
     expect(s.cuerpo()).toMatchObject({ channel: 'STOCK', deliveryMethod: 'SHALOM', shippingDepartment: 'Cusco', shippingAgency: a.nombre, shippingAddress: `Shalom ${a.nombre} - ${a.direccion}`, shippingName: 'Ana', shippingPhone: '987654321', shippingDni: '12345678' });
+    s.cambiarQuienRecibe(true);
+    expect([s.recibeDni(), s.revisar()]).toEqual(['', 'Escribe el DNI de quien recibe el envío por Shalom.']);
+    s.recibeDni.set('87654321');
+    expect(s.revisar()).toBe('Escribe el nombre y el celular de quien recibe.');
     s.recibeNombre.set('Luz'); s.recibeCelular.set('999');
-    expect(s.cuerpo()).toMatchObject({ clientName: 'Ana', shippingName: 'Luz', shippingPhone: '999' });
+    expect(s.revisar()).toBe('');
+    expect(s.cuerpo()).toMatchObject({ clientName: 'Ana', shippingName: 'Luz', shippingPhone: '999', shippingDni: '87654321' });
+    s.cambiarQuienRecibe(false);
+    expect([s.recibeDni(), s.recibeNombre(), s.recibeCelular()]).toEqual(['', '', '']);
     s.elegirDepartamento('Tacna');
     expect(s.agencia()).toBeNull();
   });
@@ -123,7 +155,7 @@ describe('un solo pedido registrado', () => {
     const b = TestBed.inject(BolsaBellezaService);
     if (belleza) b.fijar(TOCOBO, belleza);
     if (perfumes) r.cart.addItem(perfume(1), perfumes, 'STOCK', 105);
-    r.s.nombre.set('Ana'); r.s.celular.set('987654321');
+    r.s.nombre.set('Ana'); r.s.celular.set('987654321'); r.s.distrito.set('Lince');
     return { ...r, belleza: b, crear, ventana: vi.spyOn(window, 'open').mockReturnValue(null) };
   };
   /** Otra visita: mismo navegador, servicios nuevos. */
@@ -254,11 +286,11 @@ describe('un solo pedido registrado', () => {
   it('recuerda los datos y el pedido al recargar, nunca el DNI', () => {
     const { s } = armar(() => of(orden({ totalPen: 459, beautyItems: [renglon(6, 59)] })));
     const a = SHALOM_AGENCIES.find((x) => x.departamento === 'Cusco')!;
-    s.entrega.set('SHALOM'); s.elegirDepartamento(a.departamento); s.agencia.set(a); s.recibeDni.set('45678912'); s.recibeNombre.set('Luz');
+    s.entrega.set('SHALOM'); s.elegirDepartamento(a.departamento); s.agencia.set(a); s.cambiarQuienRecibe(true); s.recibeDni.set('45678912'); s.recibeNombre.set('Luz'); s.recibeCelular.set('999');
     s.confirmar();
     expect(JSON.stringify({ ...localStorage })).not.toContain('45678912');
     const v = recargar();
-    expect([v.fase(), v.pedido()!.codigo, v.pedido()!.belleza!.renglones[0].producto.nombreCorto, v.nombre(), v.celular(), v.entrega(), v.agencia()?.nombre, v.recibeNombre(), v.recibeDni()])
+    expect([v.fase(), v.pedido()!.codigo, v.pedido()!.belleza!.renglones[0].producto.nombreCorto, v.nombre(), v.celular(), v.entrega(), v.agencia()?.nombre, v.recibeOtro() && v.recibeNombre(), v.recibeDni()])
       .toEqual(['listo', 'AS-0050', 'Cica Cooling Sun Stick', 'Ana', '987654321', 'SHALOM', a.nombre, 'Luz', '']);
     expect(v.mensajeWhatsApp()).toContain(`Destino: Cusco - ${a.nombre}`);
     expect(v.mensajeWhatsApp()).not.toContain('DNI');

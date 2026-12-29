@@ -33,6 +33,8 @@ export class CatalogoService {
   private perfumesSvc = inject(PerfumesService);
 
   readonly estadoPerfumes = this.perfumesSvc.estado;
+  /** Para pintar listas de perfumes: espera también el stock y si el encargo está abierto, que deciden el orden; si no, las tarjetas saltan al llegar. */
+  readonly estadoLista = computed(() => (this.estadoPerfumes() === 'listo' && (this.perfumesSvc.estadoStock() === 'inicial' || !this.perfumesSvc.consolidado.consultado()) ? 'cargando' : this.estadoPerfumes()));
   /** Todavía falta el contenido o la primera carga de perfumes: aún no se puede decir «no existe». */
   readonly cargando = computed(() => this.contenido.estado() === 'cargando' || this.estadoPerfumes() === 'cargando');
   readonly promociones = this.perfumesSvc.promociones;

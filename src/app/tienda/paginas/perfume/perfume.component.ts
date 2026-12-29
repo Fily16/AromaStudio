@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConsolidadoStateService } from '../../../services/consolidado-state.service';
@@ -7,7 +7,7 @@ import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { FichaPerfumeStore } from '../../nucleo/ficha-perfume.store';
-import { CanalPerfume, VistaProducto } from '../../nucleo/modelos';
+import { CanalPerfume, ImagenEditable, VistaProducto } from '../../nucleo/modelos';
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import {
@@ -100,12 +100,19 @@ export class PerfumeComponent {
     ].filter((g) => g.s.visible && g.productos.length).map((g) => ({ id: g.id, titulo: g.s.titulo, productos: g.productos }));
   });
 
+  private readonly id = signal(0);
+  /** Mientras llegan los datos ya se ve la foto: las que están en la tienda se conocen por el número del perfume. */
+  protected readonly fotoPropia = computed<ImagenEditable | null>(() => {
+    const id = this.id(), r = this.contenido.tienda().perfumes.recortes[id];
+    return r ? { src: `contenido/img/perfumes/${id}.webp`, srcMovil: `contenido/img/perfumes/${id}-m.webp`, alt: '', ancho: r.ancho, alto: r.alto } : null;
+  });
+
   private boton = viewChild<ElementRef<HTMLElement>>('comprar');
   protected readonly botonALaVista = aLaVista(this.boton);
 
   constructor() {
     usarSeo('perfume', () => { const v = this.s.vista(); return v ? `${v.marca} ${v.nombreCorto}` : 'Perfume'; });
-    inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe((p) => this.s.cargar(Number(p.get('id'))));
+    inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe((p) => { this.id.set(Number(p.get('id'))); this.s.cargar(this.id()); });
   }
 
   protected canal(c: CanalPerfume) { this.s.elegirCanal(c); }

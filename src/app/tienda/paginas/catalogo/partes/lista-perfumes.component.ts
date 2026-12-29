@@ -33,7 +33,7 @@ export class ListaPerfumesComponent {
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
   protected readonly t = computed(() => this.contenido.seccion('catalogo', 'perfumes').textos);
-  protected readonly cargando = computed(() => this.catalogo.estadoPerfumes() === 'cargando' && !this.productos().length);
+  protected readonly cargando = computed(() => this.catalogo.estadoLista() === 'cargando');
   protected readonly corte = computed(() => (this.catalogo.encargoAbierto() ? -1 : this.productos().findIndex((v) => v.estado === 'encargo-cerrado')));
   protected readonly esperas = Array.from({ length: 8 }, (_, i) => i);
 }

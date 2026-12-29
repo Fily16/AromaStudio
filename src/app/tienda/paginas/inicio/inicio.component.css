@@ -19,6 +19,12 @@ h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.
 .productos { padding-top: 14px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
 .mas n-accion { display: block; } .mas n-accion ::ng-deep a { width: 100%; }
 
+/* Tres categorías con foto grande: una pausa entre la lista y los datos. */
+.vitrina { display: grid; grid-template-columns: 1fr 1fr; gap: 18px var(--n-hueco); margin-top: var(--n-aire); }
+.vitrina a { color: inherit; text-decoration: none; } .vitrina a:first-child { grid-column: 1 / -1; }
+.vitrina n-imagen { aspect-ratio: 4 / 5; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); } .vitrina a:first-child n-imagen { aspect-ratio: 5 / 4; }
+.vitrina span { display: block; margin-top: 10px; font-size: 1.0625rem; line-height: 1.35; font-weight: 600; } .vitrina a:hover span { text-decoration: underline; text-underline-offset: .25em; }
+
 .como { display: grid; gap: 40px var(--n-hueco); margin-top: var(--n-aire); padding-block: clamp(36px, 5.6vw, 80px); background: var(--n-papel); --linea: #d9d0c4; }
 ol { list-style: none; padding: 0; margin-top: 16px; } ol li { display: grid; grid-template-columns: 32px 1fr; padding-block: 14px; border-top: 1px solid var(--linea); } ol li:last-child { border-bottom: 1px solid var(--linea); }
 ol b { font-weight: 600; font-size: 1.0625rem; line-height: 1.4; } ol h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; } ol p { font-size: var(--n-t-chico); line-height: 1.45; }
@@ -37,6 +43,7 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
 /* Celular: los productos se presentan solos; el título queda para el lector de pantalla. */
 @media (max-width: 700px) { .productos h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 701px) {
+  .vitrina { grid-template-columns: 2fr 1fr 1fr; } .vitrina a:first-child { grid-column: auto; } .vitrina n-imagen, .vitrina a:first-child n-imagen { aspect-ratio: auto; height: clamp(260px, 31vw, 500px); }
   .portada { height: clamp(264px, 30vw, 480px); }
   .portada div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: 100%; padding-top: 0; width: 42%; max-width: 640px; }
   h1 { font-size: clamp(1.75rem, 3.1vw, 3rem); line-height: 1.08; max-width: 9em; } .portada .desde { margin-top: 10px; } .portada n-accion { margin-top: 16px; } .portada n-accion ::ng-deep a { min-height: 52px; }

@@ -11,7 +11,7 @@ import { AvisoConsolidadoComponent } from '../../../ui';
   imports: [AvisoConsolidadoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @switch (catalogo.estadoPerfumes()) {
+    @switch (catalogo.estadoLista()) {
       @case ('error') {
         <p role="alert">{{ t()['perfumes_error'] || 'No pudimos cargar los perfumes. La belleza sí está disponible.' }} <button type="button" class="n-enlace" (click)="catalogo.reintentar()">{{ t()['reintentar'] || 'Reintentar' }}</button></p>
       }
@@ -26,11 +26,12 @@ import { AvisoConsolidadoComponent } from '../../../ui';
           </div>
         }
       }
-      @default { <p role="status">{{ t()['perfumes_cargando'] || 'Cargando perfumes…' }}</p> }
+      @default { <p role="status" class="espera">{{ t()['perfumes_cargando'] || 'Cargando perfumes…' }}</p> }
     }
   `,
   styles: `
     :host { display: grid; gap: 12px; padding-inline: var(--n-margen); } p { max-width: 46em; }
+    .espera { min-height: 140px; } @media (min-width: 720px) { .espera { min-height: 116px; } } /* lo que ocupa ya cargado: la lista no salta */
     .entregas { display: flex; flex-wrap: wrap; gap: 8px; }
   `,
 })

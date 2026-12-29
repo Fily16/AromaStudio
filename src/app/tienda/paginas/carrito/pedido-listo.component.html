@@ -31,7 +31,7 @@
     <n-como-pagar />
 
     <h2 class="n-t3 sub">Entrega</h2>
-    <p class="apoyo">@if (p.entrega.tipo === 'SHALOM') { Por Shalom: {{ p.entrega.destino }}. Recibe {{ p.entrega.nombre }}. } @else { {{ tl['entrega_lima'] }} }</p>
+    <p class="apoyo">@if (p.entrega.tipo === 'SHALOM') { Por Shalom: {{ p.entrega.destino }}. Recibe {{ p.entrega.nombre }}. } @else { @if (p.entrega.destino) { Distrito: {{ p.entrega.destino }}. } {{ tl['entrega_lima'] }} }</p>
 
     @if (p.reventa.length) {
       <h2 class="n-t3 sub">{{ tl['lista'] }}</h2>

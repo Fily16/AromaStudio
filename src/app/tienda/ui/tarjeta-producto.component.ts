@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { VistaProducto } from '../nucleo/modelos';
 import { ViajaDirective } from '../movimiento/transicion';
@@ -21,10 +21,11 @@ import { PrecioComponent } from './precio.component';
   template: `
     @let v = producto();
     <article data-tarjeta>
-      <div class="foto">
+      <div class="foto" (pointerenter)="mira($event)">
         <a [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true">
           @if (v.foto; as f) { <n-imagen data-viaja [imagen]="f" alt="" encaje="cubrir" [tamanos]="tamanos" [prioridad]="prioridad()" /> }
-          @else { <n-imagen data-viaja class="sola" [imagen]="v.imagen" alt="" apoyo="50% 100%" [prioridad]="prioridad()" /> }
+          @if (cerca() && segunda(); as s) { <n-imagen class="otra" [imagen]="s" alt="" encaje="cubrir" [tamanos]="tamanos" /> }
+          @if (!v.foto) { <n-imagen data-viaja class="sola" [imagen]="v.imagen" alt="" apoyo="50% 100%" [prioridad]="prioridad()" /> }
         </a>
         @if (v.esNuevo) { <span class="nuevo">Nuevo</span> }
         <n-favorito [producto]="v" />
@@ -46,7 +47,8 @@ import { PrecioComponent } from './precio.component';
     .foto { position: relative; background: var(--n-foto); border-radius: var(--n-radio); aspect-ratio: 4 / 5; overflow: hidden; }
     .foto a { position: absolute; inset: 0; } .foto n-imagen { height: 100%; }
     /* Sin foto propia: el recorte, a la misma altura que en las demás. Multiplicar borra el blanco de las fotos del panel. */
-    .foto .sola { position: absolute; inset: 16% 18% 11%; height: auto; mix-blend-mode: multiply; }
+    .foto .sola { position: absolute; inset: 12% 14% 9%; height: auto; mix-blend-mode: multiply; }
+    .foto .otra { position: absolute; inset: 0; opacity: 0; transition: opacity var(--n-medio) var(--n-salida); } .foto:hover .otra { opacity: 1; }
     n-favorito { position: absolute; top: 0; right: 0; }
     .nuevo { position: absolute; top: 10px; left: 10px; padding: 3px 7px; background: #fff; font-size: .75rem; line-height: 1.35; font-weight: 600; border-radius: var(--n-radio); }
     .datos { padding-top: 10px; }
@@ -63,6 +65,10 @@ export class TarjetaProductoComponent {
   readonly producto = input.required<VistaProducto>();
   /** Solo en las que se ven sin bajar. */
   readonly prioridad = input(false);
+  /** Textura o uso, al pasar el cursor. No se pide hasta entonces; en celular esas fotos están en la ficha. */
+  protected readonly segunda = computed(() => { const v = this.producto(); return (v.foto && v.belleza?.galeria[0]) || null; });
+  protected readonly cerca = signal(false);
+  protected mira(ev: PointerEvent) { if (ev.pointerType === 'mouse') this.cerca.set(true); }
   protected readonly precio = computed(() => precioDeHoy(this.producto()));
   protected readonly tamanos = '(max-width: 719px) 46vw, (max-width: 999px) 31vw, 320px';
 }

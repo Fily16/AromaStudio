@@ -2,3 +2,11 @@
 .consultar { margin-top: 18px; display: grid; gap: 12px; }
 /* Celular, dos columnas: con 3 productos el último dejaba un hueco. */
 @media (max-width: 719px) { .n-estante > :last-child:nth-child(odd) { display: none; } }
+
+/* Celular: la foto grande se desliza con el dedo; las miniaturas siguen al costado y marcan cuál se ve. */
+.pista { list-style: none; padding: 0; }
+@media (max-width: 719px) {
+  .fotos .pista { position: relative; display: flex; gap: 8px; width: auto; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .pista::-webkit-scrollbar { display: none; } .pista:focus-visible { outline-offset: -2px; } .pista li { flex: 0 0 100%; scroll-snap-align: start; }
+}
+@media (min-width: 720px) { .fotos .pista { position: static; display: block; width: auto; } .pista li:not(.vista) { display: none; } }

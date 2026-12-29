@@ -16,6 +16,9 @@ describe('Ficha de perfume: frase', () => {
     expect(paraPiel(['todo tipo'])).toBe('Para todo tipo de piel');
     expect(paraPiel(['grasa', 'normal', 'mixta'])).toBe('Para piel grasa, normal y mixta');
     expect(paraPiel([])).toBe('');
+    expect(paraPiel(['todo tipo'], 'Piel seca')).toBe('Para todo tipo de piel, también piel seca');
+    expect(paraPiel(['grasa'], 'Piel seca')).toBe('Para piel grasa');
+    expect(paraPiel([], 'Piel seca')).toBe('');
   });
 });
 

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
+import { DISTRITOS_LIMA } from '../../../data/distritos-lima';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { soles } from '../../nucleo/texto';
@@ -18,6 +19,7 @@ export class DatosPedidoComponent {
   private contenido = inject(ContenidoService);
   private host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly soles = soles;
+  protected readonly distritos = DISTRITOS_LIMA;
   protected readonly datos = computed(() => this.contenido.seccion('bolsa', 'datos'));
   protected readonly cierre = computed(() => this.contenido.seccion('bolsa', 'cierre').textos);
   protected readonly tp = computed(() => this.contenido.seccion('bolsa', 'perfumes').textos);
@@ -32,15 +34,14 @@ export class DatosPedidoComponent {
   readonly enviado = output<void>();
 
   /** Recibe otra persona. Si no, el nombre y el celular son los de quien compra y solo falta el DNI. */
-  protected readonly otro = signal(!!this.s.recibeNombre() && this.s.recibeNombre() !== this.s.nombre());
+  protected readonly otro = this.s.recibeOtro;
 
-  protected olvidar() { this.s.olvidarDatos(); this.recordados.set(false); this.otro.set(false); }
+  protected olvidar() { this.s.olvidarDatos(); this.recordados.set(false); }
   protected yaEnvie() { this.s.terminarSinCodigo(); this.enviado.emit(); }
 
   protected confirmar(ev: Event) {
     ev.preventDefault();
     if (this.s.enviando()) return;
-    if (this.s.entrega() === 'SHALOM' && !this.otro()) { this.s.recibeNombre.set(this.s.nombre()); this.s.recibeCelular.set(this.s.celular()); }
     this.s.confirmar();
     // Falta un dato: el foco va directo a ese campo.
     if (this.s.error() && !this.s.enviando()) this.host.querySelector<HTMLElement>('input:invalid, select:invalid')?.focus();

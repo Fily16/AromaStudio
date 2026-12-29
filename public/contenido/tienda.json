@@ -245,6 +245,72 @@
           ]
         },
         {
+          "id": "vitrina",
+          "visible": true,
+          "titulo": "Categorías en foto",
+          "texto": "",
+          "items": [
+            {
+              "id": "sol",
+              "titulo": "",
+              "texto": "",
+              "enlace": {
+                "texto": "Protección solar",
+                "destino": "/categoria/proteccion-solar"
+              },
+              "imagen": {
+                "src": "contenido/img/editorial/rutina-sol-lima-1400.webp",
+                "alt": "Mujer al sol de la tarde frente al mar en el malecón de Lima",
+                "ancho": 1400,
+                "alto": 1050,
+                "anchos": [
+                  780,
+                  1400
+                ],
+                "foco": "60% 20%"
+              }
+            },
+            {
+              "id": "cremas",
+              "titulo": "",
+              "texto": "",
+              "enlace": {
+                "texto": "Cremas",
+                "destino": "/categoria/cremas"
+              },
+              "imagen": {
+                "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-4-800.webp",
+                "alt": "Una mano toma crema del frasco",
+                "ancho": 800,
+                "alto": 800,
+                "anchos": [
+                  480,
+                  800
+                ]
+              }
+            },
+            {
+              "id": "tonicos",
+              "titulo": "",
+              "texto": "",
+              "enlace": {
+                "texto": "Tónicos",
+                "destino": "/categoria/tonicos"
+              },
+              "imagen": {
+                "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-3-800.webp",
+                "alt": "Tónico servido en la palma de la mano",
+                "ancho": 800,
+                "alto": 800,
+                "anchos": [
+                  480,
+                  800
+                ]
+              }
+            }
+          ]
+        },
+        {
           "id": "como-comprar",
           "visible": true,
           "titulo": "Cómo se compra",

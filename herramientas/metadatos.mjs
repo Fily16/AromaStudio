@@ -1,7 +1,7 @@
 /**
  * Después de compilar: escribe un index.html por página con su título, descripción e imagen reales,
  * porque WhatsApp, Instagram y Facebook leen el HTML sin ejecutar la tienda.
- * También adelanta lo que esa página va a pedir (su código y la foto de la primera pantalla), para que se vea antes.
+ * También adelanta lo que esa página va a pedir (su código, la foto de la primera pantalla y los datos de perfumes).
  * Se ejecuta solo con `npm run build` (postbuild). Si algo falla, avisa y no corta la publicación.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -58,7 +58,7 @@ function adelantarCodigo(base) {
 try {
   const leer = (f) => JSON.parse(readFileSync(join(RAIZ, 'contenido', f), 'utf8'));
   const base = readFileSync(join(RAIZ, 'index.html'), 'utf8');
-  const { paginas, categorias, marcas } = leer('tienda.json');
+  const { paginas, categorias, marcas, perfumes } = leer('tienda.json');
   const productos = leer('belleza.json').productos.filter((p) => p.visible !== false);
   const general = 'marca/compartir.jpg';
   const codigo = adelantarCodigo(base);
@@ -78,16 +78,29 @@ try {
   const portada = paginas.inicio.secciones.find((x) => x.id === 'portada')?.imagenes?.principal;
   const primeros = [...productos].sort((a, b) => a.orden - b.orden);
   const lista = (selector, de) => codigo(selector) + de.slice(0, 2).map((p) => adelantarFoto(p.foto, FOTO_TARJETA)).join('');
+  // Los datos de perfumes, a la misma dirección que usa la tienda (environment.ts): se piden junto con el código, no después.
+  const api = /^\s*apiUrl: '(https:[^']+)'/m.exec(readFileSync('src/environments/environment.ts', 'utf8'))?.[1];
+  const datos = (...rutas) => (api ? rutas.map((r) => `\n  <link rel="preload" as="fetch" href="${api}${r}" crossorigin>`).join('') : '');
   // El index de la raíz también responde por las rutas sin página propia (/producto/…, /cart): adelanta según la dirección.
   const texto = (t) => JSON.stringify(t).replace(/<\//g, '<\\/');
   const deInicio = codigo('n-inicio') + adelantarFoto(portada, '100vw');
   pagina('/', 'inicio', '', general, `\n  <script>(function (r) { document.head.insertAdjacentHTML('beforeend', r === '/' ? ${texto(deInicio)} : /^\\/producto\\//.test(r) ? ${texto(codigo('n-perfume'))} : ''); })(location.pathname);</script>`);
   for (const [ruta, id] of Object.entries({
     catalogo: 'catalogo', mayorista: 'mayorista', nosotros: 'nosotros', ayuda: 'ayuda', contacto: 'contacto', 'mi-pedido': 'mi-pedido',
-  })) pagina(`/${ruta}`, id, '', general, ruta === 'catalogo' ? lista('n-catalogo', primeros) : '');
-  for (const c of categorias) pagina(`/categoria/${c.slug}`, 'categoria', c.nombre, general, lista('n-categoria', primeros.filter((p) => p.categoria === c.slug)));
-  for (const m of marcas) pagina(`/marca/${m.slug}`, 'marca', m.nombre);
+  })) pagina(`/${ruta}`, id, '', general, ruta === 'catalogo' ? lista('n-catalogo', primeros) : codigo(`n-${id}`));
+  // La bolsa no se comparte: conserva el título general.
+  mkdirSync(join(RAIZ, 'cart'), { recursive: true });
+  writeFileSync(join(RAIZ, 'cart', 'index.html'), base.replace('</head>', () => `${codigo('n-carrito')}\n</head>`));
+  for (const c of categorias) pagina(`/categoria/${c.slug}`, 'categoria', c.nombre, general, lista('n-categoria', primeros.filter((p) => p.categoria === c.slug)) + (c.slug === 'perfumes' ? datos('/products?onlyAvailable=true', '/retail/stock', '/consolidados/current') : ''));
+  for (const m of marcas) pagina(`/marca/${m.slug}`, 'marca', m.nombre, general, codigo('n-marca'));
   for (const p of productos) pagina(`/belleza/${p.slug}`, 'producto', `${p.marca} ${p.nombreCorto}`, `compartir/${p.slug}.jpg`, codigo('n-producto-belleza') + adelantarFoto(p.foto, FOTO_FICHA));
+  // Perfumes con foto en la tienda: su nombre y su precio los pone el servidor, así que aquí el título queda general.
+  for (const id of Object.keys(perfumes.recortes)) {
+    const carpeta = join(RAIZ, 'producto', id);
+    mkdirSync(carpeta, { recursive: true });
+    const foto = ['-m" media="(max-width: 700px)', '" media="(min-width: 700.1px)'].map((x) => `\n  <link rel="preload" as="image" href="contenido/img/perfumes/${id}${x.replace('" media', '.webp" media')}" fetchpriority="high">`).join('');
+    writeFileSync(join(carpeta, 'index.html'), base.replace('</head>', () => `${codigo('n-perfume')}${foto}${datos(`/products/${id}`)}\n</head>`));
+  }
   console.log(`Metadatos para compartir: ${n} páginas en ${SITIO}`);
 } catch (e) {
   console.warn('No se escribieron los metadatos por página; queda el index general.', e.message);

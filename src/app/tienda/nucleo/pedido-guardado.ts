@@ -5,6 +5,7 @@ import { CanalPerfume, CuentaBolsa, ProductoBelleza, RenglonBolsa } from './mode
 
 /** Lo que el pedido deja en el navegador y el mensaje de WhatsApp. Sin Angular. El DNI nunca se guarda. */
 
+/** `destino`: departamento y agencia Shalom, o el distrito de Lima ('' en pedidos anteriores a pedirlo). */
 export interface EntregaPedido { tipo: 'LIMA' | 'SHALOM'; nombre: string; destino: string; telefono: string }
 
 export interface PedidoGuardado {
@@ -63,14 +64,14 @@ export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo 
   out.push('');
   if (e.tipo === 'SHALOM') {
     out.push('*Entrega:* Provincia (Shalom)', ...(dni ? [`DNI: ${limpio(dni)}`] : []), `Nombre: ${limpio(e.nombre)}`, `Destino: ${e.destino}`, `Teléfono: ${limpio(e.telefono)}`);
-  } else out.push('*Entrega:* Lima (coordinar)');
+  } else out.push('*Entrega:* Lima (coordinar)', ...(e.destino ? [`Distrito: ${limpio(e.destino)}`] : []));
   return [...out, '', 'Quiero coordinar el pago. Gracias.'].join('\n');
 }
 
 /* ── Datos del cliente, para la próxima compra ── */
 
 const CLAVE_DATOS = 'nurevia_datos_v1';
-export interface DatosRecordados { nombre: string; celular: string; entrega: 'LIMA' | 'SHALOM'; departamento: string; agencia: ShalomAgency | null; recibeNombre: string; recibeCelular: string }
+export interface DatosRecordados { nombre: string; celular: string; entrega: 'LIMA' | 'SHALOM'; departamento: string; agencia: ShalomAgency | null; recibeNombre: string; recibeCelular: string; distrito: string }
 
 export function recordarDatos(d: DatosRecordados): void { guardar(CLAVE_DATOS, { ...d, agencia: d.agencia?.nombre ?? '' }); }
 export function datosRecordados(): DatosRecordados | null {
@@ -78,7 +79,7 @@ export function datosRecordados(): DatosRecordados | null {
   if (!d || typeof d !== 'object') return null;
   const t = (k: string) => (typeof d[k] === 'string' ? (d[k] as string).slice(0, 120) : '');
   const agencia = SHALOM_AGENCIES.find((a) => a.nombre === t('agencia') && a.departamento === t('departamento')) ?? null;
-  return { nombre: t('nombre'), celular: t('celular'), entrega: t('entrega') === 'SHALOM' ? 'SHALOM' : 'LIMA', departamento: SHALOM_AGENCIES.some((a) => a.departamento === t('departamento')) ? t('departamento') : '', agencia, recibeNombre: t('recibeNombre'), recibeCelular: t('recibeCelular') };
+  return { nombre: t('nombre'), celular: t('celular'), entrega: t('entrega') === 'SHALOM' ? 'SHALOM' : 'LIMA', departamento: SHALOM_AGENCIES.some((a) => a.departamento === t('departamento')) ? t('departamento') : '', agencia, recibeNombre: t('recibeNombre'), recibeCelular: t('recibeCelular'), distrito: t('distrito') };
 }
 export const olvidarDatos = (): void => borrarGuardado(CLAVE_DATOS);
 

@@ -1,7 +1,7 @@
 @switch (s.estado()) {
   @case ('cargando') {
     <div class="n-marco"><n-migas [pasos]="[{ texto: 'Productos', ruta: '/catalogo' }, { texto: 'Perfumes', ruta: '/categoria/perfumes' }]" /></div>
-    <section class="ficha n-marco cargando" aria-busy="true"><div class="fotos sola"><div class="n-hueso grande"></div></div><div class="datos"><p role="status" class="n-solo-lector">Cargando perfume…</p><i class="n-hueso" style="width: 30%"></i><i class="n-hueso" style="width: 80%; height: 32px"></i><i class="n-hueso" style="width: 45%"></i><i class="n-hueso alto"></i></div></section>
+    <section class="ficha n-marco cargando" aria-busy="true"><div class="fotos sola"><div class="n-hueso grande">@if (fotoPropia(); as f) { <n-imagen [imagen]="f" apoyo="50% 100%" prioridad tamanos="(max-width: 719px) 90vw, 50vw" /> }</div></div><div class="datos"><p role="status" class="n-solo-lector">Cargando perfume…</p><i class="n-hueso" style="width: 30%"></i><i class="n-hueso" style="width: 80%; height: 32px"></i><i class="n-hueso" style="width: 45%"></i><i class="n-hueso alto"></i></div></section>
   }
   @case ('error') {
     <section class="n-marco falta" role="alert"><h1>{{ titulos().compra['error_titulo'] || 'No pudimos cargar este perfume' }}</h1><p class="n-cuerpo">{{ titulos().compra['error'] || 'Revisa tu conexión e inténtalo otra vez.' }}</p>
