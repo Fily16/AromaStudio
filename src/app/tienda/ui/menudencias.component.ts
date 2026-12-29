@@ -18,10 +18,10 @@ export interface Miga { texto: string; ruta?: string | (string | number)[]; para
     </nav>
   `,
   styles: `
-    ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; font-size: var(--n-t-chico); line-height: 1.2; }
-    li { display: flex; align-items: center; min-height: 44px; }
-    li + li::before { content: '/'; margin-inline: 9px; opacity: .55; }
-    a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+    ol { display: flex; list-style: none; padding: 0; font-size: var(--n-t-minimo); line-height: 1.3; color: var(--n-gris); }
+    li { display: flex; align-items: center; min-height: 44px; white-space: nowrap; } li:last-child { min-width: 0; } li:last-child span { overflow: hidden; text-overflow: ellipsis; }
+    li + li::before { content: '/'; margin-inline: 8px; }
+    a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; } a:hover { color: var(--n-tinta); text-decoration: underline; text-underline-offset: .25em; }
   `,
 })
 export class MigasComponent { readonly pasos = input.required<Miga[]>(); }
@@ -35,22 +35,18 @@ export class MigasComponent { readonly pasos = input.required<Miga[]>(); }
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <details [attr.name]="grupo() || null" [open]="abierto()">
-      <summary><span class="n-t3">{{ titulo() }}</span><i aria-hidden="true"></i></summary>
+      <summary><span>{{ titulo() }}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 5.500 5 5 5-5" /></svg></summary>
       <div class="cuerpo n-cuerpo"><ng-content /></div>
     </details>
   `,
   styles: `
-    :host { display: block; border-bottom: 1px solid var(--n-linea); }
-    summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding-block: 14px; cursor: pointer; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-    i { position: relative; flex: none; width: 20px; height: 20px; }
-    i::before, i::after { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: currentColor; transition: transform var(--n-medio) var(--n-pliegue); }
-    i::after { transform: rotate(90deg); }
-    [open] i::after { transform: none; }
-    .cuerpo { padding: 2px 44px 26px 0; transform-origin: 50% 0; }
-    [open] .cuerpo { animation: despliega var(--n-medio) var(--n-pliegue); }
-    @keyframes despliega { from { transform: perspective(900px) rotateX(-50deg); opacity: 0; } }
-    :host([data-chico]) summary { min-height: 52px; } :host([data-chico]) .n-t3 { font-size: 1.125rem; letter-spacing: -.01em; }
+    :host { display: block; border-top: 1px solid var(--linea, var(--n-linea)); } :host(:last-of-type) { border-bottom: 1px solid var(--linea, var(--n-linea)); }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 60px; padding-block: 14px; font-weight: 600; font-size: 1.0625rem; line-height: 1.35; cursor: pointer; list-style: none; }
+    summary::-webkit-details-marker { display: none; } summary:hover span { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+    svg { flex: none; width: 16px; height: 16px; margin-right: 4px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: transform var(--n-medio) var(--n-salida); }
+    [open] svg { transform: rotate(180deg); }
+    .cuerpo { padding: 0 36px 20px 0; }
+    :host([data-chico]) summary { min-height: 52px; padding-block: 10px; font-size: 1rem; } :host([data-chico]) .cuerpo { padding-bottom: 16px; font-size: var(--n-t-chico); }
   `,
   host: { '[attr.data-chico]': 'chico() ? "" : null' },
 })

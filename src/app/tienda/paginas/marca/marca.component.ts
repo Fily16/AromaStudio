@@ -17,23 +17,25 @@ const POR_TANDA = 24;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (actual(); as m) {
-      <header class="cabeza n-marco">
+      <div class="cabeza n-marco">
         <n-migas [pasos]="[{ texto: 'Productos', ruta: '/catalogo' }, { texto: m.nombre }]" />
-        <h1 class="n-t2">{{ m.nombre }}</h1>
-        <p class="n-cuerpo">{{ m.texto || plural(m.total, 'producto', 'productos') + ' en la tienda.' }}</p>
-      </header>
-      <div class="n-estante">@for (v of lista().slice(0, hasta()); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
-      @if (lista().length > hasta()) { <div class="n-marco mas"><button nBoton="linea" type="button" (click)="hasta.set(hasta() + tanda)">Ver más</button><span>{{ hasta() }} de {{ lista().length }}</span></div> }
+        <h1 class="n-t1">{{ m.nombre }}</h1>
+        <p class="cuantos">{{ plural(m.total, 'producto', 'productos') }}</p>
+        @if (m.texto) { <p class="sobre">{{ m.texto }}</p> }
+      </div>
+      <h2 class="n-solo-lector">Productos</h2>
+      <div class="n-estante lista">@for (v of lista().slice(0, hasta()); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 4" /> }</div>
+      @if (lista().length > hasta()) { <div class="mas"><span class="n-nota">Viste {{ hasta() }} de {{ lista().length }}</span><button nBoton="linea" type="button" (click)="hasta.set(hasta() + tanda)">Ver más</button></div> }
       @if (s('otras').visible) {
-        <section class="otras n-marco"><h2 class="n-t3">{{ s('otras').titulo }}</h2>
+        <nav class="otras n-bloque n-marco" [attr.aria-label]="s('otras').titulo"><h2 class="n-t3">{{ s('otras').titulo }}</h2>
           <ul>@for (o of otras(); track o.slug) { <li><a [routerLink]="['/marca', o.slug]">{{ o.nombre }}</a></li> }</ul>
-        </section>
+        </nav>
       }
     } @else if (!cargando()) {
-      <div class="n-marco falta"><h1 class="n-t2">No tenemos esa marca</h1><p class="n-cuerpo">Puede que el enlace sea antiguo o que ya no la tengamos.</p><a nBoton routerLink="/catalogo">Ver productos</a></div>
-    } @else { <div class="falta" aria-busy="true"></div> }
+      <section class="n-marco nada"><h1 class="n-t1">No tenemos esa marca</h1><p class="n-cuerpo">Puede que el enlace sea antiguo o que ya no la tengamos.</p><a nBoton routerLink="/catalogo">Ver productos</a></section>
+    } @else { <div class="espera" aria-busy="true"></div> }
   `,
-  styleUrl: './marca.component.css',
+  styleUrls: ['../catalogo/listas.css', './marca.component.css'],
 })
 export class MarcaComponent {
   private catalogo = inject(CatalogoService);

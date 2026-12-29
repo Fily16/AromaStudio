@@ -1,71 +1,48 @@
-<div class="cabecera n-marco">
-  <h1 class="n-t2">{{ cabecera().titulo || 'Catálogo' }}</h1>
-  <label class="buscar" [class.con-texto]="f().texto">
-    <span class="n-solo-lector">{{ cabecera().textos['buscar'] || 'Busca por nombre, marca o ingrediente' }}</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
-    <input type="search" enterkeyhint="search" autocomplete="off" [value]="f().texto" (input)="escribir($event)" [placeholder]="cabecera().textos['buscar'] || 'Busca por nombre, marca o ingrediente'">
-  </label>
+<div class="n-marco cabeza">
+  <h1 class="n-t1">{{ titulo() }}</h1>
+  <p class="cuantos" role="status">{{ cuantos() }}</p>
 </div>
-
-<div class="barra" #barra>
-  <div class="controles n-marco">
-    <button type="button" class="abre" (click)="filtrosAbiertos.set(true)" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11M18 7h3M3 17h3M10 17h11" /><path d="M14 4v6M10 14v6" /></svg>
-      {{ cabecera().textos['filtros'] || 'Filtros' }}@if (lista.activos()) { <b>{{ lista.activos() }}</b> }
-    </button>
-    <label class="ordenar"><span>{{ cabecera().textos['ordenar'] || 'Ordenar' }}</span>
-      <select [value]="f().orden" (change)="ordenar($event)" aria-label="Ordenar productos">
-        @for (o of orden; track o.valor) { <option [value]="o.valor" [selected]="f().orden === o.valor">{{ o.texto }}</option> }
-      </select>
-    </label>
-    <span class="cuantos" role="status">@if (lista.verPromociones()) { {{ catalogo.promociones().length }} {{ catalogo.promociones().length === 1 ? 'promoción' : 'promociones' }} } @else if (!paseando()) { {{ lista.total() }} {{ lista.total() === 1 ? 'producto' : 'productos' }} }</span>
-  </div>
-</div>
+<n-barra-lista #barra [conPiel]="!enPerfumes() && !lista.verPromociones()" (filtros)="filtrosAbiertos.set(true)" />
+@if (!enPerfumes() && belleza().length) { <n-piel-puesta class="n-marco puestos-piel" /> }
 @if (lista.etiquetas().length) { <div class="puestos n-marco"><n-filtros-activos /></div> }
 
 @if (lista.verPromociones()) {
-  <section class="packs n-marco"><h2 class="n-t2">Promociones</h2><n-packs [promos]="catalogo.promociones()" /></section>
+  <section class="packs n-marco"><h2 class="n-t2">Promociones de perfumes</h2><n-packs [promos]="catalogo.promociones()" /></section>
 } @else {
   @if (belleza().length) {
-    <h2 class="n-solo-lector">Belleza</h2>
-    <div class="n-estante">@for (v of belleza(); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 4" /> }</div>
-    @if (quedanB() > 0) { <div class="mas"><button nBoton="linea" type="button" (click)="masBelleza()">{{ cabecera().textos['ver_mas'] || 'Ver más' }} ({{ quedanB() }})</button></div> }
+    <section aria-label="Belleza">
+      <h2 class="n-solo-lector">Belleza</h2>
+      <n-lista-belleza [productos]="belleza()" />
+      @if (quedanB() > 0) { <div class="mas"><button nBoton="linea" type="button" (click)="tandaB.set(tandaB() + 1)">{{ t()['ver_mas'] || 'Ver más' }} ({{ quedanB() }})</button></div> }
+    </section>
   }
 
   @if (verPerfumes()) {
-    <section aria-label="Perfumes">
-      <n-franja-perfumes [disponibilidad]="f().disponibilidad" (elegir)="entrega($event)" />
-      @if (catalogo.estadoPerfumes() === 'cargando') {
-        <div class="n-estante" aria-hidden="true">@for (i of esqueletos; track i) { <div class="espera"><span></span><i></i><i></i></div> }</div>
+    <section aria-label="Perfumes" [class.n-bloque]="belleza().length">
+      @if (belleza().length) {
+        <div class="n-titulo"><h2 class="n-t2">Perfumes</h2>@if (muestra()) { <a class="n-enlace" routerLink="/categoria/perfumes">Ver los {{ todosPerfumes().length }} perfumes</a> }</div>
       }
-      @if (perfumes().length) {
-        <div class="n-estante">
-          @for (v of perfumes(); track v.clave; let i = $index) {
-            @if (i === corte() && i > 0) { <div class="grupo"><h3 class="n-t3">{{ textosPerfumes()['grupo_cerrado'] }}</h3><p>{{ textosPerfumes()['grupo_cerrado_nota'] }}</p></div> }
-            <n-tarjeta [producto]="v" [prioridad]="!belleza().length && i < 4" />
-          }
-        </div>
-        @if (quedanP() > 0) { <div class="mas"><button nBoton="linea" type="button" (click)="masPerfumes()">Ver más perfumes ({{ quedanP() }})</button></div> }
-      }
-      @if (enPerfumes()) { <n-panel-perfumes /> }
+      @else { <h2 class="n-solo-lector">Lista de perfumes</h2> }
+      @if (enPerfumes() || catalogo.estadoPerfumes() === 'error') { <n-franja-perfumes [disponibilidad]="f().disponibilidad" (elegir)="entrega($event)" /> }
+      <n-lista-perfumes [productos]="perfumes()" [arriba]="!belleza().length" />
+      @if (!muestra() && quedanP() > 0) { <div class="mas"><button nBoton="linea" type="button" (click)="tandaP.set(tandaP() + 1)">Ver más perfumes ({{ quedanP() }})</button></div> }
+      @if (enPerfumes()) { <n-promociones-perfumes /> }
     </section>
   }
 
   @if (vacio()) {
-    <section class="vacio n-marco" role="status">
+    <section class="nada n-marco">
       <h2 class="n-t2">{{ textos()['vacio_titulo'] || 'No encontramos nada con esos filtros' }}</h2>
       <p class="n-cuerpo">{{ textos()['vacio_texto'] || 'Quita alguno o búscalo de otra forma.' }}</p>
-      <button nBoton type="button" (click)="limpiar()">{{ cabecera().textos['limpiar'] || 'Quitar filtros' }}</button>
+      <button nBoton type="button" (click)="limpiar()">{{ t()['limpiar'] || 'Quitar filtros' }}</button>
     </section>
   }
 }
 
-@if (editar().visible) {
-  <section class="editar n-marco">
-    <h2 class="n-t2">{{ editar().titulo }}</h2>
-    <div><p class="n-cuerpo">{{ editar().texto }}</p>
-      @for (a of editar().acciones; track a.texto) { @let d = destino($index); <a nBoton="linea" [routerLink]="d.ruta" [queryParams]="d.parametros">{{ a.texto }}</a> }
-    </div>
+@if (editar().visible && enPerfumes()) {
+  <section class="pedido n-bloque n-marco">
+    <h2 class="n-t3">{{ editar().titulo }}</h2>
+    <p>{{ editar().texto }} @for (a of editar().acciones; track a.texto) { @let d = destino($index); <a class="n-enlace" [routerLink]="d.ruta" [queryParams]="d.parametros">{{ a.texto }}</a> }</p>
   </section>
 }
 

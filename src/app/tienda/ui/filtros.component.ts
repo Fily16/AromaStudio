@@ -21,18 +21,18 @@ interface Grupo { campo: FiltroLista; titulo: string; opciones: OpcionFaceta[]; 
   template: `
     <dialog [nHoja]="abierto()" (cerrada)="abierto.set(false)" aria-label="Filtros">
       @if (abierto()) {
-        <header><h2 class="n-t2">Filtros</h2><button type="button" (click)="abierto.set(false)">Cerrar</button></header>
+        <header><h2 class="n-t3">Filtros</h2><button type="button" class="n-enlace" (click)="abierto.set(false)">Cerrar</button></header>
         <div class="cuerpo">
           @if (!soloPerfumes()) {
             <div class="tipo" role="group" aria-label="Tipo de producto">
-              @for (o of tipos; track o.valor) { <button type="button" [attr.aria-pressed]="f().tipo === o.valor" (click)="l.cambiar({ tipo: o.valor })">{{ o.texto }}</button> }
+              @for (o of tipos; track o.valor) { <button type="button" class="n-filtro" [attr.aria-pressed]="f().tipo === o.valor" (click)="l.cambiar({ tipo: o.valor })">{{ o.texto }}</button> }
             </div>
           }
           @for (g of grupos(); track g.campo) {
             <n-acordeon [titulo]="g.titulo + (g.activos ? ' (' + g.activos + ')' : '')" [abierto]="$first || g.activos > 0" [chico]="true">
               <div class="opciones">
                 @for (o of g.opciones; track o.slug) {
-                  <button type="button" [attr.aria-pressed]="o.activo" (click)="l.alternar(g.campo, o.slug)">{{ o.nombre }} <small>{{ o.total }}</small></button>
+                  <button type="button" class="n-filtro" [attr.aria-pressed]="o.activo" (click)="l.alternar(g.campo, o.slug)">{{ o.nombre }} <small>{{ o.total }}</small></button>
                 }
               </div>
             </n-acordeon>
@@ -40,19 +40,19 @@ interface Grupo { campo: FiltroLista; titulo: string; opciones: OpcionFaceta[]; 
           @if (conPerfumes()) {
             <n-acordeon titulo="Perfumes: para quién y cuándo" [abierto]="!!f().genero || !!f().ocasion" [chico]="true">
               <div class="opciones">
-                @for (o of generos; track o.valor) { <button type="button" [attr.aria-pressed]="f().genero === o.valor" (click)="l.cambiar({ genero: f().genero === o.valor ? null : o.valor })">{{ o.texto }}</button> }
-                @for (o of ocasiones; track o.valor) { <button type="button" [attr.aria-pressed]="f().ocasion === o.valor" (click)="l.cambiar({ ocasion: f().ocasion === o.valor ? null : o.valor })">{{ o.texto }}</button> }
+                @for (o of generos; track o.valor) { <button type="button" class="n-filtro" [attr.aria-pressed]="f().genero === o.valor" (click)="l.cambiar({ genero: f().genero === o.valor ? null : o.valor })">{{ o.texto }}</button> }
+                @for (o of ocasiones; track o.valor) { <button type="button" class="n-filtro" [attr.aria-pressed]="f().ocasion === o.valor" (click)="l.cambiar({ ocasion: f().ocasion === o.valor ? null : o.valor })">{{ o.texto }}</button> }
               </div>
-              <label class="nota">Nota que buscas <input type="text" [value]="f().nota" (change)="l.cambiar({ nota: $any($event.target).value })" placeholder="vainilla, oud…"></label>
+              <label class="nota">Nota que buscas <input class="n-campo" type="text" [value]="f().nota" (change)="l.cambiar({ nota: $any($event.target).value })" placeholder="vainilla, oud…"></label>
             </n-acordeon>
             <n-acordeon titulo="Perfumes: entrega" [abierto]="f().disponibilidad !== 'todas'" [chico]="true">
-              <div class="opciones">@for (o of entregas; track o.valor) { <button type="button" [attr.aria-pressed]="f().disponibilidad === o.valor" (click)="l.cambiar({ disponibilidad: f().disponibilidad === o.valor ? 'todas' : o.valor })">{{ o.texto }}</button> }</div>
+              <div class="opciones">@for (o of entregas; track o.valor) { <button type="button" class="n-filtro" [attr.aria-pressed]="f().disponibilidad === o.valor" (click)="l.cambiar({ disponibilidad: f().disponibilidad === o.valor ? 'todas' : o.valor })">{{ o.texto }}</button> }</div>
             </n-acordeon>
           }
           <n-acordeon titulo="Precio por unidad" [abierto]="f().precioMin !== null || f().precioMax !== null" [chico]="true">
             <div class="precio">
-              <label>Desde S/ <input inputmode="decimal" [value]="f().precioMin ?? ''" (change)="l.cambiar({ precioMin: precio($event) })"></label>
-              <label>Hasta S/ <input inputmode="decimal" [value]="f().precioMax ?? ''" (change)="l.cambiar({ precioMax: precio($event) })"></label>
+              <label>Desde S/ <input class="n-campo" inputmode="decimal" [value]="f().precioMin ?? ''" (change)="l.cambiar({ precioMin: precio($event) })"></label>
+              <label>Hasta S/ <input class="n-campo" inputmode="decimal" [value]="f().precioMax ?? ''" (change)="l.cambiar({ precioMax: precio($event) })"></label>
             </div>
           </n-acordeon>
         </div>
@@ -64,22 +64,17 @@ interface Grupo { campo: FiltroLista; titulo: string; opciones: OpcionFaceta[]; 
     </dialog>
   `,
   styles: `
-    dialog { margin: 0 0 0 auto; padding: 0; border: 0; width: min(480px, 100vw); max-width: none; height: 100dvh; max-height: none; background: #fff; color: var(--n-tinta); }
-    dialog[open] { display: grid; grid-template-rows: auto 1fr auto; animation: entra var(--n-medio) var(--n-salida); }
-    @keyframes entra { from { transform: translateX(16%); opacity: 0; } }
-    dialog::backdrop { background: #30302480; }
-    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 22px; }
-    header button { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; font-weight: 560; cursor: pointer; }
-    footer { border-top: 2px solid var(--n-tinta); padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
-    footer .n-enlace { font: inherit; cursor: pointer; } footer .n-enlace:disabled { opacity: .45; cursor: default; }
-    .cuerpo { overflow-y: auto; padding: 0 22px 30px; overscroll-behavior: contain; }
-    .opciones, .tipo { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tipo { padding-bottom: 10px; }
-    .opciones button, .tipo button { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--n-tinta); background: none; color: inherit; font: 500 1rem/1 var(--n-letra); cursor: pointer; }
-    [aria-pressed='true'] { background: var(--n-tinta) !important; color: var(--n-papel) !important; }
-    small { font-size: var(--n-t-minimo); opacity: .75; margin-left: 4px; }
-    input { min-height: 44px; border: 0; border-bottom: 2px solid var(--n-tinta); border-radius: 0; font: 560 1.125rem/1 var(--n-letra); color: inherit; background: none; padding: 0 2px; width: 100%; }
-    .precio { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } .nota { display: block; margin-top: 16px; }
+    dialog { margin: 0 0 0 auto; padding: 0; border: 0; width: min(440px, 100vw); max-width: none; height: 100dvh; max-height: none; background: #fff; color: var(--n-tinta); }
+    dialog[open] { display: grid; grid-template-rows: auto 1fr auto; }
+    dialog::backdrop { background: #30302466; }
+    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 6px 20px; border-bottom: 1px solid var(--n-linea); }
+    header { min-height: 56px; }
+    footer { border: 0; border-top: 1px solid var(--n-linea); padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+    .n-enlace:disabled { color: var(--n-gris); text-decoration: none; cursor: default; }
+    .cuerpo { overflow-y: auto; padding: 16px 20px 32px; overscroll-behavior: contain; }
+    .opciones, .tipo { display: flex; flex-wrap: wrap; gap: 8px; } .tipo { padding-bottom: 16px; }
+    label { display: block; font-size: var(--n-t-chico); } input { margin-top: 4px; }
+    .precio { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .nota { margin-top: 16px; }
   `,
 })
 export class PanelFiltrosComponent {
@@ -115,17 +110,14 @@ export class PanelFiltrosComponent {
   template: `
     @if (l.etiquetas().length) {
       <ul>
-        @for (e of l.etiquetas(); track e.grupo + e.nombre) { <li><button type="button" (click)="e.quitar()" [attr.aria-label]="'Quitar filtro ' + e.nombre">{{ e.nombre }}<i aria-hidden="true"></i></button></li> }
+        @for (e of l.etiquetas(); track e.grupo + e.nombre) { <li><button type="button" class="n-filtro" (click)="e.quitar()" [attr.aria-label]="'Quitar filtro ' + e.nombre">{{ e.nombre }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg></button></li> }
         <li><button type="button" class="n-enlace" (click)="l.limpiar()">Quitar todos</button></li>
       </ul>
     }
   `,
   styles: `
-    ul { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; list-style: none; padding: 0; }
-    button { font: 500 var(--n-t-chico)/1 var(--n-letra); cursor: pointer; color: inherit; }
-    button:not(.n-enlace) { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; background: var(--n-papel); }
-    .n-enlace { margin-left: 6px; } i { position: relative; width: 12px; height: 12px; }
-    i::before, i::after { content: ''; position: absolute; inset: 5px 0 auto; height: 2px; background: currentColor; transform: rotate(45deg); } i::after { transform: rotate(-45deg); }
+    ul { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; list-style: none; padding: 0; }
+    .n-filtro { background: var(--n-papel); border-color: var(--n-papel); } .n-enlace { margin-left: 6px; font-size: var(--n-t-chico); }
   `,
 })
 export class FiltrosActivosComponent { protected readonly l = inject(ListadoCatalogo); }

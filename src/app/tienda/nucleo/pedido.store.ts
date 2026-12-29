@@ -1,44 +1,36 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { timeout } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { CartService } from '../../services/cart.service';
-import { OrderRequest, Product } from '../../models/api.models';
+import { Order, OrderRequest, Product } from '../../models/api.models';
 import { SHALOM_AGENCIES, SHALOM_DEPARTMENTS, ShalomAgency } from '../../data/shalom-agencies';
 import { removedItemsNotice, unavailableIdsFrom } from '../../shared/unavailable-items.util';
 import { waLink } from '../../shared/whatsapp.util';
 import { BolsaBellezaService } from './bolsa-belleza.service';
+import { BolsaService } from './bolsa.service';
 import { CatalogoService } from './catalogo.service';
-import { lineasBolsa, resumenBolsa } from './cuenta-bolsa';
+import { ContenidoService } from './contenido.service';
 import { MemoriaPedidoService } from './memoria-pedido.service';
 import { PerfumesService } from './perfumes.service';
-import { CuentaBolsa, Resultado } from './modelos';
+import { Resultado } from './modelos';
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, SUGERIDO_REVENTA, marcaVisible, nombreVisible } from './perfumes';
 import { eventoIniciarPedido, eventoPedidoCreado } from './eventos';
+import { Renglon } from './cuenta-bolsa';
+import {
+  Intento, PedidoGuardado, conPreciosDelServidor, datosRecordados, guardarPedido, intentoPara, marcarDudoso, mensajePedido, olvidarDatos, olvidarIntento, olvidarPedido,
+  pedidoGuardado, recordarDatos,
+} from './pedido-guardado';
 
 export type FasePedido = 'bolsa' | 'datos' | 'listo';
 
 /** El backend responde exactamente lo mismo. */
 export const MENSAJE_CERRADO = 'El consolidado está cerrado. Espera la apertura del próximo.';
-
-interface PedidoGuardado {
-  codigo: string;
-  /** Se agregó a un pedido anterior: `totalPedido` incluye lo que ya tenía. */
-  sumado: boolean;
-  canal: 'CONSOLIDADO' | 'STOCK';
-  /** Total que respondió el backend (si se sumó a otro pedido, incluye lo anterior). */
-  totalPedido: number;
-  /** Total de lo que se envió ahora. */
-  totalEnviado: number;
-  separacion: number;
-  resto: number;
-  lineas: { nombre: string; cantidad: number; subtotal: number }[];
-  /** Belleza que va en el mismo mensaje de WhatsApp, tal como estaba al confirmar. No se envía al backend. */
-  belleza: CuentaBolsa | null;
-  reventa: { brand: string; name: string; ml: number | null; imageUrl: string | null; unitPen: number }[];
-}
+/** Pasado esto se ofrece salir por WhatsApp. El servidor puede tardar en despertar; reintentar no duplica. */
+export const ESPERA_MS = 25_000;
 
 /**
- * Pedido de PERFUMES: bolsa → datos → listo. Mismo contrato de `POST /orders` que el carrito anterior.
- * La belleza no va al backend: al confirmar se copia al mensaje de WhatsApp, que es uno solo para todo el pedido. Por página: `providers: [PedidoStore]`.
+ * Un solo pedido, de belleza, perfumes o los dos: bolsa → datos → listo. Se registra en `POST /orders`, que devuelve el
+ * código, y se coordina por WhatsApp. El precio de la belleza lo pone el servidor. Por página: `providers: [PedidoStore]`.
  */
 @Injectable()
 export class PedidoStore {
@@ -48,6 +40,8 @@ export class PedidoStore {
   readonly cart = inject(CartService);
   private memoria = inject(MemoriaPedidoService);
   private belleza = inject(BolsaBellezaService);
+  private bolsa = inject(BolsaService);
+  private contenido = inject(ContenidoService);
 
   readonly fase = signal<FasePedido>('bolsa');
 
@@ -60,10 +54,26 @@ export class PedidoStore {
   readonly llegaAlMinimo = computed(() => this.faltan() === 0);
   readonly avancePct = computed(() => (this.esStock() ? 100 : Math.min(100, (this.unidades() / this.minimo) * 100)));
   /** S/ 20 por unidad, solo por encargo. */
-  readonly separacion = computed(() => (this.esStock() ? 0 : this.unidades() * SEPARACION_POR_UNIDAD));
+  readonly separacion = computed(() => (this.esStock() || this.soloBelleza() ? 0 : this.unidades() * SEPARACION_POR_UNIDAD));
   /** Encargo con el consolidado cerrado: no se puede enviar. El stock y los packs nunca se bloquean. */
   readonly bloqueado = computed(() => this.cart.catalogType() === 'CONSOLIDADO' && !this.datos.encargoAbierto());
-  readonly puedeContinuar = computed(() => !this.cart.isEmpty() && !this.bloqueado() && this.llegaAlMinimo());
+  /** Los perfumes de la bolsa se pueden pedir ya. */
+  private readonly vanPerfumes = computed(() => !this.cart.isEmpty() && !this.bloqueado() && this.llegaAlMinimo());
+  /** Lo que se registra ahora es solo belleza: sin encargo, separación ni mínimo. */
+  readonly soloBelleza = computed(() => !this.belleza.vacia() && !this.vanPerfumes());
+  readonly puedeContinuar = computed(() => this.vanPerfumes() || this.soloBelleza());
+  /** Por qué los perfumes se quedan en la bolsa mientras la belleza se pide; '' si no se queda nada. */
+  readonly perfumesEsperan = computed(() => {
+    const c = this.bolsa.cierre();
+    return c?.soloBelleza ? c.falta : '';
+  });
+  /** Lo que se registra ahora. Totales sin envío. */
+  readonly ahora = computed(() => {
+    const belleza = this.belleza.total(), perfumes = this.vanPerfumes() ? this.cart.totalPen() : 0;
+    return { belleza, perfumes, total: belleza + perfumes, unidades: this.belleza.unidades() + (this.vanPerfumes() ? this.cart.itemCount() : 0) };
+  });
+  /** Solo con separación: lo que queda por pagar después de ella. */
+  readonly resto = computed(() => (this.separacion() ? this.ahora().total - this.separacion() : 0));
   /** Se quitaron perfumes que ya no se venden (texto del backend + qué hacer). */
   readonly avisoRetirados = signal('');
 
@@ -80,6 +90,7 @@ export class PedidoStore {
   readonly nombre = signal('');
   readonly celular = signal('');
   readonly entrega = signal<'LIMA' | 'SHALOM'>('LIMA');
+  /** Vacíos = recibe quien compra. El DNI no se guarda en el navegador. */
   readonly recibeNombre = signal('');
   readonly recibeDni = signal('');
   readonly recibeCelular = signal('');
@@ -91,13 +102,29 @@ export class PedidoStore {
   readonly agencias = computed(() => (this.departamento() ? SHALOM_AGENCIES.filter((a) => a.departamento === this.departamento()) : []));
 
   readonly enviando = signal(false);
+  /** Algo por corregir: un dato, o lo que respondió el servidor (400). */
   readonly error = signal('');
+  /** Sin respuesta útil (red, 5xx o tiempo agotado): ofrecer reintentar (`confirmar()`) o `enviarSinCodigo()`. */
+  readonly sinRegistro = signal(false);
+  /** Con `sinRegistro()`: el pedido pudo quedar registrado igual. */
+  readonly pudoRegistrarse = signal(false);
+  /** WhatsApp ya se abrió sin código: preguntar si envió el mensaje (`terminarSinCodigo()`). */
+  readonly sinCodigoAbierto = signal(false);
+  /** Si los perfumes iban en el pedido al pasar a datos. */
+  private ibanPerfumes: boolean | null = null;
 
   /* ── Listo ── */
   readonly pedido = signal<PedidoGuardado | null>(null);
   readonly generando = signal<{ hechos: number; total: number } | null>(null);
 
   constructor() {
+    const d = datosRecordados();
+    if (d) {
+      this.nombre.set(d.nombre); this.celular.set(d.celular); this.entrega.set(d.entrega); this.departamento.set(d.departamento);
+      this.agencia.set(d.agencia); this.recibeNombre.set(d.recibeNombre); this.recibeCelular.set(d.recibeCelular);
+    }
+    const previo = pedidoGuardado(this.bolsa.unidades(), (slug) => this.contenido.producto(slug));
+    if (previo) { this.pedido.set(previo); this.fase.set('listo'); }
     this.datos.cargar();
     this.datos.cargarStock(true); // el tope de unidades se valida con el stock de ahora
     // Al recuperar el pedido guardado algo cambió: se dice con el mismo aviso de «no disponibles».
@@ -153,45 +180,50 @@ export class PedidoStore {
   }
   quitarPromo(promoId: number): void { this.cart.removePromo(promoId); }
 
-  /** Bolsa → datos. Devuelve false (y deja el motivo en `error`) si todavía no se puede. */
+  /** Bolsa → datos, también con solo belleza. Devuelve false (y deja el motivo en `error`) si todavía no se puede. */
   continuar(): boolean {
-    if (this.cart.isEmpty()) return false;
-    if (this.bloqueado()) { this.error.set(MENSAJE_CERRADO); return false; }
-    if (!this.llegaAlMinimo()) return false;
+    if (!this.puedeContinuar()) {
+      if (this.bloqueado()) this.error.set(MENSAJE_CERRADO);
+      return false;
+    }
     this.avisoRetirados.set('');
-    this.error.set('');
-    eventoIniciarPedido(this.cart.totalPen() + this.belleza.total(), this.cart.itemCount() + this.belleza.unidades());
+    this.limpiarFallo();
+    this.ibanPerfumes = this.vanPerfumes();
+    eventoIniciarPedido(this.ahora().total, this.ahora().unidades);
     this.fase.set('datos');
     return true;
   }
-  volverABolsa(): void { this.fase.set('bolsa'); this.error.set(''); }
+  volverABolsa(): void { this.fase.set('bolsa'); this.limpiarFallo(); }
+  private limpiarFallo(): void { this.error.set(''); this.sinRegistro.set(false); this.pudoRegistrarse.set(false); this.sinCodigoAbierto.set(false); }
 
   elegirDepartamento(d: string): void { this.departamento.set(d); this.agencia.set(null); }
   elegirAgencia(nombre: string): void { this.agencia.set(this.agencias().find((a) => a.nombre === nombre) ?? null); }
 
   /** '' si todo está bien. */
   revisar(): string {
-    if (this.bloqueado()) return MENSAJE_CERRADO;
+    if (!this.puedeContinuar()) return this.bloqueado() ? MENSAJE_CERRADO : 'Tu bolsa no tiene nada para pedir ahora.';
     if (!this.nombre().trim() || !this.celular().trim()) return 'Completa tu nombre y número de WhatsApp.';
     if (this.sumarAPedido() && !this.codigoExistente().trim()) return 'Ingresa el código de tu pedido anterior (ej. AS-0012).';
     if (this.entrega() === 'SHALOM') {
-      if (!this.recibeNombre().trim() || !this.recibeDni().trim() || !this.recibeCelular().trim()) return 'Completa los datos para el envío por Shalom.';
+      if (!this.recibeDni().trim()) return 'Escribe el DNI de quien recibe el envío por Shalom.';
       if (!this.agencia()) return 'Selecciona una agencia Shalom de la lista.';
     }
     return '';
   }
+  private recibe() { return { nombre: this.recibeNombre().trim() || this.nombre().trim(), celular: this.recibeCelular().trim() || this.celular().trim() }; }
 
-  /** Cuerpo de POST /orders. Mismas claves que siempre: no cambiar sin tocar el backend. */
+  /** Cuerpo de POST /orders. Mismas claves que siempre; la belleza va sin precio, lo pone el servidor. */
   cuerpo(): OrderRequest {
-    const a = this.agencia();
+    const shalom = this.entrega() === 'SHALOM', a = shalom ? this.agencia() : null, conPerfumes = this.vanPerfumes(), quien = this.recibe();
     const r: OrderRequest = {
       clientName: this.nombre().trim(), clientPhone: this.celular().trim(),
-      channel: this.cart.catalogType() || 'CONSOLIDADO', deliveryMethod: this.entrega(),
-      shippingName: this.recibeNombre().trim(), shippingDni: this.recibeDni().trim(), shippingPhone: this.recibeCelular().trim(),
+      channel: conPerfumes ? this.cart.catalogType() || 'CONSOLIDADO' : 'STOCK', deliveryMethod: this.entrega(),
+      shippingName: shalom ? quien.nombre : '', shippingDni: shalom ? this.recibeDni().trim() : '', shippingPhone: shalom ? quien.celular : '',
       shippingAddress: a ? `Shalom ${a.nombre} - ${a.direccion}` : '',
-      shippingDepartment: this.departamento(), shippingAgency: a?.nombre || '',
-      items: this.cart.getOrderItems(), promotions: this.cart.getPromoLines(),
+      shippingDepartment: a?.departamento ?? '', shippingAgency: a?.nombre ?? '',
+      items: conPerfumes ? this.cart.getOrderItems() : [], promotions: conPerfumes ? this.cart.getPromoLines() : [],
     };
+    if (!this.belleza.vacia()) r.beautyItems = this.belleza.renglones().map((x) => ({ slug: x.producto.slug, quantity: x.cantidad }));
     if (this.sumarAPedido() && this.codigoExistente().trim()) r.existingOrderCode = this.codigoExistente().trim().toUpperCase();
     return r;
   }
@@ -202,42 +234,113 @@ export class PedidoStore {
     return src.startsWith('contenido/img/perfumes/') ? new URL(src, document.baseURI).href : p.imageUrl;
   }
 
-  confirmar(): void {
-    if (this.enviando() || this.cart.isEmpty()) return;
-    const falta = this.revisar();
-    if (falta) { this.error.set(falta); return; }
-
-    const items = this.cart.cartItems();
-    const previo = {
-      sumado: this.sumarAPedido(), canal: this.cart.catalogType() || ('CONSOLIDADO' as const), totalEnviado: this.cart.totalPen(), separacion: this.separacion(),
+  /** Copia fija de lo que se va a pedir, con los precios que muestra la bolsa. */
+  private foto(): PedidoGuardado {
+    const conPerfumes = this.vanPerfumes(), items = conPerfumes ? this.cart.cartItems() : [], quien = this.recibe(), shalom = this.entrega() === 'SHALOM';
+    return {
+      codigo: '', sumado: this.sumarAPedido(), canal: conPerfumes ? this.cart.catalogType() || 'CONSOLIDADO' : null,
+      totalPedido: this.ahora().total, totalEnviado: this.ahora().perfumes, separacion: this.separacion(), resto: this.resto(),
       belleza: this.belleza.vacia() ? null : this.belleza.cuenta(),
       lineas: [
         ...items.map((i) => ({
           nombre: `${i.product.brand} ${i.product.name} ${i.product.ml ? i.product.ml + 'ml' : ''}`.trim(),
           cantidad: i.quantity, subtotal: i.unitPricePen * i.quantity,
         })),
-        ...this.cart.promoItems().map((p) => ({ nombre: `PROMO ${p.promo.name}`, cantidad: p.quantity, subtotal: p.promo.pricePen * p.quantity })),
+        ...(conPerfumes ? this.cart.promoItems() : []).map((p) => ({ nombre: `PROMO ${p.promo.name}`, cantidad: p.quantity, subtotal: p.promo.pricePen * p.quantity })),
       ],
       reventa: items.map((i) => ({
         brand: marcaVisible(i.product.brand), name: nombreVisible(i.product.name), ml: i.product.ml, imageUrl: this.fotoReventa(i.product), unitPen: i.unitPricePen,
       })),
+      cliente: { nombre: this.nombre().trim(), celular: this.celular().trim() },
+      entrega: { tipo: this.entrega(), nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
+        destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : '' },
+      cambioPrecio: false, cambioDatos: false, intentoPrevio: false,
     };
-    this.enviando.set(true);
-    this.error.set('');
-    this.api.createOrder(this.cuerpo()).subscribe({
-      next: (o) => {
-        this.pedido.set({ ...previo, codigo: o.orderCode, totalPedido: o.totalPen, resto: previo.canal === 'STOCK' ? 0 : o.remainingPen });
-        eventoPedidoCreado(o.totalPen);
-        this.fase.set('listo');
-        this.cart.clear();
-        this.enviando.set(false);
-      },
-      error: (e) => {
-        this.enviando.set(false);
-        const mensaje = e?.error?.message || 'Error al crear el pedido. Intenta de nuevo.';
-        if (!this.retirarNoDisponibles(e, mensaje)) this.error.set(mensaje);
-      },
+  }
+
+  /** Registra el pedido. Reintentar lo mismo usa la misma clave: el servidor devuelve ese pedido, no crea otro. */
+  confirmar(): void {
+    if (this.enviando() || this.fase() === 'listo') return;
+    const falta = this.revisar();
+    if (falta) { this.error.set(falta); return; }
+    const van = this.vanPerfumes();
+    if (this.ibanPerfumes !== null && this.ibanPerfumes !== van) {
+      // Cambió mientras llenaba sus datos (cerró el encargo, o recién cargaron): que lo sepa antes de registrar otra cosa.
+      this.ibanPerfumes = van;
+      this.error.set(van ? 'Ya están los perfumes de tu bolsa. Revisa el total y vuelve a tocar «Confirmar pedido».'
+        : `${this.perfumesEsperan() || MENSAJE_CERRADO} Tus perfumes se quedan en la bolsa. Para pedir solo la belleza, vuelve a tocar «Confirmar pedido».`);
+      return;
+    }
+    const cuerpo = this.cuerpo(), foto = this.foto();
+    const intento = intentoPara(JSON.stringify([
+      cuerpo.channel, cuerpo.existingOrderCode ?? '', cuerpo.items.map((i) => [i.productId, i.quantity]), cuerpo.promotions, cuerpo.beautyItems,
+    ]));
+    recordarDatos({
+      nombre: foto.cliente.nombre, celular: foto.cliente.celular, entrega: this.entrega(), departamento: this.departamento(), agencia: this.agencia(),
+      recibeNombre: this.recibeNombre().trim(), recibeCelular: this.recibeCelular().trim(),
     });
+    this.limpiarFallo();
+    this.enviando.set(true);
+    this.api.createOrder({ ...cuerpo, requestKey: intento.clave }).pipe(timeout(ESPERA_MS)).subscribe({
+      next: (o) => { this.enviando.set(false); this.registrado(o, foto, intento); },
+      error: (e) => { this.enviando.set(false); this.fallo(e, intento); },
+    });
+  }
+
+  private registrado(o: Order, foto: PedidoGuardado, intento: Intento): void {
+    const belleza = foto.belleza && conPreciosDelServidor(foto.belleza, o.beautyItems);
+    // Un servidor que todavía no conoce la belleza responde solo con el total de los perfumes.
+    const bellezaCobrada = foto.belleza && o.beautyItems?.length ? belleza!.total : 0;
+    const cobrado = o.totalPen - bellezaCobrada, distinto = !foto.sumado && Math.abs(cobrado - foto.totalEnviado) > 0.005;
+    const igual = (a: string | null | undefined, b: string | undefined) => a == null || a.replace(/\s+/g, '') === (b ?? '').replace(/\s+/g, '');
+    const p: PedidoGuardado = {
+      ...foto, belleza, codigo: o.orderCode, totalPedido: o.totalPen, totalEnviado: distinto ? cobrado : foto.totalEnviado,
+      resto: foto.canal === 'CONSOLIDADO' ? o.remainingPen + (belleza?.total ?? 0) - bellezaCobrada : 0,
+      cambioPrecio: distinto || (!foto.sumado && !!belleza && Math.abs(belleza.total - foto.belleza!.total) > 0.005),
+      cambioDatos: intento.dudoso && !(igual(o.clientPhone, foto.cliente.celular) && igual(o.deliveryMethod, foto.entrega.tipo)
+        && (foto.entrega.tipo === 'LIMA' || (igual(o.shippingAgency, this.agencia()?.nombre) && igual(o.shippingName, foto.entrega.nombre) && igual(o.shippingPhone, foto.entrega.telefono) && igual(o.shippingDni, this.recibeDni())))),
+      intentoPrevio: intento.previo,
+    };
+    this.vaciarPedido(p);
+    guardarPedido(p, this.bolsa.unidades());
+    this.pedido.set(p);
+    eventoPedidoCreado(o.totalPen);
+    this.sumarAPedido.set(false); this.codigoExistente.set('');
+    this.fase.set('listo');
+  }
+
+  /** Saca de la bolsa lo que ya se pidió. Los perfumes que no iban se quedan. */
+  private vaciarPedido(p: PedidoGuardado): void {
+    if (p.belleza) this.belleza.registrado(p.codigo, p.belleza.renglones.map((r): Renglon => [r.producto.slug, r.cantidad]));
+    if (p.canal) this.cart.clear();
+    olvidarIntento();
+  }
+
+  private fallo(e: unknown, intento: Intento): void {
+    const { status, error } = e as { status?: number; error?: { message?: string } };
+    if (status && status >= 400 && status < 500 && status !== 408) {
+      const mensaje = error?.message || 'No pudimos registrar tu pedido. Revisa tus datos e inténtalo otra vez.';
+      if (!this.retirarNoDisponibles(e, mensaje)) this.error.set(mensaje);
+      return;
+    }
+    // 500 y 503 los responde el servidor cuando NO guardó nada; con lo demás no se sabe.
+    const pudo = status !== 500 && status !== 503;
+    if (pudo) marcarDudoso(intento);
+    this.pudoRegistrarse.set(pudo || intento.dudoso);
+    this.sinRegistro.set(true);
+  }
+
+  /** WhatsApp con todo el pedido, sin código. No vacía nada: la persona puede volver sin haberlo enviado. */
+  enviarSinCodigo(): void {
+    if (this.enviando() || !this.sinRegistro()) return;
+    window.open(waLink(mensajePedido(this.foto(), this.recibeDni().trim(), this.pudoRegistrarse() ? 'pudo-registrarse' : 'no-registrado')), '_blank');
+    this.sinCodigoAbierto.set(true);
+  }
+  /** «Sí, ya lo envié»: el pedido queda en manos de WhatsApp y la bolsa se vacía. */
+  terminarSinCodigo(): void {
+    if (!this.sinCodigoAbierto()) return;
+    this.vaciarPedido(this.foto());
+    this.volverABolsa();
   }
 
   /**
@@ -262,34 +365,10 @@ export class PedidoStore {
 
   mensajeWhatsApp(): string {
     const p = this.pedido();
-    if (!p) return '';
-    const b = p.belleza;
-    const s = (n: number) => `S/ ${n.toFixed(2)}`;
-    const out = [
-      `Hola, soy *${this.nombre().trim()}* (${this.celular().trim()})`,
-      `Mi código de pedido${b ? ' de perfumes' : ''} es *${p.codigo}*`, '',
-      `*Modalidad:* ${p.canal === 'STOCK' ? 'Entrega inmediata (stock)' : 'Por encargo (consolidado)'}`, '',
-      b ? '*Perfumes:*' : '*Mi pedido:*', ...p.lineas.map((l) => `- ${l.nombre} x${l.cantidad}: ${s(l.subtotal)}`), '',
-      `*Total${b ? ' perfumes' : ''}:* ${s(p.totalEnviado)}`,
-    ];
-    if (p.separacion > 0) out.push(`*Separación (adelanto):* ${s(p.separacion)}`);
-    if (p.resto > 0) out.push(`*Resto por pagar:* ${s(p.resto)}`);
-    if (b) out.push('', '*Belleza:*', ...lineasBolsa(b, s), '', `*Total belleza:* ${s(b.total)} (${resumenBolsa(b)})`, '', `*Total de todo el pedido:* ${s(p.totalEnviado + b.total)}`);
-    out.push('');
-    if (this.entrega() === 'SHALOM') {
-      out.push('*Entrega:* Provincia (Shalom)', `DNI: ${this.recibeDni().trim()}`, `Nombre: ${this.recibeNombre().trim()}`,
-        `Destino: ${[this.departamento(), this.agencia()?.nombre].filter(Boolean).join(' - ')}`, `Teléfono: ${this.recibeCelular().trim()}`);
-    } else out.push('*Entrega:* Lima (coordinar)');
-    out.push('', 'Quiero coordinar el pago. Gracias.');
-    return out.join('\n');
+    return p ? mensajePedido(p, this.recibeDni().trim()) : '';
   }
-  /** Un solo mensaje. Si lleva belleza, queda anotada como enviada: la bolsa pregunta «¿Ya enviaste el mensaje?». */
-  enviarWhatsApp(): void {
-    const p = this.pedido();
-    if (!p) return;
-    window.open(waLink(this.mensajeWhatsApp()), '_blank');
-    if (p.belleza) this.belleza.anotarEnvio(p.codigo, p.belleza.renglones.map((r) => [r.producto.slug, r.cantidad]));
-  }
+  /** Un solo mensaje, con el código. Se puede abrir las veces que haga falta. */
+  enviarWhatsApp(): void { if (this.pedido()) window.open(waLink(this.mensajeWhatsApp()), '_blank'); }
 
   /**
    * Lista de reventa con fotos y precio + S/ 30 por perfume (como siempre). exceljs/jspdf se descargan recién aquí.
@@ -319,5 +398,12 @@ export class PedidoStore {
   }
 
   /** Vuelve a empezar después de «listo». */
-  terminar(): void { this.pedido.set(null); this.fase.set('bolsa'); }
+  terminar(): void { olvidarPedido(); this.pedido.set(null); this.fase.set('bolsa'); }
+
+  /** Borra de este navegador lo que se recuerda del cliente. */
+  olvidarDatos(): void {
+    olvidarDatos();
+    for (const x of [this.nombre, this.celular, this.recibeNombre, this.recibeDni, this.recibeCelular, this.departamento]) x.set('');
+    this.entrega.set('LIMA'); this.agencia.set(null);
+  }
 }

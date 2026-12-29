@@ -1,24 +1,27 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, untracked, viewChild } from '@angular/core';
 import { waLink } from '../../../shared/whatsapp.util';
 import { Product } from '../../../models/api.models';
+import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { EditarPedidoStore } from '../../nucleo/editar-pedido.store';
 import { soles } from '../../nucleo/texto';
-import { AvisosService, BotonComponent, EstrellaComponent, HojaDirective, ImagenComponent, usarSeo } from '../../ui';
-import { CantidadComponent } from '../carrito/cantidad.component';
+import { AvisosService, BotonComponent, CantidadComponent, HojaDirective, ImagenComponent, usarSeo } from '../../ui';
+import { RenglonComponent } from '../carrito/renglon.component';
+import { UltimoPedidoComponent } from './ultimo-pedido.component';
 
-/** /mi-pedido: un talón con dos campos enormes; el pedido encontrado sigue hacia abajo en el mismo papel. */
+/** /mi-pedido: el último pedido de belleza (si hay) y, debajo, cambiar el de perfumes con código y celular. */
 @Component({
   selector: 'n-mi-pedido',
-  imports: [BotonComponent, CantidadComponent, EstrellaComponent, HojaDirective, ImagenComponent],
+  imports: [BotonComponent, CantidadComponent, HojaDirective, ImagenComponent, RenglonComponent, UltimoPedidoComponent],
   providers: [EditarPedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mi-pedido.component.html',
-  styleUrl: './mi-pedido.component.css',
+  styleUrls: ['../servicio-comun/hoja.css', './mi-pedido.component.css'],
 })
 export class MiPedidoComponent {
   protected readonly s = inject(EditarPedidoStore);
+  protected readonly bolsa = inject(BolsaBellezaService);
   private avisos = inject(AvisosService);
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
@@ -32,6 +35,11 @@ export class MiPedidoComponent {
     return firma(this.s.lineas().map((l) => ({ id: l.productId, n: l.quantity })))
       !== firma((this.s.pedido()?.items ?? []).map((i) => ({ id: i.product.id, n: i.quantity })));
   });
+  /** Puede faltar en pedidos viejos. */
+  protected readonly deBelleza = computed(() => this.s.pedido()?.beautyItems ?? []);
+  protected readonly totalBelleza = computed(() => this.deBelleza().reduce((t, b) => t + b.subtotalPen, 0));
+  protected readonly llevaPerfumes = computed(() => !!(this.s.pedido()?.items.length || this.s.packs().length));
+  protected readonly cambiarBelleza = computed(() => waLink(this.belleza().textos['cambiar_mensaje'].replace('{codigo}', this.s.pedido()?.orderCode ?? '')));
   protected readonly preguntar = computed(() => waLink(`Hola, Nurevia. No encuentro mi pedido con el código ${this.s.codigo().trim().toUpperCase().slice(0, 20)}. ¿Me ayudan?`));
   protected readonly avisoWhatsapp = computed(() =>
     waLink(`Hola, Nurevia. Cambié mi pedido ${this.s.pedido()?.orderCode ?? ''}. ${this.s.separacionExtra() ? `Quiero coordinar el adelanto adicional de ${soles(this.s.separacionExtra())}.` : 'Quiero coordinar el pago y la entrega.'}`));
@@ -44,7 +52,10 @@ export class MiPedidoComponent {
       const p = this.s.paso();
       if (p === paso) return;
       paso = p;
-      untracked(() => setTimeout(() => this.titulo()?.nativeElement.focus({ preventScroll: p !== 'listo' })));
+      untracked(() => setTimeout(() => {
+        this.titulo()?.nativeElement.focus({ preventScroll: true });
+        if (typeof scrollTo === 'function') scrollTo({ top: 0 });
+      }));
     });
   }
 

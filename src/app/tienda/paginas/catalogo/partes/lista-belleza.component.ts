@@ -1,0 +1,37 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ContenidoService } from '../../../nucleo/contenido.service';
+import { VistaProducto } from '../../../nucleo/modelos';
+import { PielService, rangoPiel } from '../../../nucleo/piel.service';
+import { TarjetaProductoComponent } from '../../../ui';
+
+/** Dónde acaba lo indicado para esa piel. -1 si no hay corte que mostrar. */
+export function cortePiel(lista: Pick<VistaProducto, 'belleza'>[], piel: string | null): number {
+  if (!piel) return -1;
+  const i = lista.findIndex((v) => rangoPiel(v.belleza, piel) > 1);
+  // Solo si de verdad están en dos grupos: al ordenar por precio van mezclados.
+  return i > 0 && lista.slice(i).every((v) => rangoPiel(v.belleza, piel) > 1) ? i : -1;
+}
+
+/** Lista de belleza. Con «Tu piel» puesta, dice dónde empiezan los que no son para esa piel: están todos, solo cambia el orden. */
+@Component({
+  selector: 'n-lista-belleza',
+  imports: [TarjetaProductoComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div class="n-estante">
+      @for (v of productos(); track v.clave; let i = $index) {
+        @if (i === corte()) { <div class="grupo"><h2 class="n-t3">{{ t()['resto'] || 'Los demás productos' }}</h2><p class="n-nota">{{ nota() }}</p></div> }
+        <n-tarjeta [producto]="v" [prioridad]="i < 4" />
+      }
+    </div>
+  `,
+  styles: `.grupo { grid-column: 1 / -1; padding-block: 18px 16px; border-top: 1px solid var(--n-linea); }`,
+})
+export class ListaBellezaComponent {
+  readonly productos = input.required<VistaProducto[]>();
+  private piel = inject(PielService);
+  private contenido = inject(ContenidoService);
+  protected readonly t = computed(() => this.contenido.seccion('catalogo', 'piel').textos);
+  protected readonly corte = computed(() => cortePiel(this.productos(), this.piel.piel()));
+  protected readonly nota = computed(() => (this.t()['resto_nota'] || 'Su ficha no indica que sean para {piel}.').replace('{piel}', this.piel.nombre().toLowerCase()));
+}

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, booleanAttribute, effect, inject, input, signal } from '@angular/core';
 import { openWhatsApp, waLink } from '../../shared/whatsapp.util';
 import { TRAZO_WHATSAPP } from './iconos';
 
@@ -15,10 +15,10 @@ import { TRAZO_WHATSAPP } from './iconos';
     </a>
   `,
   styles: `
-    a { position: fixed; z-index: 55; left: 12px; bottom: calc(12px + var(--n-abajo) + env(safe-area-inset-bottom, 0px)); display: none; place-items: center; width: 48px; height: 48px;
-      background: #0f5c39; color: #fff; box-shadow: 0 0 0 2px #fff; transition: bottom var(--n-medio) var(--n-salida), transform var(--n-medio) var(--n-salida), visibility 0s; }
+    a { position: fixed; z-index: 55; left: 12px; border-radius: var(--n-radio); bottom: calc(12px + var(--n-abajo) + env(safe-area-inset-bottom, 0px)); display: none; place-items: center; width: 48px; height: 48px;
+      background: var(--n-tinta); color: #fff; box-shadow: 0 0 0 1px #fff; transition: bottom var(--n-medio) var(--n-salida), transform var(--n-medio) var(--n-salida), visibility 0s; }
     svg { width: 24px; height: 24px; fill: currentColor; }
-    @media (max-width: 980px) { a { display: grid; } }
+    @media (max-width: 999px) { a { display: grid; } }
     .escondido:not(:focus-visible) { transform: translateX(-76px); visibility: hidden; transition: transform var(--n-medio) var(--n-salida), visibility 0s var(--n-medio); }
   `,
 })
@@ -59,7 +59,7 @@ function ocuparAbajo(el: HTMLElement, visible: () => boolean): void {
 
 /**
  * Barra de compra pegada abajo en celular. La página decide cuándo se ve (cuando su botón principal sale de pantalla):
- *   <n-barra-compra [visible]="!botonALaVista()"><n-precio [precio]="p" /><button nBoton="tono" estrella>Agregar</button></n-barra-compra>
+ *   <n-barra-compra [visible]="!botonALaVista()"><n-precio [precio]="p" /><n-comprar [producto]="v" grande /></n-barra-compra>
  */
 @Component({
   selector: 'n-barra-compra',
@@ -67,10 +67,10 @@ function ocuparAbajo(el: HTMLElement, visible: () => boolean): void {
   template: `<ng-content />`,
   styles: `
     :host { position: fixed; z-index: 58; left: 0; right: 0; bottom: 0; display: none; align-items: center; justify-content: space-between; gap: 14px;
-      background: #fff; border-top: 2px solid var(--n-tinta); padding: 10px var(--n-margen) calc(10px + env(safe-area-inset-bottom, 0px));
+      background: #fff; border-top: 1px solid var(--n-tinta); padding: 10px var(--n-margen) calc(10px + env(safe-area-inset-bottom, 0px));
       transition: transform var(--n-medio) var(--n-salida), visibility 0s; }
     :host(:not([data-visible])) { transform: translateY(105%); visibility: hidden; transition: transform var(--n-medio) var(--n-salida), visibility 0s var(--n-medio); }
-    @media (max-width: 980px) { :host { display: flex; } }
+    @media (max-width: 999px) { :host { display: flex; } }
     :host([data-siempre]) { display: flex; }
   `,
   host: { '[attr.data-visible]': 'visible() ? "" : null', '[attr.data-siempre]': 'enPc() ? "" : null', '[attr.inert]': 'visible() ? null : ""' },
@@ -78,6 +78,6 @@ function ocuparAbajo(el: HTMLElement, visible: () => boolean): void {
 export class BarraCompraComponent {
   readonly visible = input(true);
   /** También en computadora. */
-  readonly enPc = input(false);
+  readonly enPc = input(false, { transform: booleanAttribute });
   constructor() { ocuparAbajo(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, this.visible); }
 }

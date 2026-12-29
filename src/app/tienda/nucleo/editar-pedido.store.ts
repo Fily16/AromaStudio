@@ -11,7 +11,7 @@ import { normalizar } from './texto';
 export interface LineaEdicion { productId: number; product: Product; quantity: number; unitPrice: number }
 
 /**
- * «Mi pedido»: el cliente busca su pedido de perfumes con código + celular y lo cambia
+ * «Mi pedido»: el cliente busca su pedido con código + celular; ve todo y cambia los perfumes
  * (GET /orders/code/:code, PUT /orders/edit-by-client). Por página: `providers: [EditarPedidoStore]`.
  */
 @Injectable()
@@ -33,10 +33,11 @@ export class EditarPedidoStore {
   private readonly unidadesAntes = signal(0);
 
   readonly unidades = computed(() => this.lineas().reduce((s, l) => s + l.quantity, 0));
-  /** Los packs no se editan aquí, pero el backend los suma al total. */
+  /** Packs y belleza no se editan aquí, pero el backend los suma al total y nunca los toca. */
   readonly packs = computed(() => this.pedido()?.promos ?? []);
+  readonly belleza = computed(() => this.pedido()?.beautyItems ?? []);
   readonly total = computed(() =>
-    this.lineas().reduce((s, l) => s + l.quantity * l.unitPrice, 0) + this.packs().reduce((s, p) => s + p.subtotalPen, 0));
+    this.lineas().reduce((s, l) => s + l.quantity * l.unitPrice, 0) + [...this.packs(), ...this.belleza()].reduce((s, x) => s + x.subtotalPen, 0));
   /** Pedido de entrega inmediata: precio de stock, con tope de unidades y sin separación. */
   readonly esStock = computed(() => this.pedido()?.channel === 'STOCK');
   /** Pedido por encargo con el consolidado cerrado: el backend ya no acepta cambios. */

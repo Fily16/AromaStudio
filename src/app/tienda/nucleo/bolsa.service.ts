@@ -14,8 +14,6 @@ import { plural } from './texto';
 export interface PedidoBolsa {
   tipo: 'belleza' | 'perfumes';
   titulo: string;
-  /** Cómo se confirma: por WhatsApp o en la página (backend). */
-  via: 'whatsapp' | 'tienda';
   unidades: number;
   total: number;
   listo: boolean;
@@ -25,29 +23,29 @@ export interface PedidoBolsa {
 
 /** El único botón de cierre de la bolsa. */
 export interface CierreBolsa {
-  /** 'whatsapp' = solo belleza: abre el chat · 'datos' = hay perfumes: primero nombre, celular y entrega. */
-  via: 'whatsapp' | 'datos';
+  /** Siempre: nombre, celular y entrega, y de ahí el pedido registrado con código. */
+  via: 'datos';
+  /** Lo que se registra ahora. */
   unidades: number;
-  /** Belleza + perfumes. */
   total: number;
   listo: boolean;
-  /** Por qué todavía no se puede; '' si está listo. */
+  /** Por qué no se puede; con `soloBelleza`, por qué los perfumes se quedan en la bolsa. '' si va todo. */
   falta: string;
   boton: string;
   /** La línea que explica qué va a pasar. */
   nota: string;
-  /** Los perfumes no se pueden pedir todavía, pero la belleza sí: ofrecer `belleza.pedirPorWhatsApp()`. */
+  /** Los perfumes no se pueden pedir todavía: se registra solo la belleza y ellos se quedan en la bolsa. */
   soloBelleza: boolean;
 }
 
 /**
  * Puerta ÚNICA de la bolsa: tarjetas, fichas y cabecera solo usan este servicio.
- * Por dentro son dos pedidos que no se mezclan: belleza (`belleza`, desde 1 unidad, por WhatsApp) y
- * perfumes (CartService → POST /orders, contrato intacto).
+ * Por dentro son dos listas: belleza (`belleza`, desde 1 unidad, todo surtido) y perfumes (CartService). Salen juntas en
+ * un solo pedido registrado (`PedidoStore`).
  */
 @Injectable({ providedIn: 'root' })
 export class BolsaService {
-  /** Renglones, total, ahorro, avance y pedido por WhatsApp de la belleza. */
+  /** Renglones, total, ahorro y avance de la belleza. */
   readonly belleza = inject(BolsaBellezaService);
   private cart = inject(CartService);
   private perfumes = inject(PerfumesService);
@@ -69,7 +67,7 @@ export class BolsaService {
     const out: PedidoBolsa[] = [];
     if (!this.belleza.vacia()) {
       out.push({
-        tipo: 'belleza', titulo: this.contenido.seccion('bolsa', 'belleza').titulo || 'Belleza', via: 'whatsapp',
+        tipo: 'belleza', titulo: this.contenido.seccion('bolsa', 'belleza').titulo || 'Belleza',
         unidades: this.belleza.unidades(), total: this.belleza.total(), listo: true, falta: '',
       });
     }
@@ -78,7 +76,7 @@ export class BolsaService {
       const faltan = encargo ? Math.max(0, MINIMO_ENCARGO - this.unidadesPerfume()) : 0;
       const cerrado = encargo && !this.perfumes.encargoAbierto();
       out.push({
-        tipo: 'perfumes', titulo: this.contenido.seccion('bolsa', 'perfumes').titulo || 'Tus perfumes', via: 'tienda',
+        tipo: 'perfumes', titulo: this.contenido.seccion('bolsa', 'perfumes').titulo || 'Tus perfumes',
         unidades: this.cart.itemCount(), total: this.cart.totalPen(), listo: !faltan && !cerrado,
         falta: cerrado ? 'El encargo está cerrado. Espera la próxima apertura.'
           : faltan ? `Te ${faltan === 1 ? 'falta' : 'faltan'} ${plural(faltan, 'unidad', 'unidades')} para el mínimo por encargo.` : '',
@@ -90,18 +88,19 @@ export class BolsaService {
   readonly cierre = computed<CierreBolsa | null>(() => {
     if (this.vacia()) return null;
     const t = this.contenido.seccion('bolsa', 'cierre').textos;
-    const perfumes = this.pedidos().find((p) => p.tipo === 'perfumes'), volviendo = this.memoria.unidades() > 0;
-    const comun = { unidades: this.unidades(), total: this.belleza.total() + this.cart.totalPen() };
-    if (!perfumes && !volviendo) {
-      return { ...comun, via: 'whatsapp', listo: true, falta: '', soloBelleza: false,
-        boton: t['pedir'] || 'Pedir por WhatsApp', nota: t['nota'] || 'Se abre WhatsApp con tu lista y el total ya escritos.' };
-    }
-    const falta = volviendo ? t['volviendo'] || 'Estamos trayendo los perfumes de tu pedido.' : perfumes!.falta;
-    const conBelleza = !this.belleza.vacia();
-    return { ...comun, via: 'datos', listo: !falta, falta, soloBelleza: !!falta && conBelleza,
+    const perfumes = this.pedidos().find((p) => p.tipo === 'perfumes'), conBelleza = !this.belleza.vacia();
+    // Lo guardado que aún se está trayendo cuenta como perfumes que todavía no se pueden pedir.
+    const volviendo = this.memoria.unidades() > 0;
+    const falta = volviendo ? t['volviendo'] || 'Estamos trayendo los perfumes de tu pedido.' : perfumes?.falta ?? '';
+    const soloBelleza = !!falta && conBelleza;
+    return {
+      via: 'datos', falta, soloBelleza,
+      unidades: soloBelleza ? this.belleza.unidades() : this.unidades(),
+      total: this.belleza.total() + (soloBelleza ? 0 : this.cart.totalPen()),
+      listo: !falta || (soloBelleza && (!volviendo || this.memoria.fallo())),
       boton: t['continuar'] || 'Continuar',
-      nota: conBelleza ? t['nota_junto'] || 'Primero tus datos para los perfumes. Después se abre WhatsApp con todo tu pedido en un solo mensaje.'
-        : t['nota_perfumes'] || 'Te pedimos tus datos y luego se abre WhatsApp con tu pedido.' };
+      nota: t['nota'] || 'Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.',
+    };
   });
   /** Hay belleza Y perfumes: un solo cierre (`cierre()`), pero listas separadas porque el precio de 6 y 12 cuenta solo belleza. */
   readonly sonDos = computed(() => this.pedidos().length > 1);
@@ -182,5 +181,5 @@ export class BolsaService {
   }
 }
 
-/** Belleza que se pide por WhatsApp. La que ya está cargada en el backend va por el carrito, como un perfume. */
+/** Belleza de la bolsa propia. La que ya está cargada en el backend va por el carrito, como un perfume. */
 const esBolsaBelleza = (v: VistaProducto): boolean => !!v.belleza && !v.perfume;

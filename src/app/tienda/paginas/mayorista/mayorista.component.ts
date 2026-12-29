@@ -1,39 +1,51 @@
-import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ConsolidadoStateService } from '../../../services/consolidado-state.service';
+import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
+import { TRAMOS, precioEn } from '../../nucleo/cuenta-bolsa';
 import { eventoVerPagina } from '../../nucleo/eventos';
-import { precioEn } from '../../nucleo/cuenta-bolsa';
-import { soles } from '../../nucleo/texto';
-import { ImagenComponent, LogoComponent, usarSeo } from '../../ui';
+import { VistaProducto } from '../../nucleo/modelos';
+import { plural, soles } from '../../nucleo/texto';
+import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, ImagenComponent, usarSeo } from '../../ui';
 import { AccionComponent } from '../servicio-comun/accion.component';
-import { CuentaRapidaComponent } from './cuenta-rapida.component';
-import { HojaPedidoComponent } from './hoja-pedido.component';
+import { GananciaNegocioComponent } from './ganancia-negocio.component';
 
-/** Para negocios: precios por cantidad, cuenta rápida y hoja de pedido. El orden de las secciones es el de tienda.json. */
+/** Para negocios: la lista de precios es la página. Se marcan cantidades y van a la misma bolsa de la tienda. */
 @Component({
   selector: 'n-mayorista',
-  imports: [AccionComponent, CuentaRapidaComponent, HojaPedidoComponent, ImagenComponent, LogoComponent, RouterLink],
+  imports: [AccionComponent, BarraCompraComponent, BotonComponent, CantidadComponent, GananciaNegocioComponent, ImagenComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './mayorista.component.html',
-  styleUrl: './mayorista.component.css',
+  styleUrls: ['../servicio-comun/hoja.css', './mayorista.component.css'],
 })
 export class MayoristaComponent {
   private contenido = inject(ContenidoService);
   private catalogo = inject(CatalogoService);
-  private hoja = viewChild(HojaPedidoComponent);
-  protected readonly consolidado = inject(ConsolidadoStateService);
+  private avisos = inject(AvisosService);
+  protected readonly bolsa = inject(BolsaService);
+  protected readonly b = this.bolsa.belleza;
   protected readonly soles = soles;
+  protected readonly plural = plural;
+  protected readonly tramos = TRAMOS;
+  protected readonly precioEn = precioEn;
   protected readonly secciones = computed(() => this.contenido.secciones('mayorista'));
-  protected readonly lista = computed(() => this.catalogo.paraBolsa().map((v) => v.belleza!));
-  protected readonly desde = computed(() => soles(Math.min(...this.lista().map((p) => p.precios.caja12))));
-  protected readonly perfumes = computed(() => this.catalogo.destacadosPerfumes().slice(0, 4));
+  protected readonly grupos = computed(() => this.catalogo.categorias()
+    .map((c) => ({ slug: c.slug, nombre: c.nombre, productos: this.catalogo.belleza().filter((v) => v.categoria === c.slug) }))
+    .filter((c) => c.productos.length));
+  /** La columna que vale hoy para todo el pedido; ninguna mientras no haya unidades. */
+  protected readonly vigente = computed(() => (this.b.unidades() ? this.b.tramo() : 0));
+  protected readonly siguiente = computed(() => {
+    const n = this.b.unidades(), meta = n < 6 ? 6 : 12;
+    return n >= 12 ? '' : `Con ${meta - n} más, todo baja al precio desde ${meta}.`;
+  });
 
   constructor() {
     usarSeo('mayorista');
     eventoVerPagina('Mayorista');
   }
-  protected readonly precioEn = precioEn;
-  protected llevar(slug: string) { this.hoja()?.llevar(slug); }
+  protected fijar(v: VistaProducto, n: number) {
+    const antes = this.b.tramo(), r = this.bolsa.fijar(v, n);
+    if (!r.ok || (this.b.tramo() !== antes && !this.b.vacia())) this.avisos.mostrar(r);
+  }
 }

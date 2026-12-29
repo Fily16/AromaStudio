@@ -64,6 +64,13 @@ export function usarRespaldo(ev: Event): void {
 
 /* ───────────── belleza.json ───────────── */
 
+/** Un dato de la ficha. «No hallado» es una nota de trabajo: nunca llega a la tienda. */
+const dato = (v: unknown): string => { const t = texto(v).trim(); return /^no hallad[oa]/i.test(t) ? '' : t; };
+const PIELES = ['grasa', 'mixta', 'normal', 'seca', 'sensible', 'todo tipo'];
+/** Solo pieles conocidas; lo demás se ignora para no prometer de más. */
+const pieles = (v: unknown): string[] =>
+  [...new Set(textos(v).map((x) => x.trim().toLowerCase().replace(/^todo tipo de piel$/, 'todo tipo')))].filter((x) => PIELES.includes(x));
+
 export function leerBelleza(json: unknown): { productos: ProductoBelleza[]; avisos: string[] } {
   const avisos: string[] = [];
   const lista = Array.isArray(json) ? json : esObj(json) && Array.isArray(json['productos']) ? json['productos'] : null;
@@ -101,15 +108,16 @@ export function leerBelleza(json: unknown): { productos: ProductoBelleza[]; avis
       codigoBarras: texto(p['codigoBarras']).trim() || null,
       nombreCorto: texto(p['nombreCorto']).trim() || nombre,
       tipoProducto: texto(p['tipoProducto']).trim(), paraQue: texto(p['paraQue']).trim(),
-      tamano: texto(p['tamano']),
+      tamano: dato(p['tamano']), proteccion: dato(p['proteccion']),
       categoria: texto(p['categoria']), textura: texto(p['textura']),
       tono: /^#[0-9a-f]{6}$/i.test(tono) ? tono : '#EAE3DB',
       recorte: recorte ?? imagenRespaldo(`${marca} ${nombre}`.trim()),
       ...(foto ? { foto } : {}),
       galeria: (Array.isArray(p['galeria']) ? p['galeria'] : []).map(leerImagen).filter((x): x is ImagenEditable => !!x),
-      datos: textos(p['datos']), piel: textos(p['piel']), ingredientes: textos(p['ingredientes']),
+      datos: textos(p['datos']), piel: pieles(p['piel']), ingredientes: textos(p['ingredientes']),
       ingredientesSlugs: textos(p['ingredientesSlugs']),
-      modoUso: texto(p['modoUso']).trim() || null,
+      ingredientesCompletos: dato(p['ingredientesCompletos']), ingredientesNota: dato(p['ingredientesNota']),
+      modoUso: dato(p['modoUso']) || null, duracionAbierto: dato(p['duracionAbierto']),
       venta: pide || !baja ? 'consultar' : 'directa',
       precios: { unidad, caja6, caja12 },
       visible: bool(p['visible'], true), orden: num(p['orden'], i + 1),

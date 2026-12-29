@@ -1,0 +1,47 @@
+@let tl = listo().textos;
+@if (s.pedido(); as p) {
+  <section class="hoja corta">
+    <h1 class="n-t1" tabindex="-1">{{ p.sumado ? tl['sumado'] : listo().titulo }}</h1>
+    <p class="codigo"><span>Código</span><strong>{{ p.codigo }}</strong><button type="button" class="n-enlace" (click)="copiar(p.codigo)">{{ tl['copiar'] }}</button></p>
+    <p class="apoyo">{{ listo().texto }}</p>
+
+    <div class="recuadro envio">
+      @if (p.cambioDatos) { <p>{{ tl['cambio_datos'] }}</p> }
+      <p role="status">{{ abierto() ? tl['gracias'] : tl['whatsapp_nota'] }}</p>
+      <button [nBoton]="abierto() ? 'linea' : 'tinta'" ancho type="button" (click)="enviar()">{{ abierto() ? tl['reabrir'] : tl['whatsapp'] }}</button>
+    </div>
+
+    @if (p.lineas.length) {
+      <h2 class="n-t3 sub">{{ tituloPerfumes() }}</h2>
+      <ul class="recibo">@for (l of p.lineas; track $index) { <li><span>{{ l.cantidad }} x {{ l.nombre }}</span><b>{{ soles(l.subtotal) }}</b></li> }</ul>
+    }
+    @if (p.belleza; as b) {
+      <h2 class="n-t3 sub">{{ tituloBelleza() }}</h2>
+      <ul class="recibo">@for (r of b.renglones; track r.producto.slug) { <li><span>{{ r.cantidad }} x {{ r.producto.marca }} {{ r.producto.nombreCorto }}</span><b>{{ soles(r.subtotal) }}</b></li> }</ul>
+    }
+    @if (p.cambioPrecio) { <p class="alerta" role="alert">{{ tl['cambio_precio'] }}</p> }
+    <dl>
+      <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(p.totalEnviado + (p.belleza?.total ?? 0)) }}</dd></div>
+      @if (p.sumado) { <div class="fila"><dt>Con lo que ya tenías en {{ p.codigo }}</dt><dd>{{ soles(p.totalPedido) }}</dd></div> }
+      @if (p.separacion) { <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(p.separacion) }}</dd></div> }
+      @if (p.resto > 0) { <div class="fila"><dt>{{ p.belleza ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(p.resto) }}</dd></div> }
+    </dl>
+
+    <p class="nota">{{ 'Envío: ' + cierre()['costo_envio'].replace('Se paga', 'se paga') }}</p>
+    <n-como-pagar />
+
+    <h2 class="n-t3 sub">Entrega</h2>
+    <p class="apoyo">@if (p.entrega.tipo === 'SHALOM') { Por Shalom: {{ p.entrega.destino }}. Recibe {{ p.entrega.nombre }}. } @else { {{ tl['entrega_lima'] }} }</p>
+
+    @if (p.reventa.length) {
+      <h2 class="n-t3 sub">{{ tl['lista'] }}</h2>
+      <p class="apoyo">{{ tl['lista_nota'] }}</p>
+      <div class="acciones">
+        <button nBoton="linea" chico type="button" [disabled]="!!s.generando()" (click)="descargar('excel')">{{ tl['excel'] }}</button>
+        <button nBoton="linea" chico type="button" [disabled]="!!s.generando()" (click)="descargar('pdf')">{{ tl['pdf'] }}</button>
+      </div>
+      <p class="nota" role="status">@if (s.generando(); as g) { Preparando {{ g.hechos }} de {{ g.total }} }</p>
+    }
+    <p class="salidas"><a class="n-enlace" routerLink="/mi-pedido">{{ tl['editar'] }}</a><a class="n-enlace" routerLink="/catalogo" (click)="s.terminar()">{{ tl['seguir'] }}</a></p>
+  </section>
+}

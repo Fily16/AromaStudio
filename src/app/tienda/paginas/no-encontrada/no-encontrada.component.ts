@@ -11,18 +11,16 @@ import { AccionComponent } from '../servicio-comun/accion.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let s = seccion();
-    <div class="cabeza n-marco">
-      <h1 class="n-t2">{{ s.titulo }}</h1>
-      <p class="n-cuerpo">{{ s.texto }}</p>
+    <div class="hoja">
+      <h1 class="n-t1">{{ s.titulo }}</h1>
+      <p class="apoyo">{{ s.texto }}</p>
       <div class="acciones">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" [variante]="$first ? 'tinta' : 'linea'" /> }</div>
     </div>
+    <h2 class="n-t2 n-marco">{{ s.textos['productos'] }}</h2>
     <div class="n-estante">@for (v of productos(); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
   `,
-  styles: `
-    :host { display: block; padding-bottom: clamp(40px, 6vw, 90px); }
-    .cabeza { display: grid; gap: 14px; justify-items: start; padding-block: clamp(36px, 5vw, 80px); }
-    .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-  `,
+  styleUrl: '../servicio-comun/hoja.css',
+  styles: `.hoja { padding-bottom: 40px; } h2 { margin-bottom: 16px; }`,
 })
 export class NoEncontradaComponent {
   private contenido = inject(ContenidoService);

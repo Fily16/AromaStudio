@@ -1,0 +1,48 @@
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
+import { ContenidoService } from '../../nucleo/contenido.service';
+import { PedidoStore } from '../../nucleo/pedido.store';
+import { soles } from '../../nucleo/texto';
+import { BotonComponent } from '../../ui';
+import { AgenciaShalomComponent } from './agencia-shalom.component';
+
+/** Segundo paso, para belleza y perfumes: nombre, celular y entrega. El estado vive en PedidoStore, que da la página. */
+@Component({
+  selector: 'n-datos-pedido',
+  imports: [AgenciaShalomComponent, BotonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './datos-pedido.component.html',
+  styleUrls: ['../servicio-comun/hoja.css', './datos-pedido.component.css'],
+})
+export class DatosPedidoComponent {
+  protected readonly s = inject(PedidoStore);
+  private contenido = inject(ContenidoService);
+  private host: HTMLElement = inject(ElementRef).nativeElement;
+  protected readonly soles = soles;
+  protected readonly datos = computed(() => this.contenido.seccion('bolsa', 'datos'));
+  protected readonly cierre = computed(() => this.contenido.seccion('bolsa', 'cierre').textos);
+  protected readonly tp = computed(() => this.contenido.seccion('bolsa', 'perfumes').textos);
+  protected readonly titulos = { belleza: computed(() => this.contenido.seccion('bolsa', 'belleza').titulo), perfumes: computed(() => this.contenido.seccion('bolsa', 'perfumes').titulo) };
+  /** Lo que se registra ahora: si los perfumes tienen que esperar, solo la belleza. */
+  protected readonly ahora = this.s.ahora;
+
+  protected readonly dos = computed(() => this.ahora().belleza > 0 && this.ahora().perfumes > 0);
+  /** Venían de una compra anterior en este dispositivo. */
+  protected readonly recordados = signal(!!this.s.nombre());
+  /** El pedido salió por WhatsApp sin código. */
+  readonly enviado = output<void>();
+
+  /** Recibe otra persona. Si no, el nombre y el celular son los de quien compra y solo falta el DNI. */
+  protected readonly otro = signal(!!this.s.recibeNombre() && this.s.recibeNombre() !== this.s.nombre());
+
+  protected olvidar() { this.s.olvidarDatos(); this.recordados.set(false); this.otro.set(false); }
+  protected yaEnvie() { this.s.terminarSinCodigo(); this.enviado.emit(); }
+
+  protected confirmar(ev: Event) {
+    ev.preventDefault();
+    if (this.s.enviando()) return;
+    if (this.s.entrega() === 'SHALOM' && !this.otro()) { this.s.recibeNombre.set(this.s.nombre()); this.s.recibeCelular.set(this.s.celular()); }
+    this.s.confirmar();
+    // Falta un dato: el foco va directo a ese campo.
+    if (this.s.error() && !this.s.enviando()) this.host.querySelector<HTMLElement>('input:invalid, select:invalid')?.focus();
+  }
+}

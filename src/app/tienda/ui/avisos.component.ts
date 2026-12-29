@@ -24,28 +24,30 @@ export class AvisosService {
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="zona n-oscuro" aria-live="polite" role="status">
+    <div class="zona" aria-live="polite" role="status">
       @if (s.actual(); as a) {
         <div class="aviso" [class.mal]="!a.ok">
-          <span>{{ a.texto }}</span>
-          @if (a.enlace; as e) { <a class="n-enlace" [routerLink]="e.ruta" (click)="s.cerrar()">{{ e.texto }}</a> }
-          <button type="button" (click)="s.cerrar()" aria-label="Cerrar aviso"></button>
+          <p>{{ a.texto }}</p>
+          @if (a.enlace; as e) { <a [routerLink]="e.ruta" (click)="s.cerrar()">{{ e.texto }}</a> }
+          <button type="button" (click)="s.cerrar()" aria-label="Cerrar aviso"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" /></svg></button>
         </div>
       }
     </div>
   `,
   styles: `
-    /* Franja pegada al borde de abajo, igual que la barra de compra: no flota sobre los textos. */
-    .zona { position: fixed; z-index: 260; left: 0; right: 0; bottom: var(--n-abajo); overflow: hidden; pointer-events: none; }
-    .aviso { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 6px 22px; background: var(--n-tinta); color: var(--n-papel); min-height: 52px;
-      padding: 0 calc(var(--n-margen) - 14px) env(safe-area-inset-bottom, 0px) var(--n-margen); font-size: var(--n-t-chico); line-height: 1.3; animation: sube var(--n-medio) var(--n-salida); }
-    .mal { box-shadow: inset 6px 0 0 #e8836f; }
-    span { padding-block: 8px; } @media (max-width: 700px) { span { flex: 1; } }
-    a { font-weight: 620; white-space: nowrap; }
-    button { position: relative; flex: none; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
-    button::before, button::after { content: ''; position: absolute; left: 14px; right: 14px; top: 21px; height: 2px; background: currentColor; transform: rotate(45deg); }
-    button::after { transform: rotate(-45deg); }
-    @keyframes sube { from { transform: translateY(100%); } }
+    /* Celular: franja pegada al borde de abajo, encima de la barra de compra. Computadora: junto a la bolsa. */
+    .zona { position: fixed; z-index: 260; inset: auto 0 var(--n-abajo); overflow: hidden; pointer-events: none; }
+    .aviso { pointer-events: auto; display: flex; align-items: center; gap: 4px 16px; min-height: 56px; padding: 0 4px env(safe-area-inset-bottom, 0px) 16px;
+      background: #fff; color: var(--n-tinta); border-top: 1px solid var(--n-tinta); font-size: var(--n-t-chico); line-height: 1.35; animation: entra var(--n-medio) var(--n-salida); }
+    p { flex: 1; padding-block: 10px; } .mal p { color: var(--n-aviso); font-weight: 560; }
+    a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; white-space: nowrap; color: inherit; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+    button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; }
+    svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+    @media (min-width: 1000px) {
+      .zona { inset: calc(var(--n-encabezado-h) + 12px) var(--n-margen) auto auto; width: 400px; overflow: visible; }
+      .aviso { border: 1px solid var(--n-tinta); border-radius: var(--n-radio); }
+    }
+    @keyframes entra { from { opacity: 0; } }
   `,
 })
 export class AvisosComponent { protected readonly s = inject(AvisosService); }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, linkedSignal, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, linkedSignal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -6,36 +6,42 @@ import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerProducto } from '../../nucleo/eventos';
+import { VistaProducto } from '../../nucleo/modelos';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
-  AvisosService, BarraCompraComponent, BotonComponent, FavoritoComponent, ImagenComponent, MigasComponent, TarjetaProductoComponent, usarSeo,
+  AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, EnvioComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+  TarjetaProductoComponent, usarSeo,
 } from '../../ui';
+import { aLaVista } from '../a-la-vista';
+import { paraPiel } from '../frase';
 import { enlazarIngredientes } from './ingredientes';
 
-/** Ficha de belleza: foto, qué es, para qué sirve, los tres precios y agregar. Debajo, lo que dice la ficha. */
+/** Ficha de belleza: foto, qué es, para qué y para qué piel, los tres precios, agregar y el envío. Debajo, plegado, lo que dice la marca. */
 @Component({
   selector: 'n-producto-belleza',
-  imports: [BarraCompraComponent, BotonComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink, TarjetaProductoComponent],
+  imports: [
+    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, EnvioComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+    RouterLink, TarjetaProductoComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './producto-belleza.component.html',
-  styleUrl: './producto-belleza.component.css',
+  styleUrls: ['../ficha.css', './producto-belleza.component.css'],
 })
 export class ProductoBellezaComponent {
   private catalogo = inject(CatalogoService);
-  private contenido = inject(ContenidoService);
+  private textos = inject(ContenidoService);
   protected readonly bolsa = inject(BolsaService);
   private vistos = inject(VistosService);
-  private avisos = inject(AvisosService);
   private compraEl = viewChild<string, ElementRef<HTMLElement>>('comprar', { read: ElementRef });
 
   private slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('slug') ?? '')), { initialValue: '' });
   protected readonly v = computed(() => this.catalogo.bellezaPorSlug(this.slug()));
   protected readonly b = computed(() => this.v()?.belleza ?? null);
 
-  protected s(id: string) { return this.contenido.seccion('producto', id); }
+  protected s(id: string) { return this.textos.seccion('producto', id); }
   protected t(clave: string, respaldo = '') { return this.s('compra').textos[clave] || respaldo; }
 
-  protected readonly migas = computed(() => { const v = this.v(); return v ? [{ texto: v.categoriaNombre, ruta: ['/categoria', v.categoria] }, { texto: v.nombreCorto }] : []; });
+  protected readonly migas = computed(() => { const v = this.v(); return v ? [{ texto: 'Productos', ruta: '/catalogo' }, { texto: v.categoriaNombre, ruta: ['/categoria', v.categoria] }, { texto: v.nombreCorto }] : []; });
   /** Foto principal y, después, las oficiales. */
   protected readonly fotos = computed(() => { const v = this.v(), b = this.b(); return v && b ? [v.foto ?? v.imagen, ...b.galeria] : []; });
   protected readonly foto = linkedSignal(() => { this.slug(); return 0; });
@@ -44,13 +50,31 @@ export class ProductoBellezaComponent {
   /** Los tres precios. Sin nada en la bolsa, «tu precio» es el que tendría al agregar esta unidad. */
   protected readonly escala = computed(() => { const b = this.b(); return b ? this.bolsa.belleza.escala(b, this.dentro() ? 0 : 1) : []; });
   protected readonly consulta = computed(() => { const v = this.v(); return v ? this.bolsa.enlaceConsulta(v) : ''; });
-  protected readonly compraALaVista = signal(true);
+  protected readonly compraALaVista = aLaVista(this.compraEl);
 
   protected readonly ingredientes = computed(() => { const b = this.b(); return b ? enlazarIngredientes(b, this.catalogo.ingredientes()) : []; });
-  protected readonly pieles = computed(() => (this.b()?.piel ?? []).map((x) => (x === 'todo tipo' ? 'Todo tipo de piel' : `Piel ${x}`)));
-  protected readonly combina = computed(() => { const v = this.v(); return v ? this.catalogo.complementos(v) : []; });
-  protected readonly parecidos = computed(() => { const v = this.v(); return v ? this.catalogo.similares(v, 4) : []; });
-  protected readonly recientes = computed(() => this.vistos.otros(this.v()?.clave, 4));
+  protected readonly piel = computed(() => paraPiel(this.b()?.piel ?? []));
+  protected readonly contenido = computed(() => {
+    const v = this.v(), b = this.b();
+    return v && b ? [v.tamano ? `Contenido: ${v.tamano}` : '', b.duracionAbierto ? `Una vez abierto, dura ${b.duracionAbierto}` : ''].filter(Boolean) : [];
+  });
+  protected readonly precioAhora = computed(() => this.escala().find((f) => f.vigente)?.texto ?? this.v()?.precio.texto ?? '');
+
+  /** Con qué combina, otros de lo mismo y lo ya visto. Un producto no sale dos veces y un grupo de uno solo no se pinta. */
+  protected readonly grupos = computed(() => {
+    const v = this.v();
+    if (!v) return [];
+    const ya = new Set([v.clave]);
+    const tomar = (l: VistaProducto[]) => { const r = l.filter((x) => !ya.has(x.clave)).slice(0, 4); if (r.length > 1) r.forEach((x) => ya.add(x.clave)); return r; };
+    const suyos = this.catalogo.belleza().filter((x) => x.clave !== v.clave);
+    const mismos = suyos.filter((x) => x.categoria === v.categoria), marca = suyos.filter((x) => x.marcaSlug === v.marcaSlug);
+    return [
+      { id: 'rutina', titulo: this.s('rutina').titulo, productos: tomar(this.catalogo.complementos(v)) },
+      mismos.length > 1 ? { id: 'similares', titulo: this.s('similares').titulo, productos: tomar(mismos) }
+        : { id: 'similares', titulo: `Más de ${v.marca}`, productos: tomar(marca) },
+      { id: 'vistos', titulo: this.s('vistos').titulo, productos: tomar(this.vistos.otros(v.clave)) },
+    ].filter((g) => g.productos.length > 1 && this.s(g.id).visible);
+  });
 
   constructor() {
     usarSeo('producto', () => { const p = this.v(); return p ? `${p.marca} ${p.nombreCorto}` : ''; }, () => { const b = this.b(); return b ? `compartir/${b.slug}.jpg` : null; });
@@ -64,25 +88,5 @@ export class ProductoBellezaComponent {
         eventoVerProducto({ id: v.belleza!.slug, nombre: `${v.marca} - ${v.nombre}`, precio: v.precio.valor });
       }
     });
-    // La barra de abajo aparece cuando el botón principal ya quedó arriba.
-    let io: IntersectionObserver | null = null;
-    inject(DestroyRef).onDestroy(() => io?.disconnect());
-    afterNextRender(() => {
-      const el = this.compraEl()?.nativeElement;
-      if (!el || typeof IntersectionObserver !== 'function') return;
-      io = new IntersectionObserver(([e]) => this.compraALaVista.set(e.isIntersecting || e.boundingClientRect.top > 0));
-      io.observe(el);
-    });
-  }
-
-  protected agregar() {
-    const v = this.v();
-    if (v) this.avisos.mostrar(this.bolsa.agregar(v), { texto: 'Ver bolsa', ruta: '/cart' });
-  }
-  protected fijar(n: number) {
-    const b = this.b();
-    if (!b) return;
-    const r = this.bolsa.belleza.fijar(b.slug, n);
-    if (!r.ok) this.avisos.mostrar(r);
   }
 }

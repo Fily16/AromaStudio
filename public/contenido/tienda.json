@@ -150,7 +150,10 @@
     }
   ],
   "textos": {
-    "franja": "Compra desde 1 unidad. Desde 6 surtidas, baja el precio.",
+    "franja": "Compra desde 1 unidad. Desde 6, baja el precio.",
+    "envio": "Envío aparte. Lima: según distrito. Provincia: unos S/ 15.",
+    "franja_perfumes": "Perfumes con entrega inmediata, desde 1 unidad.",
+    "pie_quien": "Productos de belleza y perfumes, para uso personal y para negocios.",
     "agregar": "Agregar",
     "agregar_pedido": "Agregar al pedido",
     "agregar_encargo": "Encargar",
@@ -158,10 +161,10 @@
     "consultar": "Consultar",
     "consultar_precio": "Consultar precio",
     "por_unidad": "por unidad",
-    "precio_nota": "{precio} c/u desde 6",
-    "precio_desde_1": "llevando de 1 a 5",
-    "precio_desde_6": "c/u desde 6 surtidas",
-    "precio_desde_12": "c/u desde 12 surtidas",
+    "precio_nota": "{precio} cada uno desde 6",
+    "precio_desde_1": "de 1 a 5 unidades",
+    "precio_desde_6": "desde 6, mezclando productos",
+    "precio_desde_12": "desde 12, mezclando productos",
     "precio_ahora": "Tu precio ahora",
     "avance_titulo": "Con {n} más, todo baja al precio de {meta}.",
     "avance_detalle": "Hoy pagas {hoy} por {a}. Con {n} más de {producto} pagarías {con} por {b}.",
@@ -185,14 +188,14 @@
     "inicio": {
       "seo": {
         "titulo": "Nurevia | Productos de belleza en Lima",
-        "descripcion": "Protectores solares, sérums, cremas y perfumes. Compra desde 1 unidad y pide por WhatsApp. Desde 6 surtidas, baja el precio."
+        "descripcion": "Protectores solares, sérums, cremas y perfumes. Compra desde 1 unidad: entrega en Lima y envíos a provincia. Desde 6, mezclando productos, baja el precio."
       },
       "secciones": [
         {
           "id": "portada",
           "visible": true,
           "titulo": "Productos de belleza",
-          "texto": "Compra desde 1 unidad y pide por WhatsApp. Desde 6 surtidas, baja el precio.",
+          "texto": "Compra desde 1 unidad. Entrega en Lima y envíos a provincia.",
           "acciones": [
             {
               "texto": "Ver productos",
@@ -202,19 +205,19 @@
           "textos": {
             "titular": "Productos de belleza",
             "como": "Compra desde 1 unidad",
-            "desde": "Desde 6 surtidas, baja el precio"
+            "desde": "Desde {precio} por unidad"
           },
           "imagenes": {
             "principal": {
-              "src": "contenido/img/portada/pc-2400.webp",
+              "src": "contenido/img/portada/ancha-2400.webp",
               "alt": "Siete productos de belleza sobre piedra clara",
               "ancho": 2400,
-              "alto": 1100,
+              "alto": 720,
               "anchos": [
                 1600,
                 2400
               ],
-              "srcMovil": "contenido/img/portada/celular-1170.webp",
+              "srcMovil": "contenido/img/portada/movil-1170.webp",
               "anchosMovil": [
                 780,
                 1170
@@ -253,13 +256,13 @@
             },
             {
               "id": "pide",
-              "titulo": "Envía tu pedido por WhatsApp",
-              "texto": "El mensaje ya sale con tu lista y el total."
+              "titulo": "Confirma tu pedido",
+              "texto": "Nos dejas tu nombre, tu celular y dónde lo recibes. Te damos un código."
             },
             {
               "id": "coordina",
-              "titulo": "Coordina pago y entrega",
-              "texto": "Lo vemos contigo en el mismo chat."
+              "titulo": "Coordina el pago por WhatsApp",
+              "texto": "Aceptamos todos los medios de pago."
             }
           ],
           "acciones": [
@@ -269,12 +272,12 @@
             }
           ],
           "textos": {
-            "escala_titulo": "Mientras más llevas, menos cuesta cada uno",
+            "escala_titulo": "Desde 6 baja el precio",
             "escala_1": "De 1 a 5",
             "escala_6": "Desde 6",
             "escala_12": "Desde 12",
-            "escala_nota": "Cuenta el total de productos de belleza, aunque sean distintos. El precio nuevo vale para todos.",
-            "ejemplo": "Ejemplo: {producto}"
+            "escala_nota": "Cuenta el total de productos de belleza de tu pedido, iguales o distintos. El precio nuevo vale para todos.",
+            "ejemplo": "Ejemplo: {producto}, precio por unidad"
           }
         },
         {
@@ -326,23 +329,28 @@
         {
           "id": "dudas",
           "visible": true,
-          "titulo": "Antes de comprar",
-          "texto": "",
+          "titulo": "Entrega y pago",
+          "texto": "Vende Nurevia, desde Lima. Si te queda una duda, escríbenos y te respondemos en el mismo chat.",
           "items": [
             {
               "id": "pago",
               "titulo": "¿Cómo pago?",
-              "texto": "Se coordina por WhatsApp, después de que envías tu pedido. En la página no se cobra nada."
+              "texto": "Aceptamos todos los medios de pago. Se coordina por WhatsApp, después de confirmar tu pedido. En la página no se cobra nada."
             },
             {
               "id": "lima",
               "titulo": "¿Cómo entregan en Lima?",
-              "texto": "La entrega es inmediata. El lugar y la hora se coordinan por WhatsApp."
+              "texto": "Los productos están en Lima, listos para enviar. El lugar y la hora se coordinan por WhatsApp."
             },
             {
               "id": "provincia",
               "titulo": "¿Envían a provincia?",
               "texto": "Sí, por Shalom, a la agencia que elijas."
+            },
+            {
+              "id": "costo-envio",
+              "titulo": "¿Cuánto cuesta el envío?",
+              "texto": "El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar."
             }
           ],
           "acciones": [
@@ -429,7 +437,7 @@
     "categoria": {
       "seo": {
         "titulo": "{nombre} | Nurevia",
-        "descripcion": "{nombre}: productos con su precio. Compra desde 1 unidad y pide por WhatsApp."
+        "descripcion": "{nombre}: productos con su precio. Compra desde 1 unidad, con entrega en Lima y envíos a provincia."
       },
       "secciones": [
         {
@@ -460,7 +468,7 @@
     "marca": {
       "seo": {
         "titulo": "{nombre} | Nurevia",
-        "descripcion": "Productos de {nombre} con su precio. Compra desde 1 unidad y pide por WhatsApp."
+        "descripcion": "Productos de {nombre} con su precio. Compra desde 1 unidad, con entrega en Lima y envíos a provincia."
       },
       "secciones": [
         {
@@ -498,8 +506,8 @@
             "tu_precio": "Tu precio ahora",
             "cuenta": "Cuenta el total de productos de belleza de tu bolsa, aunque sean distintos.",
             "mezcla": "Puedes combinarlo con cualquier otro producto de belleza.",
-            "entrega": "Lima: entrega inmediata. Provincia: envío por Shalom.",
-            "pago": "Pago y envío se coordinan por WhatsApp antes de pagar.",
+            "entrega": "Está en Lima, listo para enviar por inDrive o, a provincia, por Shalom.",
+            "pago": "Aceptamos todos los medios de pago. El pago y el monto exacto del envío se coordinan por WhatsApp.",
             "consultar": "Consultar precio por WhatsApp",
             "consultar_nota": "El precio de este producto se da por WhatsApp.",
             "duda": "Preguntar por WhatsApp",
@@ -617,7 +625,7 @@
           "texto": "",
           "textos": {
             "incluye": "Incluye",
-            "agregar": "Agregar al pedido",
+            "agregar": "Agregar",
             "agotado": "Agotado",
             "nota": "Entrega inmediata. Puedes combinarlo con perfumes en stock u otros packs.",
             "error_titulo": "No pudimos cargar esta promoción",
@@ -632,17 +640,17 @@
     },
     "favoritos": {
       "seo": {
-        "titulo": "Tus favoritos | Nurevia",
+        "titulo": "Guardados | Nurevia",
         "descripcion": "Los productos que guardaste en este navegador."
       },
       "secciones": [
         {
           "id": "lista",
           "visible": true,
-          "titulo": "Tus favoritos",
+          "titulo": "Guardados",
           "texto": "Se guardan solo en este navegador.",
           "textos": {
-            "agregar_todos": "Agregar los de belleza a mi bolsa",
+            "agregar_todos": "Agregar todos a mi bolsa",
             "guardar_otro": "Guardar otro"
           }
         },
@@ -650,10 +658,10 @@
           "id": "vacio",
           "visible": true,
           "titulo": "Todavía no guardas nada",
-          "texto": "Marca los productos que te gusten y los verás aquí.",
+          "texto": "Guarda un producto desde su foto y lo verás aquí.",
           "acciones": [
             {
-              "texto": "Ver catálogo",
+              "texto": "Ver productos",
               "destino": "/catalogo"
             }
           ]
@@ -830,7 +838,7 @@
               "titulo": "Cómo comprar",
               "texto": "caja, cajas, caja de 6, caja de 12, surtido, unidad, una unidad, unidades, mínimo, compra mínima, pago, pagos, pagar, cómo comprar, cómo compro, yape, plin, tarjeta, transferencia, ayuda, preguntas",
               "enlace": {
-                "texto": "Desde 1 unidad y por WhatsApp",
+                "texto": "Desde 1 unidad, paso a paso",
                 "destino": "/ayuda"
               }
             },
@@ -855,7 +863,7 @@
             {
               "id": "envios",
               "titulo": "Envíos",
-              "texto": "envío, envíos, delivery, entrega, entregas, shalom, provincia, provincias, lima, recojo, agencia, llegan a",
+              "texto": "envío, envíos, delivery, entrega, entregas, shalom, provincia, provincias, lima, recojo, agencia, llegan a, costo de envío, cuánto cuesta el envío, indrive",
               "enlace": {
                 "texto": "Lima y provincias",
                 "destino": "/ayuda#envios"
@@ -875,7 +883,7 @@
               "titulo": "Mi pedido",
               "texto": "mi pedido, pedido, pedidos, código, seguimiento, cambiar pedido",
               "enlace": {
-                "texto": "Revisa o cambia tu pedido de perfumes",
+                "texto": "Revisa tu pedido con tu código",
                 "destino": "/mi-pedido"
               }
             },
@@ -904,7 +912,7 @@
     "bolsa": {
       "seo": {
         "titulo": "Tu bolsa | Nurevia",
-        "descripcion": "Revisa tu pedido y envíalo por WhatsApp."
+        "descripcion": "Revisa tu bolsa y confirma tu pedido."
       },
       "secciones": [
         {
@@ -916,8 +924,8 @@
         {
           "id": "dos-pedidos",
           "visible": true,
-          "titulo": "Todo va en un solo mensaje.",
-          "texto": "Primero nos das tus datos para los perfumes. Después se abre WhatsApp con tu pedido completo."
+          "titulo": "Un solo pedido",
+          "texto": "Belleza y perfumes van juntos, con un solo código."
         },
         {
           "id": "belleza",
@@ -925,21 +933,13 @@
           "titulo": "Belleza",
           "texto": "",
           "textos": {
-            "pedir": "Pedir por WhatsApp",
-            "nota": "Se abre WhatsApp con tu lista y el total ya escritos.",
-            "nombre": "Tu nombre (opcional)",
-            "ciudad": "Tu ciudad (opcional)",
-            "confirmar": "¿Ya enviaste el mensaje?",
-            "si": "Sí, ya lo envié",
-            "no": "Todavía no",
-            "reabrir": "Abrir WhatsApp otra vez",
-            "enviado": "Gracias. Te respondemos por WhatsApp.",
-            "ultimo": "Tu último pedido",
-            "repetir": "Pedir lo mismo",
-            "ultimo_nota": "Con los precios de hoy.",
+            "enviado": "Pedido enviado",
             "agregar_avance": "Agregar {n}",
-            "mejor_precio": "Tienes el mejor precio.",
-            "mas": "Seguir comprando"
+            "enviado_nota": "Te respondemos por WhatsApp para confirmar disponibilidad, pago y entrega.",
+            "ver_pedido": "Ver mi pedido",
+            "seguir": "Seguir comprando",
+            "precio_1": "Al precio de 1 a 5",
+            "ahorro": "Ahorras"
           }
         },
         {
@@ -952,15 +952,16 @@
             "encargo": "Por encargo, desde {n} unidades. Llegan con el próximo consolidado.",
             "minimo_listo": "Ya llegas al mínimo.",
             "cerrado": "El consolidado se cerró. Estos perfumes son por encargo: espera la próxima apertura para enviar tu pedido, o escríbenos.",
-            "separacion": "Separas con",
-            "separacion_nota": "S/ 20 por unidad",
-            "resto": "Pagas al llegar",
+            "separacion": "Separación de los perfumes",
+            "separacion_nota": "S/ 20 por unidad de perfume",
+            "resto": "Resto por pagar",
             "continuar": "Continuar",
             "nota": "Pago y envío se coordinan por WhatsApp antes de pagar.",
             "mas": "Agregar más perfumes",
             "volver": "Estamos trayendo los perfumes de tu pedido.",
             "volver_error": "No pudimos cargar los perfumes de tu pedido. Siguen guardados.",
-            "volver_reintentar": "Intentar otra vez"
+            "volver_reintentar": "Intentar otra vez",
+            "resto_junto": "Resto: perfumes y toda la belleza"
           }
         },
         {
@@ -969,59 +970,105 @@
           "titulo": "",
           "texto": "",
           "textos": {
-            "pedir": "Pedir por WhatsApp",
-            "nota": "Se abre WhatsApp con tu lista y el total ya escritos.",
+            "nota": "Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.",
             "continuar": "Continuar",
-            "nota_junto": "Primero tus datos para los perfumes. Después se abre WhatsApp con todo tu pedido en un solo mensaje.",
-            "nota_perfumes": "Te pedimos tus datos y luego se abre WhatsApp con tu pedido.",
+            "nota_junto": "Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.",
+            "nota_perfumes": "Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.",
             "volviendo": "Estamos trayendo los perfumes de tu pedido.",
-            "solo_belleza": "Pedir solo la belleza por WhatsApp",
-            "entrega": "Lima: entrega inmediata. Provincia: envío por Shalom.",
-            "pago": "Pago y envío se coordinan por WhatsApp antes de pagar."
+            "solo_belleza": "Por ahora se pide solo la belleza; los perfumes se quedan en tu bolsa.",
+            "entrega": "Lima: entrega inmediata, los productos ya están aquí. Provincia: por Shalom.",
+            "pago": "Aceptamos todos los medios de pago. Se coordina por WhatsApp; aquí no pagas.",
+            "costo_envio": "Se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
+            "medios_pago": "",
+            "cambios": "",
+            "comprobante": "",
+            "entrega_encargo": "Los perfumes por encargo llegan con el próximo consolidado.",
+            "entrega_solo_encargo": "Tus perfumes llegan con el próximo consolidado. Después los entregamos en Lima o los enviamos por Shalom.",
+            "total": "Total sin envío",
+            "sin_envio": "sin envío"
           }
         },
         {
           "id": "datos",
           "visible": true,
-          "titulo": "¿A quién se lo entregamos?",
-          "texto": "",
+          "titulo": "Tus datos",
+          "texto": "Con esto registramos tu pedido y te damos un código.",
           "textos": {
             "confirmar": "Confirmar pedido",
-            "enviando": "Enviando tu pedido",
+            "enviando": "Registrando tu pedido",
             "volver": "Volver a mi bolsa",
             "lima": "Lima",
-            "lima_nota": "Coordinamos lugar y hora por WhatsApp.",
+            "lima_nota": "Por inDrive. Se paga aparte, según tu distrito.",
             "provincia": "Provincia",
-            "provincia_nota": "Envío por Shalom, a la agencia que elijas.",
+            "provincia_nota": "Por Shalom, a la agencia que elijas. Se paga aparte, unos S/ 15.",
             "sumar": "Ya tengo un pedido y quiero agregarle esto",
-            "sumar_nota": "Usa el mismo celular de ese pedido."
+            "sumar_nota": "Usa el mismo celular de ese pedido.",
+            "nombre": "Nombre completo",
+            "celular": "Celular con WhatsApp",
+            "nota": "Aquí no pagas.",
+            "monto": "Te decimos el monto exacto por WhatsApp antes de pagar.",
+            "recordar": "Estos datos se guardan en este dispositivo para tu próxima compra, menos el DNI.",
+            "sin_registro": "No pudimos registrar tu pedido",
+            "sin_registro_nota": "Revisa tu conexión e inténtalo otra vez, o envíanos el pedido por WhatsApp: llega completo, pero sin código.",
+            "reintentar": "Intentar otra vez",
+            "sin_codigo": "Enviar por WhatsApp",
+            "dni": "Tu DNI",
+            "dni_nota": "Para el envío por Shalom.",
+            "otro": "Lo recibe otra persona",
+            "pudo_registrarse": "No tuvimos respuesta y tu pedido pudo quedar registrado. Si lo intentas otra vez, no se repite. También puedes enviarlo por WhatsApp y ahí te lo confirmamos.",
+            "enviaste": "¿Ya enviaste el mensaje?",
+            "enviaste_nota": "Tu pedido nos llega cuando envías el mensaje.",
+            "si": "Sí, ya lo envié",
+            "reabrir": "Abrir WhatsApp otra vez",
+            "recordados": "Usamos los datos de tu última compra.",
+            "olvidar": "Borrarlos"
           }
         },
         {
           "id": "listo",
           "visible": true,
           "titulo": "Pedido registrado",
-          "texto": "Guarda este código. Con él y tu celular puedes cambiar tu pedido.",
+          "texto": "Guarda este código: con él y tu celular ves tu pedido.",
           "textos": {
             "sumado": "Se sumó a tu pedido",
             "whatsapp": "Enviar por WhatsApp",
-            "whatsapp_nota": "Falta un paso: envíanos tu pedido para coordinar el pago y la entrega.",
+            "whatsapp_nota": "Ya tenemos tu pedido. Escríbenos por WhatsApp para coordinar el pago y la entrega.",
             "copiar": "Copiar código",
             "copiado": "Código copiado",
             "lista": "¿Los vendes? Llévate tu lista",
             "lista_nota": "Con fotos y S/ 30 más por perfume sobre lo que pagaste. Puedes cambiar los precios en el Excel.",
             "excel": "Descargar Excel",
             "pdf": "Descargar PDF",
-            "editar": "Cambiar mi pedido",
+            "editar": "Ver mi pedido",
             "seguir": "Seguir comprando",
-            "nota_junto": "Falta un paso: envíanos el mensaje. Lleva el código de tus perfumes y tus productos de belleza con su total."
+            "gracias": "Te respondemos en ese chat para coordinar el pago y la entrega.",
+            "reabrir": "Abrir WhatsApp otra vez",
+            "cambio_precio": "El precio cambió mientras comprabas. Vale el total de este pedido.",
+            "entrega_lima": "En Lima, por inDrive. La dirección y la hora se coordinan por WhatsApp.",
+            "cambio_datos": "Tu pedido ya estaba registrado con tus datos anteriores. Envíanos el mensaje: lleva los corregidos."
+          }
+        },
+        {
+          "id": "como-pagar",
+          "visible": true,
+          "titulo": "Cómo pagar",
+          "texto": "Aceptamos todos los medios de pago. Escríbenos por WhatsApp y te decimos el total con envío."
+        },
+        {
+          "id": "yape",
+          "visible": true,
+          "titulo": "Yape",
+          "texto": "Paga recién cuando te digamos por WhatsApp el total con envío.",
+          "textos": {
+            "copiar": "Copiar número",
+            "copiado": "Número copiado"
           }
         },
         {
           "id": "vacio",
           "visible": true,
           "titulo": "Tu bolsa está vacía",
-          "texto": "Agrega productos desde 1 unidad.",
+          "texto": "Agrega productos desde 1 unidad y confirma tu pedido.",
           "acciones": [
             {
               "texto": "Ver productos",
@@ -1044,79 +1091,24 @@
     "mayorista": {
       "seo": {
         "titulo": "Para negocios | Nurevia",
-        "descripcion": "Productos de belleza para vender: precio de 1, desde 6 y desde 12 unidades surtidas. Calcula cuánto te queda con tu propio precio."
+        "descripcion": "Lista de precios para negocios: precio por unidad de 1 a 5, desde 6 y desde 12, mezclando productos. Arma tu pedido en la misma lista."
       },
       "secciones": [
         {
-          "id": "portada",
+          "id": "lista",
           "visible": true,
-          "titulo": "Compra para tu negocio",
-          "texto": "Surte como quieras: desde 6 unidades baja el precio de todas, y desde 12 baja más.",
-          "acciones": [
-            {
-              "texto": "Ver lista de precios",
-              "destino": "/mayorista#precios"
-            },
-            {
-              "texto": "Escribir por WhatsApp",
-              "destino": "whatsapp",
-              "mensaje": "Hola, Nurevia. Quiero comprar productos de belleza para vender."
-            }
-          ],
+          "titulo": "Lista de precios para negocios",
+          "texto": "Precio por unidad. Mezcla productos: el precio de 6 o de 12 vale para todo tu pedido de belleza.",
           "textos": {
-            "pregunta": "¿A cuánto lo venderías?",
-            "elegir": "Elige un producto",
-            "usar": "Agregar a mi cálculo",
-            "falta": "Escribe tu precio y mira cuánto te queda."
-          },
-          "imagenes": {
-            "principal": {
-              "src": "contenido/img/negocios/pc-1600.webp",
-              "alt": "Dos paquetes de Nurevia junto a productos de belleza",
-              "ancho": 1600,
-              "alto": 1000,
-              "anchos": [
-                1600
-              ],
-              "srcMovil": "contenido/img/negocios/celular-1170.webp",
-              "anchosMovil": [
-                780,
-                1170
-              ]
-            }
+            "nota": "Son los mismos precios para todos. No necesitas registrarte. El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
+            "col_1": "1 a 5",
+            "col_6": "Desde 6",
+            "col_12": "Desde 12",
+            "cantidad": "Cantidad",
+            "consultar": "Consultar precio",
+            "ver_bolsa": "Ver bolsa",
+            "sin_envio": "sin envío"
           }
-        },
-        {
-          "id": "simulador",
-          "visible": true,
-          "titulo": "Haz tus cuentas",
-          "texto": "Escribe a cuánto venderías cada producto. Nosotros solo sumamos.",
-          "textos": {
-            "precio": "Tu precio de venta",
-            "inversion": "Inviertes",
-            "ingreso": "Vendes",
-            "ganancia": "Te queda",
-            "falta": "Escribe tu precio de venta para ver la ganancia.",
-            "nota": "El cálculo usa el precio que tú escribes. No incluye tus gastos de envío ni de publicidad.",
-            "pon": "Pon tus precios",
-            "vacia": "Escribe cantidades y aquí verás tu cuenta.",
-            "ejemplo": "Probar con 12 distintos",
-            "pedir": "Pedir por WhatsApp",
-            "pasar": "Pasar a mi bolsa",
-            "calculo": "Tu cálculo",
-            "quieres": "¿Cuánto quieres ganar por unidad?",
-            "como_se_llena": "Escribe un número y llenamos tu precio de venta en todos.",
-            "llenado": "Tu precio es lo que te cuesta más ese número. Puedes cambiar cada uno.",
-            "mi_lista": "Ver mi lista de precios",
-            "titulo_lista": "Lista de precios",
-            "sin_costo": "Son tus precios de venta. Lo que te cuesta no sale."
-          }
-        },
-        {
-          "id": "precios",
-          "visible": true,
-          "titulo": "Lista de precios",
-          "texto": "Precio por unidad según cuántas lleves en total."
         },
         {
           "id": "pedido",
@@ -1126,32 +1118,60 @@
           "items": [
             {
               "id": "arma",
-              "titulo": "Agrega lo que vas a vender",
-              "texto": "Mezcla productos y cantidades."
+              "titulo": "Marca las cantidades",
+              "texto": "Todo se guarda en tu bolsa."
             },
             {
               "id": "envia",
-              "titulo": "Envíalo por WhatsApp",
-              "texto": "El mensaje sale con productos, cantidades y total."
+              "titulo": "Confirma tu pedido",
+              "texto": "Nos dejas tus datos y dónde lo recibes. Te damos un código."
             },
             {
               "id": "coordina",
-              "titulo": "Coordina",
-              "texto": "Pago y entrega se ven por el mismo chat."
+              "titulo": "Coordina el pago por WhatsApp",
+              "texto": "Aceptamos todos los medios de pago."
             }
           ]
         },
         {
+          "id": "comprobante",
+          "titulo": "Boleta o factura",
+          "texto": "",
+          "visible": false
+        },
+        {
           "id": "perfumes",
           "visible": true,
-          "titulo": "¿Vendes perfumes?",
-          "texto": "Por encargo desde 3 unidades, cuando el consolidado está abierto.",
+          "titulo": "Perfumes para vender",
+          "texto": "Con entrega inmediata, desde 1 unidad. Por encargo, desde 3 unidades mientras el consolidado está abierto. No suman para el precio de 6 o de 12.",
           "acciones": [
             {
               "texto": "Ver perfumes",
-              "destino": "/catalogo?tipo=perfume"
+              "destino": "/categoria/perfumes"
             }
           ]
+        },
+        {
+          "id": "ganancia",
+          "visible": true,
+          "titulo": "Calcula cuánto ganarías",
+          "texto": "Escribe a cuánto venderías cada producto de tu bolsa. Nosotros solo sumamos.",
+          "textos": {
+            "precio": "Tu precio de venta",
+            "inversion": "Inviertes",
+            "ingreso": "Vendes",
+            "ganancia": "Te queda",
+            "pierdes": "Pierdes",
+            "falta": "Faltan precios de venta.",
+            "nota": "El cálculo usa los precios que tú escribes. No incluye envío ni publicidad.",
+            "vacia": "Marca cantidades en la lista de arriba y aquí verás la cuenta.",
+            "quieres": "¿Cuánto quieres ganar por unidad?",
+            "llenar": "Llenar precios",
+            "copiar": "Copiar mi lista de precios",
+            "copiada": "Lista copiada. Lleva solo tus precios de venta.",
+            "titulo_lista": "Lista de precios",
+            "cuesta": "Te cuesta"
+          }
         }
       ]
     },
@@ -1164,20 +1184,30 @@
         {
           "id": "que-hacemos",
           "visible": true,
-          "titulo": "Productos de belleza, desde Lima",
-          "texto": "Vendemos cuidado de la piel y perfumes árabes originales. Compras desde 1 unidad y pides por WhatsApp.",
+          "titulo": "Nosotros",
+          "texto": "Nurevia es una tienda de productos de belleza y perfumes árabes. Estamos en Lima y vendemos por internet.",
           "imagenes": {
-            "lima": {
-              "src": "contenido/img/editorial/rutina-sol-lima.webp",
-              "alt": "Mujer al sol de la tarde frente al mar en el malecón de Lima",
-              "ancho": 1800,
-              "alto": 1350,
-              "foco": "64% 45%",
-              "srcMovil": "contenido/img/editorial/rutina-sol-lima-v.webp"
+            "principal": {
+              "src": "contenido/img/portada/pc-2400.webp",
+              "alt": "Siete productos de belleza sobre piedra clara",
+              "ancho": 2400,
+              "alto": 1100,
+              "anchos": [
+                1600,
+                2400
+              ],
+              "srcMovil": "contenido/img/portada/celular-1170.webp",
+              "anchosMovil": [
+                780,
+                1170
+              ]
             }
           },
           "textos": {
-            "lima": "Estamos en Lima. A provincia enviamos por Shalom."
+            "productos": "productos de belleza",
+            "marcas": "marcas de belleza",
+            "lima": "Entrega inmediata en Lima. A provincia enviamos por Shalom.",
+            "ver_marcas": "Marcas que vendemos"
           }
         },
         {
@@ -1189,7 +1219,7 @@
             {
               "id": "datos",
               "titulo": "Decimos lo que dice la ficha",
-              "texto": "Cada dato de un producto sale de su envase o de su marca."
+              "texto": "Cada dato de un producto sale de su envase o de su marca. Si no lo sabemos, no lo escribimos."
             },
             {
               "id": "precio",
@@ -1199,7 +1229,18 @@
             {
               "id": "trato",
               "titulo": "Hablas con una persona",
-              "texto": "Pago y entrega se coordinan por WhatsApp."
+              "texto": "El pago y la entrega se coordinan por WhatsApp. En la página no se cobra nada."
+            }
+          ],
+          "acciones": [
+            {
+              "texto": "Ver productos",
+              "destino": "/catalogo"
+            },
+            {
+              "texto": "Escribir por WhatsApp",
+              "destino": "whatsapp",
+              "mensaje": "Hola, Nurevia. Tengo una consulta."
             }
           ]
         },
@@ -1220,7 +1261,7 @@
     "ayuda": {
       "seo": {
         "titulo": "Cómo comprar | Nurevia",
-        "descripcion": "Cómo comprar, precios por cantidad, envíos, pedidos por encargo y preguntas frecuentes."
+        "descripcion": "Cómo comprar en Nurevia, entrega en Lima y provincia, pago, perfumes por encargo y preguntas frecuentes."
       },
       "secciones": [
         {
@@ -1230,38 +1271,83 @@
           "texto": "",
           "items": [
             {
-              "id": "belleza",
-              "titulo": "Belleza",
-              "texto": "Agrega lo que quieras, desde 1 unidad, y envía tu bolsa por WhatsApp.",
+              "id": "agrega",
+              "titulo": "Agrega lo que quieras",
+              "texto": "Desde 1 unidad y mezclando productos. Todo queda en tu bolsa.",
               "enlace": {
                 "texto": "Ver productos",
-                "destino": "/catalogo?tipo=belleza"
+                "destino": "/catalogo"
               }
             },
             {
-              "id": "inmediata",
-              "titulo": "Perfumes con entrega inmediata",
-              "texto": "Agrégalos a tu pedido desde 1 unidad y confírmalo en la página.",
+              "id": "revisa",
+              "titulo": "Revisa tu bolsa",
+              "texto": "Ves cada precio y el total. Desde 6 productos de belleza baja el precio de todos, y desde 12 baja más.",
               "enlace": {
-                "texto": "Ver perfumes en stock",
-                "destino": "/catalogo?tipo=perfume&disponibilidad=inmediata"
+                "texto": "Ver lista de precios",
+                "destino": "/mayorista"
               }
             },
             {
-              "id": "encargo",
-              "titulo": "Perfumes por encargo",
-              "texto": "Desde 3 unidades y solo mientras el consolidado está abierto."
+              "id": "envia",
+              "titulo": "Confirma tu pedido",
+              "texto": "Nos dejas tu nombre, tu celular y dónde lo recibes. Te damos un código."
+            },
+            {
+              "id": "coordina",
+              "titulo": "Coordina el pago por WhatsApp",
+              "texto": "Aceptamos todos los medios de pago. En la página no se cobra nada."
             }
           ]
         },
         {
           "id": "envios",
           "visible": true,
-          "titulo": "Envíos",
-          "texto": "En Lima, la entrega se coordina por WhatsApp. A provincia enviamos por Shalom: eliges tu departamento y tu agencia.",
+          "titulo": "Entrega",
+          "texto": "",
+          "items": [
+            {
+              "id": "lima",
+              "titulo": "Lima",
+              "texto": "Entrega inmediata: los productos están en Lima, listos para enviar. El lugar y la hora se coordinan por WhatsApp."
+            },
+            {
+              "id": "provincia",
+              "titulo": "Provincia",
+              "texto": "Enviamos por Shalom. Eliges tu departamento y tu agencia, y nos das el nombre, DNI y celular de quien recibe."
+            }
+          ],
           "textos": {
-            "agencias": "Encuentra tu agencia Shalom"
+            "agencias": "Encuentra tu agencia Shalom",
+            "lugar": "Ciudad, distrito o calle"
           }
+        },
+        {
+          "id": "costo-envio",
+          "titulo": "Costo de envío",
+          "texto": "El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
+          "visible": true
+        },
+        {
+          "id": "pago",
+          "visible": true,
+          "titulo": "Pago",
+          "texto": "Aceptamos todos los medios de pago. En la página no se cobra nada ni se pide tu tarjeta: el pago se coordina por WhatsApp, después de confirmar tu pedido.",
+          "textos": {
+            "encargo": "Los perfumes por encargo se separan con S/ 20 por unidad y el resto se paga cuando llegan."
+          }
+        },
+        {
+          "id": "medios-pago",
+          "titulo": "Medios de pago",
+          "texto": "",
+          "visible": false
+        },
+        {
+          "id": "originalidad",
+          "titulo": "Productos originales y comprobante",
+          "texto": "",
+          "visible": false
         },
         {
           "id": "consolidado",
@@ -1276,51 +1362,36 @@
           "texto": "",
           "textos": {
             "buscar": "Busca tu pregunta",
-            "pagina": "¿Qué necesitas saber?"
+            "pagina": "Ayuda",
+            "apoyo": "Cómo comprar, entrega, pago y tus dudas."
           }
-        },
-        {
-          "id": "cambios",
-          "visible": false,
-          "titulo": "Cambios y devoluciones",
-          "texto": ""
         },
         {
           "id": "contacto",
           "visible": true,
           "titulo": "¿No está tu respuesta?",
-          "texto": "",
+          "texto": "Escríbenos y te responde una persona.",
           "acciones": [
             {
               "texto": "Escribir por WhatsApp",
               "destino": "whatsapp",
               "mensaje": "Hola, Nurevia. Tengo una consulta."
             }
-          ],
-          "imagenes": {
-            "principal": {
-              "src": "contenido/img/editorial/ayuda-celular.webp",
-              "alt": "Hombre con lentes escribiendo en su celular junto a la ventana",
-              "ancho": 2000,
-              "alto": 1125,
-              "foco": "78% 50%",
-              "srcMovil": "contenido/img/editorial/ayuda-celular-v.webp"
-            }
-          }
+          ]
         }
       ]
     },
     "mi-pedido": {
       "seo": {
         "titulo": "Mi pedido | Nurevia",
-        "descripcion": "Edita tu pedido de perfumes con tu código y tu celular."
+        "descripcion": "Revisa tu pedido con tu código y tu celular, cambia tus perfumes o repite tu último pedido de belleza."
       },
       "secciones": [
         {
           "id": "buscar",
           "visible": true,
-          "titulo": "Cambia tu pedido de perfumes",
-          "texto": "Escribe tu código y el celular con el que lo registraste.",
+          "titulo": "Busca tu pedido",
+          "texto": "Escribe tu código y el celular con el que lo registraste. Si lleva perfumes, puedes cambiarlos.",
           "textos": {
             "codigo": "Código",
             "celular": "Celular",
@@ -1328,7 +1399,8 @@
             "ayuda": "El código te lo dimos al confirmar. Empieza con AS.",
             "otro": "Buscar otro pedido",
             "no_existe": "Revísalo o escríbenos.",
-            "escribir": "Escribir por WhatsApp"
+            "escribir": "Escribir por WhatsApp",
+            "pagina": "Mi pedido"
           }
         },
         {
@@ -1349,7 +1421,8 @@
             "resto": "Resto por pagar",
             "vacio": "Tu pedido debe tener al menos un perfume.",
             "buscar_perfume": "Busca un perfume o una marca",
-            "sin_resultados": "No encontramos ese perfume."
+            "sin_resultados": "No encontramos ese perfume.",
+            "resto_junto": "Resto: perfumes y toda la belleza"
           }
         },
         {
@@ -1365,8 +1438,8 @@
         {
           "id": "belleza",
           "visible": true,
-          "titulo": "¿Tu pedido es de belleza?",
-          "texto": "Se cambia por WhatsApp, en el mismo chat donde lo enviaste.",
+          "titulo": "¿Quieres cambiar productos de belleza?",
+          "texto": "Se cambian por WhatsApp. Dinos tu código.",
           "acciones": [
             {
               "texto": "Escribir por WhatsApp",
@@ -1376,13 +1449,17 @@
           ],
           "textos": {
             "ultimo": "Tu último pedido de belleza",
-            "sin_confirmar": "Abriste WhatsApp con este pedido. Si no enviaste el mensaje, todavía no lo tenemos.",
-            "con_perfumes": "Fue en el mismo mensaje que tu pedido {codigo}.",
-            "repetir": "Repetir",
-            "repetir_nota": "Con los precios de hoy.",
+            "sin_confirmar": "Este pedido se envió por WhatsApp, sin código. Si no enviaste el mensaje, no nos llegó.",
+            "con_perfumes": "Tu código es {codigo}.",
+            "repetir": "Repetir pedido",
+            "repetir_nota": "Sin envío, con los precios de hoy.",
             "preguntar": "Preguntar por WhatsApp",
             "ver_bolsa": "Ver mi bolsa",
-            "guardado": "Se guarda solo en este navegador."
+            "guardado": "Se guarda solo en este navegador.",
+            "en_pedido": "Belleza de tu pedido",
+            "cambiar": "Cambiar por WhatsApp",
+            "cambiar_nota": "Los productos de belleza se cambian por WhatsApp.",
+            "cambiar_mensaje": "Hola, Nurevia. Quiero cambiar los productos de belleza de mi pedido {codigo}."
           }
         }
       ]
@@ -1396,8 +1473,8 @@
         {
           "id": "whatsapp",
           "visible": true,
-          "titulo": "Escríbenos",
-          "texto": "Es el camino más rápido para comprar o resolver una duda.",
+          "titulo": "Contacto",
+          "texto": "Escríbenos por WhatsApp. Te responde una persona.",
           "acciones": [
             {
               "texto": "Abrir WhatsApp",
@@ -1449,7 +1526,9 @@
           ],
           "textos": {
             "copiar": "Copiar número",
-            "mensaje": "Tu mensaje"
+            "mensaje": "Tu mensaje",
+            "motivo": "¿Sobre qué nos escribes?",
+            "mensaje_nota": "Puedes cambiarlo antes de enviarlo."
           }
         },
         {
@@ -1469,6 +1548,12 @@
           "visible": false,
           "titulo": "Horario de atención",
           "texto": ""
+        },
+        {
+          "id": "empresa",
+          "titulo": "Quién vende",
+          "texto": "",
+          "visible": false
         }
       ]
     },
@@ -1482,17 +1567,20 @@
           "id": "mensaje",
           "visible": true,
           "titulo": "No encontramos esta página",
-          "texto": "La página que buscas no existe o cambió de lugar.",
+          "texto": "Puede que haya cambiado de lugar. Aquí tienes por dónde seguir.",
           "acciones": [
+            {
+              "texto": "Ver productos",
+              "destino": "/catalogo"
+            },
             {
               "texto": "Ir al inicio",
               "destino": "/"
-            },
-            {
-              "texto": "Ver catálogo",
-              "destino": "/catalogo"
             }
-          ]
+          ],
+          "textos": {
+            "productos": "Productos de belleza"
+          }
         }
       ]
     },
@@ -2169,21 +2257,21 @@
       "id": "pago",
       "tema": "comprar",
       "pregunta": "¿Cómo pago?",
-      "respuesta": "El pago se coordina por WhatsApp, después de que nos envías tu pedido. En la página no se cobra nada.",
+      "respuesta": "Aceptamos todos los medios de pago. Se coordina por WhatsApp, después de confirmar tu pedido. En la página no se cobra nada.",
       "visible": true
     },
     {
       "id": "confirmar",
       "tema": "comprar",
-      "pregunta": "¿Qué pasa después de enviar el mensaje?",
-      "respuesta": "Te respondemos por WhatsApp para confirmar disponibilidad, pago y entrega.",
+      "pregunta": "¿Qué pasa después de confirmar mi pedido?",
+      "respuesta": "Queda registrado y te damos un código. Luego nos escribes por WhatsApp para coordinar el pago y la entrega.",
       "visible": true
     },
     {
       "id": "dos-pedidos",
       "tema": "comprar",
       "pregunta": "¿Puedo pedir belleza y perfumes juntos?",
-      "respuesta": "Sí. Si llevas perfumes, primero te pedimos tus datos y te damos un código. Después se abre WhatsApp con un solo mensaje: tus perfumes y tus productos de belleza, cada grupo con su total.",
+      "respuesta": "Sí. Es un solo pedido con un solo código. El precio de 6 o de 12 cuenta solo los productos de belleza.",
       "visible": true
     },
     {
@@ -2198,6 +2286,13 @@
       "tema": "envios",
       "pregunta": "¿Envían a provincia?",
       "respuesta": "Sí, por Shalom. Eliges tu departamento y tu agencia, y nos das el nombre, DNI y celular de quien recibe.",
+      "visible": true
+    },
+    {
+      "id": "costo-envio",
+      "tema": "envios",
+      "pregunta": "¿Cuánto cuesta el envío?",
+      "respuesta": "El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
       "visible": true
     },
     {
@@ -2246,7 +2341,7 @@
       "id": "editar-belleza",
       "tema": "pedido",
       "pregunta": "¿Puedo cambiar mi pedido de belleza?",
-      "respuesta": "Escríbenos en el mismo chat de WhatsApp donde lo enviaste.",
+      "respuesta": "Sí. Escríbenos por WhatsApp con tu código y lo cambiamos.",
       "visible": true
     }
   ],

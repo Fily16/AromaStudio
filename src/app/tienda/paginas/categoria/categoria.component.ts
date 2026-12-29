@@ -5,25 +5,27 @@ import { map } from 'rxjs';
 import { CatalogoService, ListadoCatalogo } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
-import { Disponibilidad, OrdenCatalogo } from '../../nucleo/filtros';
-import {
-  BotonComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, TarjetaProductoComponent, usarSeo,
-} from '../../ui';
+import { Disponibilidad } from '../../nucleo/filtros';
+import { plural } from '../../nucleo/texto';
+import { BotonComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
+import { BarraListaComponent } from '../catalogo/partes/barra-lista.component';
 import { hoyPrimero } from '../catalogo/partes/estante';
 import { FranjaPerfumesComponent } from '../catalogo/partes/franja-perfumes.component';
-import { PanelPerfumesComponent } from '../catalogo/partes/panel-perfumes.component';
+import { ListaBellezaComponent } from '../catalogo/partes/lista-belleza.component';
+import { ListaPerfumesComponent } from '../catalogo/partes/lista-perfumes.component';
+import { PacksComponent } from '../catalogo/partes/packs.component';
 
-/** Categoría: nombre, qué trae y su lista. En Perfumes, además, entrega o encargo, filtros y orden. */
+/** Categoría: nombre, cuántos hay y su lista. En Perfumes, además, cómo se piden hoy y las promociones. */
 @Component({
   selector: 'n-categoria',
   imports: [
-    BotonComponent, FiltrosActivosComponent, FranjaPerfumesComponent, MigasComponent, PanelFiltrosComponent, PanelPerfumesComponent, RouterLink,
-    TarjetaProductoComponent,
+    BarraListaComponent, BotonComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, MigasComponent,
+    PacksComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink,
   ],
   providers: [ListadoCatalogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './categoria.component.html',
-  styleUrl: './categoria.component.css',
+  styleUrls: ['../catalogo/listas.css', './categoria.component.css'],
 })
 export class CategoriaComponent {
   protected readonly catalogo = inject(CatalogoService);
@@ -34,7 +36,6 @@ export class CategoriaComponent {
   protected readonly actual = computed(() => this.catalogo.categoria(this.slug()));
   protected readonly dePerfumes = computed(() => this.slug() === 'perfumes');
   protected readonly textos = computed(() => this.contenido.seccion('categoria', 'productos').textos);
-  protected readonly textosPerfumes = computed(() => this.contenido.seccion('catalogo', 'perfumes').textos);
   protected readonly otrasSeccion = computed(() => this.contenido.seccion('categoria', 'otras'));
   protected readonly otras = computed(() => this.catalogo.categorias().filter((c) => c.slug !== this.slug()));
   protected readonly migas = computed(() => [{ texto: 'Productos', ruta: '/catalogo' }, { texto: this.actual()?.nombre ?? '' }]);
@@ -43,14 +44,16 @@ export class CategoriaComponent {
   protected readonly productos = computed(() => (this.dePerfumes()
     ? hoyPrimero(this.lista.resultados(), this.catalogo.encargoAbierto())
     : this.lista.resultados()).slice(0, this.lista.mostrados().length));
-  /** Desde aquí empiezan los que solo se podrán encargar cuando abra (-1 si no hay corte). */
-  protected readonly corte = computed(() => (this.catalogo.encargoAbierto() ? -1 : this.productos().findIndex((v) => v.estado === 'encargo-cerrado')));
+  protected readonly cuantos = computed(() => {
+    const n = this.lista.verPromociones() ? this.catalogo.promociones().length : this.lista.total();
+    if (!n) return '';
+    return this.lista.verPromociones() ? plural(n, 'promoción', 'promociones') : this.dePerfumes() ? plural(n, 'perfume', 'perfumes') : plural(n, 'producto', 'productos');
+  });
+
+  /** El único filtro es el de entrega, que ya se ve marcado en su botón: no se repite como etiqueta. */
+  protected readonly soloEntrega = computed(() => this.dePerfumes() && this.lista.activos() === 1 && this.lista.filtros().disponibilidad !== 'todas');
 
   protected readonly filtrosAbiertos = signal(false);
-  protected readonly orden: { valor: OrdenCatalogo; texto: string }[] = [
-    { valor: 'relevancia', texto: 'Destacados' }, { valor: 'precio-asc', texto: 'Precio: de menor a mayor' }, { valor: 'precio-desc', texto: 'Precio: de mayor a menor' },
-    { valor: 'nuevos', texto: 'Novedades' }, { valor: 'nombre', texto: 'Nombre, de la A a la Z' },
-  ];
 
   constructor() {
     usarSeo('categoria', () => this.actual()?.nombre ?? '');
@@ -65,6 +68,5 @@ export class CategoriaComponent {
     });
   }
 
-  protected ordenar(ev: Event) { this.lista.cambiar({ orden: (ev.target as HTMLSelectElement).value as OrdenCatalogo }); }
   protected entrega(d: Disponibilidad) { this.lista.cambiar({ disponibilidad: d }); }
 }

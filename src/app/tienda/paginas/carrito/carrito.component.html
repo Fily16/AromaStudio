@@ -1,72 +1,142 @@
-@let porVolver = memoria.unidades();
-@if (porVolver && !hayBelleza() && !hayPerfumes()) {
-  <section class="vacio n-marco">
-    <div>
-      <h1 class="n-t1">{{ sec('cabecera').titulo }}</h1>
-      <ng-container [ngTemplateOutlet]="volviendo" />
+@let tb = sec('belleza').textos;
+@let tp = sec('perfumes').textos;
+@let tc = sec('cierre').textos;
+@let q = quitado();
+@if (s.fase() === 'listo') {
+  <n-pedido-listo />
+} @else if (s.fase() === 'datos') {
+  <n-datos-pedido (enviado)="sinCodigo()" />
+} @else if (enviado() && bolsa.vacia()) {
+  <section class="hoja">
+    <h1 class="n-t1" tabindex="-1">{{ tb['enviado'] }}</h1>
+    <p class="apoyo" role="status">{{ tb['enviado_nota'] }}</p>
+    <div class="acciones">
+      <a nBoton routerLink="/catalogo">{{ tb['seguir'] }}</a>
+      <a nBoton="linea" routerLink="/mi-pedido">{{ tb['ver_pedido'] }}</a>
     </div>
   </section>
-} @else if (!hayBelleza() && !hayPerfumes()) {
+} @else if (bolsa.vacia()) {
   @let v = sec('vacio');
-  <section class="vacio n-marco">
-    <div>
-      <h1 class="n-t1">{{ v.titulo }}</h1>
-      @if (s.avisoRetirados(); as a) { <p class="alerta" role="alert">{{ a }}</p> }
-      <p class="n-cuerpo">{{ v.texto }}</p>
-      <div class="acciones">
-        @for (a of v.acciones; track a.texto) {
-          @let d = destino(a);
-          <a [nBoton]="$first ? 'tinta' : 'linea'" [estrella]="$first" [routerLink]="d.ruta" [queryParams]="d.parametros">{{ a.texto }}</a>
-        }
-      </div>
+  <section class="hoja">
+    <h1 class="n-t1" tabindex="-1">{{ v.titulo }}</h1>
+    <ng-container [ngTemplateOutlet]="retirados" />
+    @if (q) { <ul class="lineas"><ng-container [ngTemplateOutlet]="hueco" /></ul> }
+    <p class="apoyo">{{ v.texto }}</p>
+    <div class="acciones">
+      @for (a of v.acciones; track a.texto) {
+        @let d = destino(a);
+        <a [nBoton]="$first ? 'tinta' : 'linea'" [routerLink]="d.ruta" [queryParams]="d.parametros">{{ a.texto }}</a>
+      }
     </div>
+    @if (b.ultimo()) { <p class="apoyo"><a class="n-enlace" routerLink="/mi-pedido">{{ tb['ver_pedido'] }}</a></p> }
   </section>
 } @else {
-  <div class="n-marco cabeza">
-    <h1 class="n-t1">{{ sec('cabecera').titulo }}</h1>
-    @if (dos()) {
-      @let d = sec('dos-pedidos');
+  <div class="hoja">
+    <h1 class="n-t1" tabindex="-1">{{ sec('cabecera').titulo }} <span class="unidades">{{ plural(bolsa.unidades(), 'unidad', 'unidades') }}</span></h1>
+    <ng-container [ngTemplateOutlet]="retirados" />
+    <div class="dos">
       <div>
-        <p class="n-cuerpo"><b>{{ d.titulo }}</b> {{ d.texto }}</p>
-        @if (s.fase() === 'bolsa') {
-          <nav aria-label="Tus dos pedidos">
-            @for (p of pedidos(); track p.tipo) { <a class="n-enlace" routerLink="/cart" [fragment]="p.tipo">{{ p.titulo }}, {{ soles(p.total) }}</a> }
-          </nav>
+        @if (!b.vacia() || q?.grupo === 'belleza') {
+          <section class="grupo" [attr.aria-label]="sec('belleza').titulo">
+            <h2 [class]="dos() ? 'n-t3' : 'n-solo-lector'">{{ sec('belleza').titulo }}</h2>
+            <ul class="lineas">
+              @for (r of b.renglones(); track r.producto.slug) {
+                @let v = catalogo.bellezaPorSlug(r.producto.slug);
+                @if (q?.grupo === 'belleza' && q?.indice === $index) { <ng-container [ngTemplateOutlet]="hueco" /> }
+                <li nRenglon [producto]="v" [precioUnidad]="r.precioUnidad" [antes]="precioNormal(r)" [cantidad]="r.cantidad">
+                  <n-cantidad [valor]="r.cantidad" [minimo]="0" [nombre]="r.producto.nombreCorto" editable (cambio)="fijarBelleza(r, r.cantidad + $event, $index)" (fijar)="fijarBelleza(r, $event, $index)" />
+                  <button type="button" class="n-enlace" (click)="quitarBelleza(r, $index)">Quitar<span class="n-solo-lector"> {{ r.producto.nombreCorto }}</span></button>
+                </li>
+              }
+              @if (q?.grupo === 'belleza' && q!.indice >= b.renglones().length) { <ng-container [ngTemplateOutlet]="hueco" /> }
+            </ul>
+            @if (b.avance(); as a) {
+              <div class="recuadro avance">
+                <p><b>{{ a.titulo }}</b>{{ a.detalle }}</p>
+                <button nBoton="linea" chico type="button" (click)="sumar(a)">{{ tb['agregar_avance'].replace('{n}', '' + a.faltan) }}<span class="n-solo-lector"> de {{ a.referencia.nombreCorto }}</span></button>
+              </div>
+            }
+          </section>
         }
+        @if (hayPerfumes() || q?.grupo === 'perfumes' || q?.grupo === 'packs') {
+          <section class="grupo" [attr.aria-label]="sec('perfumes').titulo">
+            <h2 [class]="dos() ? 'n-t3' : 'n-solo-lector'">{{ sec('perfumes').titulo }}</h2>
+            @if (hayPerfumes()) { <p class="nota">{{ s.esStock() ? tp['inmediata'] : tp['encargo'].replace('{n}', '' + s.minimo) }}</p> }
+            <ul class="lineas">
+              @for (i of s.cart.cartItems(); track i.product.id) {
+                @let v = catalogo.desdePerfume(i.product);
+                @if (q?.grupo === 'perfumes' && q?.indice === $index) { <ng-container [ngTemplateOutlet]="hueco" /> }
+                <li nRenglon [producto]="v" [precioUnidad]="i.unitPricePen" [cantidad]="i.quantity">
+                  <n-cantidad [valor]="i.quantity" [minimo]="0" [nombre]="v.nombreCorto" editable (cambio)="cambiarPerfume(i, $event, $index)" (fijar)="fijarPerfume(i, $event, $index)" />
+                  <button type="button" class="n-enlace" (click)="quitarPerfume(i, $index)">Quitar<span class="n-solo-lector"> {{ v.nombreCorto }}</span></button>
+                </li>
+              }
+              @if (q?.grupo === 'perfumes' && q!.indice >= s.cart.cartItems().length) { <ng-container [ngTemplateOutlet]="hueco" /> }
+              @for (l of s.cart.promoItems(); track l.promo.id) {
+                @if (q?.grupo === 'packs' && q?.indice === $index) { <ng-container [ngTemplateOutlet]="hueco" /> }
+                <li nRenglon [titulo]="l.promo.name" [detalle]="'Pack de ' + plural(l.promo.items.length, 'perfume', 'perfumes')" [fotos]="catalogo.fotosPack(l.promo).slice(0, 2)" [ruta]="['/promocion', l.promo.id]" [precioUnidad]="l.promo.pricePen" unidad="cada pack" [cantidad]="l.quantity">
+                  <n-cantidad [valor]="l.quantity" [minimo]="0" [nombre]="l.promo.name" (cambio)="cambiarPack(l, $event, $index)" />
+                  <button type="button" class="n-enlace" (click)="quitarPack(l, $index)">Quitar<span class="n-solo-lector"> {{ l.promo.name }}</span></button>
+                </li>
+              }
+              @if (q?.grupo === 'packs' && q!.indice >= s.cart.promoItems().length) { <ng-container [ngTemplateOutlet]="hueco" /> }
+            </ul>
+          </section>
+        }
+        <a class="n-enlace mas" routerLink="/catalogo">{{ tb['seguir'] }}</a>
       </div>
-    }
-  </div>
-  @if (porVolver) { <div class="n-marco"><ng-container [ngTemplateOutlet]="volviendo" /></div> }
-  <div class="mesa" [class.dos]="dos()" [class.uno]="!dos()">
-    @if (hayBelleza()) { <n-paquete-belleza /> }
-    @if (hayPerfumes()) { <n-paquete-perfumes /> }
-  </div>
 
-  <n-barra-compra [visible]="barra()">
-    @if (hayBelleza()) {
-      <p class="resumen"><strong class="n-cifra">{{ soles(belleza.total()) }}</strong><span>{{ belleza.unidades() }} {{ belleza.unidades() === 1 ? 'unidad' : 'unidades' }}</span></p>
-      <button nBoton estrella type="button" (click)="paqueteBelleza()?.pedir()">{{ sec('belleza').textos['pedir'] }}</button>
-    } @else {
-      <p class="resumen"><strong class="n-cifra">{{ soles(s.cart.totalPen()) }}</strong><span>{{ s.cart.itemCount() }} {{ s.cart.itemCount() === 1 ? 'producto' : 'productos' }}</span></p>
-      <button nBoton estrella type="button" [disabled]="!s.puedeContinuar()" (click)="s.continuar()">{{ sec('perfumes').textos['continuar'] }}</button>
-    }
-  </n-barra-compra>
-
-  @if (hayPerfumes() && s.fase() === 'bolsa') {
-    @if (s.sugeridos().length > 1) {
-      <section class="sugeridos">
-        <h2 class="n-t2 n-marco">{{ sec('sugeridos').titulo }}</h2>
-        <div class="n-estante">@for (v of s.sugeridos().slice(0, 4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
+      <section class="resumen" aria-labelledby="t-resumen" data-sin-flotante>
+        <h2 class="n-solo-lector" id="t-resumen">Resumen</h2>
+        @if (cierre(); as c) {
+          <dl>
+            @if (b.ahorro()) {
+              <div class="fila menos"><dt>{{ dos() ? sec('belleza').titulo + ', al precio de 1 a 5' : tb['precio_1'] }}</dt><dd>{{ soles(b.sinRebaja()) }}</dd></div>
+              <div class="fila"><dt>{{ tb['ahorro'] }}</dt><dd>-{{ soles(b.ahorro()) }}</dd></div>
+            }
+            @if (dos() && !c.soloBelleza) {
+              @if (!b.ahorro()) { <div class="fila"><dt>{{ sec('belleza').titulo }}</dt><dd>{{ soles(b.total()) }}</dd></div> }
+              <div class="fila"><dt>{{ sec('perfumes').titulo }}</dt><dd>{{ soles(s.cart.totalPen()) }}</dd></div>
+            }
+            <div class="total"><dt>{{ tc['total'] }}</dt><dd>{{ soles(c.total) }}</dd></div>
+            @if (s.separacion() && !c.soloBelleza) {
+              <div class="fila"><dt>{{ tp['separacion'] }} <span class="nota">({{ tp['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
+              <div class="fila"><dt>{{ dos() ? tp['resto_junto'] : tp['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>
+            }
+          </dl>
+          @if (c.falta) { <p class="falta" role="status">{{ c.falta }}@if (c.soloBelleza) { {{ tc['solo_belleza'] }} }</p> }
+          <button nBoton ancho class="principal" type="button" data-principal [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
+          @if (c.listo) { <p class="nota">{{ c.nota }}</p> }
+        }
+        <dl class="info">@for (x of condiciones(); track x.titulo) { <div><dt>{{ x.titulo }}</dt><dd>{{ x.texto }}</dd></div> }</dl>
       </section>
-    }
+    </div>
+  </div>
+
+  @if (cierre(); as c) {
+    <n-barra-compra [visible]="barra()">
+      <p class="n-chico"><b class="n-cifra">{{ soles(c.total) }}</b> {{ (!c.listo && c.falta) || plural(c.unidades, 'unidad', 'unidades') + ', ' + tc['sin_envio'] }}</p>
+      <button nBoton chico type="button" [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
+    </n-barra-compra>
+  }
+
+  @if (hayPerfumes() && s.sugeridos().length > 1) {
+    <section class="sugeridos">
+      <h2 class="n-t2 n-marco">{{ sec('sugeridos').titulo }}</h2>
+      <div class="n-estante">@for (v of s.sugeridos().slice(0, 4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
+    </section>
   }
 }
 
-<ng-template #volviendo>
-  @let t = sec('perfumes').textos;
-  @if (memoria.fallo()) {
-    <p class="alerta" role="alert">{{ t['volver_error'] || 'No pudimos cargar los perfumes de tu pedido. Siguen guardados.' }} <button type="button" class="n-enlace" (click)="memoria.reintentar()">{{ t['volver_reintentar'] || 'Intentar otra vez' }}</button></p>
-  } @else {
-    <p class="n-cuerpo" role="status">{{ t['volver'] || 'Estamos trayendo los perfumes de tu pedido.' }}</p>
+<ng-template #hueco>
+  @if (quitado(); as x) { <li class="quitado" role="status"><span>Quitaste {{ x.nombre }}.</span><button type="button" class="n-enlace" data-deshacer (click)="deshacer()">Deshacer</button></li> }
+</ng-template>
+
+<ng-template #retirados>
+  @if (b.avisoRetirados(); as a) { <p class="alerta" role="alert">{{ a }} <button type="button" class="n-enlace" (click)="b.avisoRetirados.set('')">Entendido</button></p> }
+  @if (s.avisoRetirados(); as a) { <p class="alerta" role="alert">{{ a }} <button type="button" class="n-enlace" (click)="s.avisoRetirados.set('')">Entendido</button></p> }
+  @if (s.bloqueado()) { <p class="alerta" role="alert">{{ tp['cerrado'] }}</p> }
+  @if (memoria.unidades() && memoria.fallo()) {
+    <p class="alerta" role="alert">{{ tp['volver_error'] }} <button type="button" class="n-enlace" (click)="memoria.reintentar()">{{ tp['volver_reintentar'] }}</button></p>
   }
 </ng-template>

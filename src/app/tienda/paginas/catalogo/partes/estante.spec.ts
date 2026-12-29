@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { VistaProducto } from '../../../nucleo/modelos';
 import { hoyPrimero } from './estante';
 import { precioDeHoy } from '../../../ui/precio-hoy';
-import { paraPerfumes } from './panel-perfumes.component';
-import { Publicacion } from '../../../nucleo/modelos';
+import { cortePiel } from './lista-belleza.component';
 
 describe('perfumes con el encargo cerrado', () => {
   const p = (clave: string, estado: string, encargo: boolean) => ({ clave, estado,
@@ -19,9 +18,14 @@ describe('perfumes con el encargo cerrado', () => {
     expect(hoyPrimero(l, false).map((v) => v.clave)).toEqual(['b', 'd', 'a', 'c']);
     expect(hoyPrimero(l, true)).toBe(l);
   });
-  it('del panel van los packs con stock y un solo banner', () => {
-    const l = [{ tipo: 'promo', promo: { id: 1, stockQty: 2, active: true } }, { tipo: 'promo', promo: { id: 2, stockQty: 0, active: true } },
-      { tipo: 'banner', banner: { title: 'A' } }, { tipo: 'banner', banner: { title: 'B' } }] as unknown as Publicacion[];
-    expect(paraPerfumes(l)).toEqual([l[0], l[2]]);
+});
+
+describe('dónde acaba lo indicado para la piel elegida', () => {
+  const b = (piel: string[]) => ({ belleza: { piel } }) as unknown as VistaProducto;
+  it('sin piel elegida no hay corte', () => expect(cortePiel([b(['grasa']), b([])], null)).toBe(-1));
+  it('corta donde empiezan los que no la nombran; mezclados (orden por precio), no corta', () => {
+    expect(cortePiel([b(['grasa']), b(['todo tipo']), b([])], 'grasa')).toBe(2);
+    expect(cortePiel([b(['grasa']), b([]), b(['grasa'])], 'grasa')).toBe(-1);
+    expect(cortePiel([b([]), b([])], 'grasa')).toBe(-1);
   });
 });

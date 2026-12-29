@@ -1,27 +1,55 @@
-:host { display: block; padding-bottom: clamp(40px, 6vw, 90px); }
+:host { display: block; }
 
-.portada { position: relative; background: var(--n-papel); }
-.portada n-imagen { display: block; aspect-ratio: 1600 / 640; max-height: 560px; width: 100%; }
-.portada div { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; width: 36%; }
-.portada h1 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); }
-.sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--n-papel); min-height: 52px; }
+/* Celular: el texto va sobre la pared lisa de la foto, que ya viene hecha para eso. */
+.portada { position: relative; height: max(344px, 88.2vw); background: #e9e4d8; overflow: hidden; }
+.portada n-imagen { position: absolute; inset: 0; }
+.portada div { position: relative; padding-top: 14px; }
+h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.022em; }
+.portada p { line-height: 1.4; } .portada .desde { margin-top: 4px; } .desde b { font-size: 1.25em; margin-inline: .08em; }
+.portada n-accion { display: block; margin-top: 10px; } .portada n-accion ::ng-deep a { min-height: 46px; }
+.sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; background: var(--n-papel); }
 
-.bloque { padding-top: clamp(32px, 4.4vw, 64px); }
-.bloque h2.n-t3 { margin-bottom: 14px; }
-.categorias { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--n-hueco); }
-.categorias a { display: block; color: inherit; text-decoration: none; font-weight: 560; } .categorias a:hover span { text-decoration: underline; text-underline-offset: .2em; }
-.categorias n-imagen { display: block; aspect-ratio: 1; margin-bottom: 8px; }
-.mas { display: flex; justify-content: center; padding-top: 22px; }
-.papel { margin-top: clamp(32px, 4.4vw, 64px); padding-block: clamp(32px, 4.4vw, 64px); background: var(--n-papel); }
-.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(24px, 5vw, 88px); }
-ol { list-style: none; padding: 0; display: grid; gap: 16px; } ol li { display: flex; gap: 14px; } ol b { font-size: 1.375rem; min-width: 1em; } ol h3 { font-size: 1.125rem; font-weight: 640; }
-dl { border-top: 1px solid var(--n-linea); margin-bottom: 12px; } dl div { display: flex; align-items: baseline; justify-content: space-between; min-height: 50px; padding-top: 10px; border-bottom: 1px solid var(--n-linea); } dd { font-size: 1.625rem; }
-.negocio { align-items: center; } .negocio n-imagen { display: block; aspect-ratio: 8 / 5; } .negocio div { display: grid; gap: 14px; justify-items: start; }
-.dudas { max-width: 860px; margin-inline: 0; }
+.categorias ul { display: flex; gap: 10px; list-style: none; padding: 12px var(--n-margen) 0; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--n-margen); }
+.categorias ul::-webkit-scrollbar { display: none; }
+.categorias li { flex: none; width: 76px; }
+.categorias a { display: block; color: inherit; text-decoration: none; font-size: var(--n-t-minimo); line-height: 1.25; text-align: center; }
+.categorias n-imagen { aspect-ratio: 1; margin-bottom: 5px; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
+.categorias a:hover span { text-decoration: underline; text-underline-offset: .25em; }
 
-@media (max-width: 700px) {
-  .portada n-imagen { aspect-ratio: 780 / 560; }
-  .portada div { position: static; width: auto; gap: 8px; padding-block: 14px 18px; } .portada h1 { font-size: 2.1rem; }
-  .categorias { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; font-size: .8125rem; line-height: 1.25; } .categorias n-imagen { margin-bottom: 6px; }
+.productos { padding-top: 14px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
+.mas n-accion { display: block; } .mas n-accion ::ng-deep a { width: 100%; }
+
+.como { display: grid; gap: 40px var(--n-hueco); margin-top: var(--n-aire); padding-block: clamp(36px, 5.6vw, 80px); background: var(--n-papel); --linea: #d9d0c4; }
+ol { list-style: none; padding: 0; margin-top: 16px; } ol li { display: grid; grid-template-columns: 32px 1fr; padding-block: 14px; border-top: 1px solid var(--linea); } ol li:last-child { border-bottom: 1px solid var(--linea); }
+ol b { font-weight: 600; font-size: 1.0625rem; line-height: 1.4; } ol h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; } ol p { font-size: var(--n-t-chico); line-height: 1.45; }
+.ejemplo { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; margin-block: 16px 14px; } .ejemplo n-imagen { aspect-ratio: 4 / 5; border-radius: var(--n-radio); overflow: hidden; } .ejemplo p { margin-bottom: 8px; }
+
+.negocio { display: grid; gap: 20px var(--n-hueco); } .negocio n-imagen { aspect-ratio: 5 / 4; border-radius: var(--n-radio); overflow: hidden; }
+.dice p { margin: 6px 0 16px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } caption { text-align: left; font-size: var(--n-t-minimo); color: var(--n-gris); padding-bottom: 8px; }
+thead th { font-weight: 400; font-size: var(--n-t-minimo); color: var(--n-gris); text-align: right; padding-bottom: 6px; vertical-align: bottom; } thead th:first-child, tbody th { text-align: left; }
+tbody th, td { border-top: 1px solid var(--n-linea); padding-block: 10px; font-weight: 400; } tbody tr:last-child > * { border-bottom: 1px solid var(--n-linea); } td { text-align: right; width: 66px; } tbody th { padding-block: 0; } tbody tr { position: relative; } td:last-child { font-weight: 650; }
+tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit; font-size: var(--n-t-chico); line-height: 1.35; text-decoration: none; } tbody b { font-weight: 600; } tbody a::after { content: ''; position: absolute; inset: 0; } tbody a:hover { text-decoration: underline; text-underline-offset: .25em; } tbody span { display: block; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); padding-right: 8px; }
+
+.n-titulo .n-chico { margin-top: 4px; color: var(--n-gris); }
+.dudas { display: grid; gap: 16px var(--n-hueco); } .dudas .n-cuerpo { margin-top: 6px; } .todas { margin-top: 8px; }
+
+/* Celular: los productos se presentan solos; el título queda para el lector de pantalla. */
+@media (max-width: 700px) { .productos h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (min-width: 701px) {
+  .portada { height: clamp(264px, 30vw, 480px); }
+  .portada div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: 100%; padding-top: 0; width: 42%; max-width: 640px; }
+  h1 { font-size: clamp(1.75rem, 3.1vw, 3rem); line-height: 1.08; max-width: 9em; } .portada .desde { margin-top: 10px; } .portada n-accion { margin-top: 16px; } .portada n-accion ::ng-deep a { min-height: 52px; }
 }
-@media (max-width: 860px) { .dos { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1000px) {
+  .portada p { font-size: 1.125rem; } .portada .desde { margin-top: 14px; } .portada n-accion { margin-top: 22px; }
+  .categorias ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--n-hueco); padding-top: 28px; } .categorias li { width: auto; } .categorias a { font-size: var(--n-t-chico); } .categorias n-imagen { margin-bottom: 10px; }
+  .productos { padding-top: 44px; } .productos .n-titulo { margin-bottom: 20px; } .pc { display: inline-flex; }
+  .mas { display: flex; justify-content: center; }
+  .como { grid-template-columns: 1fr 1fr; } .como > div { max-width: 580px; width: 100%; } .baja { margin-left: auto; }
+  ol, .ejemplo { margin-top: 26px; } ol li { padding-block: 18px; } .ejemplo { grid-template-columns: 176px 1fr; gap: 28px; }
+  .negocio { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; } .negocio n-imagen { grid-column: 1 / 5; } .dice { grid-column: 5 / 8; padding-left: 24px; } .dice p { margin: 12px 0 24px; } table { grid-column: 8 / 13; margin-left: 32px; width: auto; }
+  td { width: 84px; } td { padding-block: 12px; }
+  .dudas { grid-template-columns: 1fr 1fr; } .dudas > div:first-child { max-width: 420px; }
+}
+@media (min-width: 1601px) { .portada { margin: 24px var(--n-margen) 0; height: 424px; border-radius: var(--n-radio); } .portada div { padding-inline: 48px; } }

@@ -1,24 +1,2 @@
-:host { display: block; }
-
-.cabeza { padding-block: clamp(14px, 1.6vw, 26px); }
-.cabeza p { margin-top: 6px; }
-
-.barra { display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); min-height: 60px; }
-.barra button, .barra label { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 580 1rem/1 var(--n-letra); cursor: pointer; }
-.barra select { min-height: 44px; border: 0; border-radius: 0; background: none; color: inherit; font: 450 1rem/1.2 var(--n-letra); }
-.barra .n-chico { margin-left: auto; }
-.puestos { padding-block: 10px; }
-
-.grupo { grid-column: 1 / -1; padding: 34px var(--n-margen) 14px; } .grupo p { margin-top: 4px; font-size: var(--n-t-chico); }
-.mas { display: flex; justify-content: center; padding: 34px var(--n-margen); }
-.nada { padding-block: clamp(40px, 6vw, 90px); } .nada button { margin-top: 20px; }
-
-.otras { padding-block: clamp(36px, 5vw, 72px); }
-.nada .otras { padding-block: 16px 0; }
-.otras ul { list-style: none; padding: 0; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 26px; }
-.otras a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .2em; }
-
-@media (max-width: 700px) {
-  .barra { justify-content: space-between; } .barra label > span { display: none; } .barra select { max-width: 40vw; }
-  .barra .n-chico { margin: 0; }
-}
+n-franja-perfumes { margin-top: 12px; }
+.promos { padding-top: 20px; }

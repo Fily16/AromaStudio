@@ -1,10 +1,12 @@
-<div class="cabeza n-marco">
-  <h1 class="n-t1">{{ txt(preguntasSec(), 'pagina', '¿Qué necesitas saber?') }}</h1>
+<div class="hoja">
+  @let sp = preguntasSec();
+  <h1 class="n-t1">{{ sp.textos['pagina'] }}</h1>
+  <p class="apoyo">{{ sp.textos['apoyo'] }}</p>
   <div role="search" class="busca">
-    <label class="n-solo-lector" for="n-busca-ayuda">{{ txt(preguntasSec(), 'buscar', 'Busca tu pregunta') }}</label>
-    <input id="n-busca-ayuda" type="search" class="n-t2" autocomplete="off" enterkeyhint="search" [placeholder]="txt(preguntasSec(), 'buscar', 'Busca tu pregunta')" [value]="consulta()" (input)="consulta.set($any($event.target).value)">
+    <label class="campo" for="n-busca-ayuda"><span>{{ sp.textos['buscar'] }}</span>
+      <input id="n-busca-ayuda" type="search" autocomplete="off" enterkeyhint="search" [value]="consulta()" (input)="consulta.set($any($event.target).value)"></label>
   </div>
-  <p class="n-chico" role="status">{{ aviso() }}</p>
+  <p class="nota conteo" role="status">{{ aviso() }}</p>
   @if (consulta().trim()) {
     <div class="halladas">
       @for (p of halladas(); track p.id) { <n-acordeon [titulo]="p.pregunta" [abierto]="$first">{{ p.respuesta }}</n-acordeon> }
@@ -15,84 +17,51 @@
       @for (s of secciones(); track s.id) { <a routerLink="/ayuda" [fragment]="s.id">{{ s.titulo }}</a> }
     </nav>
   }
-</div>
 
-@for (s of secciones(); track s.id) {
-  @switch (s.id) {
-    @case ('como-comprar') {
-      <section class="hoja" [id]="s.id">
-        <h2 class="n-solo-lector">{{ s.titulo }}</h2>
-        @for (i of s.items; track i.id) {
-          @let v = envases()[i.id];
-          <article [nTono]="v?.tono ?? '#E3D8CB'">
-            <h3 class="n-t2">{{ i.titulo }}</h3>
-            <p class="n-cuerpo">{{ i.texto }}</p>
-            @if (i.id === 'encargo' && cs.state()) { <p class="estado">{{ cs.open() ? 'Hoy está abierto.' : 'Hoy está cerrado.' }}</p> }
-            @if (i.enlace; as e) { <n-accion [enlace]="e" /> }
-            @if (v) { <div class="envase"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 100%" [prioridad]="$first" /></div> }
-          </article>
-        }
-      </section>
-    }
-    @case ('envios') {
-      <section class="envios n-marco" [id]="s.id">
-        <div>
-          <h2 class="n-t1">{{ s.titulo }}</h2>
-          <p class="n-cuerpo">{{ s.texto }}</p>
-        </div>
-        <div class="agencias">
-          <h3 class="n-t3">{{ txt(s, 'agencias', 'Encuentra tu agencia Shalom') }}</h3>
-          <label class="campo">Ciudad, distrito o calle
-            <input type="search" autocomplete="off" [value]="lugar()" (input)="escribirLugar($any($event.target).value)">
-          </label>
-          <p class="n-chico" role="status">{{ conteo() }}</p>
-          @if (visibles().length) {
-            <ul>@for (a of visibles(); track $index) { <li><b>{{ a.nombre }}</b><span>{{ a.direccion }}</span></li> }</ul>
-            @if (agencias().length > visibles().length) { <button class="n-enlace" type="button" (click)="todas.set(true)">Ver las {{ agencias().length }}</button> }
+  @for (s of secciones(); track s.id) {
+    <section class="bloque" [id]="s.id">
+      <h2 class="n-t2">{{ s.titulo }}</h2>
+      <div>
+        @if (s.texto) { <p>{{ s.texto }}</p> }
+        @switch (s.id) {
+          @case ('como-comprar') {
+            <ol>
+              @for (i of s.items; track i.id) {
+                <li><h3 class="n-t3">{{ i.titulo }}</h3><p>{{ i.texto }}</p>@if (i.enlace; as e) { <a class="n-enlace" [routerLink]="e.destino">{{ e.texto }}</a> }</li>
+              }
+            </ol>
+            @if (s.textos['perfumes']) { <p class="nota">{{ s.textos['perfumes'] }}</p> }
           }
-        </div>
-      </section>
-    }
-    @case ('consolidado') {
-      <section class="consolidado n-marco n-oscuro" [id]="s.id">
-        <div>
-          <h2 class="n-t2">{{ s.titulo }}</h2>
-          <p class="n-cuerpo">{{ s.texto }}</p>
-        </div>
-        <div>
-          @if (cs.state()) { <p class="n-t1">{{ cs.open() ? 'Hoy está abierto' : 'Hoy está cerrado' }}</p> }
-          @if (reloj(); as r) {
-            <p class="n-cuerpo">{{ r.texto }}</p>
-            <div class="reloj" role="timer" aria-live="off"><span><b class="n-cifra">{{ r.d }}</b>días</span><span><b class="n-cifra">{{ r.h }}</b>horas</span><span><b class="n-cifra">{{ r.m }}</b>min</span><span><b class="n-cifra">{{ r.s }}</b>seg</span></div>
+          @case ('envios') {
+            @for (i of s.items; track i.id) { <h3 class="n-t3">{{ i.titulo }}</h3><p>{{ i.texto }}</p> }
+            <div class="agencias">
+              <label class="campo"><span>{{ s.textos['agencias'] }}</span>
+                <input type="search" autocomplete="off" [placeholder]="s.textos['lugar']" [value]="lugar()" (input)="escribirLugar($any($event.target).value)"></label>
+              <p class="nota" role="status">{{ conteo() }}</p>
+              @if (visibles().length) {
+                <ul>@for (a of visibles(); track $index) { <li><b>{{ a.nombre }}</b><span>{{ a.direccion }}</span></li> }</ul>
+                @if (agencias().length > visibles().length) { <button class="n-enlace" type="button" (click)="todas.set(true)">Ver las {{ agencias().length }}</button> }
+              }
+            </div>
           }
-          <a nBoton="papel" routerLink="/catalogo" [queryParams]="cs.open() ? { tipo: 'perfume' } : { tipo: 'perfume', disponibilidad: 'inmediata' }">{{ cs.open() ? 'Ver perfumes' : 'Ver perfumes en stock' }}</a>
-        </div>
-      </section>
-    }
-    @case ('preguntas') {
-      <section class="preguntas n-marco" [id]="s.id">
-        <h2 class="n-t1">{{ s.titulo }}</h2>
-        @for (t of temas(); track t.id) {
-          <div class="tema">
-            <h3 class="n-t3">{{ t.nombre }}</h3>
-            <div>@for (p of t.preguntas; track p.id) { <n-acordeon [chico]="true" [titulo]="p.pregunta">{{ p.respuesta }}</n-acordeon> }</div>
-          </div>
+          @case ('pago') { @if (s.textos['encargo']) { <p>{{ s.textos['encargo'] }}</p> } }
+          @case ('consolidado') {
+            @if (cs.state()) { <p class="estado"><b>{{ cs.open() ? 'Hoy está abierto.' : 'Hoy está cerrado.' }}</b> {{ plazo() }}</p> }
+            <a class="n-enlace" routerLink="/categoria/perfumes">Ver perfumes</a>
+          }
+          @case ('preguntas') {
+            @for (t of temas(); track t.id) {
+              <h3 class="n-t3">{{ t.nombre }}</h3>
+              <div class="tema">@for (p of t.preguntas; track p.id) { <n-acordeon [chico]="true" [titulo]="p.pregunta">{{ p.respuesta }}</n-acordeon> }</div>
+            }
+          }
+          @default { @if (s.items.length) { @for (i of s.items; track i.id) { <h3 class="n-t3">{{ i.titulo }}</h3><p>{{ i.texto }}</p> } } }
         }
-      </section>
-    }
-    @case ('contacto') {
-      <section class="cierre" [id]="s.id">
-        <n-imagen [imagen]="fotoCierre()" encaje="cubrir" />
-        <div>
-          <h2 class="n-t1">{{ s.titulo }}</h2>
-          @if (s.texto) { <p class="n-cuerpo">{{ s.texto }}</p> }
-          @for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" /> }
-          <p class="n-chico">La foto es ilustrativa.</p>
-        </div>
-      </section>
-    }
-    @default {
-      <section class="suelta n-marco" [id]="s.id"><h2 class="n-t2">{{ s.titulo }}</h2><p class="n-cuerpo">{{ s.texto }}</p></section>
-    }
+        @if (s.acciones.length) { <div class="acciones">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" /> }</div> }
+      </div>
+    </section>
   }
-}
+  @for (s of legales(); track s.id) {
+    <section class="bloque" [id]="s.id"><h2 class="n-t2">{{ s.titulo }}</h2><div><p class="largo">{{ s.texto }}</p></div></section>
+  }
+</div>

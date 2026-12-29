@@ -13,12 +13,12 @@ export const CLAVE_ENVIO = 'nurevia_ultimo_pedido_v1';
 /** Versión anterior, por cajas: se lee una vez, se pasa a renglones y se borra. */
 export const CLAVE_CAJAS = 'nurevia_cajas_v1';
 
-interface Envio { fecha: number; renglones: Renglon[]; /** Pedido de perfumes que fue en el mismo mensaje. */ codigo?: string }
+interface Envio { fecha: number; renglones: Renglon[]; /** Código con el que quedó registrado; falta si salió solo por WhatsApp. */ codigo?: string }
 interface Envios { /** WhatsApp ya se abrió, falta saber si lo envió. */ abierto: Envio | null; ultimo: Envio | null }
 
 /**
- * Bolsa de belleza: renglones de producto y cantidad, desde 1 unidad. Se guarda en el navegador y se pide por WhatsApp;
- * nunca pasa por el backend. Las páginas la usan desde `BolsaService` (`bolsa.agregar(v)`, `bolsa.belleza.total()`…).
+ * Bolsa de belleza: renglones de producto y cantidad, desde 1 unidad. Se guarda en el navegador; `PedidoStore` la
+ * registra con el resto del pedido. Las páginas la usan desde `BolsaService` (`bolsa.agregar(v)`, `bolsa.belleza.total()`…).
  */
 @Injectable({ providedIn: 'root' })
 export class BolsaBellezaService {
@@ -166,6 +166,11 @@ export class BolsaBellezaService {
     this.anotar({ abierto: null, ultimo: abierto });
     this.vaciar();
   }
+  /** El pedido salió: queda como último (con su código, si se registró) y la bolsa se vacía. */
+  registrado(codigo: string, renglones: Renglon[]): void {
+    this.anotar({ abierto: null, ultimo: { fecha: Date.now(), renglones, ...(codigo ? { codigo } : {}) } });
+    this.vaciar();
+  }
   /** «Todavía no». */
   descartarEnvio(): void { this.anotar({ ...this.envios(), abierto: null }); }
 
@@ -174,7 +179,7 @@ export class BolsaBellezaService {
     const u = this.ultimo();
     if (!u) return '';
     const fecha = `${u.fecha.getDate()}/${u.fecha.getMonth() + 1}`;
-    return waLink([`Hola, Nurevia. Tengo una consulta sobre mi pedido de belleza del ${fecha}${u.codigo ? ` (fue junto con el pedido ${u.codigo})` : ''}.`,
+    return waLink([`Hola, Nurevia. Tengo una consulta sobre mi pedido ${u.codigo || 'de belleza'} del ${fecha}.`,
       ...(u.renglones.length ? ['', ...u.renglones.map((r) => `- ${r.cantidad} x ${r.producto.marca} ${r.producto.nombreCorto}`)] : [])].join('\n'));
   }
 

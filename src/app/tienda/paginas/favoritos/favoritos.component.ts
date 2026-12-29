@@ -6,13 +6,13 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { FavoritosService } from '../../nucleo/favoritos.service';
 import { AvisosService, BotonComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 
-/** Lo guardado en este navegador, en la misma lista del catálogo. El corazón de cada tarjeta lo quita. */
+/** Lo guardado en este navegador, en la misma lista del catálogo. La marca de cada tarjeta lo quita. */
 @Component({
   selector: 'n-favoritos',
   imports: [BotonComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './favoritos.component.html',
-  styleUrl: './favoritos.component.css',
+  styleUrls: ['../servicio-comun/hoja.css', './favoritos.component.css'],
 })
 export class FavoritosComponent {
   private favoritos = inject(FavoritosService);

@@ -46,6 +46,12 @@ describe('PielService', () => {
       expect(claves().at(-1)).toBe('perfume:1');
     }
     expect([l.activos(), filtrosAUrl(l.filtros())]).toEqual([0, {}]);
+    // Con las fichas completas: primero la que nombra esa piel, luego «todo tipo», al final las que nombran otras.
+    p.elegir('sensible');
+    const slugs = l.resultados().flatMap((v) => v.belleza?.slug ?? []);
+    expect(slugs[0]).toBe('skin1004-centella-soothing-cream');
+    const rangos = l.resultados().filter((v) => v.belleza).map((v) => rangoPiel(v.belleza, 'sensible'));
+    expect([0, 1, 2, 3].map((r) => rangos.filter((x) => x === r).length)).toEqual([1, 11, 2, 5]);
     l.cambiar({ orden: 'precio-asc' });
     const precios = l.resultados().map((v) => v.precio.valor ?? Infinity);
     expect(precios).toEqual([...precios].sort((a, b) => a - b));

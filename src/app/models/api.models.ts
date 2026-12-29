@@ -103,6 +103,17 @@ export interface Order {
   attendedById?: number | null;
   channel?: string | null;        // CONSOLIDADO | STOCK
   promos?: OrderPromo[];          // líneas de promoción (packs)
+  beautyItems?: OrderBeautyItem[]; // productos de belleza (falta en servidores viejos)
+}
+
+/** Producto de belleza de un pedido, con nombre y precio congelados por el servidor. */
+export interface OrderBeautyItem {
+  id: number;
+  slug: string;
+  productName: string;
+  unitPricePen: number;
+  quantity: number;
+  subtotalPen: number;
 }
 
 // Perfume faltante (sin proveedor) y a qué clientes corresponde
@@ -299,6 +310,8 @@ export interface OrderRequest {
   yapeReference?: string;     // Opcional por ahora, lo mandaremos luego
   items: { productId: number; quantity: number; unitPricePen: number }[];
   promotions?: { promotionId: number; quantity: number }[];
+  beautyItems?: { slug: string; quantity: number }[]; // sin precio: lo pone el servidor
+  requestKey?: string;        // clave del intento: reintentar con la misma no crea otro pedido
   deliveryMethod?: string;
   shippingName?: string;
   shippingDni?: string;

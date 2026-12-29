@@ -1,39 +1,50 @@
 <header>
+  <div class="franja n-oscuro">
+    <p>{{ franja() }}</p>
+    <nav aria-label="Ayuda y pedido">
+      @for (e of aparte().slice(1); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" [fragment]="d.ancla">{{ e.texto }}</a> }
+      @if (favoritos.total()) { <a routerLink="/favoritos">Guardados ({{ favoritos.total() }})</a> }
+    </nav>
+  </div>
+
   <div class="barra">
-    <button type="button" class="cel" (click)="menu.set(true)" aria-haspopup="dialog" [attr.aria-expanded]="menu()" aria-label="Menú">
+    <button type="button" class="icono cel" (click)="menu.set(true)" aria-haspopup="dialog" [attr.aria-expanded]="menu()" aria-label="Menú">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
     </button>
     <a class="logo" routerLink="/" aria-label="Nurevia, inicio"><n-logo /></a>
+    <nav class="fila pc" aria-label="Categorías"><ng-container [ngTemplateOutlet]="enlaces" /></nav>
     <button type="button" class="buscar" (click)="buscar()" aria-haspopup="dialog" aria-label="Buscar productos">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg><span class="pc">Buscar productos</span>
+      <span aria-hidden="true">Buscar</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500 21 21" /></svg>
     </button>
-    <nav class="aparte pc" aria-label="Tienda">
-      @for (e of aparte(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" [fragment]="d.ancla" routerLinkActive="activo">{{ e.texto }}</a> }
-    </nav>
-    <a class="pc guardados" routerLink="/favoritos" [attr.aria-label]="'Guardados: ' + favoritos.total()">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z" /></svg>@if (favoritos.total()) { <b>{{ favoritos.total() }}</b> }
-    </a>
-    <a class="bolsa" routerLink="/cart" [attr.aria-label]="'Mi bolsa: ' + bolsa.unidades() + (bolsa.unidades() === 1 ? ' producto' : ' productos')">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v13H4zM8 8V6a4 4 0 0 1 8 0v2" /></svg>
-      @if (bolsa.unidades()) { <b>{{ bolsa.unidades() }}</b> }
+    @if (aparte()[0]; as e) { @let d = ruta(e); <a class="negocios pc" [routerLink]="d.ruta" [queryParams]="d.parametros" routerLinkActive="activo">{{ e.texto }}</a> }
+    <a class="icono bolsa" routerLink="/cart" [attr.aria-label]="'Mi bolsa: ' + bolsa.unidades() + (bolsa.unidades() === 1 ? ' producto' : ' productos')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15v12.500h-15zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8" /></svg>
+      @if (bolsa.unidades(); as n) { <b>{{ n > 99 ? '99+' : n }}</b> }
     </a>
   </div>
-  <nav class="categorias" aria-label="Categorías">
-    @for (e of categorias(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" routerLinkActive="activo">{{ e.texto }}</a> }
-  </nav>
 </header>
+
+@if (conCategorias()) {
+  <nav class="fila tira cel" aria-label="Categorías">
+    <ng-container [ngTemplateOutlet]="enlaces" />
+    @if (aparte()[0]; as e) { @let d = ruta(e); <a class="negocio" [routerLink]="d.ruta" [queryParams]="d.parametros" routerLinkActive="activo">{{ e.texto }}</a> }
+  </nav>
+}
+
+<ng-template #enlaces>
+  @for (e of categorias(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" routerLinkActive="activo" ariaCurrentWhenActive="page">{{ e.texto }}</a> }
+</ng-template>
 
 <dialog class="menu" [nHoja]="menu()" (cerrada)="menu.set(false)" aria-label="Menú">
   @if (menu()) {
-    <div class="menu-alto"><n-logo /><button type="button" (click)="menu.set(false)">Cerrar</button></div>
-    <nav aria-label="Categorías">
+    <div class="menu-alto"><n-logo /><button type="button" class="icono" (click)="menu.set(false)" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg></button></div>
+    <nav aria-label="Productos">
       @for (e of categorias(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" (click)="menu.set(false)">{{ e.texto }}</a> }
     </nav>
     <nav class="mas" aria-label="Tienda">
       @for (e of aparte(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" [fragment]="d.ancla" (click)="menu.set(false)">{{ e.texto }}</a> }
       <a routerLink="/favoritos" (click)="menu.set(false)">Guardados@if (favoritos.total()) { ({{ favoritos.total() }}) }</a>
-      <a [href]="wa" target="_blank" rel="noopener" (click)="contacto()">WhatsApp</a>
-      @for (r of redes(); track r.id) { <a [href]="r.url" target="_blank" rel="noopener">{{ r.nombre }}</a> }
+      <a [href]="wa" target="_blank" rel="noopener" (click)="contacto()">WhatsApp {{ telefono }}</a>
     </nav>
   }
 </dialog>

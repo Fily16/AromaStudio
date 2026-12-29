@@ -1,49 +1,42 @@
 @if (actual(); as c) {
-  <header class="n-marco cabeza">
+  <div class="n-marco cabeza">
     <n-migas [pasos]="migas()" />
-    <h1 class="n-t2">{{ c.nombre }}</h1>
-    @if (c.texto) { <p class="n-cuerpo">{{ c.texto }}</p> }
-  </header>
+    <h1 class="n-t1">{{ c.nombre }}</h1>
+    <p class="cuantos" role="status">{{ cuantos() }}</p>
+    @if (c.texto && !dePerfumes()) { <p class="sobre">{{ c.texto }}</p> }
+  </div>
 
-  @if (dePerfumes()) {
-    <n-franja-perfumes titulo="Todos los perfumes" [disponibilidad]="lista.filtros().disponibilidad" (elegir)="entrega($event)" />
-    @if (catalogo.estadoPerfumes() !== 'error') {
-      <div class="barra n-marco">
-        <button type="button" (click)="filtrosAbiertos.set(true)" aria-haspopup="dialog">Filtros@if (lista.activos()) { ({{ lista.activos() }}) }</button>
-        <label><span>Ordenar</span> <select [value]="lista.filtros().orden" (change)="ordenar($event)">@for (o of orden; track o.valor) { <option [value]="o.valor" [selected]="lista.filtros().orden === o.valor">{{ o.texto }}</option> }</select></label>
-        <span class="n-chico" role="status">{{ lista.total() }} {{ lista.total() === 1 ? 'perfume' : 'perfumes' }}</span>
-      </div>
-    }
-    @if (lista.etiquetas().length) { <div class="n-marco puestos"><n-filtros-activos /></div> }
+  @if (dePerfumes()) { <n-franja-perfumes [disponibilidad]="lista.filtros().disponibilidad" (elegir)="entrega($event)" /> }
+  @if (!lista.verPromociones() && (!dePerfumes() || catalogo.estadoPerfumes() !== 'error')) {
+    <n-barra-lista [conPiel]="!dePerfumes()" (filtros)="filtrosAbiertos.set(true)" />
+  }
+  @if (!dePerfumes()) { <n-piel-puesta class="n-marco puestos-piel" /> }
+  @if (lista.etiquetas().length && !soloEntrega()) { <div class="n-marco puestos"><n-filtros-activos /></div> }
+
+  @if (lista.verPromociones()) {
+    <section class="n-marco promos"><h2 class="n-solo-lector">Promociones</h2><n-packs [promos]="catalogo.promociones()" /></section>
+  } @else if (productos().length || (dePerfumes() && catalogo.estadoPerfumes() === 'cargando')) {
+    <section [attr.aria-label]="textos()['fichas'] || 'Productos'">
+      <h2 class="n-solo-lector">{{ textos()['fichas'] || 'Productos' }}</h2>
+      @if (dePerfumes()) { <n-lista-perfumes [productos]="productos()" arriba /> } @else { <n-lista-belleza [productos]="productos()" /> }
+      @if (lista.hayMas()) { <div class="mas"><span class="n-nota">Viste {{ productos().length }} de {{ lista.total() }}</span><button nBoton="linea" type="button" (click)="lista.verMas()">Ver más</button></div> }
+    </section>
+  } @else if (catalogo.estadoPerfumes() !== 'error' || !dePerfumes()) {
+    <section class="n-marco nada"><h2 class="n-t2">No encontramos nada con esos filtros</h2><p class="n-cuerpo">Quita alguno para ver más productos.</p><button nBoton type="button" (click)="lista.limpiar()">Quitar filtros</button></section>
   }
 
-  @if (productos().length) {
-    <h2 class="n-solo-lector">{{ textos()['fichas'] || 'Productos' }}</h2>
-    <div class="n-estante">
-      @for (v of productos(); track v.clave; let i = $index) {
-        @if (i === corte() && i > 0) { <div class="grupo"><h3 class="n-t3">{{ textosPerfumes()['grupo_cerrado'] }}</h3><p>{{ textosPerfumes()['grupo_cerrado_nota'] }}</p></div> }
-        <n-tarjeta [producto]="v" [prioridad]="i < 4" />
-      }
-    </div>
-    @if (lista.hayMas()) { <div class="mas"><button nBoton="linea" type="button" (click)="lista.verMas()">Ver más</button></div> }
-  } @else if (dePerfumes() && catalogo.estadoPerfumes() === 'listo') {
-    <div class="n-marco nada" role="status"><h2 class="n-t2">Ningún perfume coincide</h2><button nBoton type="button" (click)="lista.limpiar()">Quitar filtros</button></div>
-  }
-
-  @if (dePerfumes()) {
-    <n-panel-perfumes />
-    <n-panel-filtros [(abierto)]="filtrosAbiertos" [soloPerfumes]="true" [ocultar]="['categorias']" />
-  }
+  @if (dePerfumes() && !lista.verPromociones()) { <n-promociones-perfumes /> }
+  <n-panel-filtros [(abierto)]="filtrosAbiertos" [soloPerfumes]="dePerfumes()" [ocultar]="['categorias']" />
 
   @if (otrasSeccion().visible) {
-    <nav class="otras n-marco" [attr.aria-label]="otrasSeccion().titulo">
+    <nav class="otras n-bloque n-marco" [attr.aria-label]="otrasSeccion().titulo">
       <h2 class="n-t3">{{ otrasSeccion().titulo }}</h2>
       <ul>@for (o of otras(); track o.slug) { <li><a [routerLink]="['/categoria', o.slug]">{{ o.nombre }}</a></li> }</ul>
     </nav>
   }
 } @else {
   <section class="n-marco nada">
-    <h1 class="n-t2">{{ textos()['no_existe'] || 'Esta categoría no existe' }}</h1>
+    <h1 class="n-t1">{{ textos()['no_existe'] || 'Esta categoría no existe' }}</h1>
     <p class="n-cuerpo">Estas son las que tenemos hoy.</p>
     <nav class="otras" aria-label="Categorías"><ul>@for (o of otras(); track o.slug) { <li><a [routerLink]="['/categoria', o.slug]">{{ o.nombre }}</a></li> }</ul></nav>
   </section>

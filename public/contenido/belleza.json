@@ -9,6 +9,7 @@
       "tipoProducto": "Protector solar en barra",
       "paraQue": "Protección solar SPF50+ PA++++ con efecto refrescante.",
       "tamano": "18 g",
+      "proteccion": "SPF50+ PA++++",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "barra",
@@ -63,7 +64,9 @@
         "Lleva 10 tipos de ácido hialurónico.",
         "Lleva polvo de menta para el equilibrio de grasa y humedad."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Cica fermentada",
         "Ácido hialurónico (10 tipos)",
@@ -74,7 +77,9 @@
         "acido-hialuronico",
         "menta"
       ],
-      "modoUso": "Aplícala al final de tu cuidado de la piel, a lo largo del rostro.",
+      "ingredientesCompletos": "Water, Coco-Caprylate/Caprate, Synthetic Wax, Dibutyl Adipate, Butyloctyl Salicylate, Butylene Glycol, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Ozokerite, Caprylic/Capric Triglyceride, Niacinamide, Dimethicone, Polymethylsilsesquioxane, Polysilicone-15, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Centella Asiatica Root Extract, Centella Asiatica Leaf Extract, Centella Asiatica Extract, Sodium Hyaluronate, Stearalkonium Hectorite, Vinyl Dimethicone/Methicone Silsesquioxane Crosspolymer, Sodium Chloride, Glyceryl Caprylate, Caprylyl Glycol, Polyglyceryl-3 Diisostearate, Polyglyceryl-3 Polyricinoleate, Ethylhexylglycerin, Adenosine, Propylheptyl Caprylate, Triethoxycaprylylsilane, 1,2-Hexanediol, Tocopherol, Mentha Arvensis Powder, Saccharomyces Ferment, Asiaticoside, Madecassoside, Dimethylsilanol Hyaluronate, Hydrolyzed Sodium Hyaluronate, Hydrolyzed Hyaluronic Acid, Potassium Hyaluronate, Hyaluronic Acid, Sodium Hyaluronate Crosspolymer, Hydroxypropyltrimonium Hyaluronate, Sodium Hyaluronate Dimethylsilanol, Sodium Acetylated Hyaluronate, Madecassic Acid, Asiatic Acid, Fragrance, Chromium Oxide Greens",
+      "modoUso": "Como último paso del cuidado de la piel, deslízala con suavidad siguiendo el contorno del rostro.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 64,
@@ -93,6 +98,7 @@
       "tipoProducto": "Protector solar en barra",
       "paraQue": "Protección solar SPF50+ PA++++ con acabado mate suave, sin sensación pegajosa.",
       "tamano": "19 g",
+      "proteccion": "SPF50+ PA++++",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "barra",
@@ -147,7 +153,9 @@
         "Lleva un complejo de hierbas para calmar y polvo antisebo.",
         "Cuenta con certificación vegana."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Extracto de algodón",
         "Complejo de hierbas"
@@ -156,7 +164,9 @@
         "algodon",
         "hierbas"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Synthetic Wax, Dibutyl Adipate, Butylene Glycol Dicaprylate/Dicaprate, Octocrylene, Methyl Methacrylate Crosspolymer, Vinyl Dimethicone/Methicone Silsesquioxane Crosspolymer, Ethylhexyl Methoxycinnamate, Dicaprylyl Carbonate, Cetyl Ethylhexanoate, Silica, Ethylhexyl Salicylate, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Tocopheryl Acetate, Ozokerite, Melia Azadirachta Leaf Extract, Melia Azadirachta Flower Extract, Coccinia Indica Fruit Extract, Solanum Melongena (Eggplant) Fruit Extract, Aloe Barbadensis Flower Extract, Cardiospermum Halicacabum Flower/Leaf/Vine Extract, Curcuma Longa (Turmeric) Root Extract, Corallina Officinalis Extract, Ocimum Sanctum Leaf Extract, Gossypium Herbaceum (Cotton) Extract, Sophora Flavescens Root Extract, Rheum Palmatum Root/Stalk Extract, Scutellaria Baicalensis Root Extract, Phellodendron Amurense Bark Extract, Oenothera Biennis (Evening Primrose) Flower Extract, Ulmus Davidiana Root Extract, Pinus Palustris Leaf Extract, Pueraria Lobata Root Extract, Echium Plantagineum Seed Oil, Simmondsia Chinensis (Jojoba) Seed Oil, Caprylyl Glycol, Bisabolol, Triethoxycaprylylsilane, Titanium Dioxide, Polyglyceryl-2 Triisostearate, Octyldodecanol, Polyglyceryl-4 Diisostearate/Polyhydroxystearate/Sebacate, Helianthus Annuus (Sunflower) Seed Oil Unsaponifiables, Tocopherol, Water, Butylene Glycol, 1,2-Hexanediol, Fragrance",
+      "modoUso": "Como último paso del cuidado de la piel, deslízala con suavidad siguiendo el contorno del rostro.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 66,
@@ -175,6 +185,7 @@
       "tipoProducto": "Protector solar en crema",
       "paraQue": "Protección solar SPF50+ PA++++ en crema ligera, con acabado luminoso.",
       "tamano": "50 ml",
+      "proteccion": "SPF50+ PA++++",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "crema",
@@ -217,7 +228,9 @@
         "Lleva niacinamida, que la marca describe como calmante y de apoyo a la barrera de la piel.",
         "Deja un acabado luminoso."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Extracto de arroz",
         "Niacinamida"
@@ -226,7 +239,9 @@
         "arroz",
         "niacinamida"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Dibutyl Adipate, Propanediol, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Polymethylsilsesquioxane, Ethylhexyl Triazone, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Niacinamide, Coco-Caprylate/Caprate, Caprylyl Methicone, Diethylhexyl Butamido Triazone, Glycerin, 1,2-Hexanediol, Butylene Glycol, Pentylene Glycol, Behenyl Alcohol, Poly C10-30 Alkyl Acrylate, Polyglyceryl-3 Methylglucose Distearate, Decyl Glucoside, Oryza Sativa (Rice) Extract, Tromethamine, Carbomer, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Sodium Stearoyl Glutamate, Polyacrylate Crosspolymer-6, Ethylhexylglycerin, Adenosine, Xanthan Gum, t-Butyl Alcohol, Tocopherol, Oryza Sativa (Rice) Germ Extract, Camellia Sinensis Leaf Extract, Monascus/Rice Ferment, Cocos Nucifera (Coconut) Fruit Extract, Panax Ginseng Root Extract, Macrocystis Pyrifera (Kelp) Extract, Saccharum Officinarum (Sugarcane) Extract, Aspergillus Ferment, Bacillus/Soybean Ferment Extract, Lactobacillus/Pumpkin Ferment Extract, Saccharomyces/Rice Ferment Filtrate, Lactobacillus/Rice Ferment",
+      "modoUso": "Como último paso de la rutina de la mañana, aplica una cantidad generosa y pareja en las zonas expuestas al sol. Reaplica al menos cada 2 horas.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 74,
@@ -245,6 +260,7 @@
       "tipoProducto": "Protector solar en barra",
       "paraQue": "Protección solar SPF50+ PA++++ que controla el sebo. Sirve para reaplicar, incluso sobre el maquillaje.",
       "tamano": "18 g",
+      "proteccion": "SPF50+ PA++++",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "barra",
@@ -299,7 +315,9 @@
         "Acabado mate suave, no graso.",
         "Sirve para reaplicar en la calle, incluso sobre el maquillaje."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Artemisa",
         "Té verde"
@@ -308,7 +326,9 @@
         "artemisa",
         "te-verde"
       ],
-      "modoUso": "Úsala para reaplicar durante el día, incluso sobre el maquillaje.",
+      "ingredientesCompletos": "Methyl Methacrylate Crosspolymer, Synthetic Wax, Dibutyl Adipate, Coco-Caprylate/Caprate, Isopropyl Palmitate, Caprylyl Methicone, Caprylyl Trimethicone, Ethylhexyl Palmitate, Silica, Vinyl Dimethicone/Methicone Silsesquioxane Crosspolymer, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Bis-Ethylhexyloxyphenol Methoxyphenyl Triazine, Boron Nitride, Butyloctyl Salicylate, Ethylhexyl Triazone, Microcrystalline Wax, Polysilicone-15, Vinyl Dimethicone, Camellia Japonica Seed Oil, Polyglyceryl-4 Diisostearate/Polyhydroxystearate/Sebacate, Curcuma Longa (Turmeric) Root Extract, Melia Azadirachta Flower Extract, Melia Azadirachta Leaf Extract, Corallina Officinalis Extract, Melia Azadirachta Bark Extract, Ocimum Sanctum Leaf Extract, Moringa Oleifera Seed Oil, Coccinia Indica Fruit Extract, Solanum Melongena (Eggplant) Fruit Extract, Amber Powder, Aqua, Aloe Barbadensis Flower Extract, Simmondsia Chinensis (Jojoba) Seed Oil, 1,2-Hexanediol, Artemisia Capillaris Extract, Camellia Sinensis Seed Oil, Hyaluronic Acid, Panthenol, Butylene Glycol, Propanediol, Bambusa Vulgaris Extract, Camellia Sinensis Leaf Extract, Glycerin, Methylpropanediol, Centella Asiatica Extract, Morinda Citrifolia Extract, Vigna Radiata Seed Extract, Ethylhexylglycerin",
+      "modoUso": "Gira la base para sacar un poco de barra. Como último paso de la rutina de la mañana, aplica una cantidad generosa y pareja en las zonas expuestas al sol. Reaplica al menos cada 2 horas; se puede usar sobre el maquillaje.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 74,
@@ -327,6 +347,7 @@
       "tipoProducto": "Protector solar",
       "paraQue": "Protección solar SPF50+ PA++++ para todo tipo de piel.",
       "tamano": "50 ml",
+      "proteccion": "SPF50+ PA++++",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "crema",
@@ -395,7 +416,9 @@
         "acido-tranexamico",
         "pantenol"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Propanediol, Niacinamide, Dibutyl Adipate, Polymethylsilsesquioxane, Diisopropyl Sebacate, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Ethylhexyl Triazone, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Coco-Caprylate/Caprate, Diethylhexyl Butamido Triazone, 1,2-Hexanediol, Butylene Glycol, Caprylyl Methicone, Tranexamic Acid, Pentylene Glycol, Behenyl Alcohol, Poly C10-30 Alkyl Acrylate, Glycerin, Polyglyceryl-3 Methylglucose Distearate, Decyl Glucoside, Tromethamine, Carbomer, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Panthenol, Sodium Stearoyl Glutamate, Polyacrylate Crosspolymer-6, Ethylhexylglycerin, Adenosine, Xanthan Gum, Tocopherol, Eriobotrya Japonica Leaf Extract, Polyglyceryl-4 Isostearate, Caprylic/Capric Triglyceride, Citric Acid, Mentha Viridis (Spearmint) Extract, Disteardimonium Hectorite, Quercetin",
+      "modoUso": "Como último paso del cuidado de la piel, aplica una cantidad adecuada y pareja en las zonas expuestas al sol. Reaplica durante el día según haga falta.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 75,
@@ -414,6 +437,7 @@
       "tipoProducto": "Booster con retinal",
       "paraQue": "Pensado para arrugas y poros dilatados.",
       "tamano": "15 ml",
+      "proteccion": "",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
@@ -466,14 +490,18 @@
         "Booster con 0,1 % de retinal.",
         "Pensado para arrugas y poros dilatados, para una piel más lisa y firme."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Retinal 0,1 %"
       ],
       "ingredientesSlugs": [
         "retinal"
       ],
-      "modoUso": "Las dos primeras semanas, úsalo noche por medio. A la mañana siguiente, usa protector solar.",
+      "ingredientesCompletos": "Water, Butylene Glycol, Glycerin, Caprylic/Capric Triglyceride, Cetearyl Alcohol, Niacinamide, Diisostearyl Malate, 1,2-Hexanediol, Polypropylsilsesquioxane, Panthenol, Cetearyl Olivate, Cetearyl Glucoside, Sorbitan Olivate, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Lecithin, Carbomer, Arginine, Dimethicone/Vinyl Dimethicone Crosspolymer, Tocopherol, Retinal, Xanthan Gum, Ethylhexylglycerin, Adenosine, Sorbitan Isostearate, Sodium Lactate, Hydrolyzed Sponge, Disodium EDTA, Polysorbate 20, Ascorbic Acid, Glucose, Palmitoyl Tripeptide-1, Palmitoyl Tetrapeptide-7",
+      "modoUso": "Si es tu primera vez con retinol o retinal, úsalo noche por medio las dos primeras semanas; cuando tu piel se acostumbre, puedes usarlo cada noche. Aplica una pequeña cantidad de manera pareja. Si aparece irritación, reduce cantidad y frecuencia y acompáñalo con una crema calmante. A la mañana siguiente usa protector solar.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 83,
@@ -492,6 +520,7 @@
       "tipoProducto": "Limpiador en espuma",
       "paraQue": "Limpia impurezas y exceso de sebo.",
       "tamano": "125 ml",
+      "proteccion": "",
       "categoria": "limpieza",
       "paso": "limpiar",
       "textura": "espuma",
@@ -557,7 +586,9 @@
         "papaina",
         "centella-asiatica"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Myristic Acid, Glycerin, Potassium Hydroxide, Stearic Acid, Glyceryl Stearate, Palmitic Acid, Cocamidopropyl Betaine, Sodium C14-16 Olefin Sulfonate, Butylene Glycol, Glucose, 1,2-Hexanediol, Sodium Chloride, Centella Asiatica Extract, Sorbitol, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Rosmarinus Officinalis (Rosemary) Leaf Oil, Cetearyl Alcohol, Potassium Benzoate, Polyquaternium-67, Papain, Hydrogenated Polydecene, Arachidic Acid, Lauric Acid, Aloe Barbadensis Leaf Extract, Sodium Citrate, Propanediol, Citrus Limon (Lemon) Fruit Extract, Pyrus Malus (Apple) Fruit Extract, Vinegar, Coccinia Indica Fruit Extract, Eclipta Prostrata Extract, Trisodium Ethylenediamine Disuccinate, Oleic Acid, Kaolin, Mineral Salts, Citric Acid, Oenothera Biennis (Evening Primrose) Flower Extract, Pueraria Lobata Root Extract, Pinus Palustris Leaf Extract, Ulmus Davidiana Root Extract, Disodium EDTA",
+      "modoUso": "Toma una cantidad adecuada, haz bastante espuma, masajea con suavidad todo el rostro y enjuaga con agua tibia.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 83,
@@ -576,6 +607,7 @@
       "tipoProducto": "Mascarilla de arcilla en barra",
       "paraQue": "Ayuda a absorber el exceso de sebo y a disimular los poros.",
       "tamano": "27 g",
+      "proteccion": "",
       "categoria": "mascarillas",
       "paso": "tratar",
       "textura": "arcilla",
@@ -638,7 +670,9 @@
         "arcilla",
         "frejol-rojo"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Kaolin, Dipropylene Glycol, Glycerin, Titanium Dioxide (CI 77891), Butylene Glycol, Sodium Stearate, Centella Asiatica Extract, 1,2-Hexanediol, Phaseolus Angularis Seed Powder, Aloe Barbadensis Leaf Extract, Cetearyl Olivate, Propanediol, Sorbitan Olivate, Dimethicone, Iron Oxides (CI 77491), Ethylhexylglycerin, Sodium Phytate, Bentonite, Illite, Mineral Salts, Montmorillonite, Calamine",
+      "modoUso": "Después de lavar el rostro, aplica la barra evitando ojos y boca. Enjuaga con agua tibia a los 3 a 5 minutos. Una o dos veces por semana: hasta 2 con piel grasa, 1 con piel seca o mixta.",
+      "duracionAbierto": "6 meses",
       "venta": "directa",
       "precios": {
         "unidad": 84,
@@ -657,6 +691,7 @@
       "tipoProducto": "Protector solar en sérum",
       "paraQue": "Protección solar SPF50+ PA++++.",
       "tamano": "50 ml",
+      "proteccion": "SPF50+ PA++++",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "gota",
@@ -709,14 +744,18 @@
         "Sérum solar SPF50+ PA++++, versión internacional.",
         "Hecho con centella asiática de Madagascar."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Centella asiática de Madagascar"
       ],
       "ingredientesSlugs": [
         "centella-asiatica"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Dibutyl Adipate, Propanediol, Diethylamino Hydroxybenzoyl Hexyl Benzoate, Polymethylsilsesquioxane, Ethylhexyl Triazone, Methylene Bis-Benzotriazolyl Tetramethylbutylphenol, Niacinamide, Coco-Caprylate/Caprate, Caprylyl Methicone, Diethylhexyl Butamido Triazone, Glycerin, 1,2-Hexanediol, Butylene Glycol, Pentylene Glycol, Behenyl Alcohol, Poly C10-30 Alkyl Acrylate, Polyglyceryl-3 Methylglucose Distearate, Decyl Glucoside, Tromethamine, Carbomer, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Sodium Stearoyl Glutamate, Polyacrylate Crosspolymer-6, Ethylhexylglycerin, Adenosine, Xanthan Gum, Centella Asiatica Extract, T-Butyl Alcohol, Sodium Hyaluronate, Betula Platyphylla Japonica Bark Extract, Tocopherol, Hydrolyzed Hyaluronic Acid, Camellia Sinensis Leaf Extract, Ginkgo Biloba Leaf Extract, Brassica Oleracea Italica (Broccoli) Sprout Extract, Camellia Japonica Leaf Extract, Eruca Sativa Leaf Extract, Medicago Sativa (Alfalfa) Extract, Triticum Vulgare (Wheat) Sprout Extract, Inositol, Hyaluronic Acid",
+      "modoUso": "Como último paso del cuidado de la piel, aplica de manera pareja en las zonas expuestas al sol.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 85,
@@ -735,6 +774,7 @@
       "tipoProducto": "Gel crema calmante",
       "paraQue": "Hidrata y ayuda a la barrera natural de la piel.",
       "tamano": "75 ml",
+      "proteccion": "",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
@@ -797,7 +837,9 @@
         "trehalosa",
         "ceramidas"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Glycerin, Propanediol, Dipropylene Glycol, Cyclopentasiloxane, Centella Asiatica Extract, 1,2-Hexanediol, Cyclohexasiloxane, Trehalose, Caprylyl Methicone, C12-14 Pareth-12, Carbomer, Tromethamine, C30-45 Alkyl Cetearyl Dimethicone Crosspolymer, Ammonium Acryloyldimethyltaurate/VP Copolymer, Butylene Glycol, Xanthan Gum, Zingiber Officinale (Ginger) Root Extract, Mentha Piperita (Peppermint) Leaf Extract, Ethylhexylglycerin, Dipotassium Glycyrrhizate, Tranexamic Acid, Dextrin, Theobroma Cacao (Cocoa) Seed Extract, Leuconostoc/Radish Root Ferment Filtrate, Biosaccharide Gum-1, Disodium EDTA, Sodium Hyaluronate, Beta-Glucan, Hydrogenated Lecithin, Coptis Chinensis Root Extract, Cetearyl Alcohol, Stearic Acid, Ceramide NP, Ceramide NG, Cholesterol, Phytosphingosine, Ceramide AS, Ceramide AP, Ceramide EOP",
+      "modoUso": "Como último paso del cuidado de la piel, aplica una cantidad adecuada en el rostro y presiona con las palmas hasta que se absorba.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 93,
@@ -816,6 +858,7 @@
       "tipoProducto": "Sérum con PDRN y péptidos",
       "paraQue": "Pensado para el tono desigual y la elasticidad.",
       "tamano": "30 ml",
+      "proteccion": "",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
@@ -870,7 +913,9 @@
         "Textura ligera e hidratante.",
         "Probado dermatológicamente, de baja irritación."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "PDRN 1 %",
         "Complejo de 5 péptidos"
@@ -879,7 +924,9 @@
         "pdrn",
         "peptidos"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Glycerin, Dipropylene Glycol, Isopropyl Myristate, Glycereth-26, Niacinamide, 1,2-Hexanediol, Sodium DNA, Butylene Glycol, Polyglycerin-3, Sodium Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Polyisobutene, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Milt Extract, Tromethamine, Glyceryl Acrylate/Acrylic Acid Copolymer, PVM/MA Copolymer, Ethylhexylglycerin, Caprylyl Glycol, Fragrance, Melia Azadirachta Leaf Extract, Adenosine, Caprylyl/Capryl Glucoside, Sorbitan Oleate, Melia Azadirachta Flower Extract, Sodium Hyaluronate, Disodium EDTA, Curcuma Longa (Turmeric) Root Extract, Cyanocobalamin, Hydrolyzed Collagen, Ubiquinone, Ocimum Sanctum Leaf Extract, Corallina Officinalis Extract, Palmitoyl Pentapeptide-4, Palmitoyl Tripeptide-1, Palmitoyl Tetrapeptide-7, Copper Tripeptide-1, Acetyl Hexapeptide-8, Salmon Egg Extract, Atelocollagen",
+      "modoUso": "Mañana y noche, sobre la piel limpia y seca, aplica de manera pareja en rostro y cuello y presiona con suavidad. Sigue con tu crema y, de día, con protector solar.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 98,
@@ -898,6 +945,7 @@
       "tipoProducto": "Tónico hidratante",
       "paraQue": "Hidrata y ayuda a equilibrar el sebo.",
       "tamano": "150 ml",
+      "proteccion": "",
       "categoria": "tonicos",
       "paso": "hidratar",
       "textura": "leche",
@@ -951,7 +999,9 @@
         "Hidrata y ayuda a equilibrar el sebo.",
         "Lleva extracto y aminoácidos de arroz."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Extracto de arroz",
         "Aminoácidos de arroz"
@@ -959,7 +1009,9 @@
       "ingredientesSlugs": [
         "arroz"
       ],
-      "modoUso": "Agítalo antes de usar. Aplícalo a toques, o en un algodón como mascarilla localizada.",
+      "ingredientesCompletos": "Water, Methylpropanediol, Propanediol, 1,2-Hexanediol, Glycerin, Glycereth-26, Polymethyl Methacrylate, Panthenol, Hydroxyethyl Urea, Aluminum Chlorohydrate, Butylene Glycol, Kaolin, Sodium Citrate, Microcrystalline Cellulose, Oryza Sativa (Rice) Extract, Ethylhexylglycerin, Dipotassium Glycyrrhizate, Citric Acid, Hydrogenated Lecithin, Coptis Japonica Root Extract, Ulmus Davidiana Root Extract, Amaranthus Caudatus Seed Extract, Ficus Carica (Fig) Fruit Extract, Centella Asiatica Extract, Dextrin, Theobroma Cacao (Cocoa) Seed Extract, Ceramide NP, Tocopherol, Sodium Hyaluronate, Rice Amino Acids",
+      "modoUso": "Agita antes de cada uso. Después de limpiar el rostro, aplica unas gotas con las manos o con un algodón, presionando con suavidad. Puedes sumar capas. Úsalo mañana y noche.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 106,
@@ -978,6 +1030,7 @@
       "tipoProducto": "Crema hidratante y calmante",
       "paraQue": "Hidrata y calma. Para todo tipo de piel.",
       "tamano": "50 ml",
+      "proteccion": "",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
@@ -1006,12 +1059,6 @@
           "alt": "Dr.Althea 345 Relief Cream, de frente",
           "ancho": 1250,
           "alto": 1400
-        },
-        {
-          "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-2.webp",
-          "alt": "Dr.Althea 345 Relief Cream, foto de ambiente",
-          "ancho": 800,
-          "alto": 800
         },
         {
           "src": "contenido/img/productos/dralthea-345-relief-cream/galeria-3.webp",
@@ -1055,7 +1102,9 @@
         "pantenol",
         "arbol-de-te"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Aqua (Water), Melaleuca Alternifolia (Tea Tree) Leaf Water, Propanediol, Glycerin, 1,2-Hexanediol, Hydrogenated Polydecene, Vinyl Dimethicone, C14-22 Alcohols, Niacinamide, Caprylic/Capric Triglyceride, Panthenol, Dicaprylyl Carbonate, Butylene Glycol, Ammonium Acryloyldimethyltaurate/VP Copolymer, Caprylyl Methicone, Polymethylsilsesquioxane, C12-20 Alkyl Glucoside, Hydroxyacetophenone, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Polyquaternium-51, Ethylhexylglycerin, Tromethamine, Sodium Hyaluronate, Sodium Stearoyl Glutamate, Coptis Japonica Root Extract, Centella Asiatica Leaf Water, Beta-Glucan, Resveratrol, Hydrolyzed Hyaluronic Acid, Camellia Sinensis Leaf Water, Tocopherol, Madecassoside, Sodium DNA, Centella Asiatica Extract, Ceramide NP, Tannic Acid, Disodium EDTA, Sodium Phytate",
+      "modoUso": "Como último paso del cuidado de la piel, aplica una cantidad adecuada en el rostro y presiona con suavidad hasta que se absorba.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 106,
@@ -1074,6 +1123,7 @@
       "tipoProducto": "Aceite limpiador",
       "paraQue": "Disuelve maquillaje, protector solar y sebo.",
       "tamano": "200 ml",
+      "proteccion": "",
       "categoria": "limpieza",
       "paso": "limpiar",
       "textura": "aceite",
@@ -1134,7 +1184,9 @@
         "centella-asiatica",
         "aceites-vegetales"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Ethylhexyl Stearate, Cetyl Ethylhexanoate, Sorbeth-30 Tetraoleate, Caprylic/Capric Triglyceride, Citrus Aurantium Bergamia (Bergamot) Fruit Oil, Centella Asiatica Extract, Simmondsia Chinensis (Jojoba) Seed Oil, Olea Europaea (Olive) Fruit Oil, Helianthus Annuus (Sunflower) Seed Oil, Ethylhexylglycerin, Pelargonium Graveolens Flower Oil, Rosa Damascena Flower Oil, Limonene, Linalool",
+      "modoUso": "Con las manos y el rostro secos, aplica unas pulsaciones y masajea en círculos para disolver el maquillaje. Agrega un poco de agua, sigue masajeando hasta que se ponga lechoso y enjuaga con agua tibia.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 108,
@@ -1153,6 +1205,7 @@
       "tipoProducto": "Sérum con niacinamida",
       "paraQue": "Para marcas y tono desigual.",
       "tamano": "30 ml",
+      "proteccion": "",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
@@ -1217,7 +1270,9 @@
         "ceramidas",
         "acido-hialuronico"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Glycerin, Niacinamide, Tranexamic Acid, Butylene Glycol, Diethoxyethyl Succinate, 1,2-Hexanediol, Arbutin, Sodium Hyaluronate, Alpha-Arbutin, Coccinia Indica Fruit Extract, Eclipta Prostrata Extract, Macadamia Integrifolia Seed Oil, Olea Europaea (Olive) Fruit Oil, Simmondsia Chinensis (Jojoba) Seed Oil, Vitis Vinifera (Grape) Seed Oil, Theobroma Cacao (Cocoa) Extract, Hydrolyzed Hyaluronic Acid, Chamaecyparis Obtusa Leaf Extract, Prunus Persica (Peach) Flower Extract, Camellia Sinensis Seed Oil, Yeast Ferment Extract, Centella Asiatica Extract, Artemisia Princeps Leaf Extract, Candida Bombicola/Glucose/Methyl Rapeseedate Ferment, Hyaluronic Acid, Pentylene Glycol, Betaine Salicylate, Sucrose Palmitate, Hydrogenated Lecithin, Gellan Gum, Sodium Phytate, Cellulose, Caprylic/Capric Triglyceride, Panthenol, Cyanocobalamin, Polyglutamic Acid, 3-O-Ethyl Ascorbic Acid, Ceramide NP, Dextrin, Asiaticoside, Madecassic Acid, Asiatic Acid, Dimethylsilanol Hyaluronate, Hydrolyzed Sodium Hyaluronate, Potassium Hyaluronate, Hydroxypropyltrimonium Hyaluronate, Sodium Hyaluronate Crosspolymer, Sodium Hyaluronate Dimethylsilanol, Sodium Acetylated Hyaluronate, Xanthan Gum",
+      "modoUso": "Aplica unas gotas en las zonas que quieras tratar y presiona con suavidad. Úsalo mañana y noche, antes de la crema. De día, usa protector solar SPF30 o más.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 116,
@@ -1236,6 +1291,7 @@
       "tipoProducto": "Ampolla con niacinamida",
       "paraQue": "Para el tono desigual y apagado. Es de uso diario.",
       "tamano": "100 ml",
+      "proteccion": "",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
@@ -1301,7 +1357,9 @@
         "vitamina-c",
         "madecasosido"
       ],
-      "modoUso": "Es de uso diario.",
+      "ingredientesCompletos": "Water, Butylene Glycol, Niacinamide, Glycerin, Tranexamic Acid, 1,2-Hexanediol, Betaine, Centella Asiatica Extract, Zea Mays (Corn) Starch, Xanthan Gum, Microcrystalline Cellulose, Mannitol, Panthenol, Pentylene Glycol, Ethylhexylglycerin, Hydroxyethylcellulose, Madecassoside, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Arginine, Hydrogenated Lecithin, Xylitylglucoside, Anhydroxylitol, Xylitol, Glucose, 3-O-Ethyl Ascorbic Acid, Lactobacillus Ferment",
+      "modoUso": "Aplica una cantidad adecuada de manera pareja y presiona con suavidad hasta que se absorba.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 117,
@@ -1319,7 +1377,8 @@
       "nombreCorto": "Dynasty Cream",
       "tipoProducto": "Crema hidratante",
       "paraQue": "Hidrata, con acabado luminoso.",
-      "tamano": "",
+      "tamano": "50 ml",
+      "proteccion": "",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
@@ -1373,7 +1432,9 @@
         "Lleva agua de salvado de arroz y agua de raíz de ginseng.",
         "Lleva escualano y niacinamida."
       ],
-      "piel": [],
+      "piel": [
+        "todo tipo"
+      ],
       "ingredientes": [
         "Agua de salvado de arroz",
         "Agua de raíz de ginseng",
@@ -1386,7 +1447,9 @@
         "escualano",
         "niacinamida"
       ],
-      "modoUso": "Aplícala después del sérum.",
+      "ingredientesCompletos": "Water, Glycerin, Hydrogenated Polydecene, 1,2-Hexanediol, Niacinamide, Squalane, Butylene Glycol, Propanediol, Butylene Glycol Dicaprylate/Dicaprate, Cetearyl Olivate, Sorbitan Olivate, Ammonium Acryloyldimethyltaurate/VP Copolymer, Xanthan Gum, Panax Ginseng Root Water, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Tromethamine, Carthamus Tinctorius (Safflower) Seed Oil, Hydrogenated Coconut Oil, Glyceryl Acrylate/Acrylic Acid Copolymer, Oryza Sativa (Rice) Bran Water, Ethylhexylglycerin, Adenosine, Caprylic/Capric Triglyceride, Disodium EDTA, Hyaluronic Acid, Hydrolyzed Hyaluronic Acid, Sodium Hyaluronate, Honey Extract, Ceramide NP, Hydrogenated Lecithin, Coptis Japonica Root Extract, Raphanus Sativus (Radish) Seed Extract, Theobroma Cacao (Cocoa) Seed Extract, Lycium Chinense Fruit Extract, Dextrin, Phellinus Linteus Extract, Scutellaria Baicalensis Root Extract",
+      "modoUso": "Después del limpiador, el tónico y el sérum, aplica una pequeña cantidad en rostro y cuello y presiona con los dedos. Mañana y noche.",
+      "duracionAbierto": "",
       "venta": "directa",
       "precios": {
         "unidad": 120,
@@ -1405,6 +1468,7 @@
       "tipoProducto": "Crema con cápsulas",
       "paraQue": "",
       "tamano": "55 g",
+      "proteccion": "",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "capsulas",
@@ -1458,7 +1522,10 @@
         "Lleva niacinamida, y colágeno con ácido hialurónico.",
         "Textura ligera, no pegajosa."
       ],
-      "piel": [],
+      "piel": [
+        "seca",
+        "mixta"
+      ],
       "ingredientes": [
         "PDRN",
         "Niacinamida",
@@ -1471,7 +1538,9 @@
         "colageno",
         "acido-hialuronico"
       ],
-      "modoUso": "Ajusta la proporción de cápsulas y gel según tu tipo de piel.",
+      "ingredientesCompletos": "Water, Glycerin, Niacinamide, Methylpropanediol, Propanediol, 1,2-Hexanediol, Dipropylene Glycol, Caprylic/Capric Triglyceride, Butylene Glycol, Glycereth-26, Arginine, Carbomer, Cetearyl Alcohol, Cetearyl Olivate, Ethylhexyl Palmitate, Sorbitan Olivate, Squalane, Ammonium Acryloyldimethyltaurate/VP Copolymer, Simethicone, Ethylhexylglycerin, Lithospermum Erythrorhizon Root Extract, Adenosine, Helianthus Annuus (Sunflower) Seed Oil, Polyacrylate-13, Sodium DNA, Disodium EDTA, Polyisobutene, Glyceryl Stearate, Hydrolyzed Sclerotium Gum, Pyrus Communis (Pear) Fruit Extract, Alkanna Tinctoria Root Extract, Rosa Damascena Flower Water, Iris Florentina Root Extract, Polysorbate 20, Cucumis Melo (Melon) Fruit Extract, Sorbitan Isostearate, Hedera Helix (Ivy) Leaf/Stem Extract, Glutathione, Sodium Hyaluronate, Octyldodecanol, Salmon Egg Extract, Hydroxypropyltrimonium Hyaluronate, Tocopherol, Hydrogenated Lecithin, Ceramide NP, Cyanocobalamin, Thioctic Acid, Sodium Acetylated Hyaluronate, Hydrolyzed Collagen Extract, Hydrolyzed Hyaluronic Acid, Acetyl Hexapeptide-8, Copper Tripeptide-1, Caprylyl Glycol, Hyaluronic Acid, Palmitoyl Pentapeptide-4, Palmitoyl Hexapeptide-12, Sodium Hyaluronate Crosspolymer, Hydrolyzed Sodium Hyaluronate, Potassium Hyaluronate",
+      "modoUso": "Después del sérum, mezcla las cápsulas rosadas con el gel transparente en el dorso de la mano y aplica en rostro y cuello, mañana y noche. Más gel para una sensación ligera; más cápsulas para mayor hidratación.",
+      "duracionAbierto": "12 meses",
       "venta": "directa",
       "precios": {
         "unidad": 122,
@@ -1490,6 +1559,7 @@
       "tipoProducto": "Crema antiedad",
       "paraQue": "Ayuda a reducir líneas finas, reafirmar e hidratar.",
       "tamano": "50 ml",
+      "proteccion": "",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
@@ -1545,7 +1615,10 @@
         "ceramidas",
         "acido-hialuronico"
       ],
-      "modoUso": null,
+      "ingredientesCompletos": "Water, Dipropylene Glycol, Hydrogenated Polydecene, Caprylic/Capric Triglyceride, Glycerin, Pentaerythrityl Tetraethylhexanoate, Glyceryl Stearate, Cyclohexasiloxane, Niacinamide, Cetyl Alcohol, Polyglyceryl-6 Distearate, Vinyl Dimethicone, Dicaprylyl Ether, Polyglyceryl-10 Laurate, Stearyl Alcohol, Jojoba Esters, Beeswax, Panthenol, 1,2-Hexanediol, Sodium Stearoyl Glutamate, Madecassic Acid, Asiaticoside, Xylitylglucoside, Hydroxyethyl Acrylate/Sodium Acryloyldimethyl Taurate Copolymer, Olea Europaea (Olive) Fruit Oil, Hydroxyacetophenone, Anhydroxylitol, Centella Asiatica Leaf Extract, Asiatic Acid, Glycoproteins, Butylene Glycol, Polyglyceryl-3 Beeswax, Xylitol, Centella Asiatica Oil, Methylpropanediol, Allantoin, Propanediol, Candida Bombicola/Glucose/Methyl Rapeseedate Ferment, Citrus Aurantium Dulcis (Orange) Oil, Xanthan Gum, Helianthus Annuus (Sunflower) Seed Wax, Ethylhexylglycerin, Ethoxydiglycol, Citrus Nobilis (Mandarin Orange) Peel Oil, Glucose, Disodium EDTA, Adenosine, Sorbitan Isostearate, Lavandula Angustifolia (Lavender) Oil, Sodium Laurate, Cyclodextrin, Hydrolyzed Hyaluronic Acid, Citrus Aurantium Bergamia (Bergamot) Fruit Oil, Citrus Aurantium Dulcis (Orange) Peel Oil, Rosmarinus Officinalis (Rosemary) Leaf Oil, Litsea Cubeba Fruit Oil, Macadamia Ternifolia Seed Oil, Polyglycerin-3, Pvm/Ma Copolymer, Lauric Acid, Sodium Polyacrylate, Octyldodecanol, Glycine Soja (Soybean) Oil, Hydrogenated Lecithin, Glycolipids, Caffeine, Madecassoside, Centella Asiatica Extract, C12-13 Pareth-9, Collagen Amino Acids, Ceramide NP, Copaifera Officinalis (Balsam Copaiba) Resin, Citrus Grandis (Grapefruit) Peel Oil, Juniperus Virginiana Oil, Cimicifuga Racemosa Root Extract, Silybum Marianum Extract, Resveratrol, Arginine, Taurine, Glycogen, Hydrolyzed Elastin, Ectoin, Cedrus Atlantica Bark Oil, Retinol, Lepidium Meyenii Root Extract, Maltodextrin, Ascorbic Acid, Hydrolyzed Vegetable Protein, Pelargonium Graveolens Flower Oil, Phytosphingosine, Tocopherol, Sucrose Distearate, Sodium Hyaluronate, Sodium DNA, Jasminum Officinale (Jasmine) Oil, Potassium Sorbate, Phenoxyethanol, Artemisia Absinthium Extract, Myrtus Communis Oil, Rose Flower Oil, Vanilla Planifolia Fruit Extract, Cyanocobalamin, Aspartic Acid, Ferula Galbaniflua (Galbanum) Resin Oil, Glycine, Glutamic Acid, Limonene, Linalool, Citral, Camphor*, Beta-Caryophyllene*, Cedrus Atlantica Oil/ Extract*, Citrus Aurantium Peel Oil*, Citrus Aurantium Bergamia Peel Oil*, Lavandula Oil/ Extract*, Linalyl Acetate*, Pinene*",
+      "ingredientesNota": "* Alérgenos que la norma europea exige declarar.",
+      "modoUso": "Aplica con suavidad como último paso del cuidado de la piel, mañana y noche. Para un cuidado más intenso, usa una capa más gruesa de noche.",
+      "duracionAbierto": "",
       "venta": "consultar",
       "precios": {
         "unidad": null,

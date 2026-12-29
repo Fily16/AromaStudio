@@ -2,10 +2,10 @@
   @let b = p.belleza!;
   <article>
     <div class="n-marco"><n-migas [pasos]="migas()" /></div>
-    <section class="compra n-marco">
-      <div class="fotos">
+    <section class="ficha n-marco">
+      <div class="fotos" [class.sola]="fotos().length < 2">
         @let f = fotos()[foto()];
-        <n-imagen class="grande" style="view-transition-name: n-producto" [imagen]="f" [encaje]="f.src.includes('/tarjetas/') ? 'cubrir' : 'contener'" prioridad tamanos="(max-width: 860px) 100vw, 50vw" />
+        <n-imagen class="grande" style="view-transition-name: n-producto" [imagen]="f" [encaje]="f.src.includes('/tarjetas/') ? 'cubrir' : 'contener'" prioridad tamanos="(max-width: 719px) 80vw, 50vw" />
         @if (fotos().length > 1) {
           <ul aria-label="Fotos del producto">
             @for (g of fotos(); track g.src; let i = $index) {
@@ -17,62 +17,47 @@
 
       <div class="datos">
         <p class="marca"><a [routerLink]="['/marca', p.marcaSlug]">{{ p.marca }}</a></p>
-        <h1 class="n-t2">{{ p.nombreCorto }}</h1>
-        <p class="tipo">{{ b.tipoProducto }}@if (p.tamano) {, {{ p.tamano }}}</p>
-        @if (b.paraQue) { <p class="n-cuerpo">{{ b.paraQue }}</p> }
+        <h1>{{ b.tipoProducto }}<span>{{ p.nombreCorto }}@if (p.tamano) {, {{ p.tamano }}}</span></h1>
+        @if (b.paraQue) { <p class="sirve">{{ b.paraQue }}</p> }
+        @if (s('piel').visible && piel()) { <p class="piel">{{ piel() }}</p> }
 
         @if (p.estado === 'consultar') {
-          <p class="n-cuerpo">{{ t('consultar_nota') }}</p>
-          <div #comprar><a nBoton ancho [href]="consulta()" target="_blank" rel="noopener">{{ t('consultar', 'Consultar precio por WhatsApp') }}</a></div>
+          <div class="consultar" #comprar><p>{{ t('consultar_nota') }}</p><n-comprar [producto]="p" grande /></div>
         } @else {
-          <dl class="escala">
-            @for (f of escala(); track f.desde) {
-              <div [class.vigente]="f.vigente"><dt>{{ f.etiqueta }}</dt><dd>@if (f.vigente) { <span>{{ t('tu_precio', 'Tu precio ahora') }}</span> }<b class="n-cifra">{{ f.texto }}</b></dd></div>
-            }
-          </dl>
-          <p class="n-chico">{{ t('cuenta') }}</p>
-          <div class="comprar" #comprar>
-            @if (dentro(); as n) {
-              <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + p.nombreCorto">
-                <button type="button" (click)="fijar(n - 1)" aria-label="Quitar uno">−</button><output>{{ n }}</output><button type="button" (click)="fijar(n + 1)" aria-label="Agregar uno">+</button>
-              </div>
-              <a nBoton ancho routerLink="/cart">Ver bolsa</a>
-            } @else { <button nBoton ancho type="button" [disabled]="!p.accion.habilitada" (click)="agregar()">{{ p.accion.texto }}</button> }
-            <n-favorito [producto]="p" />
-          </div>
-          <ul class="entrega"><li>{{ t('entrega') }}</li><li>{{ t('pago') }}</li></ul>
-          <a class="n-enlace" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a>
+          <n-escala [filas]="escala()" [ahora]="t('tu_precio', 'Tu precio ahora')" />
+          <p class="n-nota cuenta">{{ t('cuenta') }}</p>
+          <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
         }
+        <ul class="sabe">
+          <li><n-envio /></li>
+          @if (t('entrega')) { <li>{{ t('entrega') }}</li> }
+          @if (t('pago')) { <li>{{ t('pago') }}</li> }
+        </ul>
+        @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
+
+        <div class="detalles">
+          @if (s('datos').visible && b.datos.length) { <n-acordeon [titulo]="s('datos').titulo" [chico]="true" [abierto]="true"><ul>@for (d of b.datos; track d) { <li>{{ d }}</li> }</ul></n-acordeon> }
+          @if (s('uso').visible && b.modoUso) { <n-acordeon [titulo]="s('uso').titulo" [chico]="true">{{ b.modoUso }}</n-acordeon> }
+          @if (s('ingredientes').visible && ingredientes().length) {
+            <n-acordeon titulo="Ingredientes principales" [chico]="true"><ul>
+              @for (i of ingredientes(); track i.texto) { <li>@if (i.slug) { <a routerLink="/catalogo" [queryParams]="{ ingrediente: i.slug }">{{ i.texto }}</a> } @else { {{ i.texto }} }</li> }
+            </ul></n-acordeon>
+          }
+          @if (s('ingredientes').visible && b.ingredientesCompletos) { <n-acordeon titulo="Ingredientes completos" [chico]="true"><p class="completa" lang="en">{{ b.ingredientesCompletos }}</p>@if (b.ingredientesNota) { <p class="n-nota">{{ b.ingredientesNota }}</p> }</n-acordeon> }
+          @if (contenido().length) { <n-acordeon titulo="Contenido y duración" [chico]="true"><ul>@for (c of contenido(); track c) { <li>{{ c }}</li> }</ul></n-acordeon> }
+        </div>
       </div>
     </section>
 
-    <section class="ficha n-marco">
-      @if (s('datos').visible && b.datos.length) { <div><h2 class="n-t3">{{ s('datos').titulo }}</h2><ul>@for (d of b.datos; track d) { <li>{{ d }}</li> }</ul></div> }
-      @if (s('uso').visible && b.modoUso) { <div><h2 class="n-t3">{{ s('uso').titulo }}</h2><p>{{ b.modoUso }}</p></div> }
-      @if (s('ingredientes').visible && ingredientes().length) {
-        <div><h2 class="n-t3">{{ s('ingredientes').titulo }}</h2><ul>
-          @for (i of ingredientes(); track i.texto) { <li>@if (i.slug) { <a routerLink="/catalogo" [queryParams]="{ ingrediente: i.slug }">{{ i.texto }}</a> } @else { {{ i.texto }} }</li> }
-        </ul></div>
-      }
-      @if (s('piel').visible && pieles().length) { <div><h2 class="n-t3">{{ s('piel').titulo }}</h2><ul>@for (x of pieles(); track x) { <li>{{ x }}</li> }</ul></div> }
-    </section>
-
-    @if (s('rutina').visible && combina().length) {
-      <section class="fila"><h2 class="n-t3 n-marco">{{ s('rutina').titulo }}</h2><div class="n-estante">@for (o of combina(); track o.clave) { <n-tarjeta [producto]="o" /> }</div></section>
-    }
-    @if (s('similares').visible && parecidos().length) {
-      <section class="fila"><h2 class="n-t3 n-marco">{{ s('similares').titulo }}</h2><div class="n-estante">@for (o of parecidos(); track o.clave) { <n-tarjeta [producto]="o" /> }</div></section>
-    }
-    @if (s('vistos').visible && recientes().length) {
-      <section class="fila"><h2 class="n-t3 n-marco">{{ s('vistos').titulo }}</h2><div class="n-estante">@for (o of recientes(); track o.clave) { <n-tarjeta [producto]="o" /> }</div></section>
+    @for (g of grupos(); track g.id) {
+      <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">{{ g.titulo }}</h2></div><div class="n-estante">@for (o of g.productos; track o.clave) { <n-tarjeta [producto]="o" /> }</div></section>
     }
 
     <n-barra-compra [visible]="!compraALaVista()">
-      <p class="resumen"><b class="n-cifra">{{ p.precio.texto }}</b><span>{{ p.precio.explicacion }}</span></p>
-      @if (p.estado === 'consultar') { <a nBoton [href]="consulta()" target="_blank" rel="noopener">Consultar</a> }
-      @else { <button nBoton type="button" [disabled]="!p.accion.habilitada" (click)="agregar()">{{ dentro() ? 'Agregar otro' : 'Agregar' }}</button> }
+      <p class="resumen"><b class="n-cifra">{{ precioAhora() }}</b><span>{{ t('envio_barra', 'envío aparte') }}</span></p>
+      <n-comprar [producto]="p" grande />
     </n-barra-compra>
   </article>
 } @else {
-  <div class="n-marco falta"><h1 class="n-t2">No encontramos este producto</h1><p class="n-cuerpo">Puede que el enlace sea antiguo o que ya no lo tengamos.</p><a nBoton routerLink="/catalogo">Ver productos</a></div>
+  <div class="n-marco falta"><h1>No encontramos este producto</h1><p class="n-cuerpo">Puede que el enlace sea antiguo o que ya no lo tengamos.</p><a nBoton routerLink="/catalogo">Ver productos</a></div>
 }

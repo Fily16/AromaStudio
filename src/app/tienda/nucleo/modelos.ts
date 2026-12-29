@@ -38,6 +38,8 @@ export interface ProductoBelleza {
   paraQue: string;
   /** '' cuando el tamaño no está confirmado: en ese caso no se muestra nada. */
   tamano: string;
+  /** «SPF50+ PA++++»; '' si no es protector solar. */
+  proteccion: string;
   /** Slug de una categoría editable: 'proteccion-solar', 'serums', 'cremas', 'limpieza'… */
   categoria: string;
   paso: PasoRutina;
@@ -53,13 +55,19 @@ export interface ProductoBelleza {
   galeria: ImagenEditable[];
   /** Solo de la ficha. */
   datos: string[];
-  /** Solo si la ficha lo dice; si no, []. */
+  /** 'grasa', 'mixta', 'normal', 'seca', 'sensible' o 'todo tipo'. [] = la marca no lo declara: no se muestra nada. */
   piel: string[];
   /** Solo de la ficha, con el porcentaje cuando la ficha lo trae («Niacinamida 10 %»). */
   ingredientes: string[];
   /** Slugs de la biblioteca de ingredientes (tienda.json → ingredientes) que lleva este producto. */
   ingredientesSlugs: string[];
+  /** Lista completa de ingredientes tal como la publica la marca (nombres INCI). No traducir ni reordenar. '' = no se muestra. */
+  ingredientesCompletos: string;
+  /** Aclara una marca que trae la lista («* Alérgenos…»). '' casi siempre. */
+  ingredientesNota: string;
   modoUso: string | null;
+  /** Cuánto dura después de abrirlo («12 meses»); '' = no se halló y no se muestra. */
+  duracionAbierto: string;
   /**
    * 'directa' = se agrega a la bolsa · 'consultar' = su precio no está confirmado: no se agrega, se pregunta por WhatsApp.
    * Sin precio de 1 unidad, o con precios que no bajan (1 ≥ 6 ≥ 12), se lee siempre como 'consultar'.
@@ -366,7 +374,7 @@ export interface UltimoPedido {
   fecha: Date;
   /** false = se abrió WhatsApp con este pedido, pero la persona no ha dicho si lo envió. */
   confirmado: boolean;
-  /** Código del pedido de perfumes que salió en el mismo mensaje; '' si fue solo belleza. */
+  /** Código con el que quedó registrado; '' si salió solo por WhatsApp. */
   codigo: string;
   /** Con los precios de hoy. */
   renglones: RenglonBolsa[];

@@ -5,7 +5,11 @@ import { Enlace } from '../nucleo/modelos';
 import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../shared/whatsapp.util';
 import { LogoComponent } from './estrella.component';
 
-/** Pie de la tienda, con el logo. Columnas y redes salen de tienda.json. */
+/**
+ * Pie de la tienda: quién vende, cómo contactar y a dónde ir. Columnas y redes salen de tienda.json.
+ * La sección legal «empresa» (razón social, RUC, dirección) y las demás, con el Libro de Reclamaciones, tienen su sitio:
+ * aparecen cuando el dueño las complete.
+ */
 @Component({
   selector: 'n-pie',
   imports: [LogoComponent, RouterLink],
@@ -14,54 +18,48 @@ import { LogoComponent } from './estrella.component';
     @let t = contenido.tienda();
     <footer class="n-oscuro">
       <div class="arriba">
-        <div class="hablar">
-          <a class="n-t1" [href]="wa()" target="_blank" rel="noopener" (click)="contacto()">{{ telefono }}</a>
-          <p class="n-cuerpo">{{ t.contacto.ciudad }}. Escríbenos por WhatsApp para comprar, cambiar un pedido o resolver una duda.</p>
+        <div class="quien">
+          <a routerLink="/" class="logo" aria-label="Nurevia, inicio"><n-logo [claro]="true" /></a>
+          <p>{{ t.textos['pie_quien'] || 'Productos de belleza y perfumes.' }} {{ t.contacto.ciudad }}.</p>
+          @if (empresa(); as e) { <p>{{ e }}</p> }
         </div>
-        <nav aria-label="Pie de página">
-          @for (g of t.pie; track g.titulo) {
-            <div>
-              <h2>{{ g.titulo }}</h2>
-              @for (e of g.enlaces; track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros">{{ e.texto }}</a> }
-            </div>
-          }
-          <div>
-            <h2>Redes</h2>
-            @for (r of redes(); track r.id) { <a [href]="r.url" target="_blank" rel="noopener">{{ r.nombre }}</a> }
-          </div>
-        </nav>
+        @for (g of t.pie; track g.titulo) {
+          <nav [attr.aria-label]="g.titulo">
+            <h2>{{ g.titulo }}</h2>
+            <ul>@for (e of g.enlaces; track e.destino) { @let d = ruta(e); <li><a [routerLink]="d.ruta" [queryParams]="d.parametros" [fragment]="d.ancla">{{ e.texto }}</a></li> }</ul>
+          </nav>
+        }
+        <div class="contacto">
+          <h2>Contacto</h2>
+          <ul>
+            <li><a [href]="wa()" target="_blank" rel="noopener" (click)="contacto()">WhatsApp {{ telefono }}</a></li>
+            @for (r of redes(); track r.id) { <li><a [href]="r.url" target="_blank" rel="noopener">{{ r.nombre }} {{ '@' + r.usuario.replace('@', '') }}</a></li> }
+          </ul>
+        </div>
       </div>
-      <n-logo [claro]="true" />
       <div class="final">
         <span>© {{ anio }} {{ t.marca.nombre }}</span>
-        @for (s of legales(); track s.id) { <a [routerLink]="['/ayuda']" [fragment]="s.id">{{ s.titulo }}</a> }
-        <button type="button" (click)="subir()">Volver arriba</button>
+        @for (s of legales(); track s.id) { @if (s.id !== 'empresa') { <a [routerLink]="['/ayuda']" [fragment]="s.id">{{ s.titulo }}</a> } }
       </div>
     </footer>
   `,
   styles: `
-    footer { position: relative; background: var(--n-tinta); color: var(--n-papel); padding: clamp(40px, 4.6vw, 76px) var(--n-margen) calc(22px + var(--n-abajo) + env(safe-area-inset-bottom, 0px)); }
+    :host { display: block; margin-top: var(--n-aire); }
+    footer { background: var(--n-tinta); color: #fff; padding: clamp(36px, 4.4vw, 64px) var(--n-margen) calc(12px + var(--n-abajo) + env(safe-area-inset-bottom, 0px)); font-size: var(--n-t-chico); }
     a { color: inherit; text-decoration: none; }
-    .arriba { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px var(--n-hueco); }
-    .hablar a { display: inline-block; font-variant-numeric: tabular-nums; }
-    .hablar a:hover, nav a:hover, .final a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .18em; }
-    .hablar p { margin-top: 14px; max-width: 24em; color: #dcd4ca; }
-    nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--n-hueco); }
-    nav div { display: flex; flex-direction: column; align-items: flex-start; }
-    h2 { font: 450 var(--n-t-chico)/1.2 var(--n-letra); color: #c9bfb3; margin-bottom: 8px; }
-    nav a { display: inline-flex; align-items: center; min-height: 40px; font-weight: 560; }
-    n-logo { margin: clamp(36px, 4vw, 72px) 0 clamp(16px, 1.6vw, 26px); }
-    .final { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; font-size: var(--n-t-chico); color: #dcd4ca; border-top: 1px solid #f6f0ea33; padding-top: 8px; }
+    .arriba { display: grid; grid-template-columns: 1fr 1fr; gap: 28px var(--n-hueco); }
+    .quien { grid-column: 1 / -1; color: #dcd9cf; } .quien p { max-width: 24em; } .quien p + p { margin-top: 8px; }
+    .logo { display: flex; align-items: center; width: 124px; min-height: 44px; margin-bottom: 6px; } .logo n-logo { width: 100%; }
+    h2 { font-size: var(--n-t-chico); font-weight: 600; margin-bottom: 4px; } ul { list-style: none; padding: 0; }
+    li a { display: inline-flex; align-items: center; min-height: 44px; color: #dcd9cf; } li a:hover, .final a:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
+    .final { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: clamp(24px, 3vw, 48px); padding-top: 8px; border-top: 1px solid #ffffff2e; font-size: var(--n-t-minimo); color: #dcd9cf; }
     .final > * { display: inline-flex; align-items: center; min-height: 44px; }
-    button { margin-left: auto; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; }
-    button:hover { text-decoration: underline; text-underline-offset: .18em; }
-    @media (max-width: 900px) { .arriba { grid-template-columns: 1fr; } }
-    /* En celular los enlaces van en línea: el pie cabe en menos de una pantalla. */
-    @media (max-width: 700px) {
-      footer { padding-top: 34px; } .arriba { gap: 22px; } .hablar p { margin-top: 8px; font-size: var(--n-t-chico); }
-      nav { grid-template-columns: 1fr; gap: 10px; } nav div { flex-flow: row wrap; gap: 0 20px; } h2 { width: 100%; margin: 0; } nav a { min-height: 44px; }
-      n-logo { margin: 26px 0 14px; }
+    @media (min-width: 1000px) {
+      .arriba { grid-template-columns: 1.500fr 1fr 1fr 1fr 1.300fr; } .quien { grid-column: auto; } li a { min-height: 36px; }
+      h2 { margin-bottom: 8px; }
     }
+    /* Celular: la lista larga de productos a la izquierda y las cortas a la derecha, para no dejar huecos. */
+    @media (max-width: 999px) { nav:nth-of-type(1) { grid-row: 2 / span 3; } }
   `,
 })
 export class PieComponent {
@@ -72,7 +70,7 @@ export class PieComponent {
   protected readonly redes = computed(() => this.contenido.tienda().redes.filter((r) => r.visible));
   /** Solo aparecen cuando el dueño complete el texto y las haga visibles. */
   protected readonly legales = computed(() => this.contenido.secciones('legales'));
+  protected readonly empresa = computed(() => this.legales().find((s) => s.id === 'empresa')?.texto ?? '');
   protected ruta(e: Enlace) { return this.contenido.destino(e); }
   protected contacto() { trackContact({ content_name: 'WhatsApp pie' }); }
-  protected subir() { scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }
 }

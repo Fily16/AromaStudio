@@ -1,111 +1,99 @@
 @switch (s.estado()) {
   @case ('cargando') {
-    <div class="compra" aria-busy="true"><div class="escenario"></div><div class="datos"><p class="n-t3" role="status">Cargando perfume…</p><i class="hueso"></i><i class="hueso corto"></i><i class="hueso alto"></i></div></div>
+    <div class="n-marco"><n-migas [pasos]="[{ texto: 'Productos', ruta: '/catalogo' }, { texto: 'Perfumes', ruta: '/categoria/perfumes' }]" /></div>
+    <section class="ficha n-marco cargando" aria-busy="true"><div class="fotos sola"><div class="n-hueso grande"></div></div><div class="datos"><p role="status" class="n-solo-lector">Cargando perfume…</p><i class="n-hueso" style="width: 30%"></i><i class="n-hueso" style="width: 80%; height: 32px"></i><i class="n-hueso" style="width: 45%"></i><i class="n-hueso alto"></i></div></section>
   }
   @case ('error') {
-    <section class="n-marco falta" role="alert"><h1 class="n-t1">{{ titulos().compra['error_titulo'] || 'No pudimos cargar este perfume' }}</h1><p class="n-cuerpo">{{ titulos().compra['error'] || 'Revisa tu conexión e inténtalo otra vez.' }}</p>
-      <div><button nBoton type="button" (click)="s.reintentar()">{{ titulos().compra['reintentar'] || 'Reintentar' }}</button><a nBoton="linea" routerLink="/catalogo">{{ titulos().compra['ver_catalogo'] || 'Ver catálogo' }}</a></div></section>
+    <section class="n-marco falta" role="alert"><h1>{{ titulos().compra['error_titulo'] || 'No pudimos cargar este perfume' }}</h1><p class="n-cuerpo">{{ titulos().compra['error'] || 'Revisa tu conexión e inténtalo otra vez.' }}</p>
+      <div><button nBoton type="button" (click)="s.reintentar()">{{ titulos().compra['reintentar'] || 'Reintentar' }}</button><a nBoton="linea" routerLink="/catalogo">Ver productos</a></div></section>
   }
   @case ('no-existe') {
-    <section class="n-marco falta"><h1 class="n-t1">{{ titulos().compra['no_existe'] || 'Este perfume ya no está disponible' }}</h1><p class="n-cuerpo">{{ titulos().compra['no_existe_nota'] || 'Mira los que sí tenemos.' }}</p>
-      <div><a nBoton routerLink="/categoria/perfumes">Ver perfumes</a><a nBoton="linea" routerLink="/catalogo">{{ titulos().compra['ver_catalogo'] || 'Ver catálogo' }}</a></div></section>
-    @if (s.sugerencias().length) { <h2 class="n-marco n-t2 titulo">Te puede interesar</h2><div class="n-estante fila">@for (x of sugerencias(); track x.clave) { <n-tarjeta [producto]="x" /> }</div> }
+    <section class="n-marco falta"><h1>{{ titulos().compra['no_existe'] || 'Este perfume ya no está disponible' }}</h1><p class="n-cuerpo">{{ titulos().compra['no_existe_nota'] || 'Mira los que sí tenemos.' }}</p>
+      <div><a nBoton routerLink="/categoria/perfumes">Ver perfumes</a></div></section>
+    @if (s.sugerencias().length) { <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">Otros perfumes</h2></div><div class="n-estante">@for (x of s.sugerencias().slice(0, 4); track x.clave) { <n-tarjeta [producto]="x" /> }</div></section> }
   }
   @default {
     @if (s.vista(); as v) {
-      <section class="compra">
-        <div class="escenario"><n-imagen style="view-transition-name: n-producto" [class.fundir]="!recortado()" [imagen]="v.imagen" apoyo="50% 100%" prioridad />
-          @if (v.esNuevo) { <span class="nuevo">Nuevo</span> }</div>
+      <div class="n-marco"><n-migas [pasos]="migas()" /></div>
+      <section class="ficha n-marco">
+        <div class="fotos sola"><div class="grande"><n-imagen style="view-transition-name: n-producto" [imagen]="v.imagen" apoyo="50% 100%" prioridad tamanos="(max-width: 719px) 90vw, 50vw" />@if (v.esNuevo) { <span class="nuevo">Nuevo</span> }</div></div>
         <div class="datos">
-          <n-migas [pasos]="migas()" />
-          <div class="nombre">
-            <p>{{ v.marca }}@if (v.tamano) {, {{ v.tamano }}}. {{ genero() }}</p>
-            <h1 class="n-t1" [class.largo]="v.nombreCorto.length > 24">{{ v.nombreCorto }}</h1>
-          </div>
+          <p class="marca"><a [routerLink]="['/marca', v.marcaSlug]">{{ v.marca }}</a></p>
+          <h1>{{ v.nombreCorto }}<span>Perfume{{ genero() ? ' ' + genero().toLowerCase() : '' }}@if (v.tamano) {, {{ v.tamano }}}</span></h1>
+          @if (perfilFrase().familia; as f) { <p class="sirve">Familia olfativa: {{ f.nombre.toLowerCase() }}.</p> }
 
           @if (s.variantes().length) {
             <div class="tamanos" role="group" aria-label="Presentación">
-              @for (x of s.variantes(); track x.clave) { <a [routerLink]="x.ruta" [attr.aria-current]="x.clave === v.clave ? 'true' : null">{{ x.tamano }} <small>{{ x.precio.texto }}</small></a> }
+              @for (x of s.variantes(); track x.clave) { <a class="n-filtro" [routerLink]="x.ruta" [attr.aria-current]="x.clave === v.clave ? 'true' : null">{{ x.tamano }} · {{ x.precio.texto }}</a> }
             </div>
           }
 
           <fieldset class="canales" [class.uno]="elegibles().length === 1">
             <legend class="n-solo-lector">Cómo lo quieres pedir</legend>
             @for (c of elegibles(); track c.canal) {
-              <label [class.elegido]="c.elegido && c.disponible" [class.cerrado]="!c.disponible">
-                <input class="n-solo-lector" type="radio" name="canal" [checked]="c.elegido" [disabled]="!c.disponible" (change)="canal(c.canal)">
-                <span class="que">{{ c.etiqueta }}</span>
+              <label [class.elegido]="c.elegido && c.disponible">
+                <input class="n-solo-lector" type="radio" name="canal" [checked]="c.elegido" [disabled]="!c.disponible" (change)="canal(c.canal)"><i aria-hidden="true"></i>
+                <span class="que"><b>{{ c.etiqueta }}</b><span>{{ c.detalle }}</span></span>
                 <strong class="n-cifra">{{ soles(c.precio) }}</strong>
-                <span class="detalle">{{ c.detalle }}</span>
               </label>
             }
           </fieldset>
-          <div class="notas-precio">
-            @if (elegibles().length < canales().length) { <p class="apagado">{{ titulos().compra['encargo_cerrado'] || 'Por encargo: cerrado por ahora' }}</p> }
-            @if (antes(); as a) { <p>Precio de referencia <s>{{ soles(a.antes) }}</s>. Pagas {{ a.pct }} % menos.</p> }
-            @if (v.pocasUnidades && !porEncargo()) { <p><b>Últimas unidades.</b></p> }
+          <div class="avisos">
+            @if (antes(); as a) { <p>Precio de referencia: <s>{{ soles(a.antes) }}</s>. Pagas {{ a.pct }} % menos.</p> }
+            @if (v.pocasUnidades && !porEncargo()) { <p>Quedan pocas unidades.</p> }
             @if (porEncargo() && s.puedeComprar()) { <p>Lo separas con {{ soles(separacion) }} por unidad y pagas el resto cuando llega.</p> }
-            @if (plazo(); as p) { <p>{{ p.texto }} <b class="reloj" role="timer" aria-live="off">{{ p.reloj }}</b></p> }
+            @if (elegibles().length < canales().length) { <p>{{ titulos().compra['encargo_cerrado'] || 'Por encargo: cerrado por ahora' }}.</p> }
+            @if (plazo(); as p) { <p>{{ p.texto }} <time role="timer" aria-live="off">{{ p.reloj }}</time></p> }
           </div>
 
-          <div class="accion" #comprar>
+          <div #comprar>
             @if (s.puedeComprar()) {
-              <div class="cantidad" role="group" aria-label="Cantidad">
-                <button type="button" (click)="cantidad(-1)" [disabled]="s.cantidad() <= 1" aria-label="Una menos"></button>
-                <output class="n-cifra" aria-live="polite">{{ s.cantidad() }}</output>
-                <button type="button" class="mas" (click)="cantidad(1)" aria-label="Una más"></button>
+              <div class="comprar con-cantidad">
+                <n-cantidad ancho [alto]="true" [valor]="s.cantidad()" [nombre]="v.nombreCorto" (cambio)="cantidad($event)" />
+                <button nBoton ancho type="button" (click)="agregar()">{{ textoBoton() }}</button>
+                <n-favorito [producto]="v" />
               </div>
-              <button nBoton estrella ancho type="button" (click)="agregar()">{{ textoBoton() }}</button>
             } @else {
               <div class="espera">
                 <button nBoton ancho type="button" (click)="avisame(v)">{{ titulos().compra['avisame'] || 'Avísame por WhatsApp cuando abra' }}</button>
-                @if (hayInmediata()) { <a nBoton="linea" ancho routerLink="/catalogo" [queryParams]="{ tipo: 'perfume', disponibilidad: 'inmediata' }">{{ titulos().compra['ver_inmediata'] || 'Ver los de entrega inmediata' }}</a> }
+                @if (hayInmediata()) { <a nBoton="linea" ancho routerLink="/categoria/perfumes" [queryParams]="{ disponibilidad: 'inmediata' }">{{ titulos().compra['ver_inmediata'] || 'Ver los de entrega inmediata' }}</a> }
               </div>
             }
           </div>
-          @if (bolsa.cantidadDe(v); as n) { <p class="n-chico ya">Ya tienes {{ n }} en tu pedido. <a class="n-enlace" routerLink="/cart">Ver pedido</a></p> }
-          <div class="otros"><n-favorito [producto]="v" [conTexto]="true" />@if (s.puedeComprar()) { <button type="button" class="n-enlace" (click)="preguntar(v)">Preguntar por WhatsApp</button> }</div>
-          <p class="n-chico pie">Original. El pago se coordina por WhatsApp; aquí no se cobra nada.</p>
+          @if (bolsa.cantidadDe(v); as n) { <p class="ya">Tienes {{ n }} en tu bolsa. <a class="n-enlace" routerLink="/cart">Ver bolsa</a></p> }
+          <ul class="sabe">
+            <li><n-envio /></li>
+            <li>{{ titulos().compra['pago'] || 'El monto exacto y el pago se coordinan por WhatsApp antes de pagar.' }}</li>
+          </ul>
+          @if (s.puedeComprar()) { <button type="button" class="n-enlace preguntar" (click)="preguntar(v)">Preguntar por WhatsApp</button> }
+
+          <div class="detalles">
+            @if (s.producto()?.description; as d) { <n-acordeon titulo="Descripción" [chico]="true" [abierto]="true">{{ d }}</n-acordeon> }
+            @if (capas().length && titulos().notas.visible) {
+              <n-acordeon [titulo]="titulos().notas.titulo || 'A qué huele'" [chico]="true" [abierto]="true">
+                <dl class="notas">
+                  @for (c of capas(); track c.id) {
+                    <dt>{{ c.nombre }} <span>· {{ c.que.toLowerCase() }}</span></dt>
+                    <dd>@for (n of c.notas; track n.slug) {<a routerLink="/categoria/perfumes" [queryParams]="{ nota: n.nombre }" [attr.aria-label]="n.nombre + ': ver perfumes con esta nota'">{{ $first ? n.nombre : n.nombre.toLowerCase() }}</a>@if (!$last) {<span>, </span>}}</dd>
+                  }
+                </dl>
+                @if (perfilFrase().para) { <p>{{ perfilFrase().para }} Es una sugerencia a partir de sus notas.</p> }
+              </n-acordeon>
+            }
+          </div>
         </div>
       </section>
 
-      @if (s.producto()?.description; as d) { <section class="n-marco descripcion"><p class="n-t3">{{ d }}</p></section> }
-
-      @if (capas().length) {
-        <section class="piramide" [class.con-frasco]="recortado()">
-          <h2 class="n-t1 n-marco">{{ titulos().notas.titulo || 'A qué huele' }}</h2>
-          <div class="capas">
-            @if (recortado()) { <div class="recorrido" aria-hidden="true"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 50%" /></div> }
-            @for (c of capas(); track c.id) {
-              <div class="capa n-marco" [class.n-oscuro]="c.id === 'fondo'" [attr.data-capa]="c.id">
-                <h3><b class="n-t3">{{ c.nombre }}</b><span>{{ c.que }}</span></h3>
-                <p class="n-t2">@for (n of c.notas; track n.slug) {<a routerLink="/catalogo" [queryParams]="{ tipo: 'perfume', nota: n.nombre }" [attr.aria-label]="n.nombre + ': ver perfumes con esta nota'">{{ $first ? n.nombre : n.nombre.toLowerCase() }}</a>@if (!$last) {<span>, </span>}}</p>
-              </div>
-            }
-          </div>
-        </section>
-      }
-
-      @if (s.perfil().tienePerfil) {
-        <section class="n-marco perfil">
-          <p class="n-t2">@if (perfilFrase().familia; as f) { Familia olfativa: <a routerLink="/catalogo" [queryParams]="{ tipo: 'perfume', familia: f.slug }">{{ f.nombre.toLowerCase() }}</a>. } {{ perfilFrase().para }}</p>
-          @if (perfilFrase().para) { <p class="n-chico">Uso sugerido a partir de sus notas.</p> }
-        </section>
-      }
-
-      @if (s.juntos().length > 1 && titulos().juntos.visible) {
-        <h2 class="n-marco n-t2 titulo">{{ titulos().juntos.titulo }}</h2>
-        <div class="n-estante fila">@for (x of juntos(); track x.clave) { <n-tarjeta [producto]="x" /> }</div>
-      }
-      @if (s.similares().length && titulos().similares.visible) {
-        <h2 class="n-marco n-t2 titulo">{{ titulos().similares.titulo }}</h2>
-        <div class="n-estante fila">@for (x of similares(); track x.clave) { <n-tarjeta [producto]="x" /> }</div>
+      @for (g of grupos(); track g.id) {
+        <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">{{ g.titulo }}</h2></div><div class="n-estante">@for (x of g.productos; track x.clave) { <n-tarjeta [producto]="x" /> }</div></section>
       }
 
       <n-barra-compra [visible]="!botonALaVista()">
-        <p class="resumen"><strong class="n-cifra">{{ soles(s.precio()) }}</strong><span>{{ !s.puedeComprar() ? 'encargo cerrado' : porEncargo() ? 'por encargo' : 'entrega inmediata' }}</span></p>
-        @if (s.puedeComprar()) { <button nBoton estrella type="button" (click)="agregar()">{{ textoBoton() }}</button> }
-        @else { <button nBoton type="button" (click)="avisame(v)">Avísame cuando abra</button> }
+        <p class="resumen"><b class="n-cifra">{{ soles(s.precio()) }}</b><span>{{ !s.puedeComprar() ? 'encargo cerrado' : porEncargo() ? 'por encargo, envío aparte' : 'envío aparte' }}</span></p>
+        <div class="accion">
+          @if (s.puedeComprar()) { <button nBoton ancho type="button" (click)="agregar()">{{ textoBoton() }}</button> }
+          @else { <button nBoton ancho type="button" (click)="avisame(v)">Avísame</button> }
+        </div>
       </n-barra-compra>
     }
   }

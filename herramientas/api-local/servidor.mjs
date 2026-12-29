@@ -1,20 +1,26 @@
 // API local de prueba para la tienda: copia de los datos PÚBLICOS, sin tocar producción.
 // Uso: node herramientas/api-local/servidor.mjs   (y en otra terminal: npx ng serve -c local)
-// Escenarios: GET http://localhost:8099/__escenario?consolidado=abierto|programado|cerrado&stock=real|mucho&promos=si|no&fallo=si|no&lento=0..5000
+// Escenarios: GET http://localhost:8099/__escenario?consolidado=abierto|programado|cerrado&stock=real|mucho&promos=si|no&fallo=si|no&lento=0..60000&pedido=normal|mudo
+//   pedido=mudo: el pedido SÍ se registra pero la respuesta se pierde (para probar que reintentar no duplica).
+// PUERTO=8100 node … para tener otra copia sin tocar la de siempre.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const PUERTO = +(process.env.PUERTO ?? 8099);
 const aqui = dirname(fileURLToPath(import.meta.url));
 const leer = (n) => JSON.parse(readFileSync(join(aqui, 'datos', n), 'utf8'));
 const productos = leer('products.json');
 const config = leer('config.json');
 const stockReal = leer('stock.json');
 const consolidadoReal = leer('consolidado.json');
-const inicial = { consolidado: 'cerrado', stock: 'real', promos: 'no', fallo: 'no', lento: '0' };
+// Mismos precios que cobra el servidor: los dos salen de belleza.json.
+const belleza = new Map(JSON.parse(readFileSync(join(aqui, '../../public/contenido/belleza.json'), 'utf8')).productos.filter((p) => p.visible).map((p) => [p.slug, p]));
+const inicial = { consolidado: 'cerrado', stock: 'real', promos: 'no', fallo: 'no', lento: '0', pedido: 'normal' };
 let esc = { ...inicial };
 const pedidos = new Map();
+const porClave = new Map(); // requestKey -> código
 let n = 9000;
 const HORA = 3600e3;
 
@@ -35,16 +41,58 @@ const promos = () => esc.promos !== 'si' ? [] : [
       return { id: i + 1, productId: id, name: `${p.brand} ${p.name}`, imageUrl: p.imageUrl }; }) }];
 const buscar = (q) => productos.filter((p) => q.toLowerCase().split(/\s+/).every((t) => `${p.brand} ${p.name} ${p.gtin ?? ''}`.toLowerCase().includes(t)));
 
-function armarPedido(b, previo) {
+/** Igual que BeautyOrderService del servidor. Devuelve los renglones o lanza el texto del 400. */
+function armarBelleza(pedidos, previos = []) {
+  const pide = new Map();
+  for (const { slug, quantity } of pedidos ?? []) {
+    const p = belleza.get(slug), nombre = p && `${p.marca} ${p.nombreCorto}${p.tamano ? ` (${p.tamano})` : ''}`;
+    if (!p) throw 'Uno de los productos de belleza ya no está a la venta. Actualiza la página y revisa tu bolsa.';
+    if (p.venta !== 'directa') throw `${nombre} no se puede pedir por la web: consúltanos su precio por WhatsApp y quítalo de tu bolsa.`;
+    if (!Number.isInteger(quantity) || quantity < 1) throw `La cantidad de ${nombre} debe ser 1 o más.`;
+    pide.set(slug, (pide.get(slug) ?? 0) + quantity);
+  }
+  const todos = previos.map((x) => ({ ...x, quantity: x.quantity + (pide.get(x.slug) ?? 0) }));
+  for (const [slug, quantity] of pide) if (!previos.some((x) => x.slug === slug)) todos.push({ slug, quantity });
+  const total = todos.reduce((s, x) => s + x.quantity, 0);
+  if (total > 120) throw 'Un pedido lleva hasta 120 unidades de belleza. Para más, escríbenos por WhatsApp.';
+  return todos.map((x, k) => {
+    const p = belleza.get(x.slug), precio = total >= 12 ? p.precios.caja12 : total >= 6 ? p.precios.caja6 : p.precios.unidad;
+    const unitPricePen = Math.min(x.unitPricePen ?? Infinity, precio);
+    return { id: k + 1, slug: x.slug, productName: `${p.marca} ${p.nombreCorto}${p.tamano ? ` (${p.tamano})` : ''}`, unitPricePen, quantity: x.quantity, subtotalPen: unitPricePen * x.quantity };
+  });
+}
+
+/** POST /orders: pedido nuevo o «sumar a mi pedido». Los perfumes se suman línea por línea, como el servidor. */
+function registrar(b) {
+  if (b.requestKey && porClave.has(b.requestKey)) return pedidos.get(porClave.get(b.requestKey));
+  const soloBelleza = !!b.beautyItems?.length && !b.items?.length && !b.promotions?.length;
+  const previo = b.existingOrderCode ? pedidos.get(b.existingOrderCode) : null;
+  if (b.existingOrderCode && !previo) throw 'El código de pedido ingresado no existe.';
+  const limpio = (t) => (t ?? '').replace(/\s+/g, '');
+  if (previo && limpio(previo.clientPhone) !== limpio(b.clientPhone)) throw 'El celular debe coincidir con el pedido original.';
+  if (previo && !soloBelleza && previo.channel !== b.channel) throw `Este pedido es de ${previo.channel === 'STOCK' ? 'entrega inmediata' : 'encargo'}. Haz un pedido aparte para el otro tipo de compra.`;
+  const channel = soloBelleza ? previo?.channel ?? 'STOCK' : b.promotions?.length ? 'STOCK' : b.channel;
+  if (!soloBelleza && channel === 'CONSOLIDADO' && !consolidado().open) throw 'El consolidado está cerrado. Espera la apertura del próximo.';
+  const beautyItems = armarBelleza(b.beautyItems, previo?.beautyItems);
+  const items = [...(previo?.items ?? []).map((i) => ({ productId: i.product.id, quantity: i.quantity, unitPricePen: i.unitPricePen }))];
+  for (const i of b.items ?? []) { const ya = items.find((x) => x.productId === i.productId); if (ya) ya.quantity += i.quantity; else items.push({ ...i }); }
+  const { requestKey, existingOrderCode, ...datos } = b;
+  const o = armarPedido({ ...datos, channel, items, promotions: [...(previo?.promos ?? []), ...(b.promotions ?? [])] }, previo, beautyItems);
+  pedidos.set(o.orderCode, o);
+  if (requestKey) porClave.set(requestKey, o.orderCode);
+  return o;
+}
+
+function armarPedido(b, previo, beautyItems = previo?.beautyItems ?? []) {
   const items = (b.items ?? []).map((i, k) => ({ id: k + 1, product: productos.find((p) => p.id === i.productId), quantity: i.quantity,
     unitPricePen: i.unitPricePen, subtotalPen: i.unitPricePen * i.quantity }));
   const pr = (b.promotions ?? []).map((x, k) => { const p = promos().find((y) => y.id === x.promotionId) ?? { name: 'Pack', pricePen: 0 };
     return { id: k + 1, promotionId: x.promotionId, promoName: p.name, unitPricePen: p.pricePen, quantity: x.quantity, subtotalPen: p.pricePen * x.quantity, profitPen: 0 }; });
-  const totalPen = [...items, ...pr].reduce((s, i) => s + i.subtotalPen, 0);
+  const totalPen = [...items, ...pr, ...beautyItems].reduce((s, i) => s + i.subtotalPen, 0);
   const depositAmountPen = b.channel === 'STOCK' ? 0 : items.reduce((s, i) => s + i.quantity, 0) * 20;
   const ahora = new Date().toISOString();
   return { paymentStatus: 'PENDIENTE_SEPARACION', yapeReference: null, consolidadoId: 200, createdAt: ahora, ...previo, ...b,
-    orderCode: previo?.orderCode ?? `PRUEBA-${n}`, id: previo?.id ?? n++, items, promos: pr, totalPen, depositAmountPen,
+    orderCode: previo?.orderCode ?? `PRUEBA-${n}`, id: previo?.id ?? n++, items, promos: pr, beautyItems, totalPen, depositAmountPen,
     remainingPen: totalPen - depositAmountPen, updatedAt: ahora };
 }
 
@@ -61,7 +109,7 @@ createServer(async (req, res) => {
   const r = u.pathname.replace(/^\/api/, '');
   let cuerpo = ''; for await (const c of req) cuerpo += c;
   const b = cuerpo ? JSON.parse(cuerpo) : {};
-  if (+esc.lento) await new Promise((ok) => setTimeout(ok, Math.min(5000, +esc.lento)));
+  if (+esc.lento) await new Promise((ok) => setTimeout(ok, Math.min(60000, +esc.lento)));
   if (esc.fallo === 'si') return enviar(503, { message: 'Servidor de prueba caído' });
   const lim = +(u.searchParams.get('limit') ?? 8);
   if (req.method === 'GET') {
@@ -80,9 +128,13 @@ createServer(async (req, res) => {
     if ((m = r.match(/^\/promotions\/(\d+)$/))) { const p = promos().find((x) => x.id === +m[1]); return p ? enviar(200, p) : enviar(404, { message: 'No existe' }); }
     if ((m = r.match(/^\/orders\/code\/(.+)$/))) { const o = pedidos.get(decodeURIComponent(m[1])); return o ? enviar(200, o) : enviar(500, { message: 'Pedido no encontrado' }); } // la API real también responde 500
   }
-  if (req.method === 'POST' && r === '/orders') { const o = armarPedido(b); pedidos.set(o.orderCode, o); return enviar(200, o); }
+  if (req.method === 'POST' && r === '/orders') {
+    let o; try { o = registrar(b); } catch (e) { if (typeof e !== 'string') throw e; return enviar(400, { message: e }); }
+    return esc.pedido === 'mudo' ? req.socket.destroy() : enviar(200, o);
+  }
   if (req.method === 'PUT' && r === '/orders/edit-by-client') { const previo = pedidos.get(b.existingOrderCode);
     if (!previo) return enviar(404, { message: 'Pedido no encontrado' });
-    const o = armarPedido({ ...b, channel: previo.channel }, previo); pedidos.set(o.orderCode, o); return enviar(200, o); }
+    const { requestKey, beautyItems, ...datos } = b; // la belleza no se edita por aquí
+    const o = armarPedido({ ...datos, channel: previo.channel, promotions: previo.promos }, previo); pedidos.set(o.orderCode, o); return enviar(200, o); }
   enviar(404, { message: `La API local no tiene ${req.method} ${r}` });
-}).listen(8099, '127.0.0.1', () => console.log('API local de prueba en http://localhost:8099/api'));
+}).listen(PUERTO, '127.0.0.1', () => console.log(`API local de prueba en http://localhost:${PUERTO}/api`));

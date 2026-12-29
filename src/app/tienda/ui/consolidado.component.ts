@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ConsolidadoStateService } from '../../services/consolidado-state.service';
+import { AvisosPerfumesService } from '../nucleo/avisos-perfumes.service';
+import { ImagenComponent } from './imagen.component';
 
 /** Parte un plazo en días, horas, minutos y segundos. */
 export function partesDe(ms: number): { d: number; h: number; m: number; s: number } {
@@ -13,36 +15,64 @@ export function plazoCorto(ms: number): string {
   return `${p.d ? `${p.d} d ` : ''}${dos(p.h)}:${dos(p.m)}:${dos(p.s)}`;
 }
 
-/**
- * Franja del consolidado de perfumes: solo existe si hay un cierre o una apertura con fecha real.
- * Su alto es --announce-h (App pone la clase has-announce en <html>).
- */
+/** Cierre o apertura del pedido de perfumes, con su plazo real. SOLO va en páginas de perfumes. Sin fecha no ocupa espacio. */
 @Component({
-  selector: 'n-franja',
-  host: { '[attr.role]': "cs.announcement() ? 'region' : null", '[attr.aria-label]': "cs.announcement() ? 'Pedido de perfumes' : null" },
-  imports: [RouterLink],
+  selector: 'n-aviso-consolidado',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (cs.announcement(); as modo) {
-      <a routerLink="/catalogo" [queryParams]="{ tipo: 'perfume' }">
-        <span class="que">{{ texto() }}</span>
-        <time role="timer" aria-live="off">{{ reloj() }}</time>
-      </a>
+    @if (avisos.consolidado(); as c) {
+      <div role="region" aria-label="Pedido de perfumes por encargo">
+        <p><b>{{ c.titulo }}</b> <time role="timer" aria-live="off">{{ plazo() }}</time></p>
+        @if (c.descripcion) { <p class="n-chico">{{ c.descripcion }}</p> }
+      </div>
     }
   `,
   styles: `
-    :host { display: block; position: sticky; top: 0; z-index: 70; }
-    a { display: flex; align-items: center; justify-content: center; gap: 12px; height: var(--announce-h); padding-inline: var(--n-margen); background: var(--n-papel); color: var(--n-tinta); border-bottom: 1px solid var(--n-linea); text-decoration: none; font-size: var(--n-t-chico); }
-    .que { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-    time { flex: none; font-weight: 660; font-size: 1.0625rem; font-stretch: var(--n-ancho-dato); font-variant-numeric: tabular-nums; }
-    a:hover .que { text-decoration: underline; text-underline-offset: .2em; }
+    div { display: flex; flex-wrap: wrap; gap: 2px 24px; align-items: baseline; padding: 14px 16px; background: var(--n-papel); border-radius: var(--n-radio); }
+    b { font-weight: 600; } time { font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
   `,
 })
-export class FranjaComponent {
-  protected readonly cs = inject(ConsolidadoStateService);
-  protected readonly reloj = computed(() => plazoCorto((this.cs.announcement() === 'opens' ? this.cs.remainingToOpenMs() : this.cs.remainingMs()) ?? 0));
-  protected readonly texto = computed(() => {
-    if (this.cs.announcement() === 'opens') return 'El pedido de perfumes abre en';
-    return this.cs.state()?.extended ? 'Perfumes, plazo ampliado: cierra en' : 'El pedido de perfumes cierra en';
-  });
+export class AvisoConsolidadoComponent {
+  protected readonly avisos = inject(AvisosPerfumesService);
+  protected readonly plazo = computed(() => plazoCorto(this.avisos.consolidado()?.faltaMs ?? 0));
+  constructor() { this.avisos.cargar(); }
+}
+
+/** Packs con stock y promociones del panel, como bloque. SOLO va en páginas de perfumes. Sin datos no ocupa espacio. */
+@Component({
+  selector: 'n-promociones-perfumes',
+  imports: [ImagenComponent, NgTemplateOutlet, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (avisos.promociones().length) {
+      <section class="n-bloque" aria-labelledby="t-promos">
+        <div class="n-titulo"><h2 class="n-t2" id="t-promos">Promociones de perfumes</h2></div>
+        <ul class="n-marco">
+          @for (p of avisos.promociones(); track p.clave) {
+            <li>
+              @if (p.enlace.externo; as u) { <a [href]="u" target="_blank" rel="noopener"><ng-container [ngTemplateOutlet]="cuerpo" [ngTemplateOutletContext]="{ $implicit: p }" /></a> }
+              @else { <a [routerLink]="p.enlace.ruta" [queryParams]="p.enlace.parametros"><ng-container [ngTemplateOutlet]="cuerpo" [ngTemplateOutletContext]="{ $implicit: p }" /></a> }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    <ng-template #cuerpo let-p>
+      @if (p.banner) { <img [src]="p.banner" [alt]="p.titulo" loading="lazy"> }
+      @else if (p.fotos.length) { <span class="fotos">@for (f of p.fotos; track $index) { <span><n-imagen [imagen]="f" alt="" apoyo="50% 100%" /></span> }</span> }
+      <b>{{ p.titulo }}</b>@if (p.detalle) { <span class="n-chico">{{ p.detalle }}</span> }<span class="ver">{{ p.accion }}</span>
+    </ng-template>
+  `,
+  styles: `
+    ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 28px var(--n-hueco); }
+    a { display: grid; gap: 3px; color: inherit; text-decoration: none; }
+    img { width: 100%; aspect-ratio: 5 / 4; object-fit: contain; background: var(--n-foto); border-radius: var(--n-radio); margin-bottom: 10px; }
+    .fotos { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; aspect-ratio: 5 / 4; background: var(--n-foto); border-radius: var(--n-radio); padding: 24px 12px 18px; margin-bottom: 10px; }
+    .fotos > span { min-width: 0; min-height: 0; } .fotos n-imagen { height: 100%; mix-blend-mode: multiply; }
+    b { font-weight: 600; } .ver { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; font-size: var(--n-t-chico); margin-top: 4px; }
+  `,
+})
+export class PromocionesPerfumesComponent {
+  protected readonly avisos = inject(AvisosPerfumesService);
+  constructor() { this.avisos.cargar(); }
 }

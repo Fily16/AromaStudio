@@ -18,23 +18,22 @@ describe('BolsaService', () => {
     expect([b.vacia(), b.pedidos().length]).toEqual([true, 0]);
     b.agregar(cat.bellezaPorSlug(TOCOBO)!, 6);
     b.agregar(cat.perfumePorId(1)!);
-    expect(b.pedidos().map((p) => [p.tipo, p.via, p.unidades, p.total, p.listo])).toEqual([['belleza', 'whatsapp', 6, 354, true], ['perfumes', 'tienda', 1, 105, true]]);
+    expect(b.pedidos().map((p) => [p.tipo, p.unidades, p.total, p.listo])).toEqual([['belleza', 6, 354, true], ['perfumes', 1, 105, true]]);
     expect([b.sonDos(), b.unidades()]).toEqual([true, 7]);
-    // La belleza jamás entra a lo que va a POST /orders.
+    // La belleza no se mezcla con los perfumes del carrito.
     expect(cart.getOrderItems()).toEqual([{ productId: 1, quantity: 1, unitPricePen: 105 }]);
   });
-  it('un solo cierre: por WhatsApp si es solo belleza, con datos si hay perfumes', () => {
+  it('un solo cierre, siempre con datos; los perfumes que no se pueden pedir se quedan y la belleza sale', () => {
     const { b, cat } = abrir({ productos: of([perfume(1), perfume(2)]), stock: { 1: 2 } });
     expect(b.cierre()).toBeNull();
     b.agregar(cat.bellezaPorSlug(TOCOBO)!, 6);
-    expect(b.cierre()).toMatchObject({ via: 'whatsapp', boton: 'Pedir por WhatsApp', unidades: 6, total: 354, listo: true, soloBelleza: false });
+    expect(b.cierre()).toMatchObject({ via: 'datos', boton: 'Continuar', unidades: 6, total: 354, listo: true, falta: '', soloBelleza: false });
     b.agregar(cat.perfumePorId(2)!, 1, 'CONSOLIDADO');
-    expect(b.cierre()).toMatchObject({ via: 'datos', boton: 'Continuar', total: 444, listo: false, soloBelleza: true, falta: 'Te faltan 2 unidades para el mínimo por encargo.' });
+    expect(b.cierre()).toMatchObject({ via: 'datos', unidades: 6, total: 354, listo: true, soloBelleza: true, falta: 'Te faltan 2 unidades para el mínimo por encargo.' });
     b.cambiar(cat.perfumePorId(2)!, 2);
-    expect(b.cierre()).toMatchObject({ via: 'datos', listo: true, falta: '', soloBelleza: false });
-    expect(b.cierre()!.nota).toContain('un solo mensaje');
-    b.belleza.vaciar();
-    expect(b.cierre()!.nota).not.toContain('todo tu pedido');
+    expect(b.cierre()).toMatchObject({ unidades: 9, total: 354 + 270, listo: true, falta: '', soloBelleza: false });
+    b.belleza.vaciar(); b.cambiar(cat.perfumePorId(2)!, -1);
+    expect(b.cierre()).toMatchObject({ listo: false, soloBelleza: false, falta: 'Te falta 1 unidad para el mínimo por encargo.' });
   });
   it('respeta el tope de stock sumando lo que ya está', () => {
     const { b, cat } = abrir({ productos: of([perfume(1)]), stock: { 1: 2 } });

@@ -1,27 +1,27 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, computed, inject, signal } from '@angular/core';
-import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
 import { BolsaService } from '../nucleo/bolsa.service';
 import { BuscadorService } from '../nucleo/buscador.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { FavoritosService } from '../nucleo/favoritos.service';
 import { Enlace } from '../nucleo/modelos';
-import { trackContact, waLink } from '../../shared/whatsapp.util';
+import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../shared/whatsapp.util';
 import { HojaDirective } from './hoja.directive';
 import { LogoComponent } from './estrella.component';
 
 /**
- * Encabezado de la tienda: logo, buscar, bolsa y las categorías siempre a la vista (en celular, en una fila que se desliza).
- * Los enlaces salen de tienda.json: `menu` = categorías; `menuAparte` = Para negocios, Cómo comprar, Mi pedido, Nosotros.
+ * Encabezado de la tienda. Computadora: franja con ayuda y una sola línea con logo, categorías, buscador, «Para negocios»
+ * y bolsa. Celular: menú, logo, lupa y bolsa; debajo, las categorías en una fila que se desliza.
+ * Los enlaces salen de tienda.json: `menu` = categorías; `menuAparte` = Para negocios (primero) y ayuda.
  */
 @Component({
   selector: 'n-encabezado',
-  imports: [RouterLink, RouterLinkActive, HojaDirective, LogoComponent],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, HojaDirective, LogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './encabezado.component.html',
   styleUrl: './encabezado.component.css',
-  host: { '[class.con-linea]': '!arriba()' },
 })
 export class EncabezadoComponent {
   private contenido = inject(ContenidoService);
@@ -29,21 +29,26 @@ export class EncabezadoComponent {
   protected readonly bolsa = inject(BolsaService);
   protected readonly favoritos = inject(FavoritosService);
 
-  protected readonly arriba = signal(true);
   protected readonly menu = signal(false);
   protected readonly categorias = computed(() => this.contenido.tienda().menu);
   protected readonly aparte = computed(() => this.contenido.tienda().menuAparte);
-  protected readonly redes = computed(() => this.contenido.tienda().redes.filter((r) => r.visible));
   protected readonly wa = waLink();
+  protected readonly telefono = WHATSAPP_DISPLAY;
+
+  private readonly url = signal('/');
+  /** En perfumes rige otra cosa: ni la rebaja por cantidad ni el encargo valen igual. */
+  protected readonly franja = computed(() => (/^\/(producto|promocion|categoria\/perfumes)(\/|\?|$)/.test(this.url())
+    ? this.contenido.t('franja_perfumes') || this.contenido.t('franja') : this.contenido.t('franja')));
+  /** En celular, Inicio ya trae las categorías con foto, y la ficha y la bolsa van directo a lo suyo. */
+  protected readonly conCategorias = computed(() => !/^\/($|[?#]|belleza\/|producto\/|promocion\/|cart)/.test(this.url()));
 
   constructor() {
-    inject(Router).events.pipe(filter((e) => e instanceof NavigationStart), takeUntilDestroyed()).subscribe(() => this.menu.set(false));
-    const salir = inject(DestroyRef);
-    afterNextRender(() => {
-      const mirar = () => this.arriba.set(scrollY < 8);
-      mirar();
-      addEventListener('scroll', mirar, { passive: true });
-      salir.onDestroy(() => removeEventListener('scroll', mirar));
+    const router = inject(Router);
+    const leer = (u: string) => this.url.set(u || '/');
+    leer(typeof location === 'undefined' ? router.url : location.pathname);
+    router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (e instanceof NavigationStart) this.menu.set(false);
+      if (e instanceof NavigationEnd) leer(e.urlAfterRedirects);
     });
   }
 

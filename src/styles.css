@@ -260,18 +260,6 @@ input, select, textarea { font-family: inherit; }
 .adm .admin-content { padding: 0 !important; max-width: none !important; margin: 0 !important; }
 
 /* ========================================================================
-   Franja de anuncio del consolidado — token de altura compartido.
-   `has-announce` se activa en <html> desde App solo cuando hay algo que
-   anunciar; con la var en 0 todos los calc() valen exactamente lo de hoy.
-   ======================================================================== */
-:root { --announce-h: 0px; }
-html.has-announce { --announce-h: 46px; }
-@media (max-width: 640px) {
-  html.has-announce { --announce-h: 42px; }
-}
-html { scroll-padding-top: calc(84px + var(--announce-h)); }
-
-/* ========================================================================
    NUREVIA — sistema visual de la tienda (prefijo --n- / .n-)
    La clase `n-tienda` la pone App en <html> en toda ruta que no sea /admin.
    No toca las variables --a-* del panel.
@@ -285,53 +273,58 @@ html { scroll-padding-top: calc(84px + var(--announce-h)); }
 }
 
 :root {
-  /* Color: tinta y blanco cargan el peso; papel apoya; oro solo en la estrella. */
+  /* Color: blanco, papel y tinta. La tinta es también el único color de acción. */
   --n-tinta: #303024;
-  --n-tinta-2: #45453a;
+  --n-tinta-2: #48483a;         /* tinta al pasar el cursor */
+  --n-gris: #5f5e53;            /* texto secundario: 6.5:1 sobre blanco, 5.8:1 sobre papel */
+  --n-linea: #dedad2;           /* separadores */
+  --n-borde: #8a877c;           /* borde de campos y filtros: 3.5:1 */
   --n-papel: #f6f0ea;
-  --n-carton: #e3d8cb;
   --n-foto: #eeebe5;            /* fondo de las fotos de producto (el mismo que traen las tarjetas) */
-  --n-oro: #bc9e73;
-  --n-piedra: #665b50;          /* texto secundario: 6.6:1 sobre blanco */
   --n-blanco: #ffffff;
-  --n-linea: #30302433;
   --n-aviso: #a3271c;           /* errores y límites reales */
-  --n-tono: #bfe3b4;            /* color vivo de la sección; lo cambia cada escena */
+  --n-oro: #bc9e73;             /* solo la estrella del logo */
+  /* Nombres anteriores, para las páginas que aún los usan. */
+  --n-piedra: var(--n-gris);
+  --n-carton: #e3d8cb;
+  --n-tono: #ffffff;
 
-  /* Letra: una sola familia, tres anchos con trabajo propio. */
+  /* Letra: una sola familia, a su ancho normal. */
   --n-letra: 'Archivo Nurevia', 'Arial Nova', Arial, sans-serif;
-  --n-ancho-titular: 84%;
-  --n-ancho-dato: 90%;
-  --n-t-portada: clamp(2.9rem, 12.2vw, 3.4rem);
-  --n-t-1: clamp(2.65rem, 1.7rem + 4.2vw, 5.25rem);
-  --n-t-2: clamp(2.05rem, 1.55rem + 2.2vw, 3.4rem);
-  --n-t-3: clamp(1.35rem, 1.2rem + 0.75vw, 1.8rem);
-  --n-t-cuerpo: 1.0625rem;
+  --n-ancho-titular: 100%;
+  --n-ancho-dato: 100%;
+  --n-t-1: clamp(1.625rem, 1.32rem + 1.3vw, 2.5rem);      /* título de página: 26 → 40 */
+  --n-t-2: clamp(1.375rem, 1.24rem + 0.6vw, 1.75rem);     /* título de bloque: 22 → 28 */
+  --n-t-3: clamp(1.0625rem, 1.03rem + 0.15vw, 1.1875rem); /* subtítulo: 17 → 19 */
+  --n-t-portada: var(--n-t-1);
+  --n-t-cuerpo: 1rem;
   --n-t-chico: 0.9375rem;
-  --n-t-minimo: 0.875rem;
+  --n-t-minimo: 0.8125rem;
 
-  /* Espacio */
-  --n-margen: clamp(16px, 2.8vw, 44px);
-  --n-hueco: clamp(12px, 1.7vw, 28px);
-  --n-aire: clamp(72px, 10vw, 168px);
-  --n-categorias-h: 46px;       /* fila de categorías, dentro del encabezado */
-  --n-encabezado-h: 114px;      /* encabezado completo: barra y categorías */
-  --n-abajo: var(--n-barra-h);  /* todo lo que hay pegado al borde de abajo */
+  /* Espacio, en píxeles enteros. */
+  --n-margen: 16px;             /* 32 en tablet y 64 en computadora; pasados los 1536 px el contenido se centra */
+  --n-hueco: 10px;              /* entre columnas; 20 desde tablet */
+  --n-aire: clamp(48px, 6.5vw, 96px);   /* entre bloques */
+  --n-radio: 2px;
+  --n-encabezado-h: 56px;       /* lo que queda pegado arriba */
+  --n-categorias-h: 44px;       /* fila de categorías en celular; se va al bajar */
   --n-barra-h: 0px;             /* alto de la barra de compra cuando está visible */
+  --n-abajo: var(--n-barra-h);  /* todo lo que hay pegado al borde de abajo */
+  --announce-h: 0px;            /* la franja ya no queda pegada: siempre 0 */
 
-  /* Movimiento */
-  --n-corto: 160ms;
-  --n-medio: 320ms;
-  --n-largo: 620ms;
+  /* Movimiento: corto y sin adornos. */
+  --n-corto: 140ms;
+  --n-medio: 220ms;
+  --n-largo: 320ms;
   --n-salida: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --n-pliegue: cubic-bezier(0.6, 0, 0.15, 1);
+  --n-pliegue: var(--n-salida);
 }
-@media (min-width: 701px) {
-  :root { --n-t-portada: clamp(3.4rem, min(7.1vw, 13.4vh), 8.5rem); }
+@media (min-width: 720px) { :root { --n-margen: 32px; --n-hueco: 20px; } }
+@media (min-width: 1200px) {
+  :root { --n-margen: max(64px, calc((100vw - 1536px) / 2 + 64px)); --n-encabezado-h: 72px; --n-categorias-h: 0px; }
 }
-@media (max-width: 700px) {
-  :root { --n-encabezado-h: 102px; }
-}
+
+html { scroll-padding-top: 84px; }
 
 /* En la tienda, las variables generales toman la letra y la tinta de Nurevia (el panel conserva las suyas). */
 html.n-tienda {
@@ -339,70 +332,89 @@ html.n-tienda {
   --gold: var(--n-tinta);
   --surface-primary: #fff;
   --text-primary: var(--n-tinta);
-  scroll-padding-top: calc(var(--n-encabezado-h) + var(--announce-h) + 16px);
+  scroll-padding-top: calc(var(--n-encabezado-h) + 16px);
   scroll-padding-bottom: calc(var(--n-abajo) + 16px);
 }
 html.n-tienda body {
   font-family: var(--n-letra);
   font-size: var(--n-t-cuerpo);
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--n-tinta);
   background: var(--n-blanco);
 }
-html.n-tienda ::selection { background: var(--n-tinta); color: var(--n-papel); }
-html.n-tienda *:focus-visible {
-  outline: 3px solid var(--n-tinta);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 3px #fff;
-}
-html.n-tienda .n-oscuro *:focus-visible { outline-color: var(--n-papel); box-shadow: 0 0 0 3px var(--n-tinta); }
+html.n-tienda ::selection { background: var(--n-tinta); color: #fff; }
+html.n-tienda *:focus-visible { outline: 2px solid var(--n-tinta); outline-offset: 2px; }
+html.n-tienda .n-oscuro *:focus-visible { outline-color: #fff; }
 html.n-tienda.n-hoja-abierta { overflow: hidden; }
 /* La página llega después del encabezado y del pie: sin este alto, el pie aparece arriba y salta. */
 html.n-tienda #contenido { min-height: 100vh; }
 
-.n-t1, .n-t2, .n-t3 {
-  font-family: var(--n-letra);
-  font-stretch: var(--n-ancho-titular);
-  font-weight: 660;
-  letter-spacing: -0.03em;
-  line-height: 0.94;
-  text-wrap: balance;
-}
-.n-t1 { font-size: var(--n-t-1); }
-.n-t2 { font-size: var(--n-t-2); line-height: 0.98; }
-.n-t3 { font-size: var(--n-t-3); line-height: 1.08; letter-spacing: -0.02em; font-weight: 620; }
-.n-cuerpo { font-size: var(--n-t-cuerpo); line-height: 1.45; max-width: 34em; text-wrap: pretty; }
-.n-chico { font-size: var(--n-t-chico); line-height: 1.4; }
-.n-cifra {
-  font-stretch: var(--n-ancho-titular); font-weight: 680; letter-spacing: -0.04em;
-  line-height: 0.9; font-variant-numeric: tabular-nums; white-space: nowrap;
-}
+.n-t1, .n-t2, .n-t3 { font-family: var(--n-letra); font-weight: 560; letter-spacing: -0.016em; line-height: 1.14; text-wrap: balance; }
+.n-t1 { font-size: var(--n-t-1); line-height: 1.1; letter-spacing: -0.02em; }
+.n-t2 { font-size: var(--n-t-2); }
+.n-t3 { font-size: var(--n-t-3); font-weight: 600; line-height: 1.3; letter-spacing: -0.005em; }
+.n-cuerpo { font-size: var(--n-t-cuerpo); line-height: 1.5; max-width: 38em; text-wrap: pretty; }
+.n-chico { font-size: var(--n-t-chico); line-height: 1.45; }
+.n-nota { font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); }
+.n-cifra { font-weight: 650; letter-spacing: -0.018em; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .n-marco { padding-inline: var(--n-margen); }
-/* Lista de productos. */
+
+/* Bloque de página: separación de arriba, y su título con enlace a la derecha. */
+.n-bloque { padding-top: var(--n-aire); }
+.n-titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; padding-inline: var(--n-margen); margin-bottom: clamp(12px, 1.7vw, 24px); }
+
+/* Lista de productos: 2 columnas en celular, 3 en tablet, 4 en computadora. Las filas se comparten para que
+   el precio y el botón de todas las tarjetas queden a la misma altura. */
 .n-estante {
-  display: grid; overflow: hidden;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(168px, 22vw, 320px), 1fr));
-  border-block: 1px solid var(--n-linea);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--n-hueco); padding-inline: var(--n-margen);
 }
-/* La línea la dibuja cada casilla: los huecos del final quedan en blanco. */
-.n-estante > * { min-width: 0; box-shadow: 1px 0 0 var(--n-linea), 0 1px 0 var(--n-linea); }
+@media (min-width: 720px) { .n-estante { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .n-estante { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.n-estante > * { min-width: 0; }
+
 .n-solo-lector {
   position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
 }
 .n-enlace {
-  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em;
-  background: none; border: 0; color: inherit; padding: 0; min-height: 44px;
-  display: inline-flex; align-items: center; transition: text-underline-offset var(--n-corto);
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em;
+  background: none; border: 0; color: inherit; padding: 0; min-height: 44px; font: inherit;
+  display: inline-flex; align-items: center; cursor: pointer;
 }
-.n-enlace:hover { text-underline-offset: 0.38em; }
+.n-enlace:hover { text-decoration-thickness: 2px; }
+/* Lista de datos con guion corto, para fichas. */
+.n-lista { list-style: none; padding: 0; }
+.n-lista li { position: relative; padding: 3px 0 3px 14px; }
+.n-lista li::before { content: ''; position: absolute; left: 0; top: 0.95em; width: 6px; height: 1px; background: currentColor; }
+/* Campo de texto. */
+.n-campo {
+  width: 100%; height: 48px; padding-inline: 14px; border: 1px solid var(--n-borde); border-radius: var(--n-radio);
+  background: #fff; color: inherit; font: 400 1rem/1.2 var(--n-letra); appearance: none;
+}
+.n-campo::placeholder { color: var(--n-gris); opacity: 1; }
+.n-campo:hover { border-color: var(--n-tinta); }
+/* Botón de filtro u opción: `.n-filtro`, y `.puesto` o aria-pressed="true" cuando está elegido. */
+.n-filtro {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 14px;
+  border: 1px solid var(--n-borde); border-radius: var(--n-radio); background: #fff; color: var(--n-tinta);
+  font: 400 var(--n-t-chico)/1.2 var(--n-letra); white-space: nowrap; cursor: pointer; text-decoration: none;
+}
+.n-filtro:hover { border-color: var(--n-tinta); }
+.n-filtro svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.n-filtro small { font-size: var(--n-t-minimo); color: var(--n-gris); }
+.n-filtro.puesto { border-color: var(--n-tinta); font-weight: 600; }
+.n-filtro[aria-pressed='true'], .n-filtro[aria-current='true'] { background: var(--n-tinta); border-color: var(--n-tinta); color: #fff; }
+.n-filtro[aria-pressed='true'] small, .n-filtro[aria-current='true'] small { color: inherit; }
+/* Espera: el hueco exacto de lo que va a llegar. */
+.n-hueso { display: block; background: var(--n-foto); border-radius: var(--n-radio); }
 
-/* Cambio de página: el producto tocado viaja a su ficha; lo demás se pliega rápido. */
-html.n-tienda::view-transition-old(root) { animation: n-se-va 140ms linear both; }
-html.n-tienda::view-transition-new(root) { animation: n-llega var(--n-medio) var(--n-salida) both; }
-html.n-tienda::view-transition-group(n-producto) { animation-duration: 460ms; animation-timing-function: var(--n-pliegue); }
+/* Cambio de página: se funde. El producto tocado viaja a su ficha. */
+html.n-tienda::view-transition-old(root) { animation: n-se-va 90ms linear both; }
+html.n-tienda::view-transition-new(root) { animation: n-llega 160ms linear both; }
+html.n-tienda::view-transition-group(n-producto) { animation-duration: 280ms; animation-timing-function: var(--n-salida); }
 @keyframes n-se-va { to { opacity: 0; } }
-@keyframes n-llega { from { opacity: 0; transform: translateY(14px); } }
+@keyframes n-llega { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

@@ -3,34 +3,31 @@ import { RouterLink } from '@angular/router';
 import { SHALOM_AGENCIES } from '../../../data/shalom-agencies';
 import { ConsolidadoStateService } from '../../../services/consolidado-state.service';
 import { waLink } from '../../../shared/whatsapp.util';
-import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { TemaPregunta } from '../../nucleo/modelos';
-import { AcordeonComponent, BotonComponent, ImagenComponent, TonoDirective, partesDe, usarSeo } from '../../ui';
+import { AcordeonComponent, BotonComponent, plazoCorto, usarSeo } from '../../ui';
 import { AccionComponent } from '../servicio-comun/accion.component';
-import { FOTOS } from '../servicio-comun/fotos';
-import { foto, txt } from '../servicio-comun/textos';
 import { buscarAgencias, buscarPreguntas } from './buscar';
 
 const TEMAS: Record<TemaPregunta, string> = { precios: 'Precios', comprar: 'Comprar y pagar', envios: 'Envíos', encargo: 'Por encargo', perfumes: 'Perfumes', pedido: 'Mi pedido' };
 const CORTAS = 6;
 
-/** Ayuda: se busca primero; debajo están todas las preguntas por tema. */
+/** Ayuda: buscador, cómo comprar, entrega, pago, consolidado y preguntas. Lo legal del pie también vive aquí, cuando esté escrito. */
 @Component({
   selector: 'n-ayuda',
-  imports: [AccionComponent, AcordeonComponent, BotonComponent, ImagenComponent, RouterLink, TonoDirective],
+  imports: [AccionComponent, AcordeonComponent, BotonComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ayuda.component.html',
-  styleUrl: './ayuda.component.css',
+  styleUrls: ['../servicio-comun/hoja.css', './ayuda.component.css'],
 })
 export class AyudaComponent {
   private contenido = inject(ContenidoService);
-  private catalogo = inject(CatalogoService);
   protected readonly cs = inject(ConsolidadoStateService);
-  protected readonly txt = txt;
 
   protected readonly secciones = computed(() => this.contenido.secciones('ayuda'));
+  /** El pie enlaza a /ayuda#<id>. */
+  protected readonly legales = computed(() => this.contenido.secciones('legales'));
   protected readonly preguntasSec = computed(() => this.contenido.seccion('ayuda', 'preguntas'));
 
   /* ── Buscador ── */
@@ -47,12 +44,6 @@ export class AyudaComponent {
     .map((id) => ({ id, nombre: TEMAS[id], preguntas: this.preguntas().filter((p) => p.tema === id) }))
     .filter((t) => t.preguntas.length));
 
-  /* ── Hoja de instrucciones: un envase real por camino de compra ── */
-  protected readonly envases = computed(() => {
-    const p = this.catalogo.destacadosPerfumes();
-    return { belleza: this.catalogo.belleza()[0] ?? null, inmediata: p[0] ?? null, encargo: p[1] ?? null } as Record<string, ReturnType<typeof this.catalogo.belleza>[number] | null>;
-  });
-
   /* ── Agencias ── */
   protected readonly lugar = signal('');
   protected readonly todas = signal(false);
@@ -64,13 +55,10 @@ export class AyudaComponent {
     return n ? (n === 1 ? '1 agencia' : `${n} agencias`) : 'No encontramos una agencia con ese nombre. Prueba con la ciudad o el distrito.';
   });
 
-  protected readonly fotoCierre = computed(() => foto(this.contenido.seccion('ayuda', 'contacto'), 'principal', FOTOS.celular)!);
-
-  /* ── Consolidado ── */
-  protected readonly reloj = computed(() => {
-    const a = this.cs.announcement();
-    const ms = a === 'opens' ? this.cs.remainingToOpenMs() : a ? this.cs.remainingMs() : null;
-    return ms == null || ms <= 0 ? null : { ...partesDe(ms), texto: a === 'opens' ? 'Abre en' : 'Cierra en' };
+  /** «Cierra en 3 días» o «Abre en 5 h», según la hora del servidor; '' si no hay fecha. */
+  protected readonly plazo = computed(() => {
+    const abre = this.cs.announcement() === 'opens', ms = abre ? this.cs.remainingToOpenMs() : this.cs.announcement() ? this.cs.remainingMs() : null;
+    return ms == null || ms <= 0 ? '' : `${abre ? 'Abre' : 'Cierra'} en ${plazoCorto(ms)}.`;
   });
 
   constructor() {

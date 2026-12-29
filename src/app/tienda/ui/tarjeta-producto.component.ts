@@ -1,76 +1,68 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { VistaProducto } from '../nucleo/modelos';
-import { BolsaService } from '../nucleo/bolsa.service';
 import { ViajaDirective } from '../movimiento/transicion';
-import { AgregarComponent } from './agregar.component';
-import { AvisosService } from './avisos.component';
+import { ComprarComponent } from './comprar.component';
 import { FavoritoComponent } from './guardar.component';
 import { ImagenComponent } from './imagen.component';
 import { precioDeHoy } from './precio-hoy';
 import { PrecioComponent } from './precio.component';
 
 /**
- * Producto en una lista (belleza o perfume): foto sobre el mismo fondo neutro. Va dentro de un contenedor `.n-estante`.
+ * Producto en una lista (belleza o perfume). Va dentro de `.n-estante`, que comparte sus filas para que el precio y el
+ * botón queden alineados entre tarjetas.
  *   <div class="n-estante">@for (v of lista; track v.clave) { <n-tarjeta [producto]="v" /> }</div>
+ * En belleza manda qué es, en español; el nombre del envase va debajo.
  */
 @Component({
   selector: 'n-tarjeta',
-  imports: [RouterLink, ViajaDirective, AgregarComponent, FavoritoComponent, ImagenComponent, PrecioComponent],
+  imports: [RouterLink, ViajaDirective, ComprarComponent, FavoritoComponent, ImagenComponent, PrecioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let v = producto();
-    <article data-tarjeta [class.cerrado]="!v.comprable">
-      <div class="escena">
-        <a class="foto" [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true">
-          @if (v.foto; as f) { <n-imagen data-viaja [imagen]="f" encaje="cubrir" tamanos="(max-width: 700px) 50vw, 25vw" [prioridad]="prioridad()" /> }
-          @else { <n-imagen data-viaja class="sola" [imagen]="v.imagen" apoyo="50% 100%" [prioridad]="prioridad()" /> }
+    <article data-tarjeta>
+      <div class="foto">
+        <a [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true">
+          @if (v.foto; as f) { <n-imagen data-viaja [imagen]="f" alt="" encaje="cubrir" [tamanos]="tamanos" [prioridad]="prioridad()" /> }
+          @else { <n-imagen data-viaja class="sola" [imagen]="v.imagen" alt="" apoyo="50% 100%" [prioridad]="prioridad()" /> }
         </a>
         @if (v.esNuevo) { <span class="nuevo">Nuevo</span> }
-        <span class="extra"><n-favorito [producto]="v" /></span>
-        <n-agregar class="poner" [etiqueta]="v.accion.texto + ': ' + v.nombreCorto" [cantidad]="bolsa.cantidadDe(v)" [deshabilitado]="!v.accion.habilitada" (agregar)="agregar()" />
+        <n-favorito [producto]="v" />
       </div>
-      <a class="datos" [routerLink]="v.ruta" nViaja>
-        <span class="marca">{{ v.marca }}@if (v.tamano) {, {{ v.tamano }}}</span>
-        <h3>{{ v.nombreCorto }}</h3>
-      </a>
+      <div class="datos">
+        <h3><a [routerLink]="v.ruta" nViaja>
+          @if (v.belleza) { <span class="tipo">{{ v.tipoProducto }}</span> <span class="nombre">{{ v.nombreCorto }}</span> }
+          @else { <span class="tipo">{{ v.nombreCorto }}</span> }
+        </a></h3>
+        <p>{{ v.marca }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}</p>
+      </div>
       <n-precio [precio]="precio()" />
-      @if (v.tipo === 'perfume') { <p class="estado">{{ v.estadoTexto }}</p> }
+      <n-comprar [producto]="v" />
     </article>
   `,
   styles: `
-    :host { display: block; container-type: inline-size; height: 100%; }
-    article { display: flex; flex-direction: column; height: 100%; padding-bottom: 20px; }
-    .escena { position: relative; background: var(--n-foto); aspect-ratio: 4 / 5; overflow: hidden; }
-    .foto { position: absolute; inset: 0; display: block; }
-    n-imagen { height: 100%; }
+    :host { display: grid; grid-row: span 4; grid-template-rows: subgrid; padding-bottom: clamp(26px, 3.4vw, 48px); }
+    article { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+    .foto { position: relative; background: var(--n-foto); border-radius: var(--n-radio); aspect-ratio: 4 / 5; overflow: hidden; }
+    .foto a { position: absolute; inset: 0; } .foto n-imagen { height: 100%; }
     /* Sin foto propia: el recorte, a la misma altura que en las demás. Multiplicar borra el blanco de las fotos del panel. */
-    .sola { position: absolute; inset: 14% 16% 9%; height: auto; mix-blend-mode: multiply; }
-    .extra { position: absolute; top: 4px; right: 4px; display: flex; }
-    .nuevo { position: absolute; top: 14px; left: 14px; font-size: var(--n-t-minimo); font-weight: 620; }
-    .poner { position: absolute; right: 0; bottom: 0; }
-    .datos { display: block; color: inherit; text-decoration: none; padding: 14px 14px 0; flex: 1; }
-    .marca { font-size: var(--n-t-minimo); color: var(--n-piedra); }
-    h3 { font-size: 1.1875rem; font-weight: 600; font-stretch: var(--n-ancho-dato); letter-spacing: -0.015em; line-height: 1.12; margin: 3px 0 16px; text-wrap: balance; }
-    @media (hover: hover) { .datos:hover h3 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .18em; } }
-    n-precio { padding-inline: 14px; }
-    .estado { padding-inline: 14px; margin-top: 8px; font-size: var(--n-t-minimo); font-weight: 600; }
-    .cerrado .estado { font-weight: 450; color: var(--n-piedra); }
-    @container (max-width: 210px) {
-      .datos, n-precio, .estado { padding-inline: 10px; }
-      h3 { font-size: 1.0625rem; }
-    }
+    .foto .sola { position: absolute; inset: 16% 18% 11%; height: auto; mix-blend-mode: multiply; }
+    n-favorito { position: absolute; top: 0; right: 0; }
+    .nuevo { position: absolute; top: 10px; left: 10px; padding: 3px 7px; background: #fff; font-size: .75rem; line-height: 1.35; font-weight: 600; border-radius: var(--n-radio); }
+    .datos { padding-top: 10px; }
+    h3 { font-size: 1rem; line-height: 1.3; font-weight: 400; } h3 a { display: block; color: inherit; text-decoration: none; }
+    .tipo { display: block; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
+    .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; }
+    p { margin-top: 3px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); } .tam { white-space: nowrap; }
+    @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
+    n-precio { padding-top: 10px; align-self: end; } n-comprar { padding-top: 12px; }
+    @media (min-width: 1000px) { .datos { padding-top: 16px; } h3 { font-size: 1.0625rem; } .nombre { font-size: .9375rem; } p { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
   `,
 })
 export class TarjetaProductoComponent {
   readonly producto = input.required<VistaProducto>();
+  /** Solo en las que se ven sin bajar. */
   readonly prioridad = input(false);
-  protected readonly bolsa = inject(BolsaService);
   protected readonly precio = computed(() => precioDeHoy(this.producto()));
-  private avisos = inject(AvisosService);
-
-  protected agregar() {
-    const v = this.producto();
-    this.avisos.mostrar(this.bolsa.agregar(v), { texto: 'Ver bolsa', ruta: '/cart' });
-  }
+  protected readonly tamanos = '(max-width: 719px) 46vw, (max-width: 999px) 31vw, 320px';
 }

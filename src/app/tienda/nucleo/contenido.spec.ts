@@ -41,6 +41,25 @@ describe('belleza.json', () => {
   it('en todo lo que se vende, llevar más siempre baja el precio de cada uno', () => {
     for (const { slug, venta, precios: p } of productos) if (venta === 'directa') expect(p.unidad! > p.caja6 && p.caja6 > p.caja12, slug).toBe(true);
   });
+  it('las fichas están completas y solo dicen lo que la marca declara', () => {
+    const de = (f: (p: (typeof productos)[number]) => unknown) => productos.filter(f).map((p) => p.slug);
+    expect(de((p) => !p.tamano || !p.ingredientesCompletos || !p.modoUso)).toEqual([]);
+    // La lista va entera y literal: cuántos nombres trae cada una en la fuente.
+    expect(productos.map((p) => p.ingredientesCompletos.split(', ').length)).toEqual([49, 48, 42, 48, 38, 32, 42, 23, 42, 40, 40, 30, 38, 14, 51, 26, 37, 59, 117]);
+    expect(de((p) => p.ingredientesCompletos.includes('*') !== !!p.ingredientesNota)).toEqual([]);
+    // Anua y Madeca no declaran piel: vacío, nunca «todo tipo».
+    expect(de((p) => !p.piel.length)).toEqual(['anua-niacinamide-txa-serum', 'centellian24-madeca-cream-time-reverse']);
+    expect(de((p) => p.piel.includes('todo tipo') && p.piel.length > 1)).toEqual([]);
+    expect(de((p) => !!p.proteccion !== (p.categoria === 'proteccion-solar'))).toEqual([]);
+    expect(de((p) => p.duracionAbierto && !/^\d+ meses$/.test(p.duracionAbierto))).toEqual([]);
+    // Las fuentes y las notas de trabajo no se publican.
+    expect(JSON.stringify(BELLEZA)).not.toMatch(/https?:|www\.|no hallad|"(fuentes|url|estado|nota)"/i);
+    expect(JSON.stringify(BELLEZA)).not.toContain('dralthea-345-relief-cream/galeria-2');
+  });
+  it('un dato «no hallado» o una piel inventada no llegan a la tienda', () => {
+    const [p] = leerBelleza({ productos: [{ slug: 'a', nombre: 'A', precios: { unidad: 3, caja6: 2, caja12: 1 }, duracionAbierto: 'no hallado', ingredientesCompletos: 5, tamano: 'No hallado', piel: ['Todo tipo de piel', 'todo tipo', 'marciana', 'seca'] }] }).productos;
+    expect(p).toMatchObject({ duracionAbierto: '', ingredientesCompletos: '', ingredientesNota: '', tamano: '', proteccion: '', modoUso: null, piel: ['todo tipo', 'seca'] });
+  });
   it('cada producto dice qué es, y para qué sirve solo con palabras de su ficha', () => {
     const libres = new Set('para que con sin sirve ayuda pensado incluso sobre todo tipo uso diario'.split(' '));
     const raiz = (w: string) => w.slice(0, Math.max(4, w.length - 3));
@@ -66,7 +85,7 @@ describe('belleza.json', () => {
   });
   it('nada de lo editable usa palabras prohibidas', () => {
     const todo = JSON.stringify([BELLEZA, { ...TIENDA, perfumes: null }]);
-    for (const w of [/\bnso\b/i, /digemid/i, /aromastudio(?!pe\.com)/i /* el dominio real sí */, /m[aá]s vendid/i, /[uú]ltima llamada/i, /dupe/i, /inspirad[oa] en/i, /huele igual/i, /distribuidor oficial/i, /\bcosto\b|\bmargen\b/i, /corean|\bcorea\b|k-?beauty/i, /\p{Extended_Pictographic}/u]) {
+    for (const w of [/\bnso\b/i, /digemid/i, /aromastudio(?!pe\.com)/i /* el dominio real sí */, /m[aá]s vendid/i, /[uú]ltima llamada/i, /dupe/i, /inspirad[oa] en/i, /huele igual/i, /distribuidor oficial/i, /\bcosto\b(?! de envío|-envio)|\bmargen\b/i /* el del envío sí se dice */, /corean|\bcorea\b|k-?beauty/i, /\p{Extended_Pictographic}/u]) {
       expect(todo.match(w), String(w)).toBeNull();
     }
   });

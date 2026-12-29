@@ -5,6 +5,3 @@ export function hoyPrimero<T extends VistaProducto>(vs: T[], encargoAbierto: boo
   if (encargoAbierto) return vs;
   return [...vs.filter((v) => v.estado !== 'encargo-cerrado'), ...vs.filter((v) => v.estado === 'encargo-cerrado')];
 }
-
-/** Perfumes con recorte propio (sin fondo): pueden pararse sobre cualquier color. */
-export const sinFondo = (v: VistaProducto): boolean => v.tipo === 'belleza' || v.imagen.src.startsWith('contenido/img/perfumes/');

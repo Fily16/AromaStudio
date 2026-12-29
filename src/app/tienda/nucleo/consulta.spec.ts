@@ -32,7 +32,7 @@ describe('buscador que entiende', () => {
     expect(r.b.aclaracion()).toBe('Buscamos «protector solar».');
     // 2. protector piel grasa: solo el que su ficha lo dice (o es para todo tipo de piel).
     r = q('protector piel grasa');
-    expect(r.slugs).toEqual(['celimax-pore-dark-spot-sunscreen']);
+    expect(r.slugs).toEqual(['tocobo-cica-cooling-sun-stick', 'tocobo-cotton-soft-sun-stick', 'beautyofjoseon-relief-sun', 'beautyofjoseon-matte-sun-stick', 'celimax-pore-dark-spot-sunscreen', 'skin1004-hyalu-cica-sun-serum']);
     // 3. manchas: solo fichas o nombres que lo mencionan.
     r = q('manchas');
     expect(r.slugs).toContain('anua-niacinamide-txa-serum');

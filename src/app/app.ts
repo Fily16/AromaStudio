@@ -1,10 +1,9 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, NavigationSkipped, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { ConsolidadoStateService } from './services/consolidado-state.service';
 import { AvisosComponent } from './tienda/ui/avisos.component';
 import { BuscadorComponent } from './tienda/ui/buscador.component';
-import { FranjaComponent } from './tienda/ui/consolidado.component';
 import { EncabezadoComponent } from './tienda/ui/encabezado.component';
 import { WhatsappComponent } from './tienda/ui/flotantes.component';
 import { PieComponent } from './tienda/ui/pie.component';
@@ -16,7 +15,7 @@ const LETRA_PANEL =
   selector: 'app-root',
   standalone: true,
   imports: [
-    RouterOutlet, FranjaComponent, EncabezadoComponent, PieComponent, BuscadorComponent,
+    RouterOutlet, EncabezadoComponent, PieComponent, BuscadorComponent,
     WhatsappComponent, AvisosComponent,
   ],
   templateUrl: './app.html',
@@ -49,14 +48,6 @@ export class App {
       }
       if (ancla && !atras && this.showChrome()) this.irAncla(ancla, ruta !== rutaVieja);
       rutaVieja = ruta;
-    });
-
-    // La franja de anuncio ocupa altura real: la clase en <html> enciende la var
-    // --announce-h que desplaza header sticky, offsets y scroll-padding. Con la
-    // franja oculta la var vale 0 y todo queda exactamente como sin franja.
-    effect(() => {
-      const on = this.showChrome() && this.consolidado.announcement() !== null;
-      this.doc.documentElement.classList.toggle('has-announce', on);
     });
   }
 

@@ -1,0 +1,54 @@
+/* Lo que comparten bolsa, mi pedido, para negocios y las páginas de servicio: marco, renglones, resumen, campos y avisos. */
+.hoja { padding: 24px var(--n-margen) 0; }
+.hoja h1, .hoja h2 { outline: none; }
+.unidades { font-size: var(--n-t-chico); font-weight: 400; letter-spacing: 0; color: var(--n-gris); white-space: nowrap; }
+.apoyo { margin-top: 8px; max-width: 62ch; line-height: 1.45; }
+.nota { font-size: 0.875rem; line-height: 1.45; color: var(--n-gris); }
+ul, ol { list-style: none; padding: 0; margin: 0; }
+button.n-enlace, a.n-enlace { font: inherit; }
+.acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+
+/* Renglones: el producto lo pinta <li nRenglon>. */
+.lineas { margin-top: 18px; border-bottom: 1px solid var(--n-linea); }
+.lineas > li { border-top: 1px solid var(--n-linea); }
+.quitado { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; background: var(--n-papel); padding: 8px 14px; font-size: var(--n-t-chico); line-height: 1.35; }
+.quitado button { font-weight: 600; }
+.grupo + .grupo { margin-top: 32px; }
+
+/* Resumen */
+.fila { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 6px; font-size: var(--n-t-chico); }
+.fila dd, .fila b { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fila.menos { color: var(--n-gris); }
+.fila.fuerte { font-weight: 600; } .fila.fuerte dd { font-weight: 600; }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--n-linea); font-weight: 600; font-size: 1.0625rem; }
+.lineas + .total { border-top: 0; margin-top: 0; }
+.total dd, .total strong { font-size: 1.75rem; line-height: 1.15; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.resumen .principal { margin-top: 16px; }
+.resumen .principal + .nota, .resumen .principal + .n-enlace { margin-top: 10px; }
+.recuadro { background: var(--n-papel); padding: 14px 16px; margin-top: 18px; font-size: var(--n-t-chico); line-height: 1.45; }
+.recuadro b { display: block; font-weight: 600; } .recuadro .n-enlace { font-weight: 600; }
+.info { margin-top: 18px; border-bottom: 1px solid var(--n-linea); }
+.info div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 10px; padding-block: 11px; border-top: 1px solid var(--n-linea); font-size: var(--n-t-chico); line-height: 1.45; }
+.info dt { font-weight: 600; }
+
+/* Campos */
+.campos { display: grid; gap: 16px; align-content: start; }
+.campo { display: grid; gap: 6px; min-width: 0; font-size: var(--n-t-chico); }
+.campo small { font-size: .875rem; color: var(--n-gris); line-height: 1.35; }
+.campo input, .campo select, .campo textarea { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--n-borde); border-radius: var(--n-radio); background: #fff; color: var(--n-tinta); font-family: var(--n-letra); font-size: 1rem; appearance: none; }
+.campo textarea { height: auto; min-height: 132px; padding-block: 12px; line-height: 1.45; resize: vertical; }
+.campo input::placeholder { color: var(--n-gris); opacity: 1; }
+.campo select { padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 6px 6px; background-position: calc(100% - 21px) 21px, calc(100% - 15px) 21px; background-repeat: no-repeat; }
+.campo select:disabled { color: var(--n-gris); border-color: var(--n-linea); }
+.campo :is(input, select):user-invalid { border-color: var(--n-aviso); }
+
+.alerta { padding: 12px 14px; border-left: 3px solid var(--n-aviso); background: #fbf1ee; font-size: var(--n-t-chico); line-height: 1.45; margin-block: 16px; max-width: 62ch; }
+.alerta .n-enlace { font-weight: 600; }
+
+@media (min-width: 1000px) {
+  .hoja { padding-top: 44px; }
+  .dos { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: clamp(40px, 5vw, 72px); align-items: start; }
+  .dos > .resumen { position: sticky; top: calc(var(--n-encabezado-h) + 24px); margin-top: 18px; }
+  .dos > .resumen .total dd, .dos > .resumen .total strong { font-size: 2.125rem; }
+}
+@media (max-width: 999px) { .dos > .resumen { margin-top: 24px; } }

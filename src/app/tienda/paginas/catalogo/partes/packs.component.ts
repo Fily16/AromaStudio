@@ -40,13 +40,13 @@ export function fotosDePack(p: Promotion, catalogo: CatalogoService): { nombre: 
     </ul>
   `,
   styles: `
-    ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: clamp(28px, 3vw, 44px) var(--n-hueco); }
+    ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(28px, 3vw, 44px) var(--n-hueco); }
     a { display: grid; gap: 8px; color: inherit; text-decoration: none; }
     .fotos { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; margin-bottom: 8px; }
-    .fotos > span { aspect-ratio: 3 / 4; padding: 14% 12% 0; background: var(--n-foto); overflow: hidden; }
+    .fotos > span { aspect-ratio: 3 / 4; padding: 12% 12% 8%; background: var(--n-foto); overflow: hidden; }
     n-imagen { height: 100%; mix-blend-mode: multiply; }
     @media (hover: hover) { a:hover .n-t3 { text-decoration: underline; text-underline-offset: .18em; } }
-    strong { font-size: 2rem; } .nada { grid-column: 1 / -1; padding-block: 20px; }
+    strong { font-size: 1.5rem; } .nada { grid-column: 1 / -1; padding-block: 20px; }
   `,
 })
 export class PacksComponent {

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConsolidadoStateService } from '../../../services/consolidado-state.service';
@@ -11,23 +11,23 @@ import { CanalPerfume, VistaProducto } from '../../nucleo/modelos';
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import {
-  AvisosService, BarraCompraComponent, BotonComponent, FavoritoComponent, ImagenComponent, MigasComponent, TarjetaProductoComponent, plazoCorto, usarSeo,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, EnvioComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+  TarjetaProductoComponent, plazoCorto, usarSeo,
 } from '../../ui';
-import { sinFondo } from '../catalogo/partes/estante';
+import { aLaVista } from '../a-la-vista';
+import { enFrase } from '../frase';
 
-/** Una lista dicha como se habla: «jengibre, limón y menta». */
-export function enFrase(lista: string[]): string {
-  return lista.length < 2 ? lista.join('') : `${lista.slice(0, -1).join(', ')} ${/^h?i(?!e)/i.test(lista.at(-1)!) ? 'e' : 'y'} ${lista.at(-1)}`;
-}
-
-/** Ficha de perfume: la pirámide olfativa es el paisaje, y el frasco la recorre de la salida al fondo. */
+/** Ficha de perfume: qué es, cómo se puede pedir hoy y a cuánto, agregar y el envío. Debajo, a qué huele. */
 @Component({
   selector: 'n-perfume',
-  imports: [BarraCompraComponent, BotonComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink, TarjetaProductoComponent],
+  imports: [
+    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, EnvioComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink,
+    TarjetaProductoComponent,
+  ],
   providers: [FichaPerfumeStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './perfume.component.html',
-  styleUrl: './perfume.component.css',
+  styleUrls: ['../ficha.css', './perfume.component.css'],
 })
 export class PerfumeComponent {
   protected readonly s = inject(FichaPerfumeStore);
@@ -37,21 +37,16 @@ export class PerfumeComponent {
   private avisos = inject(AvisosService);
   private cs = inject(ConsolidadoStateService);
   protected readonly soles = soles;
-  protected readonly minimo = MINIMO_ENCARGO;
   protected readonly separacion = SEPARACION_POR_UNIDAD;
 
   protected readonly titulos = computed(() => ({
     compra: this.contenido.seccion('perfume', 'compra').textos, notas: this.contenido.seccion('perfume', 'notas'), juntos: this.contenido.seccion('perfume', 'juntos'), similares: this.contenido.seccion('perfume', 'similares'),
   }));
-  protected readonly juntos = this.s.juntos;
-  protected readonly similares = this.s.similares;
-  protected readonly sugerencias = this.s.sugerencias;
   protected readonly hayInmediata = computed(() => this.catalogo.perfumes().some((v) => v.estado === 'inmediata'));
-  protected readonly recortado = computed(() => { const v = this.s.vista(); return !!v && sinFondo(v); });
   protected readonly genero = computed(() => generoTexto(this.s.producto()?.category));
   protected readonly migas = computed(() => {
     const v = this.s.vista();
-    return v ? [{ texto: 'Catálogo', ruta: '/catalogo' }, { texto: 'Perfumes', ruta: '/categoria/perfumes' }, { texto: v.marca, ruta: '/catalogo', parametros: { tipo: 'perfume', marca: v.marcaSlug } }, { texto: v.nombreCorto }] : [];
+    return v ? [{ texto: 'Productos', ruta: '/catalogo' }, { texto: 'Perfumes', ruta: '/categoria/perfumes' }, { texto: v.nombreCorto }] : [];
   });
 
   /** De qué canal es el precio y qué significa, en palabras. */
@@ -75,7 +70,7 @@ export class PerfumeComponent {
     const p = this.s.producto(), precio = this.s.precio();
     return p && precio && this.s.puedeComprar() ? ahorroPerfume(p, precio) : null;
   });
-  protected readonly textoBoton = computed(() => this.porEncargo() ? this.contenido.t('agregar_encargo', 'Encargar') : this.contenido.t('agregar_pedido', 'Agregar al pedido'));
+  protected readonly textoBoton = computed(() => this.porEncargo() ? this.contenido.t('agregar_encargo', 'Encargar') : this.contenido.t('agregar', 'Agregar'));
 
   protected readonly capas = computed(() => {
     const t = this.titulos().notas.textos;
@@ -95,27 +90,27 @@ export class PerfumeComponent {
     return { familia: p.familia, para: para.length ? `Va bien para ${para.join(', en ')}.` : '' };
   });
 
-  /** La barra de compra sale cuando el botón principal ya no se ve. */
+  protected readonly grupos = computed(() => {
+    const t = this.titulos();
+    /** Primero lo que se puede pedir hoy; lo demás conserva su orden. */
+    const hoyPrimero = (l: VistaProducto[]) => [...l].sort((a, b) => Number(b.comprable) - Number(a.comprable)).slice(0, 4);
+    return [
+      { id: 'juntos', s: t.juntos, productos: this.s.juntos().length > 1 ? hoyPrimero(this.s.juntos()) : [] },
+      { id: 'similares', s: t.similares, productos: hoyPrimero(this.s.similares()) },
+    ].filter((g) => g.s.visible && g.productos.length).map((g) => ({ id: g.id, titulo: g.s.titulo, productos: g.productos }));
+  });
+
   private boton = viewChild<ElementRef<HTMLElement>>('comprar');
-  protected readonly botonALaVista = signal(true);
+  protected readonly botonALaVista = aLaVista(this.boton);
 
   constructor() {
     usarSeo('perfume', () => { const v = this.s.vista(); return v ? `${v.marca} ${v.nombreCorto}` : 'Perfume'; });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe((p) => this.s.cargar(Number(p.get('id'))));
-    let io: IntersectionObserver | undefined;
-    afterRenderEffect(() => {
-      const el = this.boton()?.nativeElement;
-      io?.disconnect();
-      if (!el || typeof IntersectionObserver !== 'function') { this.botonALaVista.set(true); return; }
-      io = new IntersectionObserver(([e]) => this.botonALaVista.set(e.isIntersecting || e.boundingClientRect.top > 0));
-      io.observe(el);
-    });
-    inject(DestroyRef).onDestroy(() => io?.disconnect());
   }
 
   protected canal(c: CanalPerfume) { this.s.elegirCanal(c); }
   protected cantidad(d: number) { const r = this.s.cambiarCantidad(d); if (!r.ok) this.avisos.mostrar(r); }
-  protected agregar() { this.avisos.mostrar(this.s.agregar(), { texto: 'Ver pedido', ruta: '/cart' }); }
+  protected agregar() { this.avisos.mostrar(this.s.agregar(), { texto: 'Ver bolsa', ruta: '/cart' }); }
   protected avisame(v: VistaProducto) {
     openWhatsApp(`Hola, Nurevia. Avísenme cuando abran los encargos: quiero el perfume ${v.marca} ${v.nombreCorto}${v.tamano ? ` (${v.tamano})` : ''}.`, { content_name: `${v.marca} - ${v.nombreCorto}` });
   }

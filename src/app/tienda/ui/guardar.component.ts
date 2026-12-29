@@ -16,9 +16,9 @@ import { AvisosService } from './avisos.component';
   styles: `
     button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; font-size: var(--n-t-chico); }
     svg { width: 22px; height: 22px; }
-    path { fill: transparent; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: miter; transition: fill var(--n-corto); }
+    path { fill: transparent; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: miter; transition: fill var(--n-corto); }
     [aria-pressed='true'] path { fill: currentColor; }
-    button:active svg { transform: translateY(2px); }
+    
   `,
 })
 export class FavoritoComponent {

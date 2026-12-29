@@ -1,4 +1,3 @@
-:host { display: block; padding-bottom: clamp(40px, 6vw, 90px); }
-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; padding-block: clamp(18px, 2vw, 32px); }
-header p { margin-top: 6px; }
-.vacio { min-height: 50vh; padding-block: clamp(40px, 6vw, 90px); display: grid; gap: 14px; justify-items: start; align-content: start; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; padding-block: 24px 18px; }
+header .nota { margin-top: 6px; }
+@media (min-width: 1000px) { header { padding-block: 44px 26px; } }

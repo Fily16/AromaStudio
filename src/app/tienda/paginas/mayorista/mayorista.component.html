@@ -1,65 +1,60 @@
-@for (s of secciones(); track s.id) {
-  @switch (s.id) {
-    @case ('portada') {
-      <section class="portada">
-        <div class="dicho">
-          <h1 class="n-t2">{{ s.titulo }}</h1>
-          <p class="n-cuerpo">{{ s.texto }}</p>
-          <p class="desde"><b class="n-cifra">{{ desde() }}</b><span>es el precio más bajo por unidad, desde 12. Son {{ lista().length }} productos.</span></p>
-          <div class="acciones">
-            @for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" [variante]="$first ? 'tinta' : 'linea'" /> }
+<div class="hoja">
+  @for (s of secciones(); track s.id) {
+    @switch (s.id) {
+      @case ('lista') {
+        @let t = s.textos;
+        <h1 class="n-t1">{{ s.titulo }}</h1>
+        <p class="apoyo">{{ s.texto }}</p>
+        <div id="precios" class="lista" data-sin-flotante>
+          <div class="cabeza" aria-hidden="true">
+            <span></span>
+            @for (n of tramos; track n) { <span [class.vigente]="n === vigente()">{{ t['col_' + n] }}</span> }
+            <span class="cant">{{ t['cantidad'] }}</span>
           </div>
-        </div>
-        @if (s.imagenes['principal']; as f) { <n-imagen [imagen]="f" encaje="cubrir" prioridad tamanos="(max-width: 980px) 100vw, 60vw" /> }
-      </section>
-      <section class="rapida"><n-cuenta-rapida (usar)="llevar($event)" /></section>
-    }
-    @case ('simulador') { <n-hoja-pedido /> }
-    @case ('precios') {
-      <section class="precios n-marco" [id]="s.id">
-        <div class="afiche">
-          <div class="cabeza"><h2 class="n-t2">{{ s.titulo }}</h2><p class="n-chico">{{ s.texto }}</p><n-logo /></div>
-          <table>
-            <caption class="n-solo-lector">{{ s.texto }}</caption>
-            <thead><tr><th scope="col">Producto</th><th scope="col">De 1 a 5</th><th scope="col">Desde 6</th><th scope="col">Desde 12</th></tr></thead>
-            <tbody>
-              @for (p of lista(); track p.slug) {
-                <tr>
-                  <th scope="row"><span>{{ p.nombreCorto }}@if (p.tamano) {<em>, {{ p.tamano }}</em>} <small>{{ p.marca }}</small></span></th>
-                  <td>{{ soles(precioEn(p, 1)) }}</td><td>{{ soles(p.precios.caja6) }}</td><td>{{ soles(p.precios.caja12) }}</td>
-                </tr>
+          @for (g of grupos(); track g.slug) {
+            <h2 class="n-t3">{{ g.nombre }}</h2>
+            <ul>
+              @for (v of g.productos; track v.clave) {
+                @let p = v.belleza!;
+                <li [class.dentro]="bolsa.cantidadDe(v)">
+                  <span class="foto" aria-hidden="true"><n-imagen [imagen]="v.foto ?? v.imagen" alt="" [encaje]="v.foto ? 'cubrir' : 'contener'" tamanos="80px" /></span>
+                  <div class="que">
+                    <h3><a [routerLink]="v.ruta"><span class="tipo">{{ v.tipoProducto }}</span> <span>{{ v.nombreCorto }}</span></a></h3>
+                    <p>{{ v.marca }}@if (v.tamano) { · {{ v.tamano }}}</p>
+                  </div>
+                  @if (v.estado === 'consultar') {
+                    <a class="n-enlace consultar" [href]="bolsa.enlaceConsulta(v)" target="_blank" rel="noopener">{{ t['consultar'] }}<span class="n-solo-lector"> de {{ v.nombreCorto }}</span></a>
+                  } @else {
+                    <dl>
+                      @for (n of tramos; track n) { <div [class.vigente]="n === vigente()"><dt>{{ t['col_' + n] }}</dt><dd>{{ soles(precioEn(p, n)) }}</dd></div> }
+                    </dl>
+                    <n-cantidad [valor]="bolsa.cantidadDe(v)" [minimo]="0" [nombre]="v.nombreCorto" editable (cambio)="fijar(v, bolsa.cantidadDe(v) + $event)" (fijar)="fijar(v, $event)" />
+                  }
+                </li>
               }
-            </tbody>
-          </table>
+            </ul>
+          }
         </div>
-      </section>
-    }
-    @case ('pedido') {
-      <section class="pedido">
-        <div class="frases">
-          <h2 class="n-t3">{{ s.titulo }}</h2>
-          <ol>
-            @for (i of s.items; track i.id) { <li class="n-t2">{{ i.titulo }}. <span>{{ i.texto }}</span></li> }
-          </ol>
-        </div>
-      </section>
-    }
-    @case ('perfumes') {
-      <section class="perfumes">
-        <div class="n-marco">
+        <p class="nota final">{{ t['nota'] }}</p>
+        <n-barra-compra enPc [visible]="!b.vacia()">
+          <div class="cuenta" role="status">
+            <p><b class="n-cifra">{{ soles(b.total()) }}</b> <span>{{ plural(b.unidades(), 'unidad', 'unidades') }}, {{ t['sin_envio'] }}</span></p>
+            <p class="n-chico">@if (b.ahorro()) { <span>{{ b.fraseAhorro() }}.</span> } @if (siguiente(); as x) { <span [class.ancha]="b.ahorro()">{{ x }}</span> }</p>
+          </div>
+          <a nBoton chico routerLink="/cart">{{ t['ver_bolsa'] }}</a>
+        </n-barra-compra>
+      }
+      @case ('ganancia') { <n-ganancia-negocio /> }
+      @default {
+        <section class="bloque">
           <h2 class="n-t2">{{ s.titulo }}</h2>
-          <p class="n-cuerpo">{{ s.texto }}</p>
-          @if (consolidado.state()) { <p class="hoy">{{ consolidado.open() ? 'Hoy está abierto.' : 'Hoy está cerrado.' }}</p> }
-          @for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }
-        </div>
-        @if (perfumes().length) {
-          <ul>
-            @for (v of perfumes(); track v.clave) {
-              <li><a [routerLink]="v.ruta"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 100%" /><span>{{ v.marca }}<b>{{ v.nombreCorto }}</b></span></a></li>
-            }
-          </ul>
-        }
-      </section>
+          <div>
+            @if (s.texto) { <p class="apoyo">{{ s.texto }}</p> }
+            @if (s.items.length) { <ol>@for (i of s.items; track i.id) { <li><b>{{ i.titulo }}</b>{{ i.texto }}</li> }</ol> }
+            @if (s.acciones.length) { <div class="acciones">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }</div> }
+          </div>
+        </section>
+      }
     }
   }
-}
+</div>

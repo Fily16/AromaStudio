@@ -7,7 +7,7 @@ import { trackContact } from '../../shared/whatsapp.util';
 import { HojaDirective } from './hoja.directive';
 import { ImagenComponent } from './imagen.component';
 
-/** Buscador a pantalla completa: se abre desde el encabezado o con la tecla «/». */
+/** Buscador: se abre desde el encabezado o con la tecla «/». */
 @Component({
   selector: 'n-buscador',
   imports: [HojaDirective, ImagenComponent, RouterLink],
@@ -15,7 +15,7 @@ import { ImagenComponent } from './imagen.component';
   template: `
     <dialog class="hoja" [nHoja]="b.abierto()" (cerrada)="b.cerrar()" aria-label="Buscar en la tienda">
       <form class="campo" role="search" (submit)="todos($event)">
-        <input type="search" autofocus autocomplete="off" enterkeyhint="search" [value]="b.texto()" (input)="b.escribir($any($event.target).value)"
+        <input class="n-campo" type="search" autofocus autocomplete="off" enterkeyhint="search" [value]="b.texto()" (keydown.escape)="$event.preventDefault(); b.cerrar()" (input)="b.escribir($any($event.target).value)"
                [placeholder]="s().titulo || '¿Qué buscas?'" [attr.aria-label]="s().textos['campo'] || 'Buscar un producto, una marca o un ingrediente'">
         <button type="button" class="cerrar" (click)="b.cerrar()">Cerrar</button>
       </form>
@@ -25,7 +25,7 @@ import { ImagenComponent } from './imagen.component';
         @if (!b.activo()) {
           <p class="ayuda">{{ s().textos['campo'] }}</p>
           <div class="ideas">
-            @for (i of s().items; track i.id) { <button type="button" (click)="b.escribir(i.titulo)">{{ i.titulo }}</button> }
+            @for (i of s().items; track i.id) { <button type="button" class="n-filtro" (click)="b.escribir(i.titulo)">{{ i.titulo }}</button> }
           </div>
           <ul class="atajos">
             @for (c of catalogo.categorias(); track c.slug) {
@@ -33,7 +33,7 @@ import { ImagenComponent } from './imagen.component';
             }
           </ul>
         } @else {
-          @if (b.sinResultados()) { <p class="n-t2 nada">{{ vacio() }}</p> }
+          @if (b.sinResultados()) { <p class="n-t3 nada">{{ vacio() }}</p> }
           @if (b.aclaracion(); as a) { <p class="ayuda">{{ a }}</p> }
           @if (seguir().length || b.sinResultados()) {
             <ul class="atajos">
@@ -47,46 +47,44 @@ import { ImagenComponent } from './imagen.component';
             <ul class="productos">
               @for (v of b.productos(); track v.clave) {
                 <li><a [routerLink]="v.ruta" (click)="b.cerrar()">
-                  <span class="foto" [style.background]="v.tono"><n-imagen [class.fundir]="v.tipo === 'perfume'" [imagen]="v.imagen" alt="" apoyo="50% 100%" /></span>
-                  <span class="datos"><small>{{ v.marca }}</small><b>{{ v.nombreCorto }}</b><span>{{ v.precio.texto }} <small>{{ v.precio.explicacion }}</small></span></span>
+                  <span class="foto">@if (v.foto; as f) { <n-imagen [imagen]="f" alt="" encaje="cubrir" tamanos="72px" /> } @else { <n-imagen class="fundir" [imagen]="v.imagen" alt="" apoyo="50% 100%" /> }</span>
+                  <span class="datos"><b>{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</b><small>{{ v.marca }}@if (v.belleza) { {{ v.nombreCorto }}}</small><span class="cuanto">{{ v.precio.texto }}</span></span>
                 </a></li>
               }
             </ul>
             <button type="button" class="n-enlace" (click)="todos()">Ver {{ b.total() === 1 ? 'el resultado' : 'los ' + b.total() + ' resultados' }} en el catálogo</button>
           } @else if (b.sinResultados()) {
             <p class="ayuda">{{ s().textos['sugerencias'] }}</p>
-            <div class="ideas">@for (i of s().items; track i.id) { <button type="button" (click)="b.escribir(i.titulo)">{{ i.titulo }}</button> }</div>
+            <div class="ideas">@for (i of s().items; track i.id) { <button type="button" class="n-filtro" (click)="b.escribir(i.titulo)">{{ i.titulo }}</button> }</div>
           } @else if (!b.atajos().length) { <p class="ayuda">Buscando…</p> }
         }
       </div>
     </dialog>
   `,
   styles: `
+    /* Celular: pantalla completa. Computadora: panel que baja desde arriba, sin tapar todo. */
     .hoja { border: 0; padding: 0; margin: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; background: #fff; color: var(--n-tinta); overscroll-behavior: contain; }
-    .hoja[open] { animation: baja var(--n-medio) var(--n-pliegue); transform-origin: 50% 0; }
-    @keyframes baja { from { transform: translateY(-6%); opacity: 0; } }
-    .campo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 16px; padding: calc(12px + env(safe-area-inset-top, 0px)) var(--n-margen) 12px; background: #fff; border-bottom: 2px solid var(--n-tinta); }
-    input { flex: 1; min-width: 0; border: 0; outline: none !important; box-shadow: none !important; background: none; color: inherit; border-radius: 0; appearance: none;
-      font: 660 var(--n-t-1)/1.1 var(--n-letra); font-stretch: var(--n-ancho-titular); letter-spacing: -0.03em; padding: 6px 0; }
-    input::placeholder { color: #a29c90; opacity: 1; }
-    input::-webkit-search-cancel-button { display: none; }
-    .campo:has(input:focus-visible) { border-bottom-width: 4px; padding-bottom: 10px; }
-    .cerrar { min-height: 44px; border: 0; background: none; color: inherit; font: inherit; font-weight: 560; cursor: pointer; }
-    .cuerpo { padding: 26px var(--n-margen) 60px; }
-    .ayuda { color: var(--n-piedra); margin-bottom: 14px; }
-    .nada { margin-bottom: 18px; }
-    .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 36px; }
-    .ideas button { min-height: 44px; padding: 0 18px; border: 2px solid var(--n-tinta); background: none; font: inherit; font-weight: 560; cursor: pointer; color: inherit; }
-    .ideas button:hover { background: var(--n-tinta); color: var(--n-papel); }
-    .atajos { list-style: none; padding: 0; margin-bottom: 36px; border-top: 1px solid var(--n-linea); columns: 2 340px; column-gap: var(--n-hueco); }
-    .atajos a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--n-linea); text-decoration: none; }
-    .atajos li { break-inside: avoid; } .atajos a:hover .n-t3 { text-decoration: underline; text-underline-offset: .16em; }
-    small { font-size: var(--n-t-minimo); color: var(--n-piedra); font-weight: 450; }
-    .productos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 12px var(--n-hueco); margin-bottom: 20px; }
+    .hoja::backdrop { background: #30302466; }
+    .campo { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: calc(8px + env(safe-area-inset-top, 0px)) 6px 8px 16px; background: #fff; border-bottom: 1px solid var(--n-linea); }
+    .campo input { flex: 1; min-width: 0; } input::-webkit-search-cancel-button { display: none; }
+    .cerrar { flex: none; min-height: 44px; padding-inline: 10px; border: 0; background: none; color: inherit; font: inherit; font-size: var(--n-t-chico); cursor: pointer; text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; }
+    .cuerpo { padding: 20px 16px 48px; }
+    .ayuda { color: var(--n-gris); margin-bottom: 12px; font-size: var(--n-t-chico); }
+    .nada { margin-bottom: 14px; }
+    .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .atajos { list-style: none; padding: 0; margin-bottom: 28px; }
+    .atajos a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--n-linea); text-decoration: none; }
+    .atajos .n-t3 { font-size: 1rem; } .atajos a:hover .n-t3 { text-decoration: underline; text-underline-offset: .25em; }
+    small { font-size: var(--n-t-minimo); color: var(--n-gris); font-weight: 400; }
+    .productos { list-style: none; padding: 0; display: grid; gap: 16px var(--n-hueco); margin-bottom: 16px; }
     .productos a { display: flex; gap: 14px; align-items: center; text-decoration: none; }
-    .foto { flex: none; width: 92px; height: 108px; padding: 10px 10px 0; } .foto n-imagen { height: 100%; } .fundir { mix-blend-mode: multiply; }
-    .datos { display: grid; gap: 3px; line-height: 1.2; } .datos b { font-weight: 600; font-stretch: var(--n-ancho-dato); font-size: 1.125rem; }
-    .productos a:hover b { text-decoration: underline; text-underline-offset: .18em; }
+    .foto { flex: none; width: 72px; height: 90px; background: var(--n-foto); border-radius: var(--n-radio); overflow: hidden; } .foto n-imagen { height: 100%; } .fundir { padding: 10px; mix-blend-mode: multiply; }
+    .datos { display: grid; gap: 2px; line-height: 1.35; } .datos b { font-weight: 600; } .datos .cuanto { font-weight: 600; margin-top: 2px; }
+    .productos a:hover b { text-decoration: underline; text-underline-offset: .2em; }
+    @media (min-width: 1000px) {
+      .hoja { margin: 0 auto; width: 760px; height: auto; max-height: min(86vh, 860px); border-radius: 0 0 var(--n-radio) var(--n-radio); }
+      .campo { padding: 16px 14px 16px 28px; } .cuerpo { padding: 20px 28px 32px; } .atajos { columns: 2; column-gap: 28px; } .atajos li { break-inside: avoid; } .productos { grid-template-columns: 1fr 1fr; }
+    }
   `,
   host: { '(document:keydown)': 'tecla($event)' },
 })
