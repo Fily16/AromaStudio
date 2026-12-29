@@ -29,7 +29,9 @@ export interface Consulta {
 }
 
 const RELLENO = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'lo', 'para', 'por', 'con', 'y', 'o', 'un', 'una', 'unos', 'unas', 'mi', 'mis', 'me',
-  'que', 'en', 'al', 'a', 'hay', 'tienen', 'tienes', 'quiero', 'busco', 'necesito', 'algo', 'es', 'son', 'se', 'su', 'sus']);
+  'que', 'en', 'al', 'a', 'hay', 'tienen', 'tienes', 'quiero', 'busco', 'necesito', 'algo', 'es', 'son', 'se', 'su', 'sus',
+  // Origen: la gente lo escribe («crema coreana»), pero ninguna ficha lo dice; se ignora para que igual encuentre.
+  'coreano', 'coreana', 'coreanos', 'coreanas', 'corea']);
 const PIELES: [RegExp, string][] = [
   [/^gras[ao]s?$/, 'grasa'], [/^mixt[ao]s?$/, 'mixta'], [/^normal(es)?$/, 'normal'], [/^sec[ao]s?$/, 'seca'], [/^sensibles?$/, 'sensible'],
 ];

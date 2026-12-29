@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { PreferenciasService } from '../../movimiento/preferencias';
-import { irAPublicacion } from '../../nucleo/aviso-promos.store';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ImagenEditable, Publicacion } from '../../nucleo/modelos';
+import { destinoBanner } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import { ImagenComponent } from '../../ui';
 
@@ -72,5 +72,11 @@ export class PublicacionesComponent {
     const n = p.promo.stockQty;
     return `Pack de ${p.promo.items.length}, ${soles(p.promo.pricePen)}.${n > 0 && n <= 5 ? (n === 1 ? ' Queda 1.' : ` Quedan ${n}.`) : ''}`;
   }
-  protected abrir(p: Publicacion) { irAPublicacion(this.router, p); }
+  /** Lleva a donde apunta el pack o el banner del panel. */
+  protected abrir(p: Publicacion) {
+    if (p.tipo === 'promo') { void this.router.navigate(['/promocion', p.promo.id]); return; }
+    const d = destinoBanner(p.banner);
+    if (d.externo) window.open(d.externo, '_blank', 'noopener');
+    else void this.router.navigate(d.ruta, { queryParams: d.parametros });
+  }
 }

@@ -1,12 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { ContenidoService } from '../nucleo/contenido.service';
-import { ComparadorService } from '../nucleo/favoritos.service';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, effect, inject, input, signal } from '@angular/core';
 import { openWhatsApp, waLink } from '../../shared/whatsapp.util';
-import { BotonComponent } from './boton.component';
 import { TRAZO_WHATSAPP } from './iconos';
-import { ImagenComponent } from './imagen.component';
 
 /**
  * WhatsApp flotante, solo en celular (en computadora vive en el encabezado). Se esconde al bajar y vuelve
@@ -36,8 +30,8 @@ export class WhatsappComponent {
     const salir = inject(DestroyRef);
     const tapa = () => [[20, 22], [54, 54]].some(([x, y]) => document.elementsFromPoint(x, innerHeight - y)
       .some((e) => e.closest('n-tarjeta, n-precio, form, input, select, dialog, [data-sin-flotante]')));
-    // El cierre y el pie ya ofrecen WhatsApp: ahí el flotante sobra y taparía sus enlaces.
-    const yaEsta = () => [...document.querySelectorAll('n-inicio-cierre, n-pie')].some((e) => e.getBoundingClientRect().top < innerHeight);
+    // El pie ya ofrece WhatsApp: ahí el flotante sobra y taparía sus enlaces.
+    const yaEsta = () => [...document.querySelectorAll('n-pie')].some((e) => e.getBoundingClientRect().top < innerHeight);
     afterNextRender(() => {
       let antes = scrollY;
       const mirar = () => {
@@ -54,8 +48,8 @@ export class WhatsappComponent {
 }
 
 /** Avisa a los flotantes cuánto espacio ocupa una barra inferior. */
-function ocuparAbajo(el: HTMLElement, visible: () => boolean, variable = '--n-barra-h'): void {
-  const poner = (n: number) => document.documentElement.style.setProperty(variable, `${n}px`);
+function ocuparAbajo(el: HTMLElement, visible: () => boolean): void {
+  const poner = (n: number) => document.documentElement.style.setProperty('--n-barra-h', `${n}px`);
   const medir = () => poner(visible() ? el.getBoundingClientRect().height : 0);
   effect(() => { visible(); queueMicrotask(medir); });
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(medir) : null;
@@ -86,47 +80,4 @@ export class BarraCompraComponent {
   /** También en computadora. */
   readonly enPc = input(false);
   constructor() { ocuparAbajo(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, this.visible); }
-}
-
-/**
- * Franja del comparador, de lado a lado al pie de la ventana: no flota sobre precios ni botones y el pie de página
- * guarda su alto. En celular se apila sobre la barra de compra. Va una sola vez, en App.
- */
-@Component({
-  selector: 'n-bandeja-comparar',
-  imports: [BotonComponent, ImagenComponent, RouterLink],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'region', 'aria-label': 'Comparación', '[class.puesta]': 'puesta()' },
-  template: `
-    @if (puesta()) {
-      <ul>
-        @for (v of c.productos(); track v.clave) {
-          <li [style.background]="v.tono"><button type="button" (click)="c.quitar(v.clave)" [attr.aria-label]="'Quitar ' + v.nombreCorto + ' de la comparación'"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 100%" /></button></li>
-        }
-        @for (h of huecos.slice(c.total()); track h) { <li class="vacio" aria-hidden="true"></li> }
-      </ul>
-      @if (c.puedeComparar()) { <a nBoton routerLink="/comparar">Comparar {{ c.total() }}</a> } @else { <span class="n-chico">Elige otro para comparar</span> }
-    }
-  `,
-  styles: `
-    :host { position: fixed; z-index: 57; left: 0; right: 0; bottom: var(--n-barra-h); display: none; align-items: center; justify-content: space-between; gap: 14px;
-      background: #fff; border-top: 2px solid var(--n-tinta); padding: 6px var(--n-margen) calc(6px + env(safe-area-inset-bottom, 0px)); }
-    :host(.puesta) { display: flex; animation: sube var(--n-medio) var(--n-salida); }
-    @keyframes sube { from { transform: translateY(105%); } }
-    ul { display: flex; gap: 2px; list-style: none; padding: 0; } li { width: 48px; height: 48px; } .vacio { box-shadow: inset 0 0 0 1px var(--n-linea); }
-    button { width: 100%; height: 100%; border: 0; background: none; padding: 4px 4px 0; cursor: pointer; } n-imagen { height: 100%; }
-    a[nBoton] { min-height: 48px; padding-inline: 24px; font-size: 1rem; }
-  `,
-})
-export class BandejaCompararComponent {
-  protected readonly c = inject(ComparadorService);
-  protected readonly huecos = [0, 1, 2];
-  private router = inject(Router);
-  private readonly aqui = signal(this.esLista());
-  protected readonly puesta = computed(() => this.c.total() > 0 && this.aqui());
-  constructor() {
-    this.router.events.pipe(takeUntilDestroyed()).subscribe((e) => { if (e instanceof NavigationEnd) this.aqui.set(this.esLista()); });
-    ocuparAbajo(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, this.puesta, '--n-comparar-h');
-  }
-  private esLista() { return /^\/(catalogo|categoria|marca\/|belleza|producto|ingrediente\/|favoritos|_muestra)/.test(this.router.url); }
 }

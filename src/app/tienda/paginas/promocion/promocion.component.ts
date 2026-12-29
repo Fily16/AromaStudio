@@ -8,9 +8,8 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { PromocionStore } from '../../nucleo/ficha-perfume.store';
 import { ImagenEditable, VistaProducto } from '../../nucleo/modelos';
 import { imagenPromo } from '../../nucleo/perfumes';
-import { eventoVerProducto } from '../../nucleo/eventos';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, ImagenComponent, MigasComponent, usarEncabezado, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, ImagenComponent, MigasComponent, usarSeo } from '../../ui';
 import { fotosDePack } from '../catalogo/partes/packs.component';
 
 /**
@@ -34,7 +33,7 @@ export function fechaLarga(iso: string | null): string {
   return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('es-PE', { day: 'numeric', month: 'long' }) : '';
 }
 
-/** Promoción: el pack abierto. Una caja vista desde arriba con tantos espacios como perfumes trae. */
+/** Promoción: el pack abierto. Un espacio por cada perfume que trae. */
 @Component({
   selector: 'n-promocion',
   imports: [BarraCompraComponent, BotonComponent, ImagenComponent, MigasComponent, RouterLink],
@@ -67,7 +66,6 @@ export class PromocionComponent {
   protected readonly enPedido = computed(() => this.cart.promoItems().find((x) => x.promo.id === this.s.promo()?.id)?.quantity ?? 0);
 
   constructor() {
-    usarEncabezado({});
     usarSeo('promocion', () => this.s.promo()?.name ?? 'Promoción');
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe((p) => this.s.cargar(Number(p.get('id'))));
   }

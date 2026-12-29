@@ -5,7 +5,7 @@ import { Enlace } from '../nucleo/modelos';
 import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../shared/whatsapp.util';
 import { LogoComponent } from './estrella.component';
 
-/** Pie de la tienda: la base de la caja, con el logo impreso. Columnas y redes salen de tienda.json. */
+/** Pie de la tienda, con el logo. Columnas y redes salen de tienda.json. */
 @Component({
   selector: 'n-pie',
   imports: [LogoComponent, RouterLink],

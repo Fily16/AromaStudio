@@ -1,40 +1,4 @@
-:host { display: block; }
-.mueble { background: var(--n-carton); min-height: calc(100svh - var(--n-encabezado-h) - var(--announce-h)); display: flex; flex-direction: column; }
-.cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; padding-block: clamp(14px, 2.4vw, 38px) clamp(8px, 1.4vw, 22px); }
-.cabecera h1 { max-width: 12ch; } .cabecera > div > p { margin-top: 14px; }
-.a-caja { display: grid; gap: 12px; max-width: 26em; justify-items: start; }
-
-section h2 { padding-block: 22px 0; } h2 span { margin-left: 6px; }
-/* Cada fila es una tabla del mueble: el envase se apoya en el canto y su etiqueta cuelga de él. */
-ul { list-style: none; margin: 0; padding: 0; overflow: clip; --alto-tabla: clamp(230px, 42svh, 440px); --canto: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(164px, 19vw, 300px), 1fr)); }
-li { display: flex; flex-direction: column; min-width: 0; }
-.envase { position: relative; display: block; height: var(--alto-tabla); border-bottom: var(--canto) solid var(--n-tinta); overflow: hidden; }
-.envase n-imagen { position: absolute; left: 11%; right: 11%; bottom: 0; height: calc(var(--alto) * 86%); transition: transform var(--n-medio) var(--n-salida); }
-.fundir { mix-blend-mode: multiply; }
-@media (hover: hover) { li:hover .envase n-imagen { transform: translateY(-8px); } }
-.etiqueta { position: relative; flex: 1; background: #fff; padding: 14px var(--n-margen) 0 16px; padding-right: 16px; box-shadow: 1px 0 0 var(--n-linea); display: flex; flex-direction: column; min-height: 176px; }
-.etiqueta > a { display: block; min-height: 46px; color: inherit; text-decoration: none; } .etiqueta > a:hover b { text-decoration: underline; text-underline-offset: .18em; }
-small, .etiqueta p span { display: block; font-size: var(--n-t-minimo); color: var(--n-piedra); line-height: 1.3; }
-.etiqueta b { display: block; margin-top: 3px; font-size: 1.125rem; line-height: 1.14; font-weight: 620; font-stretch: var(--n-ancho-dato); }
-.etiqueta p { margin-top: 12px; } .etiqueta strong { font-size: 1.75rem; display: block; margin-bottom: 5px; }
-.etiqueta .n-enlace { align-self: flex-start; margin-top: auto; min-height: 48px; font: inherit; font-size: var(--n-t-chico); cursor: pointer; }
-.etiqueta n-agregar { position: absolute; right: 0; bottom: 0; }
-
-/* El próximo lugar. */
-.proximo .envase { color: inherit; text-decoration: none; display: grid; place-items: center; }
-/* El canto sigue hasta la pared aunque la fila no esté completa. */
-.proximo { position: relative; } .proximo::after { content: ''; position: absolute; left: 0; width: 100vw; top: calc(var(--alto-tabla) - var(--canto)); height: var(--canto); background: var(--n-tinta); pointer-events: none; }
-.proximo i { position: absolute; left: 22%; right: 22%; bottom: 0; height: 62%; border: 2px dashed var(--n-piedra); border-bottom: 0; }
-.proximo span { position: relative; margin-top: 34%; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; padding: 12px 4px; }
-.proximo .etiqueta { background: none; box-shadow: none; } .proximo .envase:hover i { background: #fff; border-style: solid; }
-
-.sin { flex: 1; display: flex; flex-direction: column; }
-.huecos { flex: 1; min-height: 260px; display: flex; align-items: flex-end; justify-content: space-around; padding-inline: var(--n-margen); gap: 5%; }
-.huecos i { flex: 1; max-width: calc(var(--w) * 230px); height: calc(var(--a) * min(42svh, 400px)); border: 2px dashed var(--n-piedra); border-bottom: 0; }
-.canto { background: var(--n-tinta); padding: 28px var(--n-margen); }
-
-@media (max-width: 700px) {
-  ul { grid-template-columns: 1fr 1fr; --alto-tabla: 216px; --canto: 8px; }
-  .etiqueta { padding: 12px 12px 0; min-height: 190px; } .cabecera { padding-bottom: 8px; } .a-caja { width: 100%; }
-  .huecos i:nth-child(4) { display: none; }
-}
+:host { display: block; padding-bottom: clamp(40px, 6vw, 90px); }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 40px; padding-block: clamp(18px, 2vw, 32px); }
+header p { margin-top: 6px; }
+.vacio { min-height: 50vh; padding-block: clamp(40px, 6vw, 90px); display: grid; gap: 14px; justify-items: start; align-content: start; }

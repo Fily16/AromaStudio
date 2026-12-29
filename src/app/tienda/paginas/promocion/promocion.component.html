@@ -1,9 +1,9 @@
 @switch (s.estado()) {
-  @case ('cargando') { <section class="pack" aria-busy="true"><div class="caja vacia"><i></i><i></i><i></i><i></i></div><div class="datos"><p class="n-t3" role="status">Cargando promoción…</p></div></section> }
+  @case ('cargando') { <section class="pack" aria-busy="true"><div class="abierto vacia"><i></i><i></i><i></i><i></i></div><div class="datos"><p class="n-t3" role="status">Cargando promoción…</p></div></section> }
   @case ('listo') {
     @if (s.promo(); as p) {
       <section class="pack">
-        <ul class="caja" [style.--c]="columnas()" [class.uno]="fotos().length < 2">
+        <ul class="abierto" [style.--c]="columnas()" [class.uno]="fotos().length < 2">
           @for (f of fotos(); track $index) {
             <li [style.--turno]="$index * 70 + 'ms'" [class.ancho]="$last && fotos().length % columnas() === 1 && columnas() === 2">
               @if (f.ruta; as r) { <a [routerLink]="r"><n-imagen [imagen]="f.imagen" alt="" apoyo="50% 100%" [prioridad]="$index < 2" /><span>{{ f.nombre }}</span></a> }

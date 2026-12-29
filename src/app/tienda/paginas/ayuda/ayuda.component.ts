@@ -7,16 +7,16 @@ import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { TemaPregunta } from '../../nucleo/modelos';
-import { AcordeonComponent, BotonComponent, ImagenComponent, TonoDirective, partesDe, usarEncabezado, usarSeo } from '../../ui';
+import { AcordeonComponent, BotonComponent, ImagenComponent, TonoDirective, partesDe, usarSeo } from '../../ui';
 import { AccionComponent } from '../servicio-comun/accion.component';
 import { FOTOS } from '../servicio-comun/fotos';
 import { foto, txt } from '../servicio-comun/textos';
 import { buscarAgencias, buscarPreguntas } from './buscar';
 
-const TEMAS: Record<TemaPregunta, string> = { cajas: 'Cajas', comprar: 'Comprar y pagar', envios: 'Envíos', encargo: 'Por encargo', perfumes: 'Perfumes', pedido: 'Mi pedido' };
+const TEMAS: Record<TemaPregunta, string> = { precios: 'Precios', comprar: 'Comprar y pagar', envios: 'Envíos', encargo: 'Por encargo', perfumes: 'Perfumes', pedido: 'Mi pedido' };
 const CORTAS = 6;
 
-/** Ayuda: las instrucciones que vienen dentro de la caja. Se busca primero; debajo está la hoja desplegada. */
+/** Ayuda: se busca primero; debajo están todas las preguntas por tema. */
 @Component({
   selector: 'n-ayuda',
   imports: [AccionComponent, AcordeonComponent, BotonComponent, ImagenComponent, RouterLink, TonoDirective],
@@ -75,7 +75,6 @@ export class AyudaComponent {
 
   constructor() {
     usarSeo('ayuda');
-    usarEncabezado({});
     eventoVerPagina('Ayuda');
   }
   protected escribirLugar(v: string) { this.lugar.set(v); this.todas.set(false); }

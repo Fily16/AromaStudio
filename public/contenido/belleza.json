@@ -6,11 +6,24 @@
       "marca": "Tocobo",
       "nombre": "Cica Cooling Sun Stick SPF50+ PA++++",
       "nombreCorto": "Cica Cooling Sun Stick",
+      "tipoProducto": "Protector solar en barra",
+      "paraQue": "Protección solar SPF50+ PA++++ con efecto refrescante.",
       "tamano": "18 g",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "barra",
       "tono": "#5FC46F",
+      "foto": {
+        "src": "contenido/img/tarjetas/tocobo-cica-cooling-sun-stick-1000.webp",
+        "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/tocobo-cica-cooling-sun-stick/recorte.webp",
         "alt": "Tocobo Cica Cooling Sun Stick SPF50+ PA++++",
@@ -62,10 +75,11 @@
         "menta"
       ],
       "modoUso": "Aplícala al final de tu cuidado de la piel, a lo largo del rostro.",
+      "venta": "directa",
       "precios": {
+        "unidad": 64,
         "caja6": 59,
-        "caja12": 54,
-        "unidad": null
+        "caja12": 54
       },
       "visible": true,
       "orden": 1
@@ -76,11 +90,24 @@
       "marca": "Tocobo",
       "nombre": "Cotton Soft Sun Stick SPF50+ PA++++",
       "nombreCorto": "Cotton Soft Sun Stick",
+      "tipoProducto": "Protector solar en barra",
+      "paraQue": "Protección solar SPF50+ PA++++ con acabado mate suave, sin sensación pegajosa.",
       "tamano": "19 g",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "barra",
       "tono": "#45A6E0",
+      "foto": {
+        "src": "contenido/img/tarjetas/tocobo-cotton-soft-sun-stick-1000.webp",
+        "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/recorte.webp",
         "alt": "Tocobo Cotton Soft Sun Stick SPF50+ PA++++",
@@ -130,10 +157,11 @@
         "hierbas"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 66,
         "caja6": 61,
-        "caja12": 56,
-        "unidad": null
+        "caja12": 56
       },
       "visible": true,
       "orden": 2
@@ -144,11 +172,24 @@
       "marca": "Beauty of Joseon",
       "nombre": "Relief Sun: Rice + Niacinamide SPF50+ PA++++",
       "nombreCorto": "Relief Sun",
+      "tipoProducto": "Protector solar en crema",
+      "paraQue": "Protección solar SPF50+ PA++++ en crema ligera, con acabado luminoso.",
       "tamano": "50 ml",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "crema",
       "tono": "#C8364A",
+      "foto": {
+        "src": "contenido/img/tarjetas/beautyofjoseon-relief-sun-1000.webp",
+        "alt": "Beauty of Joseon Relief Sun: Rice + Niacinamide SPF50+ PA++++",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/beautyofjoseon-relief-sun/recorte.webp",
         "alt": "Beauty of Joseon Relief Sun: Rice + Niacinamide SPF50+ PA++++",
@@ -186,10 +227,11 @@
         "niacinamida"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 74,
         "caja6": 68,
-        "caja12": 62,
-        "unidad": null
+        "caja12": 62
       },
       "visible": true,
       "orden": 3
@@ -200,11 +242,24 @@
       "marca": "Beauty of Joseon",
       "nombre": "Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++",
       "nombreCorto": "Matte Sun Stick",
+      "tipoProducto": "Protector solar en barra",
+      "paraQue": "Protección solar SPF50+ PA++++ que controla el sebo. Sirve para reaplicar, incluso sobre el maquillaje.",
       "tamano": "18 g",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "barra",
       "tono": "#C9B544",
+      "foto": {
+        "src": "contenido/img/tarjetas/beautyofjoseon-matte-sun-stick-1000.webp",
+        "alt": "Beauty of Joseon Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/beautyofjoseon-matte-sun-stick/recorte.webp",
         "alt": "Beauty of Joseon Matte Sun Stick: Mugwort + Camelia SPF50+ PA++++",
@@ -254,10 +309,11 @@
         "te-verde"
       ],
       "modoUso": "Úsala para reaplicar durante el día, incluso sobre el maquillaje.",
+      "venta": "directa",
       "precios": {
+        "unidad": 74,
         "caja6": 69,
-        "caja12": 64,
-        "unidad": null
+        "caja12": 64
       },
       "visible": true,
       "orden": 4
@@ -268,11 +324,24 @@
       "marca": "Celimax",
       "nombre": "Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++",
       "nombreCorto": "Pore + Dark Spot Sunscreen",
+      "tipoProducto": "Protector solar",
+      "paraQue": "Protección solar SPF50+ PA++++ para todo tipo de piel.",
       "tamano": "50 ml",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "crema",
       "tono": "#FFC20E",
+      "foto": {
+        "src": "contenido/img/tarjetas/celimax-pore-dark-spot-sunscreen-1000.webp",
+        "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/celimax-pore-dark-spot-sunscreen/recorte.webp",
         "alt": "Celimax Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++",
@@ -327,10 +396,11 @@
         "pantenol"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 75,
         "caja6": 70,
-        "caja12": 65,
-        "unidad": null
+        "caja12": 65
       },
       "visible": true,
       "orden": 5
@@ -341,11 +411,24 @@
       "marca": "Celimax",
       "nombre": "The Vita-A Retinal Shot Tightening Booster",
       "nombreCorto": "Retinal Shot Booster",
+      "tipoProducto": "Booster con retinal",
+      "paraQue": "Pensado para arrugas y poros dilatados.",
       "tamano": "15 ml",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
       "tono": "#C6DE2B",
+      "foto": {
+        "src": "contenido/img/tarjetas/celimax-retinal-shot-booster-1000.webp",
+        "alt": "Celimax The Vita-A Retinal Shot Tightening Booster",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/celimax-retinal-shot-booster/recorte.webp",
         "alt": "Celimax The Vita-A Retinal Shot Tightening Booster",
@@ -391,10 +474,11 @@
         "retinal"
       ],
       "modoUso": "Las dos primeras semanas, úsalo noche por medio. A la mañana siguiente, usa protector solar.",
+      "venta": "directa",
       "precios": {
+        "unidad": 83,
         "caja6": 77,
-        "caja12": 71,
-        "unidad": null
+        "caja12": 71
       },
       "visible": true,
       "orden": 6
@@ -405,11 +489,24 @@
       "marca": "SKIN1004",
       "nombre": "Madagascar Centella Poremizing Deep Cleansing Foam",
       "nombreCorto": "Poremizing Deep Cleansing Foam",
+      "tipoProducto": "Limpiador en espuma",
+      "paraQue": "Limpia impurezas y exceso de sebo.",
       "tamano": "125 ml",
       "categoria": "limpieza",
       "paso": "limpiar",
       "textura": "espuma",
       "tono": "#F0929C",
+      "foto": {
+        "src": "contenido/img/tarjetas/skin1004-poremizing-deep-cleansing-foam-1000.webp",
+        "alt": "SKIN1004 Madagascar Centella Poremizing Deep Cleansing Foam",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/skin1004-poremizing-deep-cleansing-foam/recorte.webp",
         "alt": "SKIN1004 Madagascar Centella Poremizing Deep Cleansing Foam",
@@ -461,10 +558,11 @@
         "centella-asiatica"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 83,
         "caja6": 77,
-        "caja12": 71,
-        "unidad": null
+        "caja12": 71
       },
       "visible": true,
       "orden": 7
@@ -475,11 +573,24 @@
       "marca": "SKIN1004",
       "nombre": "Madagascar Centella Poremizing Quick Clay Stick Mask",
       "nombreCorto": "Quick Clay Stick Mask",
+      "tipoProducto": "Mascarilla de arcilla en barra",
+      "paraQue": "Ayuda a absorber el exceso de sebo y a disimular los poros.",
       "tamano": "27 g",
       "categoria": "mascarillas",
       "paso": "tratar",
       "textura": "arcilla",
       "tono": "#EC7F86",
+      "foto": {
+        "src": "contenido/img/tarjetas/skin1004-poremizing-clay-stick-mask-1000.webp",
+        "alt": "SKIN1004 Madagascar Centella Poremizing Quick Clay Stick Mask",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/skin1004-poremizing-clay-stick-mask/recorte.webp",
         "alt": "SKIN1004 Madagascar Centella Poremizing Quick Clay Stick Mask",
@@ -528,10 +639,11 @@
         "frejol-rojo"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 84,
         "caja6": 78,
-        "caja12": 72,
-        "unidad": null
+        "caja12": 72
       },
       "visible": true,
       "orden": 8
@@ -542,11 +654,24 @@
       "marca": "SKIN1004",
       "nombre": "Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++",
       "nombreCorto": "Hyalu-Cica Water-Fit Sun Serum",
+      "tipoProducto": "Protector solar en sérum",
+      "paraQue": "Protección solar SPF50+ PA++++.",
       "tamano": "50 ml",
       "categoria": "proteccion-solar",
       "paso": "proteger",
       "textura": "gota",
       "tono": "#57B2CF",
+      "foto": {
+        "src": "contenido/img/tarjetas/skin1004-hyalu-cica-sun-serum-1000.webp",
+        "alt": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/skin1004-hyalu-cica-sun-serum/recorte.webp",
         "alt": "SKIN1004 Madagascar Centella Hyalu-Cica Water-Fit Sun Serum SPF50+ PA++++",
@@ -592,10 +717,11 @@
         "centella-asiatica"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 85,
         "caja6": 79,
-        "caja12": 73,
-        "unidad": null
+        "caja12": 73
       },
       "visible": true,
       "orden": 9
@@ -606,11 +732,24 @@
       "marca": "SKIN1004",
       "nombre": "Madagascar Centella Soothing Cream",
       "nombreCorto": "Centella Soothing Cream",
+      "tipoProducto": "Gel crema calmante",
+      "paraQue": "Hidrata y ayuda a la barrera natural de la piel.",
       "tamano": "75 ml",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
       "tono": "#D9B07A",
+      "foto": {
+        "src": "contenido/img/tarjetas/skin1004-centella-soothing-cream-1000.webp",
+        "alt": "SKIN1004 Madagascar Centella Soothing Cream",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/skin1004-centella-soothing-cream/recorte.webp",
         "alt": "SKIN1004 Madagascar Centella Soothing Cream",
@@ -659,10 +798,11 @@
         "ceramidas"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 93,
         "caja6": 86,
-        "caja12": 79,
-        "unidad": null
+        "caja12": 79
       },
       "visible": true,
       "orden": 10
@@ -673,11 +813,24 @@
       "marca": "Medicube",
       "nombre": "PDRN Pink Peptide Serum",
       "nombreCorto": "PDRN Pink Peptide Serum",
+      "tipoProducto": "Sérum con PDRN y péptidos",
+      "paraQue": "Pensado para el tono desigual y la elasticidad.",
       "tamano": "30 ml",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
       "tono": "#F47C8E",
+      "foto": {
+        "src": "contenido/img/tarjetas/medicube-pdrn-pink-peptide-serum-1000.webp",
+        "alt": "Medicube PDRN Pink Peptide Serum",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/medicube-pdrn-pink-peptide-serum/recorte.webp",
         "alt": "Medicube PDRN Pink Peptide Serum",
@@ -727,10 +880,11 @@
         "peptidos"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 98,
         "caja6": 91,
-        "caja12": 84,
-        "unidad": null
+        "caja12": 84
       },
       "visible": true,
       "orden": 11
@@ -741,11 +895,24 @@
       "marca": "Beauty of Joseon",
       "nombre": "Glow Replenishing Rice Milk",
       "nombreCorto": "Glow Replenishing Rice Milk",
+      "tipoProducto": "Tónico hidratante",
+      "paraQue": "Hidrata y ayuda a equilibrar el sebo.",
       "tamano": "150 ml",
       "categoria": "tonicos",
       "paso": "hidratar",
       "textura": "leche",
       "tono": "#EDB881",
+      "foto": {
+        "src": "contenido/img/tarjetas/beautyofjoseon-rice-milk-1000.webp",
+        "alt": "Beauty of Joseon Glow Replenishing Rice Milk",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/beautyofjoseon-rice-milk/recorte.webp",
         "alt": "Beauty of Joseon Glow Replenishing Rice Milk",
@@ -793,10 +960,11 @@
         "arroz"
       ],
       "modoUso": "Agítalo antes de usar. Aplícalo a toques, o en un algodón como mascarilla localizada.",
+      "venta": "directa",
       "precios": {
+        "unidad": 106,
         "caja6": 98,
-        "caja12": 90,
-        "unidad": null
+        "caja12": 90
       },
       "visible": true,
       "orden": 12
@@ -807,11 +975,24 @@
       "marca": "Dr.Althea",
       "nombre": "345 Relief Cream",
       "nombreCorto": "345 Relief Cream",
+      "tipoProducto": "Crema hidratante y calmante",
+      "paraQue": "Hidrata y calma. Para todo tipo de piel.",
       "tamano": "50 ml",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
       "tono": "#8FC3A0",
+      "foto": {
+        "src": "contenido/img/tarjetas/dralthea-345-relief-cream-1000.webp",
+        "alt": "Dr.Althea 345 Relief Cream",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/dralthea-345-relief-cream/recorte.webp",
         "alt": "Dr.Althea 345 Relief Cream",
@@ -875,10 +1056,11 @@
         "arbol-de-te"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 106,
         "caja6": 98,
-        "caja12": 90,
-        "unidad": null
+        "caja12": 90
       },
       "visible": true,
       "orden": 13
@@ -889,11 +1071,24 @@
       "marca": "SKIN1004",
       "nombre": "Madagascar Centella Light Cleansing Oil",
       "nombreCorto": "Centella Light Cleansing Oil",
+      "tipoProducto": "Aceite limpiador",
+      "paraQue": "Disuelve maquillaje, protector solar y sebo.",
       "tamano": "200 ml",
       "categoria": "limpieza",
       "paso": "limpiar",
       "textura": "aceite",
       "tono": "#E5A224",
+      "foto": {
+        "src": "contenido/img/tarjetas/skin1004-light-cleansing-oil-1000.webp",
+        "alt": "SKIN1004 Madagascar Centella Light Cleansing Oil",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/skin1004-light-cleansing-oil/recorte.webp",
         "alt": "SKIN1004 Madagascar Centella Light Cleansing Oil",
@@ -940,10 +1135,11 @@
         "aceites-vegetales"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 108,
         "caja6": 101,
-        "caja12": 94,
-        "unidad": null
+        "caja12": 94
       },
       "visible": true,
       "orden": 14
@@ -954,11 +1150,24 @@
       "marca": "Anua",
       "nombre": "Niacinamide 10% + TXA 4% Serum",
       "nombreCorto": "Niacinamide 10% + TXA 4%",
+      "tipoProducto": "Sérum con niacinamida",
+      "paraQue": "Para marcas y tono desigual.",
       "tamano": "30 ml",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
       "tono": "#F7A8BA",
+      "foto": {
+        "src": "contenido/img/tarjetas/anua-niacinamide-txa-serum-1000.webp",
+        "alt": "Anua Niacinamide 10% + TXA 4% Serum",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/anua-niacinamide-txa-serum/recorte.webp",
         "alt": "Anua Niacinamide 10% + TXA 4% Serum",
@@ -1009,10 +1218,11 @@
         "acido-hialuronico"
       ],
       "modoUso": null,
+      "venta": "directa",
       "precios": {
+        "unidad": 116,
         "caja6": 108,
-        "caja12": 100,
-        "unidad": null
+        "caja12": 100
       },
       "visible": true,
       "orden": 15
@@ -1023,11 +1233,24 @@
       "marca": "SKIN1004",
       "nombre": "Madagascar Centella Tone Brightening Capsule Ampoule",
       "nombreCorto": "Tone Brightening Capsule Ampoule",
+      "tipoProducto": "Ampolla con niacinamida",
+      "paraQue": "Para el tono desigual y apagado. Es de uso diario.",
       "tamano": "100 ml",
       "categoria": "serums",
       "paso": "tratar",
       "textura": "gota",
       "tono": "#303024",
+      "foto": {
+        "src": "contenido/img/tarjetas/skin1004-tone-brightening-ampoule-1000.webp",
+        "alt": "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/skin1004-tone-brightening-ampoule/recorte.webp",
         "alt": "SKIN1004 Madagascar Centella Tone Brightening Capsule Ampoule",
@@ -1079,10 +1302,11 @@
         "madecasosido"
       ],
       "modoUso": "Es de uso diario.",
+      "venta": "directa",
       "precios": {
+        "unidad": 117,
         "caja6": 109,
-        "caja12": 101,
-        "unidad": null
+        "caja12": 101
       },
       "visible": true,
       "orden": 16
@@ -1093,11 +1317,24 @@
       "marca": "Beauty of Joseon",
       "nombre": "Dynasty Cream",
       "nombreCorto": "Dynasty Cream",
+      "tipoProducto": "Crema hidratante",
+      "paraQue": "Hidrata, con acabado luminoso.",
       "tamano": "",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
       "tono": "#EE7E6A",
+      "foto": {
+        "src": "contenido/img/tarjetas/beautyofjoseon-dynasty-cream-1000.webp",
+        "alt": "Beauty of Joseon Dynasty Cream",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/recorte.webp",
         "alt": "Beauty of Joseon Dynasty Cream",
@@ -1150,10 +1387,11 @@
         "niacinamida"
       ],
       "modoUso": "Aplícala después del sérum.",
+      "venta": "directa",
       "precios": {
+        "unidad": 120,
         "caja6": 111,
-        "caja12": 102,
-        "unidad": null
+        "caja12": 102
       },
       "visible": true,
       "orden": 17
@@ -1164,11 +1402,24 @@
       "marca": "Medicube",
       "nombre": "PDRN Pink Collagen Capsule Cream",
       "nombreCorto": "Pink Collagen Capsule Cream",
+      "tipoProducto": "Crema con cápsulas",
+      "paraQue": "",
       "tamano": "55 g",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "capsulas",
       "tono": "#C92E5B",
+      "foto": {
+        "src": "contenido/img/tarjetas/medicube-pdrn-collagen-capsule-cream-1000.webp",
+        "alt": "Medicube PDRN Pink Collagen Capsule Cream",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/medicube-pdrn-collagen-capsule-cream/recorte.webp",
         "alt": "Medicube PDRN Pink Collagen Capsule Cream",
@@ -1221,10 +1472,11 @@
         "acido-hialuronico"
       ],
       "modoUso": "Ajusta la proporción de cápsulas y gel según tu tipo de piel.",
+      "venta": "directa",
       "precios": {
+        "unidad": 122,
         "caja6": 114,
-        "caja12": 106,
-        "unidad": null
+        "caja12": 106
       },
       "visible": true,
       "orden": 18
@@ -1235,11 +1487,24 @@
       "marca": "Centellian24",
       "nombre": "Madeca Cream Time Reverse",
       "nombreCorto": "Madeca Cream Time Reverse",
+      "tipoProducto": "Crema antiedad",
+      "paraQue": "Ayuda a reducir líneas finas, reafirmar e hidratar.",
       "tamano": "50 ml",
       "categoria": "cremas",
       "paso": "hidratar",
       "textura": "crema",
       "tono": "#8A1230",
+      "foto": {
+        "src": "contenido/img/tarjetas/centellian24-madeca-cream-time-reverse-1000.webp",
+        "alt": "Centellian24 Madeca Cream Time Reverse",
+        "ancho": 1000,
+        "alto": 1250,
+        "anchos": [
+          360,
+          640,
+          1000
+        ]
+      },
       "recorte": {
         "src": "contenido/img/productos/centellian24-madeca-cream-time-reverse/recorte.webp",
         "alt": "Centellian24 Madeca Cream Time Reverse",
@@ -1281,10 +1546,11 @@
         "acido-hialuronico"
       ],
       "modoUso": null,
+      "venta": "consultar",
       "precios": {
+        "unidad": null,
         "caja6": 203,
-        "caja12": 187,
-        "unidad": null
+        "caja12": 187
       },
       "visible": true,
       "orden": 19

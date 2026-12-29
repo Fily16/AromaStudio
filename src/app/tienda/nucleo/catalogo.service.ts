@@ -5,10 +5,10 @@ import { Product, Promotion } from '../../models/api.models';
 import {
   FAMILY_ORDER, SEASON_LABEL, SEASON_ORDER, familyLabel, noteLabel, parseNotes,
 } from '../../components/shared/note-catalog';
-import { CajaService } from './caja.service';
 import { Consulta, crearDiccionario, interpretar } from './consulta';
 import { ContenidoService } from './contenido.service';
 import { PerfumesService } from './perfumes.service';
+import { PielService } from './piel.service';
 import {
   AccionProducto, CategoriaVista, EstadoCompra, ImagenEditable, IngredienteVista, MarcaVista, OpcionCanal,
   PasoEditable, PrecioVista, ProductoBelleza, TexturaVista, VistaProducto,
@@ -68,8 +68,8 @@ export class CatalogoService {
   readonly productos = computed<VistaIndexada[]>(() => [...this.belleza(), ...this.perfumes()]);
   private readonly porClave = computed(() => new Map(this.productos().map((v) => [v.clave, v])));
 
-  /** Belleza que se vende por caja (deja fuera la que ya maneja el backend). */
-  readonly paraCaja = computed(() => this.belleza().filter((v) => v.estado === 'caja'));
+  /** Belleza que se puede agregar a la bolsa (sin la que se consulta ni la que ya maneja el backend). */
+  readonly paraBolsa = computed(() => this.belleza().filter((v) => v.estado === 'disponible'));
 
   readonly destacadosPerfumes = computed(() => {
     const c = this.contenido.tienda().perfumes;
@@ -160,7 +160,7 @@ export class CatalogoService {
 
   buscar(texto: string, max = Infinity): VistaIndexada[] {
     if (!normalizar(texto)) return [];
-    return filtrar(this.productos(), { ...FILTROS_VACIOS, texto }, 6, this.interpretar(texto)).slice(0, max);
+    return filtrar(this.productos(), { ...FILTROS_VACIOS, texto }, this.interpretar(texto)).slice(0, max);
   }
 
   /** Sinónimos, páginas y palabras conocidas: `tienda.json → paginas.buscador`. */
@@ -210,27 +210,36 @@ export class CatalogoService {
     const comun = {
       clave: `belleza:${b.slug}`, tipo: 'belleza' as const, ruta: ['/belleza', b.slug],
       marca: b.marca, marcaSlug: aSlug(b.marca), nombre: b.nombre, nombreCorto: b.nombreCorto, tamano: b.tamano,
-      imagen: b.recorte, categoria: b.categoria, categoriaNombre: cat.nombre, tono: b.tono, belleza: b,
+      tipoProducto: b.tipoProducto, paraQue: b.paraQue,
+      imagen: b.recorte, foto: b.foto ?? null, categoria: b.categoria, categoriaNombre: cat.nombre, tono: b.tono, belleza: b,
       busca: {
         nombre: normalizar(`${b.marca} ${b.nombre} ${b.nombreCorto}`),
-        tipo: normalizar([cat.nombre, cat.singular, b.paso, b.textura].join(' ')),
-        todo: normalizar([b.marca, b.nombre, b.nombreCorto, b.codigoBarras, cat.nombre, cat.singular, b.paso, b.textura,
+        tipo: normalizar([cat.nombre, cat.singular, b.tipoProducto, b.paso, b.textura].join(' ')),
+        todo: normalizar([b.marca, b.nombre, b.nombreCorto, b.codigoBarras, cat.nombre, cat.singular, b.tipoProducto, b.paso, b.textura,
           ...b.ingredientes, ...b.ingredientesSlugs, ...b.datos, ...b.piel.map((x) => `piel ${x}`)].join(' ')),
       },
     };
     if (backend) return { ...comun, ...this.ventaPerfume(backend), esNuevo: backend.isNew, perfume: backend };
-    const { caja6, caja12, unidad } = b.precios;
-    const lineas = [
-      { etiqueta: t('caja_6', 'por unidad en caja de 6'), valor: caja6, texto: soles(caja6) },
-      { etiqueta: t('caja_12', 'por unidad en caja de 12'), valor: caja12, texto: soles(caja12) },
-      ...(unidad ? [{ etiqueta: t('una_unidad', 'una unidad'), valor: unidad, texto: soles(unidad) }] : []),
-    ];
+    const resto = { ...comun, canales: [], pocasUnidades: false, esNuevo: false, perfume: null };
+    const { unidad, caja6, caja12 } = b.precios;
+    if (b.venta === 'consultar' || unidad === null) {
+      const texto = t('consultar_precio', 'Consultar precio');
+      return {
+        ...resto, estado: 'consultar', estadoTexto: texto, comprable: false,
+        precio: { valor: null, texto, explicacion: '', nota: '', lineas: [], antes: null, ahorroPct: null },
+        accion: { tipo: 'consultar', texto, habilitada: true },
+      };
+    }
+    const linea = (desde: 1 | 6 | 12, valor: number, d: string) => ({ etiqueta: t(`precio_desde_${desde}`, d), valor, texto: soles(valor) });
     return {
-      ...comun,
-      precio: { valor: caja6, texto: soles(caja6), explicacion: lineas[0].etiqueta, lineas, antes: null, ahorroPct: null },
-      estado: 'caja', estadoTexto: t('entrega_inmediata', 'Entrega inmediata'), comprable: true,
-      accion: { tipo: 'agregar-caja', texto: t('agregar_caja', 'Agregar a mi caja'), habilitada: true },
-      canales: [], pocasUnidades: false, esNuevo: false, perfume: null,
+      ...resto, estado: 'disponible', estadoTexto: t('entrega_inmediata', 'Entrega inmediata'), comprable: true,
+      precio: {
+        valor: unidad, texto: soles(unidad), explicacion: t('por_unidad', 'por unidad'),
+        nota: this.contenido.t('precio_nota', '{precio} c/u desde 6', { precio: soles(caja6) }),
+        lineas: [linea(1, unidad, 'llevando de 1 a 5'), linea(6, caja6, 'c/u desde 6 surtidas'), linea(12, caja12, 'c/u desde 12 surtidas')],
+        antes: null, ahorroPct: null,
+      },
+      accion: { tipo: 'agregar', texto: t('agregar', 'Agregar'), habilitada: true },
     };
   }
 
@@ -249,7 +258,8 @@ export class CatalogoService {
     const notas = [...parseNotes(p.notesTop), ...parseNotes(p.notesMiddle), ...parseNotes(p.notesBase)];
     return {
       clave: `perfume:${p.id}`, tipo: 'perfume', ruta: ['/producto', p.id], marca, marcaSlug: aSlug(marca),
-      nombre, nombreCorto: nombre, tamano: p.ml ? `${p.ml} ml` : '', imagen,
+      tipoProducto: 'Perfume', paraQue: '',
+      nombre, nombreCorto: nombre, tamano: p.ml ? `${p.ml} ml` : '', imagen, foto: null,
       categoria: 'perfumes', categoriaNombre: cat.nombre || 'Perfumes', tono: '#EAE3DB',
       ...this.ventaPerfume(p), esNuevo: !!p.isNew, belleza: null, perfume: p,
       busca: {
@@ -283,7 +293,7 @@ export class CatalogoService {
       precio: {
         valor: principal?.precio ?? null,
         texto: principal ? soles(principal.precio) : t('consultar', 'Consultar'),
-        explicacion: estado === 'inmediata' ? 'con entrega inmediata' : 'por encargo, desde 3 unidades',
+        explicacion: estado === 'inmediata' ? 'con entrega inmediata' : 'por encargo, desde 3 unidades', nota: '',
         lineas: canales.map((c) => ({ etiqueta: c.etiqueta, valor: c.precio, texto: soles(c.precio) })),
         antes: ahorro?.antes ?? null, ahorroPct: ahorro?.pct ?? null,
       },
@@ -302,7 +312,7 @@ export class CatalogoService {
 export interface OpcionFaceta { slug: string; nombre: string; total: number; activo: boolean }
 export interface Facetas {
   categorias: OpcionFaceta[]; marcas: OpcionFaceta[]; pasos: OpcionFaceta[]; ingredientes: OpcionFaceta[];
-  texturas: OpcionFaceta[]; pieles: OpcionFaceta[]; familias: OpcionFaceta[]; estaciones: OpcionFaceta[];
+  texturas: OpcionFaceta[]; familias: OpcionFaceta[]; estaciones: OpcionFaceta[];
 }
 export interface FiltroActivo { grupo: string; nombre: string; quitar: () => void }
 
@@ -314,7 +324,7 @@ export interface FiltroActivo { grupo: string; nombre: string; quitar: () => voi
 export class ListadoCatalogo {
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
-  private caja = inject(CajaService);
+  private piel = inject(PielService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private destruir = inject(DestroyRef);
@@ -329,7 +339,7 @@ export class ListadoCatalogo {
 
   private readonly texto = computed(() => this.efectivos().texto);
   private readonly consulta = computed(() => this.catalogo.interpretar(this.texto()));
-  readonly resultados = computed(() => filtrar(this.catalogo.productos(), this.efectivos(), this.caja.tamano(), this.consulta()));
+  readonly resultados = computed(() => filtrar(this.catalogo.productos(), this.efectivos(), this.consulta(), this.piel.piel()));
   readonly total = computed(() => this.resultados().length);
   readonly mostrados = computed(() => this.resultados().slice(0, this.visibles()));
   readonly hayMas = computed(() => this.visibles() < this.total());
@@ -394,22 +404,19 @@ export class ListadoCatalogo {
     const todos = this.catalogo.productos();
     const t = this.contenido.tienda();
     const grupo = (campo: FiltroLista, opciones: { slug: string; nombre: string }[], de: (v: VistaIndexada) => string[]): OpcionFaceta[] => {
-      const posibles = filtrar(todos, { ...f, [campo]: [] }, this.caja.tamano(), this.consulta());
+      const posibles = filtrar(todos, { ...f, [campo]: [] }, this.consulta());
       const activos = f[campo] as string[];
       return opciones
         .map((o) => ({ ...o, activo: activos.includes(o.slug), total: posibles.filter((v) => de(v).includes(o.slug)).length }))
         .filter((o) => o.total > 0 || o.activo);
     };
     const simple = (l: { slug: string; nombre: string }[]) => l.map(({ slug, nombre }) => ({ slug, nombre }));
-    const pieles = [['grasa', 'Grasa'], ['mixta', 'Mixta'], ['normal', 'Normal'], ['seca', 'Seca'], ['sensible', 'Sensible']];
     return {
       categorias: grupo('categorias', simple(t.categorias.filter((c) => c.visible)), (v) => [v.categoria]),
       marcas: grupo('marcas', simple(this.catalogo.marcas()), (v) => [v.marcaSlug]),
       pasos: grupo('pasos', simple(t.pasos), (v) => (v.belleza ? [v.belleza.paso] : [])),
       ingredientes: grupo('ingredientes', simple(this.catalogo.ingredientes()), (v) => v.belleza?.ingredientesSlugs ?? []),
       texturas: grupo('texturas', simple(this.catalogo.texturas()), (v) => (v.belleza ? [v.belleza.textura] : [])),
-      pieles: grupo('pieles', pieles.map(([slug, nombre]) => ({ slug, nombre })),
-        (v) => (v.belleza?.piel.includes('todo tipo') ? pieles.map((p) => p[0]) : v.belleza?.piel ?? [])),
       familias: grupo('familias', FAMILY_ORDER.map((s) => ({ slug: s as string, nombre: familyLabel(s) })),
         (v) => (v.perfume?.olfactiveFamily ? [v.perfume.olfactiveFamily] : [])),
       estaciones: grupo('estaciones', SEASON_ORDER.map((s) => ({ slug: s, nombre: SEASON_LABEL[s] })), (v) => parseNotes(v.perfume?.seasons)),
@@ -428,7 +435,7 @@ export class ListadoCatalogo {
     }
     const poner = (grupo: string, nombre: string, parcial: Partial<FiltrosCatalogo>) =>
       out.push({ grupo, nombre, quitar: () => this.cambiar(parcial) });
-    if (f.tipo !== 'todo') poner('tipo', f.tipo === 'belleza' ? 'Cuidado de la piel' : 'Perfumes', { tipo: 'todo' });
+    if (f.tipo !== 'todo') poner('tipo', f.tipo === 'belleza' ? 'Belleza' : 'Perfumes', { tipo: 'todo' });
     if (f.genero) poner('genero', generoTexto(f.genero), { genero: null });
     if (f.ocasion) poner('ocasion', { dia: 'Día', noche: 'Noche', versatil: 'Versátil' }[f.ocasion], { ocasion: null });
     if (f.disponibilidad !== 'todas') {

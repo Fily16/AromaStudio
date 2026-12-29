@@ -18,7 +18,7 @@ export function fotosDePack(p: Promotion, catalogo: CatalogoService): { nombre: 
   });
 }
 
-/** Packs del negocio en el catálogo: cada uno es una caja abierta con sus perfumes. */
+/** Packs del negocio en el catálogo: cada uno muestra los perfumes que trae. */
 @Component({
   selector: 'n-packs',
   imports: [ImagenComponent, RouterLink],
@@ -28,7 +28,7 @@ export function fotosDePack(p: Promotion, catalogo: CatalogoService): { nombre: 
       @for (p of promos(); track p.id) {
         @let fotos = de(p);
         <li><a [routerLink]="['/promocion', p.id]">
-          <span class="caja" [style.--n]="fotos.length > 3 ? 3 : fotos.length || 1">
+          <span class="fotos" [style.--n]="fotos.length > 3 ? 3 : fotos.length || 1">
             @for (f of fotos.slice(0, 6); track $index) { <span><n-imagen [imagen]="f.imagen" alt="" apoyo="50% 100%" /></span> }
             @empty { <span><n-imagen [imagen]="portada(p)" alt="" /></span> }
           </span>
@@ -42,10 +42,10 @@ export function fotosDePack(p: Promotion, catalogo: CatalogoService): { nombre: 
   styles: `
     ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: clamp(28px, 3vw, 44px) var(--n-hueco); }
     a { display: grid; gap: 8px; color: inherit; text-decoration: none; }
-    .caja { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; padding: 3px; background: var(--n-tinta); margin-bottom: 8px; }
-    .caja > span { aspect-ratio: 3 / 4; padding: 14% 12% 0; background: var(--n-carton); overflow: hidden; transition: background var(--n-medio); }
-    n-imagen { height: 100%; mix-blend-mode: multiply; transition: transform var(--n-largo) var(--n-salida); }
-    @media (hover: hover) { a:hover n-imagen { transform: translateY(-4%); } a:hover .n-t3 { text-decoration: underline; text-underline-offset: .18em; } }
+    .fotos { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; margin-bottom: 8px; }
+    .fotos > span { aspect-ratio: 3 / 4; padding: 14% 12% 0; background: var(--n-foto); overflow: hidden; }
+    n-imagen { height: 100%; mix-blend-mode: multiply; }
+    @media (hover: hover) { a:hover .n-t3 { text-decoration: underline; text-underline-offset: .18em; } }
     strong { font-size: 2rem; } .nada { grid-column: 1 / -1; padding-block: 20px; }
   `,
 })

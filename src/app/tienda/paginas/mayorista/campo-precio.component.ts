@@ -15,7 +15,7 @@ const escrito = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label [attr.for]="id" [class.n-solo-lector]="!etiquetaVisible()">{{ etiqueta() }}</label>
-    <span class="caja" [class.mal]="mal()">
+    <span class="campo" [class.mal]="mal()">
       <span aria-hidden="true">S/</span>
       <input #campo [id]="id" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" maxlength="8"
              [attr.aria-invalid]="mal() || null" [attr.aria-describedby]="mal() ? id + '-e' : null"
@@ -26,14 +26,14 @@ const escrito = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
   styles: `
     :host { display: block; position: relative; }
     label { display: block; font-size: var(--n-t-chico); font-weight: 560; margin-bottom: 8px; }
-    .caja { display: flex; align-items: baseline; gap: .22em; height: 48px; padding-inline: 12px; background: #fff; border: 2px solid var(--n-tinta); cursor: text;
+    .campo { display: flex; align-items: baseline; gap: .22em; height: 48px; padding-inline: 12px; background: #fff; border: 2px solid var(--n-tinta); cursor: text;
       font-weight: 640; font-stretch: var(--n-ancho-dato); font-size: 1.25rem; line-height: 44px; font-variant-numeric: tabular-nums; }
-    .caja:focus-within { outline: 3px solid var(--n-tinta); outline-offset: 2px; }
-    .caja > span { color: var(--n-piedra); }
+    .campo:focus-within { outline: 3px solid var(--n-tinta); outline-offset: 2px; }
+    .campo > span { color: var(--n-piedra); }
     input { flex: 1; min-width: 0; width: 100%; height: 44px; border: 0; padding: 0; background: none; color: var(--n-tinta); font: inherit; letter-spacing: -.01em; outline: 0 !important; box-shadow: none !important; }
     .mal { border-color: var(--n-aviso); }
     small { display: block; margin-top: 5px; font-size: var(--n-t-minimo); color: var(--n-aviso); }
-    :host(.grande) .caja { height: 76px; font-size: 2.6rem; line-height: 72px; padding-inline: 18px; letter-spacing: -.03em; }
+    :host(.grande) .campo { height: 76px; font-size: 2.6rem; line-height: 72px; padding-inline: 18px; letter-spacing: -.03em; }
     :host(.grande) input { height: 72px; }
   `,
 })

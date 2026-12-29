@@ -1,20 +1,7 @@
 :host { display: block; }
-.cabeza { margin-bottom: clamp(28px, 4vw, 64px); position: relative; }
-h1:not([class]) { position: relative; z-index: 1; margin: 0 var(--n-margen); font-size: min(calc((100vw - 2 * var(--n-margen)) / var(--letras) * 2), 40vh); line-height: .8; letter-spacing: -.05em; font-weight: 680; font-stretch: var(--n-ancho-titular); white-space: nowrap; margin-bottom: -.12em; pointer-events: none; }
-.paleta { display: flex; height: clamp(340px, 60vh, 680px); }
-.paleta a { position: relative; flex: 1; min-width: 0; background: var(--n-tono); color: var(--n-tono-letra); overflow: hidden; text-decoration: none; transition: flex-grow var(--n-largo) var(--n-salida); animation: abre 800ms var(--n-salida) both; }
-.paleta a:nth-child(2) { animation-delay: 60ms; } .paleta a:nth-child(3) { animation-delay: 120ms; } .paleta a:nth-child(n + 4) { animation-delay: 180ms; }
-@keyframes abre { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
-.paleta n-imagen { position: absolute; inset: 20% 9% 0; }
-.paleta span { position: absolute; left: 14px; bottom: 14px; right: 10px; font-size: var(--n-t-chico); font-weight: 600; opacity: 0; transition: opacity var(--n-corto); }
-@media (hover: hover) { .paleta a:hover, .paleta a:focus-visible { flex-grow: 1.35; } }
-.cabeza > p { margin-top: 22px; }
+.cabeza { padding-block: clamp(14px, 1.6vw, 26px); } .cabeza p { margin-top: 6px; }
 .mas { display: flex; align-items: center; gap: 20px; margin-top: 32px; }
-.otras { padding-block: var(--n-aire); } .otras h2 { margin-bottom: 20px; } .otras p { line-height: 1.14; max-width: 24em; }
-.otras a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .13em; }
-.falta { min-height: 80vh; padding-block: clamp(48px, 9vw, 130px); display: grid; gap: 22px; justify-items: start; align-content: start; }
-@media (max-width: 860px) {
-  .paleta { height: clamp(260px, 46svh, 460px); } .paleta n-imagen { inset: 16% 4% 0; }
-  .paleta:has(a:nth-child(5)) a:nth-child(n + 5) { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { .paleta a { animation: none; transition: none; } }
+.otras { padding-block: clamp(36px, 5vw, 72px); }
+.otras ul { list-style: none; padding: 0; margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px 26px; }
+.otras a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-underline-offset: .2em; }
+.falta { min-height: 60vh; padding-block: clamp(40px, 6vw, 90px); display: grid; gap: 16px; justify-items: start; align-content: start; }

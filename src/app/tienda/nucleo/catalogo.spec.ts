@@ -5,7 +5,6 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { NEVER, of, throwError } from 'rxjs';
 import { CatalogoService, ListadoCatalogo, codigoComparable } from './catalogo.service';
-import { CajaService } from './caja.service';
 import { ContenidoService } from './contenido.service';
 import TIENDA from '../../../../public/contenido/tienda.json';
 import { IMAGEN_RESPALDO } from './validar-contenido';
@@ -22,10 +21,11 @@ describe('CatalogoService: lista única', () => {
     const c = TestBed.inject(CatalogoService);
     expect(c.productos().length).toBe(20); // el 2 no tiene precio: no se muestra
     expect(c.bellezaPorSlug('tocobo-cica-cooling-sun-stick')).toMatchObject({
-      ruta: ['/belleza', 'tocobo-cica-cooling-sun-stick'], estado: 'caja', comprable: true,
-      precio: { valor: 59, texto: 'S/ 59', explicacion: 'por unidad en caja de 6' }, accion: { tipo: 'agregar-caja', habilitada: true },
+      ruta: ['/belleza', 'tocobo-cica-cooling-sun-stick'], estado: 'disponible', comprable: true,
+      tipoProducto: 'Protector solar en barra', paraQue: 'Protección solar SPF50+ PA++++ con efecto refrescante.',
+      precio: { valor: 64, texto: 'S/ 64', explicacion: 'por unidad', nota: 'S/ 59 c/u desde 6', lineas: [{ valor: 64 }, { valor: 59 }, { valor: 54 }] }, accion: { tipo: 'agregar', texto: 'Agregar', habilitada: true },
     });
-    expect(c.perfumePorId(1)).toMatchObject({ ruta: ['/producto', 1], estado: 'inmediata', precio: { valor: 105 }, categoria: 'perfumes' });
+    expect(c.perfumePorId(1)).toMatchObject({ ruta: ['/producto', 1], estado: 'inmediata', tipoProducto: 'Perfume', precio: { valor: 105, nota: '' }, categoria: 'perfumes' });
   });
   it('la belleza se ve aunque el backend no responda o falle', () => {
     montar({ productos: NEVER });
@@ -54,7 +54,7 @@ describe('CatalogoService: lista única', () => {
     const c = TestBed.inject(CatalogoService);
     expect(c.productos().length).toBe(19);
     expect(c.bellezaPorSlug(b)).toMatchObject({ estado: 'inmediata', precio: { valor: 80 }, accion: { tipo: 'agregar-stock' }, nombreCorto: 'Relief Sun' });
-    expect(c.paraCaja().some((v) => v.belleza!.slug === b)).toBe(false);
+    expect(c.paraBolsa().some((v) => v.belleza!.slug === b)).toBe(false);
     expect(codigoComparable('0880-1')).toBe('8801');
   });
 });
@@ -213,31 +213,40 @@ describe('filtros y dirección', () => {
     TestBed.inject(Location).back(); await espera();
     expect([l.filtros().texto, TestBed.inject(Router).url]).toEqual(['', '/catalogo']);
   });
-  it('el precio que se filtra y ordena es el de la caja que se está viendo', async () => {
+  it('ordena y filtra por el precio de 1 unidad; lo que se consulta va al final y no entra en un rango', async () => {
     const l = await pagina('/catalogo');
-    l.cambiar({ tipo: 'belleza', precioMax: 61, orden: 'precio-asc' });
-    const de = (k: 'caja6' | 'caja12') => l.resultados().map((v) => v.belleza!.precios[k]);
-    expect(de('caja6')).toEqual([59, 61]);
-    TestBed.inject(CajaService).cambiarTamano(12);
-    const todos = TestBed.inject(CatalogoService).belleza().map((v) => v.belleza!.precios.caja12);
-    expect(de('caja12')).toEqual(todos.filter((n) => n <= 61).sort((a, b) => a - b));
-    l.cambiar({ precioMax: 55 });
-    expect(de('caja12')).toEqual([54]);
+    for (const orden of ['precio-asc', 'precio-desc'] as const) {
+      l.cambiar({ tipo: 'belleza', orden });
+      const p = l.resultados().map((v) => v.precio.valor);
+      expect(p.at(-1), orden).toBeNull();
+      const con = p.slice(0, -1) as number[];
+      expect(con, orden).toEqual([...con].sort((a, b) => (orden === 'precio-asc' ? a - b : b - a)));
+    }
+    l.cambiar({ precioMin: 100, precioMax: 500 });
+    expect(l.resultados().every((v) => v.precio.valor! >= 100)).toBe(true);
+  });
+  it('por ingrediente desde la dirección, con su etiqueta y con un ingrediente que no existe', async () => {
+    const l = await pagina('/catalogo?ingrediente=niacinamida');
+    expect(l.total()).toBe(7);
+    expect(l.etiquetas().map((e) => e.nombre)).toEqual(['Niacinamida']);
+    l.etiquetas()[0].quitar();
+    await espera();
+    expect([l.total(), TestBed.inject(Router).url]).toEqual([21, '/catalogo']);
+    TestBed.resetTestingModule();
+    expect((await pagina('/catalogo?ingrediente=uranio')).total()).toBe(0);
   });
   it('disponibilidad, género, familia, estación, precio y orden', async () => {
     const l = await pagina('/catalogo?category=men');
     expect(l.resultados().map((v) => v.clave)).toEqual(['perfume:1']);
     l.limpiar();
     l.cambiar({ disponibilidad: 'inmediata' });
-    expect(l.total()).toBe(20);
+    expect(l.total()).toBe(19); // 18 de belleza y 1 perfume: Madeca se consulta
     l.cambiar({ disponibilidad: 'encargo' });
     expect(l.resultados().map((v) => v.clave)).toEqual(['perfume:2']);
     l.cambiar({ ...FILTROS_VACIOS, familias: ['floral'], estaciones: ['verano'] });
     expect(l.total()).toBe(1);
-    l.cambiar({ ...FILTROS_VACIOS, precioMax: 61, orden: 'precio-desc' });
-    expect(l.resultados().map((v) => v.precio.valor)).toEqual([61, 59]);
-    l.cambiar({ ...FILTROS_VACIOS, pieles: ['sensible'] });
-    expect(l.resultados().map((v) => v.belleza!.slug)).toEqual(['celimax-pore-dark-spot-sunscreen', 'skin1004-centella-soothing-cream', 'dralthea-345-relief-cream']);
+    l.cambiar({ ...FILTROS_VACIOS, precioMax: 66, orden: 'precio-desc' });
+    expect(l.resultados().map((v) => v.precio.valor)).toEqual([66, 64]);
     l.cambiar({ ...FILTROS_VACIOS, disponibilidad: 'promos' });
     expect(l.verPromociones()).toBe(true);
   });

@@ -24,7 +24,7 @@ describe('metadatos', () => {
     return TestBed.inject(Title).getTitle();
   };
   it('una dirección que no existe usa el título de «no encontrada»', () => {
-    for (const p of ['categoria', 'ingrediente', 'marca', 'producto'] as const) {
+    for (const p of ['categoria', 'marca', 'producto'] as const) {
       expect(titulo(p, ''), p).toBe('Página no encontrada | Nurevia');
       expect(titulo(p, 'Anua'), p).toMatch(/^Anua \| /);
     }

@@ -1,0 +1,27 @@
+:host { display: block; padding-bottom: clamp(40px, 6vw, 90px); }
+
+.portada { position: relative; background: var(--n-papel); }
+.portada n-imagen { display: block; aspect-ratio: 1600 / 640; max-height: 560px; width: 100%; }
+.portada div { position: absolute; inset: 0 auto 0 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 14px; width: 36%; }
+.portada h1 { font-size: clamp(2.2rem, 3.6vw, 3.6rem); }
+.sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--n-papel); min-height: 52px; }
+
+.bloque { padding-top: clamp(32px, 4.4vw, 64px); }
+.bloque h2.n-t3 { margin-bottom: 14px; }
+.categorias { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--n-hueco); }
+.categorias a { display: block; color: inherit; text-decoration: none; font-weight: 560; } .categorias a:hover span { text-decoration: underline; text-underline-offset: .2em; }
+.categorias n-imagen { display: block; aspect-ratio: 1; margin-bottom: 8px; }
+.mas { display: flex; justify-content: center; padding-top: 22px; }
+.papel { margin-top: clamp(32px, 4.4vw, 64px); padding-block: clamp(32px, 4.4vw, 64px); background: var(--n-papel); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(24px, 5vw, 88px); }
+ol { list-style: none; padding: 0; display: grid; gap: 16px; } ol li { display: flex; gap: 14px; } ol b { font-size: 1.375rem; min-width: 1em; } ol h3 { font-size: 1.125rem; font-weight: 640; }
+dl { border-top: 1px solid var(--n-linea); margin-bottom: 12px; } dl div { display: flex; align-items: baseline; justify-content: space-between; min-height: 50px; padding-top: 10px; border-bottom: 1px solid var(--n-linea); } dd { font-size: 1.625rem; }
+.negocio { align-items: center; } .negocio n-imagen { display: block; aspect-ratio: 8 / 5; } .negocio div { display: grid; gap: 14px; justify-items: start; }
+.dudas { max-width: 860px; margin-inline: 0; }
+
+@media (max-width: 700px) {
+  .portada n-imagen { aspect-ratio: 780 / 560; }
+  .portada div { position: static; width: auto; gap: 8px; padding-block: 14px 18px; } .portada h1 { font-size: 2.1rem; }
+  .categorias { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; font-size: .8125rem; line-height: 1.25; } .categorias n-imagen { margin-bottom: 6px; }
+}
+@media (max-width: 860px) { .dos { grid-template-columns: minmax(0, 1fr); } }

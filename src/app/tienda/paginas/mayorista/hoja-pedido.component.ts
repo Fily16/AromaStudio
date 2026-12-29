@@ -2,27 +2,28 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 import { RouterLink } from '@angular/router';
 import { openWhatsApp } from '../../../shared/whatsapp.util';
 import { guardar, leerGuardado } from '../../nucleo/almacen';
-import { CajaService, mensajeCajas } from '../../nucleo/caja.service';
+import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
+import { MAX_UNIDADES, mensajeBolsa, precioEn, surtido } from '../../nucleo/cuenta-bolsa';
 import { eventoIniciarPedido } from '../../nucleo/eventos';
 import { GananciaService } from '../../nucleo/ganancia.service';
 import { ProductoBelleza } from '../../nucleo/modelos';
 import { leerPrecio, plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, HojaDirective, ImagenComponent, PlantaCajaComponent } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, HojaDirective, ImagenComponent } from '../../ui';
 import { txt } from '../servicio-comun/textos';
 import { CampoPrecioComponent } from './campo-precio.component';
-import { Cantidades, MAX_UNIDADES, cuentas, leerCantidad, listaDeVenta, rellenarPrecios, repartir, surtido } from './hoja';
+import { Cantidades, cuentaDe, cuentas, leerCantidad, listaDeVenta, rellenarPrecios } from './hoja';
 
 const CLAVE = 'nurevia_hoja_v1';
 
 /**
- * «Haz tus cuentas»: la hoja de pedido viva. Se ponen cantidades, la página arma sola las cajas de 12 y de 6
- * que menos cuestan, y con el precio de venta de la persona muestra lo que invierte, vende y le queda.
+ * «Haz tus cuentas»: la hoja de pedido viva. Se ponen cantidades, el precio baja solo desde 6 y desde 12 en total,
+ * y con el precio de venta de la persona muestra lo que invierte, vende y le queda.
  */
 @Component({
   selector: 'n-hoja-pedido',
-  imports: [BarraCompraComponent, BotonComponent, CampoPrecioComponent, HojaDirective, ImagenComponent, PlantaCajaComponent, RouterLink],
+  imports: [BarraCompraComponent, BotonComponent, CampoPrecioComponent, HojaDirective, ImagenComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hoja-pedido.component.html',
   styleUrl: './hoja-pedido.component.css',
@@ -30,7 +31,7 @@ const CLAVE = 'nurevia_hoja_v1';
 export class HojaPedidoComponent {
   private contenido = inject(ContenidoService);
   private catalogo = inject(CatalogoService);
-  private caja = inject(CajaService);
+  private bolsa = inject(BolsaBellezaService);
   private avisos = inject(AvisosService);
   protected readonly g = inject(GananciaService);
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -45,8 +46,8 @@ export class HojaPedidoComponent {
     return {
       precio: txt(s, 'precio', 'Tu precio de venta'), inversion: txt(s, 'inversion', 'Inviertes'), ingreso: txt(s, 'ingreso', 'Vendes'),
       ganancia: txt(s, 'ganancia', 'Te queda'), falta: txt(s, 'falta', 'Escribe tu precio de venta para ver la ganancia.'), nota: txt(s, 'nota', ''),
-      pon: txt(s, 'pon', 'Pon tus precios'), vacia: txt(s, 'vacia', 'Pon cantidades y aquí se arman tus cajas.'), ejemplo: txt(s, 'ejemplo', 'Probar con 12 distintos'),
-      pedir: txt(s, 'pedir', 'Pedir por WhatsApp'), pasar: txt(s, 'pasar', 'Pasar a mi caja'), calculo: txt(s, 'calculo', 'Tu cálculo'),
+      pon: txt(s, 'pon', 'Pon tus precios'), vacia: txt(s, 'vacia', 'Escribe cantidades y aquí verás tu cuenta.'), ejemplo: txt(s, 'ejemplo', 'Probar con 12 distintos'),
+      pedir: txt(s, 'pedir', 'Pedir por WhatsApp'), pasar: txt(s, 'pasar', 'Pasar a mi bolsa'), calculo: txt(s, 'calculo', 'Tu cálculo'),
       quieres: txt(s, 'quieres', '¿Cuánto quieres ganar por unidad?'), comoSeLlena: txt(s, 'como_se_llena', 'Escribe un número y llenamos tu precio de venta en todos.'),
       llenado: txt(s, 'llenado', 'Tu precio es lo que te cuesta más ese número. Puedes cambiar cada uno.'), miLista: txt(s, 'mi_lista', 'Ver mi lista de precios'),
       tituloLista: txt(s, 'titulo_lista', 'Lista de precios'), sinCosto: txt(s, 'sin_costo', 'Son tus precios de venta. Lo que te cuesta no sale.'),
@@ -54,31 +55,28 @@ export class HojaPedidoComponent {
   });
 
   protected readonly cantidades = signal<Cantidades>(this.leer());
-  private readonly productos = computed(() => this.catalogo.paraCaja().map((v) => v.belleza!));
+  private readonly productos = computed(() => this.catalogo.paraBolsa().map((v) => v.belleza!));
   protected readonly grupos = computed(() => this.catalogo.categorias()
     .map((c) => ({ slug: c.slug, nombre: c.nombre, productos: this.productos().filter((p) => p.categoria === c.slug) }))
     .filter((c) => c.productos.length));
-  protected readonly cajas = computed(() => repartir(this.cantidades(), this.productos()));
-  private readonly cuenta = computed(() => cuentas(this.cajas(), this.g.precios()));
+  private readonly bolsaHoja = computed(() => cuentaDe(this.cantidades(), this.productos()));
+  private readonly cuenta = computed(() => cuentas(this.bolsaHoja(), this.g.precios()));
   protected readonly total = computed(() => this.cuenta().total);
-  protected readonly lista6o12 = computed(() => this.total().unidades > 0 && this.total().faltan === 0);
+  /** Qué precio rige y cuánto falta para el siguiente. */
   protected readonly estado = computed(() => {
-    const t = this.total();
-    if (!t.unidades) return '';
-    return t.faltan ? `Te ${t.faltan === 1 ? 'falta' : 'faltan'} ${plural(t.faltan, 'unidad', 'unidades')} para cerrar ${this.cajas().length > 1 ? 'la última caja' : `la caja de ${this.cajas()[0].tamano}`}` : 'Todo entra en cajas completas';
+    const { unidades: n, tramo } = this.total();
+    if (!n) return '';
+    if (tramo === 12) return 'Tienes el mejor precio.';
+    const meta = tramo === 1 ? 6 : 12;
+    return `Con ${meta - n} más, todo baja al precio desde ${meta}.`;
   });
   protected readonly faltaPrecio = computed(() => {
     const n = this.total().sinPrecio;
     if (!n) return '';
     return n === Object.keys(this.cuenta().filas).length ? this.t().falta : `Falta tu precio en ${plural(n, 'producto', 'productos')}.`;
   });
-  /** Cuánto baja al completar la caja de 12 (la misma frase que en «Arma tu caja»). */
-  protected readonly baja = computed(() => { const c = this.cajas().at(-1); return c && c.tamano === 12 && !c.completa ? this.caja.frasePrecio(c) : ''; });
-  /** Qué pasa con lo que ya hay en la caja: siempre se suma, nunca se reemplaza. */
-  protected readonly sumaA = computed(() => {
-    const n = this.caja.conProductos().length;
-    return n ? `Se ${this.cajas().length === 1 ? 'suma' : 'suman'} a ${n === 1 ? 'la caja que ya tienes' : `las ${n} cajas que ya tienes`}. No reemplaza nada.` : 'Pasa a «Arma tu caja» y desde ahí la ajustas.';
-  });
+  /** Lo de la hoja se suma a la bolsa; nunca reemplaza lo que ya había. */
+  protected readonly sumaA = computed(() => (this.bolsa.unidades() ? `Se suma a ${plural(this.bolsa.unidades(), 'producto que ya tienes', 'productos que ya tienes')} en tu bolsa.` : ''));
 
   /* ── Modo negocio ── */
   private readonly textoMargen = signal('');
@@ -105,8 +103,8 @@ export class HojaPedidoComponent {
   protected readonly enHoja = signal(false);
 
   constructor() {
-    // Si cambian las cajas cambia lo que cuesta cada unidad: los precios llenados siguen dejando lo que se pidió.
-    effect(() => { this.cajas(); if (this.margen() !== null) untracked(() => this.aplicar()); });
+    // Si cambia la cantidad total puede cambiar lo que cuesta cada unidad: los precios llenados siguen dejando lo que se pidió.
+    effect(() => { this.total().tramo; if (this.margen() !== null) untracked(() => this.aplicar()); });
     // Un precio retocado a mano se reconoce al momento.
     effect(() => {
       const precios = this.g.precios();
@@ -128,7 +126,7 @@ export class HojaPedidoComponent {
   protected aplicar(todos = false) {
     const margen = this.margen();
     if (margen === null) return;
-    const r = rellenarPrecios(this.productos(), this.cuenta().filas, margen, this.g.precios(), this.puestos, todos);
+    const r = rellenarPrecios(this.productos(), this.total().tramo, margen, this.g.precios(), this.puestos, todos);
     this.puestos = r.puestos;
     this.propios.set(r.propios);
     this.g.precios.update((p) => ({ ...p, ...r.puestos }));
@@ -145,9 +143,9 @@ export class HojaPedidoComponent {
 
   protected fila(slug: string) { return this.cuenta().filas[slug] ?? null; }
   protected cantidad(slug: string) { return this.cantidades()[slug] ?? 0; }
-  protected precioUnidad(p: ProductoBelleza) { return this.fila(p.slug)?.costoUnidad ?? null; }
+  protected readonly unidadDe = (p: ProductoBelleza) => precioEn(p, 1);
 
-  /** Agrega un producto desde la portada (6 unidades: una caja completa) y lleva la vista a su fila. */
+  /** Agrega un producto desde la portada (6 unidades: ya con el primer precio rebajado) y lleva la vista a su fila. */
   llevar(slug: string): void {
     if (!this.cantidad(slug)) this.poner(slug, 6);
     const f = this.el.querySelector<HTMLElement>(`[data-fila="${slug}"]`);
@@ -178,26 +176,22 @@ export class HojaPedidoComponent {
     return Object.fromEntries(Object.entries(g).filter((e): e is [string, number] => typeof e[1] === 'number' && e[1] > 0).map(([s, n]) => [s, leerCantidad(n)]));
   }
 
-  /** Mismo mensaje y mismos eventos que «Arma tu caja»; la hoja no se borra por si no llegan a enviarlo. */
+  /** Mismo mensaje que la bolsa; la hoja no se borra por si no llegan a enviarlo. */
   protected pedir() {
-    if (!this.lista6o12()) return;
     const { inversion, unidades } = this.total();
+    if (!unidades) return;
     eventoIniciarPedido(inversion, unidades);
-    openWhatsApp(mensajeCajas(this.cajas()), { content_type: 'product', content_name: 'Hoja mayorista', value: inversion, currency: 'PEN' });
+    openWhatsApp(mensajeBolsa(this.bolsaHoja()), { content_type: 'product', content_name: 'Hoja mayorista', value: inversion, currency: 'PEN' });
     this.avisos.mostrar({ ok: true, mensaje: 'Abrimos WhatsApp con tu pedido. Envía el mensaje para confirmarlo.' });
   }
-  /** Suma las cajas de la hoja a las de «Arma tu caja», sin tocar las que ya estaban. */
+  /** Suma la hoja a la bolsa, sin tocar lo que ya estaba. Lo que pasó sale de la hoja. */
   protected pasar() {
-    const habia = this.caja.conProductos().length, pasan = this.cajas().length;
-    for (const c of this.cajas()) {
-      const r = this.caja.nuevaCaja(c.tamano);
-      if (!r.ok) { this.avisos.mostrar(r, { texto: 'Ver mi caja', ruta: '/arma-tu-caja' }); return; }
-      for (const l of c.lineas) {
-        this.caja.agregar(l.producto.slug, l.cantidad);
-        this.restar(l.producto.slug, l.cantidad);
-      }
+    const ver = { texto: 'Ver bolsa', ruta: '/cart' };
+    for (const { producto, cantidad } of this.bolsaHoja().renglones) {
+      const r = this.bolsa.agregar(producto.slug, cantidad);
+      if (!r.ok) { this.avisos.mostrar(r, ver); return; }
+      this.fijar({ ...this.cantidades(), [producto.slug]: 0 });
     }
-    this.avisos.mostrar({ ok: true, mensaje: habia ? `Sumamos ${plural(pasan, 'caja', 'cajas')} a lo que ya tenías. Ahora son ${this.caja.conProductos().length}.` : `${pasan === 1 ? 'Tu caja ya está' : `Tus ${pasan} cajas ya están`} en «Arma tu caja».` }, { texto: 'Ver mi caja', ruta: '/arma-tu-caja' });
+    this.avisos.mostrar({ ok: true, mensaje: `Tu bolsa tiene ${plural(this.bolsa.unidades(), 'producto', 'productos')}.` }, ver);
   }
-  private restar(slug: string, n: number) { this.fijar({ ...this.cantidades(), [slug]: this.cantidad(slug) - n }); }
 }

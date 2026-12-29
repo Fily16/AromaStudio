@@ -1,92 +1,39 @@
-<header class="barra">
-  <button type="button" class="solo-cel abrir" (click)="menu.set(true)" aria-haspopup="dialog" [attr.aria-expanded]="menu()">Menú</button>
-
-  <nav class="solo-pc" aria-label="Principal">
-    @for (e of enlaces(); track e.destino) {
-      @if (e.panel; as p) {
-        <button type="button" [attr.data-panel]="p" [class.activo]="panel() === p" [attr.aria-expanded]="panel() === p" [attr.aria-controls]="'n-panel-' + p"
-                (click)="alternar(p)" (mouseenter)="asomar(p)">{{ e.texto }}</button>
-      } @else {
-        @let d = ruta(e);
-        <a [routerLink]="d.ruta" [queryParams]="d.parametros" routerLinkActive="activo" (mouseenter)="asomar(null)">{{ e.texto }}</a>
-      }
-    }
-  </nav>
-
-  <a class="logo" routerLink="/" aria-label="Nurevia, inicio" [class.oculto]="!logoVisible()"><n-logo [claro]="letra() !== '#303024'" /></a>
-
-  <div class="acciones">
-    <button type="button" class="buscar" (click)="buscar()" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg><span>Buscar</span>
+<header>
+  <div class="barra">
+    <button type="button" class="cel" (click)="menu.set(true)" aria-haspopup="dialog" [attr.aria-expanded]="menu()" aria-label="Menú">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
     </button>
-    <a class="solo-pc whatsapp" [href]="wa" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" (click)="contacto()"><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="trazoWa" /></svg></a>
-    <a class="solo-pc guardados" routerLink="/favoritos" [attr.aria-label]="'Guardados: ' + favoritos.total()">
+    <a class="logo" routerLink="/" aria-label="Nurevia, inicio"><n-logo /></a>
+    <button type="button" class="buscar" (click)="buscar()" aria-haspopup="dialog" aria-label="Buscar productos">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg><span class="pc">Buscar productos</span>
+    </button>
+    <nav class="aparte pc" aria-label="Tienda">
+      @for (e of aparte(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" [fragment]="d.ancla" routerLinkActive="activo">{{ e.texto }}</a> }
+    </nav>
+    <a class="pc guardados" routerLink="/favoritos" [attr.aria-label]="'Guardados: ' + favoritos.total()">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z" /></svg>@if (favoritos.total()) { <b>{{ favoritos.total() }}</b> }
     </a>
-    <a class="bolsa" routerLink="/cart" [attr.aria-label]="'Mi pedido: ' + bolsa.unidades() + (bolsa.unidades() === 1 ? ' producto' : ' productos')">
-      <n-planta [tamano]="caja.tamano()" [espacios]="caja.espacios()" [class.doce]="caja.tamano() === 12" aria-hidden="true" />
-      <b>{{ bolsa.unidades() }}</b>
+    <a class="bolsa" routerLink="/cart" [attr.aria-label]="'Mi bolsa: ' + bolsa.unidades() + (bolsa.unidades() === 1 ? ' producto' : ' productos')">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16v13H4zM8 8V6a4 4 0 0 1 8 0v2" /></svg>
+      @if (bolsa.unidades()) { <b>{{ bolsa.unidades() }}</b> }
     </a>
   </div>
+  <nav class="categorias" aria-label="Categorías">
+    @for (e of categorias(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" routerLinkActive="activo">{{ e.texto }}</a> }
+  </nav>
 </header>
 
-@if (panel(); as p) {
-  <div class="panel solo-pc" [id]="'n-panel-' + p">
-    @if (p === 'comprar') {
-      <ul class="grandes">
-        @for (c of categoriasBelleza(); track c.slug) {
-          <li><a class="n-t2" [routerLink]="['/categoria', c.slug]" (mouseenter)="muestraDe.set('categoria:' + c.slug)" (focus)="muestraDe.set('categoria:' + c.slug)">{{ c.nombre }}</a></li>
-        }
-        <li class="aparte"><a class="n-t3" routerLink="/categoria/perfumes">Perfumes</a><a class="n-t3" routerLink="/catalogo">Todo el catálogo</a></li>
-      </ul>
-      <div class="columna"><h2>Por paso</h2>
-        @for (x of catalogo.pasos(); track x.slug) { <a routerLink="/catalogo" [queryParams]="{ paso: x.slug }" (mouseenter)="muestraDe.set('paso:' + x.slug)" (focus)="muestraDe.set('paso:' + x.slug)">{{ x.nombre }}</a> }
-      </div>
-      <div class="columna"><h2>Por marca</h2>
-        @for (x of marcasBelleza(); track x.slug) { <a [routerLink]="['/marca', x.slug]" (mouseenter)="muestraDe.set('marca:' + x.slug)" (focus)="muestraDe.set('marca:' + x.slug)">{{ x.nombre }}</a> }
-        <a routerLink="/marcas">Todas las marcas</a>
-      </div>
-    } @else {
-      <ul class="grandes">
-        @for (e of aprender(); track e.destino) { <li><a class="n-t2" [routerLink]="ruta(e).ruta">{{ e.texto }}</a></li> }
-      </ul>
-      <div class="columna doble"><h2>Ingredientes</h2>
-        @for (x of ingredientes(); track x.slug) { <a [routerLink]="['/ingrediente', x.slug]" (mouseenter)="muestraDe.set('ingrediente:' + x.slug)" (focus)="muestraDe.set('ingrediente:' + x.slug)">{{ x.nombre }}</a> }
-      </div>
-    }
-    @if (muestra(); as m) {
-      <div class="muestra" [style.background]="m.tono">
-        @for (x of [m]; track x.clave) { <n-imagen [imagen]="x.imagen" alt="" apoyo="50% 100%" /> }
-      </div>
-    }
-  </div>
-}
-
-<dialog class="menu n-oscuro" [nHoja]="menu()" (cerrada)="menu.set(false)" aria-label="Menú">
+<dialog class="menu" [nHoja]="menu()" (cerrada)="menu.set(false)" aria-label="Menú">
   @if (menu()) {
-    <div class="menu-alto">
-      <button type="button" (click)="menu.set(false)">Cerrar</button>
-      <a routerLink="/" (click)="menu.set(false)" aria-label="Nurevia, inicio"><n-logo [claro]="true" /></a>
-      <button type="button" (click)="buscar()">Buscar</button>
-    </div>
-    <div class="caminos">
-      @for (c of caminos(); track c.id) {
-        <a [routerLink]="ruta(c.enlace!).ruta" (click)="menu.set(false)"><span class="n-t2">{{ c.titulo }}</span><n-estrella /></a>
-      }
-    </div>
-    <nav aria-label="Principal">
-      @for (e of enlacesMenu(); track e.destino) {
-        @let d = ruta(e);
-        <a class="n-t3" [routerLink]="d.ruta" [queryParams]="d.parametros" (click)="menu.set(false)">{{ e.texto }}</a>
-      }
-      <a class="n-t3" routerLink="/marcas" (click)="menu.set(false)">Marcas</a>
-      <a class="n-t3" routerLink="/categoria/perfumes" (click)="menu.set(false)">Perfumes</a>
-      <a class="n-t3" routerLink="/favoritos" (click)="menu.set(false)">Guardados @if (favoritos.total()) { {{ favoritos.total() }} }</a>
+    <div class="menu-alto"><n-logo /><button type="button" (click)="menu.set(false)">Cerrar</button></div>
+    <nav aria-label="Categorías">
+      @for (e of categorias(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" (click)="menu.set(false)">{{ e.texto }}</a> }
     </nav>
-    <div class="chicos">
-      @for (e of ayuda(); track e.destino) { <a [routerLink]="ruta(e).ruta" (click)="menu.set(false)">{{ e.texto }}</a> }
-      <a [href]="wa" target="_blank" rel="noopener">WhatsApp</a>
+    <nav class="mas" aria-label="Tienda">
+      @for (e of aparte(); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" [fragment]="d.ancla" (click)="menu.set(false)">{{ e.texto }}</a> }
+      <a routerLink="/favoritos" (click)="menu.set(false)">Guardados@if (favoritos.total()) { ({{ favoritos.total() }}) }</a>
+      <a [href]="wa" target="_blank" rel="noopener" (click)="contacto()">WhatsApp</a>
       @for (r of redes(); track r.id) { <a [href]="r.url" target="_blank" rel="noopener">{{ r.nombre }}</a> }
-    </div>
+    </nav>
   }
 </dialog>

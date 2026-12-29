@@ -1,6 +1,7 @@
 import { parseNotes, noteLabel } from '../../components/shared/note-catalog';
 import { Consulta, Idea, contiene, cumpleTexto as esta, interpretar } from './consulta';
-import { PasoRutina, TamanoCaja, TipoProducto, VistaProducto } from './modelos';
+import { PasoRutina, TipoProducto, VistaProducto } from './modelos';
+import { rangoPiel } from './piel.service';
 import { aSlug, leerPrecio, normalizar } from './texto';
 import { PASOS } from './validar-contenido';
 
@@ -18,7 +19,6 @@ export interface FiltrosCatalogo {
   pasos: PasoRutina[];
   ingredientes: string[];
   texturas: string[];
-  pieles: string[];
   precioMin: number | null;
   precioMax: number | null;
   disponibilidad: Disponibilidad;
@@ -32,13 +32,13 @@ export interface FiltrosCatalogo {
 }
 
 export const FILTROS_VACIOS: FiltrosCatalogo = {
-  texto: '', tipo: 'todo', categorias: [], marcas: [], pasos: [], ingredientes: [], texturas: [], pieles: [],
+  texto: '', tipo: 'todo', categorias: [], marcas: [], pasos: [], ingredientes: [], texturas: [],
   precioMin: null, precioMax: null, disponibilidad: 'todas', genero: null, familias: [], ocasion: null,
   estaciones: [], nota: '', orden: 'relevancia',
 };
 
 /** Filtros que son listas y se marcan/desmarcan. */
-export type FiltroLista = 'categorias' | 'marcas' | 'pasos' | 'ingredientes' | 'texturas' | 'pieles' | 'familias' | 'estaciones';
+export type FiltroLista = 'categorias' | 'marcas' | 'pasos' | 'ingredientes' | 'texturas' | 'familias' | 'estaciones';
 
 export interface VistaIndexada extends VistaProducto {
   /** Textos ya normalizados para buscar. */
@@ -67,12 +67,7 @@ function notasTexto(v: VistaProducto): string {
   return normalizar(s.map((n) => `${n.replace(/_/g, ' ')} ${noteLabel(n)}`).join(' '));
 }
 
-/** Precio por unidad que la persona está viendo: el de la caja de 6 o de 12; en perfumes, el de siempre. */
-export function precioVisto(v: VistaProducto, tamano: TamanoCaja): number | null {
-  return v.estado === 'caja' && v.belleza ? (tamano === 12 ? v.belleza.precios.caja12 : v.belleza.precios.caja6) : v.precio.valor;
-}
-
-function cumple(v: VistaIndexada, f: FiltrosCatalogo, tamano: TamanoCaja): boolean {
+function cumple(v: VistaIndexada, f: FiltrosCatalogo): boolean {
   if (f.tipo !== 'todo' && v.tipo !== f.tipo) return false;
   if (f.categorias.length && !f.categorias.includes(v.categoria)) return false;
   if (f.marcas.length && !f.marcas.includes(v.marcaSlug)) return false;
@@ -80,12 +75,12 @@ function cumple(v: VistaIndexada, f: FiltrosCatalogo, tamano: TamanoCaja): boole
   if (f.pasos.length && !(b && f.pasos.includes(b.paso))) return false;
   if (f.ingredientes.length && !(b && f.ingredientes.some((i) => b.ingredientesSlugs.includes(i)))) return false;
   if (f.texturas.length && !(b && f.texturas.includes(b.textura))) return false;
-  if (f.pieles.length && !(b && f.pieles.some((x) => b.piel.includes(x) || (b.piel.includes('todo tipo') && x !== 'todo tipo')))) return false;
-  const precio = precioVisto(v, tamano);
+  // El precio que se ve en grande: en belleza, el de 1 unidad.
+  const precio = v.precio.valor;
   if (f.precioMin != null && (precio == null || precio < f.precioMin)) return false;
   if (f.precioMax != null && (precio == null || precio > f.precioMax)) return false;
   // «Inmediata» incluye la belleza (está en Lima); «encargo» son los perfumes que NO están en stock.
-  if (f.disponibilidad === 'inmediata' && v.estado !== 'inmediata' && v.estado !== 'caja') return false;
+  if (f.disponibilidad === 'inmediata' && v.estado !== 'inmediata' && v.estado !== 'disponible') return false;
   if (f.disponibilidad === 'encargo' && v.estado !== 'encargo' && v.estado !== 'encargo-cerrado') return false;
   if (f.genero && p?.category !== f.genero) return false;
   if (f.familias.length && !(p?.olfactiveFamily && f.familias.includes(p.olfactiveFamily))) return false;
@@ -96,23 +91,24 @@ function cumple(v: VistaIndexada, f: FiltrosCatalogo, tamano: TamanoCaja): boole
 }
 
 /**
- * `tamano`: caja (6 o 12) con la que se comparan los precios de belleza.
  * `consulta`: el texto ya entendido con los sinónimos editables (`CatalogoService.interpretar`).
+ * `piel`: solo ordena, y solo en «Destacados» (`PielService`). No esconde nada.
  */
 export function filtrar(
-  lista: VistaIndexada[], f: FiltrosCatalogo, tamano: TamanoCaja = 6, consulta: Consulta = interpretar(f.texto),
+  lista: VistaIndexada[], f: FiltrosCatalogo, consulta: Consulta = interpretar(f.texto), piel: string | null = null,
 ): VistaIndexada[] {
   const hallados = lista
-    .map((v, i) => ({ v, i, nota: cumple(v, f, tamano) ? coincidencia(v, f.texto, consulta) : 0 }))
+    .map((v, i) => ({ v, i, nota: cumple(v, f) ? coincidencia(v, f.texto, consulta) : 0 }))
     .filter((x) => x.nota > 0);
-  const precio = (v: VistaProducto, vacio: number) => precioVisto(v, tamano) ?? vacio;
+  const precio = (v: VistaProducto, vacio: number) => v.precio.valor ?? vacio;
   hallados.sort((a, b) => {
     switch (f.orden) {
       case 'precio-asc': return precio(a.v, Infinity) - precio(b.v, Infinity) || a.i - b.i;
       case 'precio-desc': return precio(b.v, -1) - precio(a.v, -1) || a.i - b.i;
       case 'nuevos': return Number(b.v.esNuevo) - Number(a.v.esNuevo) || a.i - b.i;
       case 'nombre': return a.v.nombreCorto.localeCompare(b.v.nombreCorto, 'es') || a.i - b.i;
-      default: return b.nota - a.nota || a.i - b.i;
+      // La belleza va antes que los perfumes, así que la piel nunca los mezcla.
+      default: return b.nota - a.nota || Number(!a.v.belleza) - Number(!b.v.belleza) || rangoPiel(a.v.belleza, piel) - rangoPiel(b.v.belleza, piel) || a.i - b.i;
     }
   });
   return hallados.map((x) => x.v);
@@ -120,7 +116,7 @@ export function filtrar(
 
 export function contarActivos(f: FiltrosCatalogo): number {
   return f.categorias.length + f.marcas.length + f.pasos.length + f.ingredientes.length + f.texturas.length
-    + f.pieles.length + f.familias.length + f.estaciones.length
+    + f.familias.length + f.estaciones.length
     + (f.tipo !== 'todo' ? 1 : 0) + (f.precioMin != null || f.precioMax != null ? 1 : 0)
     + (f.disponibilidad !== 'todas' ? 1 : 0) + (f.genero ? 1 : 0) + (f.ocasion ? 1 : 0) + (f.nota.trim() ? 1 : 0);
 }
@@ -144,7 +140,6 @@ export function filtrosDesdeUrl(p: Parametros): FiltrosCatalogo {
     pasos: lista(p['paso']).filter((x): x is PasoRutina => (PASOS as string[]).includes(x)),
     ingredientes: lista(p['ingrediente']),
     texturas: lista(p['textura']),
-    pieles: lista(p['piel']),
     precioMin: leerPrecio(p['min']), precioMax: leerPrecio(p['max']),
     disponibilidad: uno(p['disponibilidad'], ['inmediata', 'encargo', 'promos'] as const) ?? 'todas',
     genero,
@@ -167,7 +162,6 @@ export function filtrosAUrl(f: FiltrosCatalogo): Record<string, string> {
   poner('paso', f.pasos.join(','));
   poner('ingrediente', f.ingredientes.join(','));
   poner('textura', f.texturas.join(','));
-  poner('piel', f.pieles.join(','));
   poner('min', f.precioMin != null ? String(f.precioMin) : null);
   poner('max', f.precioMax != null ? String(f.precioMax) : null);
   poner('disponibilidad', f.disponibilidad === 'todas' ? null : f.disponibilidad);

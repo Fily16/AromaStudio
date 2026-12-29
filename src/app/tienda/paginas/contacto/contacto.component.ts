@@ -3,7 +3,7 @@ import { WHATSAPP_DISPLAY, openWhatsApp, waLink } from '../../../shared/whatsapp
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { ItemSeccion } from '../../nucleo/modelos';
-import { AvisosService, BotonComponent, TonoDirective, usarEncabezado, usarSeo } from '../../ui';
+import { AvisosService, BotonComponent, TonoDirective, usarSeo } from '../../ui';
 import { txt } from '../servicio-comun/textos';
 
 /** Contacto: el número a todo el ancho y un mensaje ya empezado que se puede cambiar antes de enviarlo. */
@@ -83,7 +83,6 @@ export class ContactoComponent {
 
   constructor() {
     usarSeo('contacto');
-    usarEncabezado({ tono: '#C6DE2B' });
     eventoVerPagina('Contacto');
   }
   protected elegir(i: ItemSeccion) { this.motivo.set(i.id); this.escrito.set(i.enlace!.mensaje!); }

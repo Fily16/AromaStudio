@@ -99,7 +99,7 @@ export class PanelFiltrosComponent {
 
   protected readonly grupos = computed<Grupo[]>(() => {
     const x = this.l.facetas();
-    const orden: [FiltroLista, string][] = [['categorias', 'Categoría'], ['pasos', 'Paso de la rutina'], ['pieles', 'Tipo de piel'], ['texturas', 'Textura'],
+    const orden: [FiltroLista, string][] = [['categorias', 'Categoría'], ['pasos', 'Paso de la rutina'], ['texturas', 'Textura'],
       ['ingredientes', 'Ingrediente'], ['marcas', 'Marca'], ['familias', 'Familia olfativa'], ['estaciones', 'Estación']];
     return orden.filter(([c]) => !this.ocultar().includes(c))
       .map(([campo, titulo]) => ({ campo, titulo, opciones: x[campo], activos: x[campo].filter((o) => o.activo).length }))

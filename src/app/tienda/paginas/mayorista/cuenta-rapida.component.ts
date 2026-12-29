@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, outpu
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { GananciaService } from '../../nucleo/ganancia.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
-import { TamanoCaja } from '../../nucleo/modelos';
+import { precioEn } from '../../nucleo/cuenta-bolsa';
+import { Tramo } from '../../nucleo/modelos';
 import { soles } from '../../nucleo/texto';
 import { BotonComponent, ImagenComponent, TonoDirective } from '../../ui';
 import { txt } from '../servicio-comun/textos';
@@ -10,7 +11,7 @@ import { CampoPrecioComponent } from './campo-precio.component';
 import { regla } from './hoja';
 
 /**
- * La cuenta en 10 segundos: un producto, lo que cuesta en caja de 6 y de 12, y lo que queda con el
+ * La cuenta en 10 segundos: un producto, lo que cuesta desde 6 y desde 12 unidades, y lo que queda con el
  * precio de venta que escribe la persona. Las dos reglas comparten medida: se ve qué parte es costo y qué parte ganancia.
  */
 @Component({
@@ -18,7 +19,7 @@ import { regla } from './hoja';
   imports: [BotonComponent, CampoPrecioComponent, ImagenComponent, TonoDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (g.producto(); as p) {
+    @if (producto(); as p) {
       <div class="hoja" [nTono]="p.tono">
         <div class="envase">
           @for (x of [p]; track x.slug) { <n-imagen [imagen]="x.recorte" [prioridad]="true" apoyo="50% 100%" /> }
@@ -33,7 +34,7 @@ import { regla } from './hoja';
             @for (r of reglas(); track r.tamano) {
               <div class="regla" [class.doce]="r.tamano === 12">
                 <p class="datos">
-                  <span class="n-chico">Caja de {{ r.tamano }}</span>
+                  <span class="n-chico">Desde {{ r.tamano }}</span>
                   <span><b class="n-cifra">{{ r.costoTexto }}</b> te cuesta</span>
                   @if (r.gana !== null) {
                     <span class="gana" [class.pierde]="r.gana < 0"><b class="n-cifra">{{ r.ganaTexto }}</b> {{ r.gana < 0 ? 'pierdes' : 'te queda' }}</span>
@@ -43,7 +44,7 @@ import { regla } from './hoja';
                   <i class="costo" [style.transform]="'scaleX(' + r.costo + ')'"></i>
                   <i class="gano" [style.left.%]="r.costo * 100" [style.transform]="'scaleX(' + r.ganancia + ')'"></i>
                 </div>
-                @if (r.cajaTexto) { <p class="n-chico total">{{ r.cajaTexto }}</p> }
+                @if (r.todoTexto) { <p class="n-chico total">{{ r.todoTexto }}</p> }
               </div>
             }
           </div>
@@ -99,7 +100,7 @@ import { regla } from './hoja';
       .envase n-imagen { inset: 12% 8% 0; }
       .cuentas { padding: 14px 16px 18px; gap: 12px; }
       .cuentas button { min-height: 52px; font-size: 1rem; padding-inline: 16px; gap: 8px; }
-      :host ::ng-deep n-campo-precio.grande .caja { height: 58px !important; font-size: 1.9rem !important; line-height: 54px !important; }
+      :host ::ng-deep n-campo-precio.grande .campo { height: 58px !important; font-size: 1.9rem !important; line-height: 54px !important; }
       :host ::ng-deep n-campo-precio.grande input { height: 54px !important; }
       .datos { gap: 2px 12px; } .datos .n-chico { width: 100%; }
       .datos b { font-size: 1.45rem; } .doce .datos b { font-size: 1.75rem; }
@@ -116,7 +117,9 @@ export class CuentaRapidaComponent {
   private catalogo = inject(CatalogoService);
   private tira = viewChild<ElementRef<HTMLElement>>('tira');
 
-  protected readonly productos = computed(() => this.catalogo.paraCaja().map((v) => v.belleza!));
+  protected readonly productos = computed(() => this.catalogo.paraBolsa().map((v) => v.belleza!));
+  /** El que se eligió; de entrada, el primero que se vende directo. */
+  protected readonly producto = computed(() => this.productos().find((p) => p.slug === this.g.slug()) ?? this.productos()[0] ?? null);
   protected readonly textos = computed(() => {
     const s = this.contenido.seccion('mayorista', 'portada');
     return {
@@ -124,27 +127,27 @@ export class CuentaRapidaComponent {
       usar: txt(s, 'usar', 'Ponerlo en mi pedido'), falta: txt(s, 'falta', 'Escribe tu precio y mira cuánto te queda.'),
     };
   });
-  private readonly venta = computed(() => this.g.precios()[this.g.producto()?.slug ?? ''] ?? null);
+  private readonly venta = computed(() => this.g.precios()[this.producto()?.slug ?? ''] ?? null);
   protected readonly reglas = computed(() => {
-    const p = this.g.producto();
+    const p = this.producto();
     if (!p) return [];
     const v = this.venta();
     const medida = Math.max(p.precios.caja6 * (v == null ? 1.25 : 1), v ?? 0);
-    return ([6, 12] as TamanoCaja[]).map((tamano) => {
-      const costo = tamano === 12 ? p.precios.caja12 : p.precios.caja6;
+    return ([6, 12] as Tramo[]).map((tamano) => {
+      const costo = precioEn(p, tamano);
       const gana = v == null ? null : Math.round((v - costo) * 100) / 100;
       return {
         tamano, costoTexto: soles(costo), gana, ganaTexto: gana == null ? '' : soles(Math.abs(gana)),
-        cajaTexto: gana == null ? '' : `${gana < 0 ? 'Pierdes' : 'Te quedan'} ${soles(Math.abs(gana * tamano))} si vendes las ${tamano}`,
+        todoTexto: gana == null ? '' : `${gana < 0 ? 'Pierdes' : 'Te quedan'} ${soles(Math.abs(gana * tamano))} si vendes las ${tamano}`,
         ...regla(costo, v, medida),
       };
     });
   });
   protected readonly cierre = computed(() => {
-    const p = this.g.producto();
+    const p = this.producto();
     if (!p) return '';
     const dif = p.precios.caja6 - p.precios.caja12;
-    return `En caja de 12 ahorras ${soles(dif)} en cada una${this.venta() == null ? `. ${this.textos().falta}` : `, ${soles(dif * 12)} en la caja.`}`;
+    return `Desde 12 pagas ${soles(dif)} menos por cada uno.${this.venta() == null ? ` ${this.textos().falta}` : ''}`;
   });
 
   protected elegir(slug: string) { this.g.elegirProducto(slug); }
@@ -153,7 +156,7 @@ export class CuentaRapidaComponent {
     if (!paso) return;
     ev.preventDefault();
     const l = this.productos();
-    const i = (l.findIndex((x) => x.slug === this.g.producto()?.slug) + paso + l.length) % l.length;
+    const i = (l.findIndex((x) => x.slug === this.producto()?.slug) + paso + l.length) % l.length;
     this.elegir(l[i].slug);
     const b = this.tira()?.nativeElement.children[i] as HTMLElement | undefined;
     b?.focus();

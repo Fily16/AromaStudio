@@ -1,4 +1,5 @@
 :host { display: block; }
+.abre { display: grid; gap: 16px; padding-block: clamp(32px, 5vw, 80px); } .abre h1 { max-width: 14ch; }
 .lima { position: relative; display: grid; height: min(94svh, 1000px); }
 .lima n-imagen { position: absolute; inset: 0; }
 .lima p { position: relative; align-self: end; justify-self: start; background: #fff; padding: clamp(20px, 2.6vw, 44px) clamp(24px, 4vw, 72px) clamp(20px, 2.6vw, 40px) var(--n-margen); max-width: 16.5em; }
@@ -18,6 +19,8 @@
 .cifra { padding: 0 0 18px clamp(14px, 2vw, 32px); font-size: var(--n-t-chico); } .cifra b { display: block; font-size: clamp(3.2rem, 1rem + 7.6vw, 9.5rem); margin-bottom: 12px; }
 
 .trato { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); background: var(--n-tinta); color: var(--n-papel); min-height: min(86svh, 860px); }
+
+.trato.sin-foto { grid-template-columns: 1fr; min-height: 0; } .sin-foto .habla { padding-left: var(--n-margen); }
 .vista { position: relative; background: var(--n-papel); } .vista n-imagen { position: absolute; inset: 0; }
 .habla { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; padding: clamp(32px, 4vw, 72px) var(--n-margen) clamp(32px, 4vw, 64px) clamp(24px, 3vw, 56px); }
 .trato h3 { font-size: clamp(2.65rem, 1.6rem + 3vw, 4.4rem); }

@@ -1,6 +1,5 @@
-import { isDevMode } from '@angular/core';
-import { Routes } from '@angular/router';
-import { cargarArmaTuCaja } from './tienda/paginas/arma-tu-caja/adelanto';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -32,23 +31,21 @@ export const routes: Routes = [
   },
   /* ── Tienda Nurevia (src/app/tienda) ── */
   { path: 'categoria/:slug', loadComponent: () => import('./tienda/paginas/categoria/categoria.component').then(m => m.CategoriaComponent) },
-  { path: 'marcas', loadComponent: () => import('./tienda/paginas/marcas/marcas.component').then(m => m.MarcasComponent) },
   { path: 'marca/:slug', loadComponent: () => import('./tienda/paginas/marca/marca.component').then(m => m.MarcaComponent) },
   { path: 'belleza/:slug', loadComponent: () => import('./tienda/paginas/producto-belleza/producto-belleza.component').then(m => m.ProductoBellezaComponent) },
-  { path: 'arma-tu-caja', loadComponent: cargarArmaTuCaja },
   { path: 'favoritos', loadComponent: () => import('./tienda/paginas/favoritos/favoritos.component').then(m => m.FavoritosComponent) },
-  { path: 'comparar', loadComponent: () => import('./tienda/paginas/comparar/comparar.component').then(m => m.CompararComponent) },
-  { path: 'rutina', loadComponent: () => import('./tienda/paginas/rutina/rutina.component').then(m => m.RutinaComponent) },
-  { path: 'ingredientes', loadComponent: () => import('./tienda/paginas/ingredientes/ingredientes.component').then(m => m.IngredientesComponent) },
-  { path: 'ingrediente/:slug', loadComponent: () => import('./tienda/paginas/ingrediente/ingrediente.component').then(m => m.IngredienteComponent) },
-  { path: 'texturas', loadComponent: () => import('./tienda/paginas/texturas/texturas.component').then(m => m.TexturasComponent) },
   { path: 'mayorista', loadComponent: () => import('./tienda/paginas/mayorista/mayorista.component').then(m => m.MayoristaComponent) },
   { path: 'nosotros', loadComponent: () => import('./tienda/paginas/nosotros/nosotros.component').then(m => m.NosotrosComponent) },
   { path: 'ayuda', loadComponent: () => import('./tienda/paginas/ayuda/ayuda.component').then(m => m.AyudaComponent) },
   { path: 'mi-pedido', loadComponent: () => import('./tienda/paginas/mi-pedido/mi-pedido.component').then(m => m.MiPedidoComponent) },
   { path: 'contacto', loadComponent: () => import('./tienda/paginas/contacto/contacto.component').then(m => m.ContactoComponent) },
-  // Muestrario de piezas: solo en desarrollo.
-  ...(isDevMode() ? [{ path: '_muestra', loadComponent: () => import('./tienda/paginas/muestra/muestra.component').then(m => m.MuestraComponent) }] : []),
+  /* Páginas que ya no existen: los enlaces viejos llevan a la lista de productos. */
+  ...['arma-tu-caja', 'rutina', 'texturas', 'ingredientes', 'marcas', 'comparar']
+    .map((path) => ({ path, redirectTo: '/catalogo', pathMatch: 'full' as const })),
+  {
+    path: 'ingrediente/:slug',
+    redirectTo: ({ params }) => inject(Router).createUrlTree(['/catalogo'], { queryParams: { ingrediente: params['slug'] } }),
+  },
   {
     path: 'admin/login',
     loadComponent: () => import('./components/admin/login/login.component').then(m => m.LoginComponent)

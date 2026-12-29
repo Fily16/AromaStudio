@@ -2,7 +2,7 @@
   "marca": {
     "nombre": "Nurevia",
     "lema": "Wear your essence",
-    "descripcion": "Belleza en Lima: cuidado de la piel coreano por cajas y perfumes."
+    "descripcion": "Productos de belleza y perfumes en Lima. Compra desde 1 unidad."
   },
   "contacto": {
     "ciudad": "Lima, Perú",
@@ -26,351 +26,344 @@
   ],
   "menu": [
     {
-      "texto": "Catálogo",
+      "texto": "Ver todo",
       "destino": "/catalogo"
     },
     {
-      "texto": "Arma tu caja",
-      "destino": "/arma-tu-caja"
+      "texto": "Protección solar",
+      "destino": "/categoria/proteccion-solar"
     },
     {
-      "texto": "Mi rutina",
-      "destino": "/rutina"
+      "texto": "Sérums",
+      "destino": "/categoria/serums"
     },
     {
-      "texto": "Ingredientes",
-      "destino": "/ingredientes"
+      "texto": "Cremas",
+      "destino": "/categoria/cremas"
     },
     {
-      "texto": "Para mi negocio",
+      "texto": "Limpieza",
+      "destino": "/categoria/limpieza"
+    },
+    {
+      "texto": "Tónicos",
+      "destino": "/categoria/tonicos"
+    },
+    {
+      "texto": "Mascarillas",
+      "destino": "/categoria/mascarillas"
+    },
+    {
+      "texto": "Perfumes",
+      "destino": "/categoria/perfumes"
+    }
+  ],
+  "menuAparte": [
+    {
+      "texto": "Para negocios",
       "destino": "/mayorista"
+    },
+    {
+      "texto": "Cómo comprar",
+      "destino": "/ayuda"
+    },
+    {
+      "texto": "Mi pedido",
+      "destino": "/mi-pedido"
+    },
+    {
+      "texto": "Nosotros",
+      "destino": "/nosotros"
     }
   ],
   "pie": [
     {
-      "titulo": "Comprar",
+      "titulo": "Productos",
       "enlaces": [
         {
-          "texto": "Catálogo",
+          "texto": "Ver todo",
           "destino": "/catalogo"
         },
         {
-          "texto": "Arma tu caja",
-          "destino": "/arma-tu-caja"
+          "texto": "Protección solar",
+          "destino": "/categoria/proteccion-solar"
         },
         {
-          "texto": "Marcas",
-          "destino": "/marcas"
+          "texto": "Sérums",
+          "destino": "/categoria/serums"
+        },
+        {
+          "texto": "Cremas",
+          "destino": "/categoria/cremas"
+        },
+        {
+          "texto": "Limpieza",
+          "destino": "/categoria/limpieza"
+        },
+        {
+          "texto": "Tónicos",
+          "destino": "/categoria/tonicos"
+        },
+        {
+          "texto": "Mascarillas",
+          "destino": "/categoria/mascarillas"
         },
         {
           "texto": "Perfumes",
-          "destino": "/catalogo?tipo=perfume"
-        },
-        {
-          "texto": "Para mi negocio",
-          "destino": "/mayorista"
+          "destino": "/categoria/perfumes"
         }
       ]
     },
     {
-      "titulo": "Aprender",
+      "titulo": "Comprar",
       "enlaces": [
         {
-          "texto": "Mi rutina",
-          "destino": "/rutina"
-        },
-        {
-          "texto": "Ingredientes",
-          "destino": "/ingredientes"
-        },
-        {
-          "texto": "Texturas",
-          "destino": "/texturas"
-        }
-      ]
-    },
-    {
-      "titulo": "Ayuda",
-      "enlaces": [
-        {
-          "texto": "Preguntas frecuentes",
+          "texto": "Cómo comprar",
           "destino": "/ayuda"
+        },
+        {
+          "texto": "Envíos",
+          "destino": "/ayuda#envios"
+        },
+        {
+          "texto": "Para negocios",
+          "destino": "/mayorista"
         },
         {
           "texto": "Mi pedido",
           "destino": "/mi-pedido"
+        }
+      ]
+    },
+    {
+      "titulo": "Nurevia",
+      "enlaces": [
+        {
+          "texto": "Nosotros",
+          "destino": "/nosotros"
         },
         {
           "texto": "Contacto",
           "destino": "/contacto"
-        },
-        {
-          "texto": "Nosotros",
-          "destino": "/nosotros"
         }
       ]
     }
   ],
   "textos": {
-    "agregar_caja": "Agregar a mi caja",
+    "franja": "Compra desde 1 unidad. Desde 6 surtidas, baja el precio.",
+    "agregar": "Agregar",
     "agregar_pedido": "Agregar al pedido",
     "agregar_encargo": "Encargar",
     "esperar": "Encargo cerrado",
     "consultar": "Consultar",
-    "consultar_unidad": "Consultar por unidad",
+    "consultar_precio": "Consultar precio",
+    "por_unidad": "por unidad",
+    "precio_nota": "{precio} c/u desde 6",
+    "precio_desde_1": "llevando de 1 a 5",
+    "precio_desde_6": "c/u desde 6 surtidas",
+    "precio_desde_12": "c/u desde 12 surtidas",
+    "precio_ahora": "Tu precio ahora",
+    "avance_titulo": "Con {n} más, todo baja al precio de {meta}.",
+    "avance_detalle": "Hoy pagas {hoy} por {a}. Con {n} más de {producto} pagarías {con} por {b}.",
+    "bolsa_ahorro": "Ahorras {monto}",
+    "mejor_precio": "Tienes el mejor precio.",
+    "mensaje_precio": "Hola, Nurevia. ¿Qué precio tiene {producto}?",
+    "mensaje_duda": "Hola, Nurevia. Tengo una consulta sobre {producto}.",
     "entrega_inmediata": "Entrega inmediata",
     "por_encargo": "Por encargo",
     "encargo_cerrado": "Encargo cerrado",
     "ultimas": "Últimas unidades",
     "nuevo": "Nuevo",
-    "caja_6": "por unidad en caja de 6",
-    "caja_12": "por unidad en caja de 12",
-    "ver_caja": "Ver mi caja",
+    "ver_bolsa": "Ver bolsa",
     "favorito": "Guardar",
-    "comparar": "Comparar",
     "whatsapp": "Escribir por WhatsApp",
     "cargando": "Cargando…",
-    "caja_baja_12": "Completa las 12 y lo que llevas baja {monto}.",
-    "caja_baja_12_corta": "Con las 12, baja {monto}",
-    "caja_pasar_12": "En una caja de 12 completa, lo que llevas baja {monto}.",
-    "caja_pasar_12_corta": "En caja de 12, baja {monto}",
-    "caja_ahorro": "Ahorras {monto} frente a la caja de 6.",
-    "caja_ahorro_corta": "Ahorras {monto}"
+    "sigue_aqui": "Tu pedido sigue aquí",
+    "vistos": "Vistos recientemente"
   },
   "paginas": {
     "inicio": {
       "seo": {
-        "titulo": "Nurevia | Cuidado de la piel coreano en Lima",
-        "descripcion": "Arma tu caja de 6 o 12 productos de cuidado de la piel coreano, mezclados a tu gusto. Precio por unidad más bajo en la caja de 12. Pedido por WhatsApp."
+        "titulo": "Nurevia | Productos de belleza en Lima",
+        "descripcion": "Protectores solares, sérums, cremas y perfumes. Compra desde 1 unidad y pide por WhatsApp. Desde 6 surtidas, baja el precio."
       },
       "secciones": [
         {
           "id": "portada",
           "visible": true,
-          "titulo": "Belleza coreana. La caja la armas tú.",
-          "texto": "Cuidado de la piel coreano. Elige 6 o 12 productos, mézclalos como quieras y pídelos por WhatsApp.",
+          "titulo": "Productos de belleza",
+          "texto": "Compra desde 1 unidad y pide por WhatsApp. Desde 6 surtidas, baja el precio.",
           "acciones": [
-            {
-              "texto": "Armar mi caja",
-              "destino": "/arma-tu-caja"
-            },
             {
               "texto": "Ver productos",
-              "destino": "/catalogo?tipo=belleza"
+              "destino": "/catalogo"
             }
           ],
-          "escena": "caja",
           "textos": {
-            "titular": "Belleza coreana. La caja la armas tú.",
-            "como": "Cajas de 6 o 12",
-            "desde": "Desde {precio} por unidad en caja de 12"
+            "titular": "Productos de belleza",
+            "como": "Compra desde 1 unidad",
+            "desde": "Desde 6 surtidas, baja el precio"
+          },
+          "imagenes": {
+            "principal": {
+              "src": "contenido/img/portada/pc-2400.webp",
+              "alt": "Siete productos de belleza sobre piedra clara",
+              "ancho": 2400,
+              "alto": 1100,
+              "anchos": [
+                1600,
+                2400
+              ],
+              "srcMovil": "contenido/img/portada/celular-1170.webp",
+              "anchosMovil": [
+                780,
+                1170
+              ]
+            }
           }
         },
         {
-          "id": "caminos",
+          "id": "categorias",
           "visible": true,
-          "titulo": "",
-          "texto": "",
-          "items": [
-            {
-              "id": "para-mi",
-              "titulo": "Para mí",
-              "texto": "Mi rutina, paso a paso",
-              "enlace": {
-                "texto": "Armar mi rutina",
-                "destino": "/rutina"
-              }
-            },
-            {
-              "id": "para-mi-negocio",
-              "titulo": "Para mi negocio",
-              "texto": "Cajas de 6 y 12",
-              "enlace": {
-                "texto": "Ver cajas para negocio",
-                "destino": "/mayorista"
-              }
-            }
-          ]
-        },
-        {
-          "id": "caja",
-          "visible": true,
-          "titulo": "Con doce, cada una cuesta menos.",
-          "texto": "",
-          "items": [
-            {
-              "id": "elige",
-              "titulo": "Elige",
-              "texto": "Mezcla cualquiera de los productos de belleza."
-            },
-            {
-              "id": "completa",
-              "titulo": "Completa",
-              "texto": "6 unidades cierran una caja. Con 12, baja el precio de cada una."
-            },
-            {
-              "id": "pide",
-              "titulo": "Pide",
-              "texto": "Te abrimos WhatsApp con tu caja ya escrita."
-            }
-          ],
-          "acciones": [
-            {
-              "texto": "Empezar mi caja",
-              "destino": "/arma-tu-caja"
-            }
-          ],
-          "escena": "caja",
-          "textos": {
-            "promedio": "Esta misma mezcla, promedio por unidad",
-            "en6": "en cajas de 6",
-            "en12": "en caja de 12",
-            "vacia": "Empieza vacía.",
-            "mezcla": "Mezcla lo que quieras."
-          }
-        },
-        {
-          "id": "pieles",
-          "visible": true,
-          "titulo": "",
-          "texto": "",
-          "textos": {
-            "uno": "Ninguna piel es igual.",
-            "dos": "Ninguna caja tampoco."
-          }
+          "titulo": "Categorías",
+          "texto": ""
         },
         {
           "id": "productos",
           "visible": true,
-          "titulo": "Lo que puedes poner en tu caja",
+          "titulo": "Productos",
           "texto": "",
           "acciones": [
             {
-              "texto": "Ver todo",
-              "destino": "/catalogo?tipo=belleza"
+              "texto": "Ver todos los productos",
+              "destino": "/catalogo"
             }
           ]
         },
         {
-          "id": "texturas",
+          "id": "como-comprar",
           "visible": true,
-          "titulo": "Lo que hay dentro",
-          "texto": "Gota, crema, espuma, barra. Míralas de cerca antes de elegir.",
-          "acciones": [
+          "titulo": "Cómo se compra",
+          "texto": "",
+          "items": [
             {
-              "texto": "Explorar texturas",
-              "destino": "/texturas"
+              "id": "elige",
+              "titulo": "Agrega lo que quieras",
+              "texto": "Desde 1 unidad. Puedes mezclar productos."
+            },
+            {
+              "id": "pide",
+              "titulo": "Envía tu pedido por WhatsApp",
+              "texto": "El mensaje ya sale con tu lista y el total."
+            },
+            {
+              "id": "coordina",
+              "titulo": "Coordina pago y entrega",
+              "texto": "Lo vemos contigo en el mismo chat."
             }
-          ]
-        },
-        {
-          "id": "rutina",
-          "visible": true,
-          "titulo": "Cuatro pasos, en orden",
-          "texto": "Limpiar, tratar, hidratar y proteger.",
+          ],
           "acciones": [
             {
-              "texto": "Encontrar mi rutina",
-              "destino": "/rutina"
+              "texto": "Preguntas frecuentes",
+              "destino": "/ayuda"
             }
           ],
           "textos": {
-            "limpiar": "Limpiar",
-            "tratar": "Tratar",
-            "hidratar": "Hidratar",
-            "proteger": "Proteger"
+            "escala_titulo": "Mientras más llevas, menos cuesta cada uno",
+            "escala_1": "De 1 a 5",
+            "escala_6": "Desde 6",
+            "escala_12": "Desde 12",
+            "escala_nota": "Cuenta el total de productos de belleza, aunque sean distintos. El precio nuevo vale para todos.",
+            "ejemplo": "Ejemplo: {producto}"
           }
-        },
-        {
-          "id": "ingredientes",
-          "visible": true,
-          "titulo": "Busca por ingrediente",
-          "texto": "Qué lleva cada producto, según su ficha.",
-          "acciones": [
-            {
-              "texto": "Ver ingredientes",
-              "destino": "/ingredientes"
-            }
-          ]
         },
         {
           "id": "negocio",
           "visible": true,
-          "titulo": "¿Lo vendes? Haz tus cuentas primero",
-          "texto": "Escribe a cuánto lo venderías y mira cuánto te queda.",
+          "titulo": "Para negocios",
+          "texto": "Los mismos precios por cantidad, con la lista completa y una calculadora para saber cuánto te queda.",
           "acciones": [
             {
-              "texto": "Calcular mi ganancia",
+              "texto": "Ver precios para negocios",
               "destino": "/mayorista"
             }
           ],
           "textos": {
             "precio": "Tu precio de venta",
-            "resultado": "Te queda en una caja de 12",
+            "resultado": "Te queda si vendes 12",
             "falta": "Escribe tu precio y mira cuánto te queda.",
             "nota": "No incluye tus gastos de envío ni de publicidad."
+          },
+          "imagenes": {
+            "principal": {
+              "src": "contenido/img/negocios/pc-1600.webp",
+              "alt": "Dos paquetes de Nurevia junto a productos de belleza",
+              "ancho": 1600,
+              "alto": 1000,
+              "anchos": [
+                1600
+              ],
+              "srcMovil": "contenido/img/negocios/celular-1170.webp",
+              "anchosMovil": [
+                780,
+                1170
+              ]
+            }
           }
         },
         {
           "id": "perfumes",
           "visible": true,
-          "titulo": "También tenemos perfumes",
+          "titulo": "Perfumes",
           "texto": "Perfumes árabes originales, con entrega inmediata o por encargo.",
           "acciones": [
             {
               "texto": "Ver perfumes",
-              "destino": "/catalogo?tipo=perfume"
+              "destino": "/categoria/perfumes"
             }
           ]
         },
         {
-          "id": "marcas",
+          "id": "dudas",
           "visible": true,
-          "titulo": "Las marcas que encuentras aquí",
+          "titulo": "Antes de comprar",
           "texto": "",
-          "acciones": [
+          "items": [
             {
-              "texto": "Ver marcas",
-              "destino": "/marcas"
-            }
-          ]
-        },
-        {
-          "id": "cierre",
-          "visible": true,
-          "titulo": "¿Empezamos tu caja?",
-          "texto": "Si tienes dudas, escríbenos y te ayudamos a elegir.",
-          "acciones": [
-            {
-              "texto": "Armar mi caja",
-              "destino": "/arma-tu-caja"
+              "id": "pago",
+              "titulo": "¿Cómo pago?",
+              "texto": "Se coordina por WhatsApp, después de que envías tu pedido. En la página no se cobra nada."
             },
             {
-              "texto": "Escribir por WhatsApp",
-              "destino": "whatsapp",
-              "mensaje": "Hola, Nurevia. Quiero que me ayuden a elegir productos para mi caja."
+              "id": "lima",
+              "titulo": "¿Cómo entregan en Lima?",
+              "texto": "La entrega es inmediata. El lugar y la hora se coordinan por WhatsApp."
+            },
+            {
+              "id": "provincia",
+              "titulo": "¿Envían a provincia?",
+              "texto": "Sí, por Shalom, a la agencia que elijas."
             }
           ],
-          "escena": "caja",
-          "textos": {
-            "vacia": "¿Empezamos tu caja?",
-            "faltan": "Te faltan {n}",
-            "falta": "Te falta 1",
-            "completa": "Tu caja está completa"
-          }
+          "acciones": [
+            {
+              "texto": "Ver todas las preguntas",
+              "destino": "/ayuda"
+            }
+          ]
         }
       ]
     },
     "catalogo": {
       "seo": {
-        "titulo": "Catálogo | Nurevia",
-        "descripcion": "Todos los productos de Nurevia: cuidado de la piel coreano y perfumes. Filtra por categoría, marca, paso, ingrediente o textura."
+        "titulo": "Todos los productos | Nurevia",
+        "descripcion": "Productos de belleza y perfumes con su precio. Filtra por categoría, marca o ingrediente. Compra desde 1 unidad."
       },
       "secciones": [
         {
           "id": "cabecera",
           "visible": true,
-          "titulo": "Catálogo",
+          "titulo": "Todos los productos",
           "texto": "",
           "textos": {
             "buscar": "Busca por nombre, marca o ingrediente",
@@ -393,6 +386,17 @@
             "reintentar": "Reintentar",
             "sin_promos": "Hoy no hay promociones.",
             "ver_perfumes": "Ver perfumes"
+          }
+        },
+        {
+          "id": "piel",
+          "visible": true,
+          "titulo": "Tu piel",
+          "texto": "Pone primero lo indicado para tu piel. No esconde ningún producto.",
+          "textos": {
+            "omitir": "Prefiero no decirlo",
+            "cambiar": "Cambiar",
+            "quitar": "Quitar"
           }
         },
         {
@@ -425,7 +429,7 @@
     "categoria": {
       "seo": {
         "titulo": "{nombre} | Nurevia",
-        "descripcion": "{nombre} en Nurevia. Arma tu caja de 6 o 12 y mezcla productos."
+        "descripcion": "{nombre}: productos con su precio. Compra desde 1 unidad y pide por WhatsApp."
       },
       "secciones": [
         {
@@ -440,8 +444,8 @@
           "titulo": "",
           "texto": "",
           "textos": {
-            "fichas": "Léelos antes de elegir",
-            "ficha": "Lo que dice su ficha",
+            "fichas": "Productos",
+            "ficha": "Producto",
             "no_existe": "Esta categoría no existe"
           }
         },
@@ -453,36 +457,10 @@
         }
       ]
     },
-    "marcas": {
-      "seo": {
-        "titulo": "Marcas | Nurevia",
-        "descripcion": "Todas las marcas de cuidado de la piel y perfumes que encuentras en Nurevia."
-      },
-      "secciones": [
-        {
-          "id": "cabecera",
-          "visible": true,
-          "titulo": "Marcas",
-          "texto": "Elige una y mira todo lo que tenemos de ella."
-        },
-        {
-          "id": "belleza",
-          "visible": true,
-          "titulo": "Cuidado de la piel",
-          "texto": ""
-        },
-        {
-          "id": "perfumes",
-          "visible": true,
-          "titulo": "Perfumes",
-          "texto": ""
-        }
-      ]
-    },
     "marca": {
       "seo": {
         "titulo": "{nombre} | Nurevia",
-        "descripcion": "Productos de {nombre} en Nurevia."
+        "descripcion": "Productos de {nombre} con su precio. Compra desde 1 unidad y pide por WhatsApp."
       },
       "secciones": [
         {
@@ -508,7 +486,7 @@
     "producto": {
       "seo": {
         "titulo": "{nombre} | Nurevia",
-        "descripcion": "{nombre}: datos, ingredientes, modo de uso y precio por unidad en caja de 6 o de 12."
+        "descripcion": "{nombre}: precio por unidad, para qué sirve, ingredientes y modo de uso."
       },
       "secciones": [
         {
@@ -517,12 +495,15 @@
           "titulo": "",
           "texto": "",
           "textos": {
-            "agregar": "Agregar a mi caja",
-            "unidad": "Consultar por unidad",
-            "caja6": "por unidad en caja de 6",
-            "caja12": "por unidad en caja de 12",
-            "mezcla": "Puedes mezclarlo con cualquier otro producto de belleza.",
-            "rutina": "Poner la rutina en mi caja"
+            "tu_precio": "Tu precio ahora",
+            "cuenta": "Cuenta el total de productos de belleza de tu bolsa, aunque sean distintos.",
+            "mezcla": "Puedes combinarlo con cualquier otro producto de belleza.",
+            "entrega": "Lima: entrega inmediata. Provincia: envío por Shalom.",
+            "pago": "Pago y envío se coordinan por WhatsApp antes de pagar.",
+            "consultar": "Consultar precio por WhatsApp",
+            "consultar_nota": "El precio de este producto se da por WhatsApp.",
+            "duda": "Preguntar por WhatsApp",
+            "rutina": "Agregar todos"
           }
         },
         {
@@ -534,37 +515,43 @@
         {
           "id": "textura",
           "visible": true,
-          "titulo": "Así se ve por dentro",
+          "titulo": "Textura",
           "texto": ""
         },
         {
           "id": "ingredientes",
           "visible": true,
-          "titulo": "Qué lleva",
+          "titulo": "Ingredientes",
           "texto": ""
         },
         {
           "id": "uso",
           "visible": true,
-          "titulo": "Cómo se usa",
+          "titulo": "Modo de uso",
           "texto": ""
         },
         {
           "id": "piel",
           "visible": true,
-          "titulo": "Para qué piel",
+          "titulo": "Tipo de piel",
           "texto": ""
         },
         {
           "id": "rutina",
           "visible": true,
-          "titulo": "Completa tu rutina",
-          "texto": "Productos de los otros pasos."
+          "titulo": "Combina con",
+          "texto": "Productos para los otros pasos."
         },
         {
           "id": "similares",
           "visible": true,
-          "titulo": "Parecidos a este",
+          "titulo": "Productos parecidos",
+          "texto": ""
+        },
+        {
+          "id": "vistos",
+          "visible": true,
+          "titulo": "Vistos recientemente",
           "texto": ""
         }
       ]
@@ -606,7 +593,7 @@
         {
           "id": "juntos",
           "visible": true,
-          "titulo": "Suele pedirse junto",
+          "titulo": "También te puede interesar",
           "texto": ""
         },
         {
@@ -643,76 +630,6 @@
         }
       ]
     },
-    "caja": {
-      "seo": {
-        "titulo": "Arma tu caja | Nurevia",
-        "descripcion": "Elige caja de 6 o de 12, llénala con los productos que quieras y mira el precio por unidad."
-      },
-      "secciones": [
-        {
-          "id": "caja",
-          "visible": true,
-          "titulo": "Arma tu caja",
-          "texto": "Elige el tamaño y llena los espacios.",
-          "textos": {
-            "tamano6": "Caja de 6",
-            "tamano12": "Caja de 12",
-            "vaciar": "Vaciar caja",
-            "otra": "Agregar otra caja",
-            "pedir": "Pedir por WhatsApp",
-            "nombre": "Tu nombre (opcional)",
-            "ciudad": "Tu ciudad (opcional)",
-            "completa": "Tu caja está completa",
-            "faltan": "Te faltan {n}",
-            "falta": "Te falta 1",
-            "llena": "Pásala a 12 o abre otra caja",
-            "empieza": "Toca un producto y va a tu caja",
-            "caja_llena": "Caja llena",
-            "ahorro": "Es lo que pagas de menos frente a la caja de 6.",
-            "abrir": "Abrir y cambiar algo",
-            "compartir": "Compartir mi caja",
-            "compartir_texto": "Esta es mi caja Nurevia. Arma la tuya en",
-            "compartir_lista": "Descargamos la imagen de tu caja, lista para tu historia.",
-            "imagen_titulo": "Mi caja de {n}",
-            "compartir_enlace": "aromastudiope.com/arma-tu-caja",
-            "armadas": "O empieza con una ya armada",
-            "recibo": "Lo que llevas"
-          },
-          "escena": "caja"
-        },
-        {
-          "id": "armadas",
-          "visible": true,
-          "titulo": "Cajas ya armadas",
-          "texto": "Elige una, ponla en tu caja y cambia lo que quieras. Pagas la suma de sus precios en caja de 6.",
-          "textos": {
-            "poner": "Poner en mi caja",
-            "ver": "Ver en mi pedido",
-            "aviso": "Se abre como otra caja. La que ya empezaste se queda igual.",
-            "guardada": "Tu otra caja sigue guardada, arriba la puedes abrir."
-          }
-        },
-        {
-          "id": "productos",
-          "visible": true,
-          "titulo": "Elige qué va dentro",
-          "texto": ""
-        },
-        {
-          "id": "unidad",
-          "visible": true,
-          "titulo": "¿Quieres solo una unidad?",
-          "texto": "El precio publicado es por caja. Escríbenos y te decimos por unidad.",
-          "acciones": [
-            {
-              "texto": "Consultar por WhatsApp",
-              "destino": "whatsapp",
-              "mensaje": "Hola, Nurevia. Quiero consultar el precio por unidad de un producto."
-            }
-          ]
-        }
-      ]
-    },
     "favoritos": {
       "seo": {
         "titulo": "Tus favoritos | Nurevia",
@@ -725,7 +642,7 @@
           "titulo": "Tus favoritos",
           "texto": "Se guardan solo en este navegador.",
           "textos": {
-            "a_caja": "Poner los de belleza en mi caja",
+            "agregar_todos": "Agregar los de belleza a mi bolsa",
             "guardar_otro": "Guardar otro"
           }
         },
@@ -734,37 +651,6 @@
           "visible": true,
           "titulo": "Todavía no guardas nada",
           "texto": "Marca los productos que te gusten y los verás aquí.",
-          "acciones": [
-            {
-              "texto": "Ver catálogo",
-              "destino": "/catalogo"
-            }
-          ]
-        }
-      ]
-    },
-    "comparador": {
-      "seo": {
-        "titulo": "Comparar productos | Nurevia",
-        "descripcion": "Compara hasta 3 productos lado a lado."
-      },
-      "secciones": [
-        {
-          "id": "tabla",
-          "visible": true,
-          "titulo": "Compara hasta 3",
-          "texto": "Lado a lado, con lo que dice cada ficha.",
-          "textos": {
-            "sin_dato": "La ficha no lo indica",
-            "solo_distinto": "Ver solo lo distinto",
-            "no_hoy": "Hoy no"
-          }
-        },
-        {
-          "id": "vacio",
-          "visible": true,
-          "titulo": "Elige qué comparar",
-          "texto": "Agrega 2 o 3 productos desde el catálogo.",
           "acciones": [
             {
               "texto": "Ver catálogo",
@@ -816,8 +702,8 @@
           ],
           "acciones": [
             {
-              "texto": "Responde tres preguntas y arma tu rutina",
-              "destino": "/rutina"
+              "texto": "Ver todos los productos",
+              "destino": "/catalogo"
             },
             {
               "texto": "Pregúntanos por WhatsApp",
@@ -928,7 +814,7 @@
             },
             {
               "id": "palabras-sin-efecto",
-              "titulo": "rostro, cara, facial, piel facial, producto, productos, coreano, coreana, coreanos, skincare, skin care",
+              "titulo": "rostro, cara, facial, piel facial, producto, productos, belleza, skincare, skin care",
               "texto": ""
             }
           ]
@@ -940,12 +826,12 @@
           "texto": "Palabras que llevan a una página, separadas por comas en «texto».",
           "items": [
             {
-              "id": "caja",
-              "titulo": "Arma tu caja",
-              "texto": "caja, cajas, armar caja, arma tu caja, caja de 6, caja de 12, surtido, unidad, una unidad, unidades",
+              "id": "como-comprar",
+              "titulo": "Cómo comprar",
+              "texto": "caja, cajas, caja de 6, caja de 12, surtido, unidad, una unidad, unidades, mínimo, compra mínima, pago, pagos, pagar, cómo comprar, cómo compro, yape, plin, tarjeta, transferencia, ayuda, preguntas",
               "enlace": {
-                "texto": "Elige 6 o 12 y llénala",
-                "destino": "/arma-tu-caja"
+                "texto": "Desde 1 unidad y por WhatsApp",
+                "destino": "/ayuda"
               }
             },
             {
@@ -953,16 +839,16 @@
               "titulo": "Lista de precios",
               "texto": "cuánto cuesta, cuánto cuestan, cuánto vale, cuánto está, cuánto sale, precio, precios, lista de precios, tarifa",
               "enlace": {
-                "texto": "Todos los precios en caja de 6 y de 12",
+                "texto": "Precio de 1, desde 6 y desde 12",
                 "destino": "/mayorista#precios"
               }
             },
             {
               "id": "mayorista",
-              "titulo": "Para tu negocio",
+              "titulo": "Para negocios",
               "texto": "mayorista, mayoristas, al por mayor, por mayor, mayor, negocio, revender, reventa, vender, emprender, distribuidor, proveedor",
               "enlace": {
-                "texto": "Haz tus cuentas y pide por caja",
+                "texto": "Precios por cantidad y calculadora",
                 "destino": "/mayorista"
               }
             },
@@ -976,21 +862,12 @@
               }
             },
             {
-              "id": "pago",
-              "titulo": "Cómo comprar",
-              "texto": "pago, pagos, pagar, cómo comprar, cómo compro, yape, plin, tarjeta, transferencia, ayuda, preguntas",
+              "id": "elegir",
+              "titulo": "Te ayudamos a elegir",
+              "texto": "rutina, qué me recomiendas, recomendación, cuál es mi piel, tipo de piel",
               "enlace": {
-                "texto": "Preguntas y respuestas",
-                "destino": "/ayuda"
-              }
-            },
-            {
-              "id": "rutina",
-              "titulo": "Mi rutina",
-              "texto": "rutina, qué me recomiendas, recomendación, cuál es mi piel, tipo de piel, skincare",
-              "enlace": {
-                "texto": "Tres preguntas y un producto por paso",
-                "destino": "/rutina"
+                "texto": "Escríbenos por WhatsApp",
+                "destino": "/contacto"
               }
             },
             {
@@ -1026,43 +903,49 @@
     },
     "bolsa": {
       "seo": {
-        "titulo": "Tu pedido | Nurevia",
-        "descripcion": "Revisa tus cajas y tus perfumes."
+        "titulo": "Tu bolsa | Nurevia",
+        "descripcion": "Revisa tu pedido y envíalo por WhatsApp."
       },
       "secciones": [
         {
           "id": "cabecera",
           "visible": true,
-          "titulo": "Tu pedido",
+          "titulo": "Tu bolsa",
           "texto": ""
         },
         {
           "id": "dos-pedidos",
           "visible": true,
-          "titulo": "Son dos pedidos distintos.",
-          "texto": "Las cajas se piden por WhatsApp. Los perfumes se confirman aquí, con su propio código."
+          "titulo": "Todo va en un solo mensaje.",
+          "texto": "Primero nos das tus datos para los perfumes. Después se abre WhatsApp con tu pedido completo."
         },
         {
-          "id": "cajas",
+          "id": "belleza",
           "visible": true,
-          "titulo": "Tus cajas",
-          "texto": "El precio publicado es por caja completa.",
+          "titulo": "Belleza",
+          "texto": "",
           "textos": {
             "pedir": "Pedir por WhatsApp",
-            "completar": "Completar mi caja",
-            "otra": "Agregar otra caja",
+            "nota": "Se abre WhatsApp con tu lista y el total ya escritos.",
             "nombre": "Tu nombre (opcional)",
             "ciudad": "Tu ciudad (opcional)",
-            "nota": "El mensaje sale con productos, cantidades y total. Pago y entrega se ven por el mismo chat.",
-            "enviado": "Abrimos WhatsApp con tu pedido. Envía el mensaje para confirmarlo.",
+            "confirmar": "¿Ya enviaste el mensaje?",
+            "si": "Sí, ya lo envié",
+            "no": "Todavía no",
             "reabrir": "Abrir WhatsApp otra vez",
-            "vaciar": "Ya lo envié, vaciar mis cajas"
+            "enviado": "Gracias. Te respondemos por WhatsApp.",
+            "ultimo": "Tu último pedido",
+            "repetir": "Pedir lo mismo",
+            "ultimo_nota": "Con los precios de hoy.",
+            "agregar_avance": "Agregar {n}",
+            "mejor_precio": "Tienes el mejor precio.",
+            "mas": "Seguir comprando"
           }
         },
         {
           "id": "perfumes",
           "visible": true,
-          "titulo": "Tus perfumes",
+          "titulo": "Perfumes",
           "texto": "",
           "textos": {
             "inmediata": "Con entrega inmediata, desde 1 unidad.",
@@ -1073,11 +956,28 @@
             "separacion_nota": "S/ 20 por unidad",
             "resto": "Pagas al llegar",
             "continuar": "Continuar",
-            "nota": "El pago y la entrega se coordinan por WhatsApp.",
+            "nota": "Pago y envío se coordinan por WhatsApp antes de pagar.",
             "mas": "Agregar más perfumes",
             "volver": "Estamos trayendo los perfumes de tu pedido.",
             "volver_error": "No pudimos cargar los perfumes de tu pedido. Siguen guardados.",
             "volver_reintentar": "Intentar otra vez"
+          }
+        },
+        {
+          "id": "cierre",
+          "visible": true,
+          "titulo": "",
+          "texto": "",
+          "textos": {
+            "pedir": "Pedir por WhatsApp",
+            "nota": "Se abre WhatsApp con tu lista y el total ya escritos.",
+            "continuar": "Continuar",
+            "nota_junto": "Primero tus datos para los perfumes. Después se abre WhatsApp con todo tu pedido en un solo mensaje.",
+            "nota_perfumes": "Te pedimos tus datos y luego se abre WhatsApp con tu pedido.",
+            "volviendo": "Estamos trayendo los perfumes de tu pedido.",
+            "solo_belleza": "Pedir solo la belleza por WhatsApp",
+            "entrega": "Lima: entrega inmediata. Provincia: envío por Shalom.",
+            "pago": "Pago y envío se coordinan por WhatsApp antes de pagar."
           }
         },
         {
@@ -1088,7 +988,7 @@
           "textos": {
             "confirmar": "Confirmar pedido",
             "enviando": "Enviando tu pedido",
-            "volver": "Volver a mis perfumes",
+            "volver": "Volver a mi bolsa",
             "lima": "Lima",
             "lima_nota": "Coordinamos lugar y hora por WhatsApp.",
             "provincia": "Provincia",
@@ -1113,311 +1013,77 @@
             "excel": "Descargar Excel",
             "pdf": "Descargar PDF",
             "editar": "Cambiar mi pedido",
-            "seguir": "Seguir comprando"
+            "seguir": "Seguir comprando",
+            "nota_junto": "Falta un paso: envíanos el mensaje. Lleva el código de tus perfumes y tus productos de belleza con su total."
           }
         },
         {
           "id": "vacio",
           "visible": true,
-          "titulo": "Tu pedido está vacío",
-          "texto": "Empieza por una caja o mira los perfumes.",
+          "titulo": "Tu bolsa está vacía",
+          "texto": "Agrega productos desde 1 unidad.",
           "acciones": [
             {
-              "texto": "Armar mi caja",
-              "destino": "/arma-tu-caja"
+              "texto": "Ver productos",
+              "destino": "/catalogo"
             },
             {
               "texto": "Ver perfumes",
-              "destino": "/catalogo?tipo=perfume"
+              "destino": "/categoria/perfumes"
             }
           ]
         },
         {
           "id": "sugeridos",
           "visible": true,
-          "titulo": "Suele pedirse junto",
+          "titulo": "También te puede interesar",
           "texto": ""
-        }
-      ]
-    },
-    "rutina": {
-      "seo": {
-        "titulo": "Encuentra tu rutina | Nurevia",
-        "descripcion": "Responde tres preguntas y te mostramos un producto para cada paso, con el motivo."
-      },
-      "secciones": [
-        {
-          "id": "buscador",
-          "visible": true,
-          "titulo": "Encuentra tu rutina",
-          "texto": "Tres preguntas. Te mostramos un producto por paso y te decimos por qué.",
-          "textos": {
-            "empezar": "Empezar",
-            "atras": "Atrás",
-            "saltar": "Saltar",
-            "resultado": "Tu rutina",
-            "repetir": "Volver a empezar",
-            "a_caja": "Poner en mi caja",
-            "aviso": "Es una guía basada en la ficha de cada producto. Si tienes una condición en la piel, consulta con un dermatólogo.",
-            "cambiar": "Cambiar",
-            "faltan": "Con estos productos te faltan {n} para completar una caja de 6.",
-            "falta": "Con estos productos te falta 1 para completar una caja de 6.",
-            "por_que": "Por qué salió",
-            "tengo": "Ya lo tengo",
-            "incluir": "Volver a incluirlo",
-            "otras": "También te sirve",
-            "compartir": "Compartir mi rutina",
-            "sin_piel": "Su ficha no dice para qué tipo de piel es.",
-            "antes": "Si tu piel se irrita con facilidad, consulta antes de usarlo.",
-            "consultar": "Consultar por WhatsApp"
-          },
-          "imagenes": {
-            "piel": {
-              "src": "contenido/img/editorial/rutina-aceite-masaje.webp",
-              "alt": "Mujer de cabello canoso masajeándose las mejillas con aceite",
-              "ancho": 1800,
-              "alto": 1350,
-              "foco": "48% 45%",
-              "srcMovil": "contenido/img/editorial/rutina-aceite-masaje-v.webp"
-            },
-            "objetivo": {
-              "src": "contenido/img/editorial/manos-serum-mejilla.webp",
-              "alt": "Mujer aplicando sérum transparente con un dedo en la mejilla",
-              "ancho": 1600,
-              "alto": 1200,
-              "foco": "72% 50%",
-              "srcMovil": "contenido/img/editorial/manos-serum-mejilla-v.webp"
-            },
-            "protector": {
-              "src": "contenido/img/editorial/rutina-protector-pomulo.webp",
-              "alt": "Película fina de protector solar en barra sobre el pómulo",
-              "ancho": 1800,
-              "alto": 1350,
-              "foco": "50% 50%",
-              "srcMovil": "contenido/img/editorial/rutina-protector-pomulo-v.webp"
-            }
-          }
-        },
-        {
-          "id": "pasos",
-          "visible": true,
-          "titulo": "Los cuatro pasos",
-          "texto": "En este orden."
-        }
-      ]
-    },
-    "ingredientes": {
-      "seo": {
-        "titulo": "Ingredientes | Nurevia",
-        "descripcion": "Biblioteca de ingredientes: qué dice la ficha de cada producto y cuáles los llevan."
-      },
-      "secciones": [
-        {
-          "id": "cabecera",
-          "visible": true,
-          "titulo": "Ingredientes",
-          "texto": "El número junto a cada nombre dice en cuántos productos está.",
-          "textos": {
-            "buscar": "Busca un ingrediente"
-          }
-        },
-        {
-          "id": "biblioteca",
-          "visible": true,
-          "titulo": "",
-          "texto": ""
-        }
-      ]
-    },
-    "ingrediente": {
-      "seo": {
-        "titulo": "{nombre} | Ingredientes Nurevia",
-        "descripcion": "Qué productos de Nurevia llevan {nombre} y qué dice su ficha."
-      },
-      "secciones": [
-        {
-          "id": "cabecera",
-          "visible": true,
-          "titulo": "",
-          "texto": ""
-        },
-        {
-          "id": "aceites-vegetales",
-          "visible": true,
-          "titulo": "Seis aceites en una botella",
-          "texto": "Los que nombra la ficha del Light Cleansing Oil.",
-          "items": [
-            {
-              "id": "bergamota",
-              "titulo": "Bergamota",
-              "texto": "",
-              "imagen": {
-                "src": "contenido/img/editorial/ingrediente-bergamota.webp",
-                "alt": "Bergamota entera y cortada por la mitad",
-                "ancho": 1800,
-                "alto": 1200,
-                "foco": "50% 50%",
-                "srcMovil": "contenido/img/editorial/ingrediente-bergamota-v.webp"
-              }
-            },
-            {
-              "id": "girasol",
-              "titulo": "Girasol",
-              "texto": "",
-              "imagen": {
-                "src": "contenido/img/editorial/ingrediente-girasol.webp",
-                "alt": "Centro de un girasol muy de cerca con semillas",
-                "ancho": 1800,
-                "alto": 1200,
-                "foco": "45% 50%",
-                "srcMovil": "contenido/img/editorial/ingrediente-girasol-v.webp"
-              }
-            },
-            {
-              "id": "oliva",
-              "titulo": "Oliva",
-              "texto": "",
-              "imagen": {
-                "src": "contenido/img/editorial/ingrediente-aceites-vegetales.webp",
-                "alt": "Aceitunas en su rama y una gota de aceite",
-                "ancho": 1800,
-                "alto": 1200,
-                "foco": "50% 50%",
-                "srcMovil": "contenido/img/editorial/ingrediente-aceites-vegetales-v.webp"
-              }
-            },
-            {
-              "id": "jojoba",
-              "titulo": "Jojoba",
-              "texto": "",
-              "imagen": {
-                "src": "contenido/img/editorial/ingrediente-jojoba.webp",
-                "alt": "Semillas de jojoba con una rama",
-                "ancho": 1800,
-                "alto": 1200,
-                "foco": "50% 50%",
-                "srcMovil": "contenido/img/editorial/ingrediente-jojoba-v.webp"
-              }
-            },
-            {
-              "id": "geranio",
-              "titulo": "Geranio",
-              "texto": "",
-              "imagen": {
-                "src": "contenido/img/editorial/ingrediente-geranio.webp",
-                "alt": "Flor de geranio rosa con su hoja",
-                "ancho": 1800,
-                "alto": 1200,
-                "foco": "40% 50%",
-                "srcMovil": "contenido/img/editorial/ingrediente-geranio-v.webp"
-              }
-            },
-            {
-              "id": "rosa",
-              "titulo": "Rosa",
-              "texto": "",
-              "imagen": {
-                "src": "contenido/img/editorial/ingrediente-rosa.webp",
-                "alt": "Rosa rosada abierta con una gota de rocío y dos pétalos sueltos",
-                "ancho": 1800,
-                "alto": 1200,
-                "foco": "60% 50%",
-                "srcMovil": "contenido/img/editorial/ingrediente-rosa-v.webp"
-              }
-            }
-          ]
-        },
-        {
-          "id": "citas",
-          "visible": true,
-          "titulo": "Lo que dice cada ficha",
-          "texto": ""
-        },
-        {
-          "id": "productos",
-          "visible": true,
-          "titulo": "Lo llevan",
-          "texto": ""
-        },
-        {
-          "id": "otros",
-          "visible": true,
-          "titulo": "Otros ingredientes",
-          "texto": ""
-        }
-      ]
-    },
-    "texturas": {
-      "seo": {
-        "titulo": "Texturas | Nurevia",
-        "descripcion": "Mira de cerca las texturas: gota, crema, espuma, barra y más."
-      },
-      "secciones": [
-        {
-          "id": "sala",
-          "visible": true,
-          "titulo": "Texturas",
-          "texto": "Elige una y mírala de cerca."
-        },
-        {
-          "id": "productos",
-          "visible": true,
-          "titulo": "Productos con esta textura",
-          "texto": ""
-        },
-        {
-          "id": "cierre",
-          "visible": true,
-          "titulo": "Una gota, paso a paso",
-          "texto": "Envase de muestra, sin marca.",
-          "textos": {
-            "bulbo": "Bulbo",
-            "rosca": "Rosca",
-            "pipeta": "Pipeta",
-            "frasco": "Frasco"
-          },
-          "escena": "producto-funciona",
-          "acciones": [
-            {
-              "texto": "Arma tu caja",
-              "destino": "/arma-tu-caja"
-            }
-          ]
         }
       ]
     },
     "mayorista": {
       "seo": {
-        "titulo": "Para tu negocio | Nurevia",
-        "descripcion": "Cajas de 6 y 12 surtibles de cuidado de la piel coreano. Calcula tu ganancia con tu propio precio de venta."
+        "titulo": "Para negocios | Nurevia",
+        "descripcion": "Productos de belleza para vender: precio de 1, desde 6 y desde 12 unidades surtidas. Calcula cuánto te queda con tu propio precio."
       },
       "secciones": [
         {
           "id": "portada",
           "visible": true,
-          "titulo": "Compra por caja y surte a tu gusto",
-          "texto": "6 o 12 unidades, mezcladas entre todos los productos de belleza.",
+          "titulo": "Compra para tu negocio",
+          "texto": "Surte como quieras: desde 6 unidades baja el precio de todas, y desde 12 baja más.",
           "acciones": [
             {
-              "texto": "Armar mi caja",
-              "destino": "/arma-tu-caja"
+              "texto": "Ver lista de precios",
+              "destino": "/mayorista#precios"
+            },
+            {
+              "texto": "Escribir por WhatsApp",
+              "destino": "whatsapp",
+              "mensaje": "Hola, Nurevia. Quiero comprar productos de belleza para vender."
             }
           ],
-          "escena": "caja",
           "textos": {
             "pregunta": "¿A cuánto lo venderías?",
             "elegir": "Elige un producto",
-            "usar": "Ponerlo en mi cálculo",
+            "usar": "Agregar a mi cálculo",
             "falta": "Escribe tu precio y mira cuánto te queda."
-          }
-        },
-        {
-          "id": "tamanos",
-          "visible": true,
-          "titulo": "6 o 12: qué cambia",
-          "texto": "En la caja de 12, cada unidad cuesta menos.",
-          "textos": {
-            "nota": "Son los mismos 12 productos, con el precio de caja de 6 y con el de 12."
+          },
+          "imagenes": {
+            "principal": {
+              "src": "contenido/img/negocios/pc-1600.webp",
+              "alt": "Dos paquetes de Nurevia junto a productos de belleza",
+              "ancho": 1600,
+              "alto": 1000,
+              "anchos": [
+                1600
+              ],
+              "srcMovil": "contenido/img/negocios/celular-1170.webp",
+              "anchosMovil": [
+                780,
+                1170
+              ]
+            }
           }
         },
         {
@@ -1433,10 +1099,10 @@
             "falta": "Escribe tu precio de venta para ver la ganancia.",
             "nota": "El cálculo usa el precio que tú escribes. No incluye tus gastos de envío ni de publicidad.",
             "pon": "Pon tus precios",
-            "vacia": "Pon cantidades y aquí se arman tus cajas.",
+            "vacia": "Escribe cantidades y aquí verás tu cuenta.",
             "ejemplo": "Probar con 12 distintos",
             "pedir": "Pedir por WhatsApp",
-            "pasar": "Pasar a mi caja",
+            "pasar": "Pasar a mi bolsa",
             "calculo": "Tu cálculo",
             "quieres": "¿Cuánto quieres ganar por unidad?",
             "como_se_llena": "Escribe un número y llenamos tu precio de venta en todos.",
@@ -1450,7 +1116,7 @@
           "id": "precios",
           "visible": true,
           "titulo": "Lista de precios",
-          "texto": "Precio por unidad según la caja."
+          "texto": "Precio por unidad según cuántas lleves en total."
         },
         {
           "id": "pedido",
@@ -1460,12 +1126,12 @@
           "items": [
             {
               "id": "arma",
-              "titulo": "Arma tus cajas",
-              "texto": "Una o varias, de 6 o de 12."
+              "titulo": "Agrega lo que vas a vender",
+              "texto": "Mezcla productos y cantidades."
             },
             {
               "id": "envia",
-              "titulo": "Envíalas por WhatsApp",
+              "titulo": "Envíalo por WhatsApp",
               "texto": "El mensaje sale con productos, cantidades y total."
             },
             {
@@ -1473,33 +1139,7 @@
               "titulo": "Coordina",
               "texto": "Pago y entrega se ven por el mismo chat."
             }
-          ],
-          "imagenes": {
-            "principal": {
-              "src": "contenido/img/editorial/ayuda-celular.webp",
-              "alt": "Hombre con lentes escribiendo en su celular junto a la ventana",
-              "ancho": 2000,
-              "alto": 1125,
-              "foco": "78% 50%",
-              "srcMovil": "contenido/img/editorial/ayuda-celular-v.webp"
-            },
-            "entrega": {
-              "src": "contenido/img/editorial/negocio-entrega.webp",
-              "alt": "Mujer saliendo de una tienda con dos cajas color oliva",
-              "ancho": 1800,
-              "alto": 1350,
-              "foco": "50% 50%",
-              "srcMovil": "contenido/img/editorial/negocio-entrega-v.webp"
-            },
-            "mostrador": {
-              "src": "contenido/img/editorial/negocio-mostrador.webp",
-              "alt": "Mujer revisando un pedido en su celular junto a cajas color oliva",
-              "ancho": 1800,
-              "alto": 1350,
-              "foco": "50% 50%",
-              "srcMovil": "contenido/img/editorial/negocio-mostrador-v.webp"
-            }
-          }
+          ]
         },
         {
           "id": "perfumes",
@@ -1518,14 +1158,14 @@
     "nosotros": {
       "seo": {
         "titulo": "Nosotros | Nurevia",
-        "descripcion": "Nurevia: belleza en Lima. Cuidado de la piel coreano por cajas y perfumes."
+        "descripcion": "Nurevia vende productos de belleza y perfumes en Lima, con envíos a provincia."
       },
       "secciones": [
         {
           "id": "que-hacemos",
           "visible": true,
-          "titulo": "Belleza, elegida pieza por pieza",
-          "texto": "Estamos en Lima. Vendemos cuidado de la piel coreano en cajas de 6 y 12 que armas tú, y perfumes árabes originales.",
+          "titulo": "Productos de belleza, desde Lima",
+          "texto": "Vendemos cuidado de la piel y perfumes árabes originales. Compras desde 1 unidad y pides por WhatsApp.",
           "imagenes": {
             "lima": {
               "src": "contenido/img/editorial/rutina-sol-lima.webp",
@@ -1537,8 +1177,6 @@
             }
           },
           "textos": {
-            "cuantas": "12 de los {total} productos de belleza que puedes mezclar en tu caja.",
-            "todos": "Ver todos",
             "lima": "Estamos en Lima. A provincia enviamos por Shalom."
           }
         },
@@ -1556,24 +1194,14 @@
             {
               "id": "precio",
               "titulo": "Precios a la vista",
-              "texto": "Ves el precio por unidad en caja de 6 y en caja de 12 antes de escribirnos."
+              "texto": "Ves el precio de 1 unidad, desde 6 y desde 12 antes de escribirnos."
             },
             {
               "id": "trato",
               "titulo": "Hablas con una persona",
               "texto": "Pago y entrega se coordinan por WhatsApp."
             }
-          ],
-          "imagenes": {
-            "trato": {
-              "src": "contenido/img/editorial/nosotros-caja.webp",
-              "alt": "La caja de Nurevia, cerrada y abierta, con productos de belleza alrededor",
-              "ancho": 2400,
-              "alto": 1500,
-              "foco": "50% 50%",
-              "srcMovil": "contenido/img/editorial/nosotros-caja-v.webp"
-            }
-          }
+          ]
         },
         {
           "id": "historia",
@@ -1591,8 +1219,8 @@
     },
     "ayuda": {
       "seo": {
-        "titulo": "Ayuda | Nurevia",
-        "descripcion": "Cómo comprar, envíos, pedidos por encargo y preguntas frecuentes."
+        "titulo": "Cómo comprar | Nurevia",
+        "descripcion": "Cómo comprar, precios por cantidad, envíos, pedidos por encargo y preguntas frecuentes."
       },
       "secciones": [
         {
@@ -1603,11 +1231,11 @@
           "items": [
             {
               "id": "belleza",
-              "titulo": "Cuidado de la piel",
-              "texto": "Arma una caja de 6 o de 12 y envíala por WhatsApp.",
+              "titulo": "Belleza",
+              "texto": "Agrega lo que quieras, desde 1 unidad, y envía tu bolsa por WhatsApp.",
               "enlace": {
-                "texto": "Armar mi caja",
-                "destino": "/arma-tu-caja"
+                "texto": "Ver productos",
+                "destino": "/catalogo?tipo=belleza"
               }
             },
             {
@@ -1735,17 +1363,27 @@
           }
         },
         {
-          "id": "cajas",
+          "id": "belleza",
           "visible": true,
-          "titulo": "¿Tu pedido es una caja de belleza?",
-          "texto": "Esas se cambian por WhatsApp, en el mismo chat donde la pediste.",
+          "titulo": "¿Tu pedido es de belleza?",
+          "texto": "Se cambia por WhatsApp, en el mismo chat donde lo enviaste.",
           "acciones": [
             {
               "texto": "Escribir por WhatsApp",
               "destino": "whatsapp",
-              "mensaje": "Hola, Nurevia. Quiero cambiar mi caja de belleza."
+              "mensaje": "Hola, Nurevia. Quiero cambiar mi pedido de belleza."
             }
-          ]
+          ],
+          "textos": {
+            "ultimo": "Tu último pedido de belleza",
+            "sin_confirmar": "Abriste WhatsApp con este pedido. Si no enviaste el mensaje, todavía no lo tenemos.",
+            "con_perfumes": "Fue en el mismo mensaje que tu pedido {codigo}.",
+            "repetir": "Repetir",
+            "repetir_nota": "Con los precios de hoy.",
+            "preguntar": "Preguntar por WhatsApp",
+            "ver_bolsa": "Ver mi bolsa",
+            "guardado": "Se guarda solo en este navegador."
+          }
         }
       ]
     },
@@ -1769,23 +1407,23 @@
           ],
           "items": [
             {
-              "id": "caja",
-              "titulo": "Quiero armar una caja",
+              "id": "elegir",
+              "titulo": "Necesito ayuda para elegir",
               "texto": "",
               "enlace": {
-                "texto": "Quiero armar una caja",
+                "texto": "Necesito ayuda para elegir",
                 "destino": "whatsapp",
-                "mensaje": "Hola, Nurevia. Quiero armar una caja y necesito ayuda para elegir."
+                "mensaje": "Hola, Nurevia. Necesito ayuda para elegir un producto."
               }
             },
             {
-              "id": "unidad",
-              "titulo": "Quiero solo una unidad",
+              "id": "precio",
+              "titulo": "Quiero consultar un precio",
               "texto": "",
               "enlace": {
-                "texto": "Quiero solo una unidad",
+                "texto": "Quiero consultar un precio",
                 "destino": "whatsapp",
-                "mensaje": "Hola, Nurevia. Quiero consultar el precio por unidad de un producto."
+                "mensaje": "Hola, Nurevia. Quiero consultar el precio de un producto."
               }
             },
             {
@@ -1795,7 +1433,7 @@
               "enlace": {
                 "texto": "Compro para vender",
                 "destino": "whatsapp",
-                "mensaje": "Hola, Nurevia. Quiero comprar cajas para vender."
+                "mensaje": "Hola, Nurevia. Quiero comprar productos de belleza para vender."
               }
             },
             {
@@ -1843,7 +1481,7 @@
         {
           "id": "mensaje",
           "visible": true,
-          "titulo": "Este espacio está vacío",
+          "titulo": "No encontramos esta página",
           "texto": "La página que buscas no existe o cambió de lugar.",
           "acciones": [
             {
@@ -1905,12 +1543,14 @@
       "singular": "un protector solar",
       "visible": true,
       "imagen": {
-        "src": "contenido/img/editorial/rutina-protector-pomulo.webp",
-        "alt": "Película fina de protector solar en barra sobre el pómulo",
-        "ancho": 1800,
-        "alto": 1350,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/rutina-protector-pomulo-v.webp"
+        "src": "contenido/img/categorias/proteccion-solar-640.webp",
+        "alt": "Protectores solares: dos en tubo y uno en barra",
+        "ancho": 640,
+        "alto": 640,
+        "anchos": [
+          320,
+          640
+        ]
       }
     },
     {
@@ -1920,12 +1560,14 @@
       "singular": "un sérum",
       "visible": true,
       "imagen": {
-        "src": "contenido/img/editorial/manos-serum-mejilla.webp",
-        "alt": "Mujer aplicando sérum transparente con un dedo en la mejilla",
-        "ancho": 1600,
-        "alto": 1200,
-        "foco": "72% 50%",
-        "srcMovil": "contenido/img/editorial/manos-serum-mejilla-v.webp"
+        "src": "contenido/img/categorias/serums-640.webp",
+        "alt": "Tres sérums con gotero",
+        "ancho": 640,
+        "alto": 640,
+        "anchos": [
+          320,
+          640
+        ]
       }
     },
     {
@@ -1935,12 +1577,14 @@
       "singular": "una crema",
       "visible": true,
       "imagen": {
-        "src": "contenido/img/editorial/manos-crema-dorso.webp",
-        "alt": "Dos manos extendiendo crema blanca sobre el dorso",
-        "ancho": 1600,
-        "alto": 1200,
-        "foco": "45% 50%",
-        "srcMovil": "contenido/img/editorial/manos-crema-dorso-v.webp"
+        "src": "contenido/img/categorias/cremas-640.webp",
+        "alt": "Una crema en tubo y otra en pote",
+        "ancho": 640,
+        "alto": 640,
+        "anchos": [
+          320,
+          640
+        ]
       }
     },
     {
@@ -1950,12 +1594,14 @@
       "singular": "un limpiador",
       "visible": true,
       "imagen": {
-        "src": "contenido/img/editorial/portada-agua-manos.webp",
-        "alt": "Agua cayendo sobre dos manos en cuenco",
-        "ancho": 2000,
-        "alto": 1125,
-        "foco": "58% 50%",
-        "srcMovil": "contenido/img/editorial/portada-agua-manos-v.webp"
+        "src": "contenido/img/categorias/limpieza-640.webp",
+        "alt": "Aceite limpiador y limpiador en tubo",
+        "ancho": 640,
+        "alto": 640,
+        "anchos": [
+          320,
+          640
+        ]
       }
     },
     {
@@ -1963,7 +1609,17 @@
       "nombre": "Tónicos",
       "texto": "El paso ligero después de limpiar.",
       "singular": "un tónico",
-      "visible": true
+      "visible": true,
+      "imagen": {
+        "src": "contenido/img/categorias/tonicos-640.webp",
+        "alt": "Un tónico en su botella",
+        "ancho": 640,
+        "alto": 640,
+        "anchos": [
+          320,
+          640
+        ]
+      }
     },
     {
       "slug": "mascarillas",
@@ -1972,12 +1628,14 @@
       "singular": "una mascarilla",
       "visible": true,
       "imagen": {
-        "src": "contenido/img/editorial/portada-mascarilla.webp",
-        "alt": "Mujer con mascarilla de arcilla rosada en nariz y mejillas",
-        "ancho": 1800,
-        "alto": 1350,
-        "foco": "45% 50%",
-        "srcMovil": "contenido/img/editorial/portada-mascarilla-v.webp"
+        "src": "contenido/img/categorias/mascarillas-640.webp",
+        "alt": "Mascarilla en barra",
+        "ancho": 640,
+        "alto": 640,
+        "anchos": [
+          320,
+          640
+        ]
       }
     },
     {
@@ -1985,7 +1643,17 @@
       "nombre": "Perfumes",
       "texto": "Perfumes árabes originales, en stock o por encargo.",
       "singular": "un perfume",
-      "visible": true
+      "visible": true,
+      "imagen": {
+        "src": "contenido/img/categorias/perfumes-640.webp",
+        "alt": "Tres perfumes en sus frascos",
+        "ancho": 640,
+        "alto": 640,
+        "anchos": [
+          320,
+          640
+        ]
+      }
     }
   ],
   "marcas": [
@@ -2042,54 +1710,22 @@
     {
       "slug": "limpiar",
       "nombre": "Limpiar",
-      "texto": "Retira maquillaje, protector solar y sebo.",
-      "imagen": {
-        "src": "contenido/img/editorial/rutina-aceite-masaje.webp",
-        "alt": "Mujer de cabello canoso masajeándose las mejillas con aceite",
-        "ancho": 1800,
-        "alto": 1350,
-        "foco": "48% 45%",
-        "srcMovil": "contenido/img/editorial/rutina-aceite-masaje-v.webp"
-      }
+      "texto": "Retira maquillaje, protector solar y sebo."
     },
     {
       "slug": "tratar",
       "nombre": "Tratar",
-      "texto": "Un sérum o mascarilla para lo que quieres mejorar.",
-      "imagen": {
-        "src": "contenido/img/editorial/manos-serum-mejilla.webp",
-        "alt": "Mujer aplicando sérum transparente con un dedo en la mejilla",
-        "ancho": 1600,
-        "alto": 1200,
-        "foco": "72% 50%",
-        "srcMovil": "contenido/img/editorial/manos-serum-mejilla-v.webp"
-      }
+      "texto": "Un sérum o mascarilla para lo que quieres mejorar."
     },
     {
       "slug": "hidratar",
       "nombre": "Hidratar",
-      "texto": "Tónico y crema para que la piel no quede tirante.",
-      "imagen": {
-        "src": "contenido/img/editorial/manos-crema-dorso.webp",
-        "alt": "Dos manos extendiendo crema blanca sobre el dorso",
-        "ancho": 1600,
-        "alto": 1200,
-        "foco": "45% 50%",
-        "srcMovil": "contenido/img/editorial/manos-crema-dorso-v.webp"
-      }
+      "texto": "Tónico y crema para que la piel no quede tirante."
     },
     {
       "slug": "proteger",
       "nombre": "Proteger",
-      "texto": "Protector solar, el último paso de la mañana.",
-      "imagen": {
-        "src": "contenido/img/editorial/rutina-protector-pomulo.webp",
-        "alt": "Película fina de protector solar en barra sobre el pómulo",
-        "ancho": 1800,
-        "alto": 1350,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/rutina-protector-pomulo-v.webp"
-      }
+      "texto": "Protector solar, el último paso de la mañana."
     }
   ],
   "texturas": [
@@ -2097,56 +1733,48 @@
       "slug": "gota",
       "nombre": "Gota",
       "texto": "Sérums y ampollas. Ligera y líquida.",
-      "escena": "textura-gota",
       "visible": true
     },
     {
       "slug": "crema",
       "nombre": "Crema",
       "texto": "Densa o ligera, para hidratar y proteger.",
-      "escena": "textura-crema",
       "visible": true
     },
     {
       "slug": "barra",
       "nombre": "Barra",
       "texto": "Sólida. Se desliza directo sobre el rostro.",
-      "escena": "textura-barra",
       "visible": true
     },
     {
       "slug": "espuma",
       "nombre": "Espuma",
       "texto": "Cremosa, para limpiar.",
-      "escena": "textura-espuma",
       "visible": true
     },
     {
       "slug": "aceite",
       "nombre": "Aceite",
       "texto": "Disuelve maquillaje, protector solar y sebo.",
-      "escena": "textura-aceite",
       "visible": true
     },
     {
       "slug": "leche",
       "nombre": "Leche",
       "texto": "Tónico de doble capa. Se agita antes de usar.",
-      "escena": "textura-leche",
       "visible": true
     },
     {
       "slug": "arcilla",
       "nombre": "Arcilla",
       "texto": "En barra, para el exceso de sebo.",
-      "escena": "textura-arcilla",
       "visible": true
     },
     {
       "slug": "capsulas",
       "nombre": "Cápsulas",
       "texto": "Esferas de crema dentro de un gel transparente.",
-      "escena": "textura-capsulas",
       "visible": true
     }
   ],
@@ -2158,7 +1786,6 @@
       "terminos": [
         "niacinamida"
       ],
-      "escena": "textura-gota",
       "destacado": true,
       "visible": true
     },
@@ -2170,17 +1797,8 @@
         "centella",
         "cica"
       ],
-      "escena": "textura-crema",
       "destacado": true,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-centella-asiatica.webp",
-        "alt": "Hojas frescas de centella asiática con gotas de agua",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-centella-asiatica-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "acido-hialuronico",
@@ -2189,7 +1807,6 @@
       "terminos": [
         "hialuronico"
       ],
-      "escena": "textura-gota",
       "destacado": true,
       "visible": true
     },
@@ -2200,17 +1817,8 @@
       "terminos": [
         "arroz"
       ],
-      "escena": "textura-leche",
       "destacado": true,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-arroz.webp",
-        "alt": "Montón de granos de arroz crudo",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-arroz-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "acido-tranexamico",
@@ -2219,7 +1827,6 @@
       "terminos": [
         "tranexamico"
       ],
-      "escena": "textura-gota",
       "destacado": true,
       "visible": true
     },
@@ -2230,7 +1837,6 @@
       "terminos": [
         "ceramida"
       ],
-      "escena": "textura-crema",
       "destacado": true,
       "visible": true
     },
@@ -2241,7 +1847,6 @@
       "terminos": [
         "pdrn"
       ],
-      "escena": "textura-capsulas",
       "destacado": true,
       "visible": true
     },
@@ -2252,7 +1857,6 @@
       "terminos": [
         "retinal"
       ],
-      "escena": "textura-gota",
       "destacado": true,
       "visible": true
     },
@@ -2264,17 +1868,8 @@
         "arcilla",
         "caolin"
       ],
-      "escena": "textura-arcilla",
       "destacado": true,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-arcilla.webp",
-        "alt": "Arcilla caolín en polvo, trozos y crema",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-arcilla-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "retinol",
@@ -2283,7 +1878,6 @@
       "terminos": [
         "retinol"
       ],
-      "escena": "textura-crema",
       "destacado": false,
       "visible": true
     },
@@ -2294,7 +1888,6 @@
       "terminos": [
         "pantenol"
       ],
-      "escena": "textura-crema",
       "destacado": false,
       "visible": true
     },
@@ -2305,7 +1898,6 @@
       "terminos": [
         "vitamina c"
       ],
-      "escena": "textura-gota",
       "destacado": false,
       "visible": true
     },
@@ -2316,7 +1908,6 @@
       "terminos": [
         "arbutina"
       ],
-      "escena": "textura-gota",
       "destacado": false,
       "visible": true
     },
@@ -2327,7 +1918,6 @@
       "terminos": [
         "peptidos"
       ],
-      "escena": "textura-gota",
       "destacado": false,
       "visible": true
     },
@@ -2338,7 +1928,6 @@
       "terminos": [
         "colageno"
       ],
-      "escena": "textura-capsulas",
       "destacado": false,
       "visible": true
     },
@@ -2349,17 +1938,8 @@
       "terminos": [
         "te verde"
       ],
-      "escena": "textura-barra",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-te-verde.webp",
-        "alt": "Brote fresco de té verde junto a hojas secas",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-te-verde-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "artemisa",
@@ -2368,17 +1948,8 @@
       "terminos": [
         "artemisa"
       ],
-      "escena": "textura-barra",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-artemisa.webp",
-        "alt": "Rama fresca de artemisa",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-artemisa-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "ginseng",
@@ -2387,17 +1958,8 @@
       "terminos": [
         "ginseng"
       ],
-      "escena": "textura-crema",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-ginseng.webp",
-        "alt": "Raíz de ginseng con sus raicillas y dos rodajas",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-ginseng-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "escualano",
@@ -2406,7 +1968,6 @@
       "terminos": [
         "escualano"
       ],
-      "escena": "textura-crema",
       "destacado": false,
       "visible": true
     },
@@ -2417,7 +1978,6 @@
       "terminos": [
         "madecasosido"
       ],
-      "escena": "textura-gota",
       "destacado": false,
       "visible": true
     },
@@ -2428,7 +1988,6 @@
       "terminos": [
         "trehalosa"
       ],
-      "escena": "textura-crema",
       "destacado": false,
       "visible": true
     },
@@ -2439,7 +1998,6 @@
       "terminos": [
         "resveratrol"
       ],
-      "escena": "textura-crema",
       "destacado": false,
       "visible": true
     },
@@ -2450,7 +2008,6 @@
       "terminos": [
         "betaglucano"
       ],
-      "escena": "textura-crema",
       "destacado": false,
       "visible": true
     },
@@ -2461,7 +2018,6 @@
       "terminos": [
         "tanico"
       ],
-      "escena": "textura-crema",
       "destacado": false,
       "visible": true
     },
@@ -2472,17 +2028,8 @@
       "terminos": [
         "arbol de te"
       ],
-      "escena": "textura-crema",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-arbol-de-te.webp",
-        "alt": "Rama de árbol de té con flor blanca",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-arbol-de-te-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "aceites-vegetales",
@@ -2491,17 +2038,8 @@
       "terminos": [
         "aceites vegetales"
       ],
-      "escena": "textura-aceite",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-aceites-vegetales.webp",
-        "alt": "Aceitunas en su rama y una gota de aceite",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-aceites-vegetales-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "papaina",
@@ -2510,7 +2048,6 @@
       "terminos": [
         "papaina"
       ],
-      "escena": "textura-espuma",
       "destacado": false,
       "visible": true
     },
@@ -2521,17 +2058,8 @@
       "terminos": [
         "sales minerales"
       ],
-      "escena": "textura-espuma",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-sales-minerales.webp",
-        "alt": "Cristales de sal mineral a contraluz",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-sales-minerales-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "frejol-rojo",
@@ -2540,17 +2068,8 @@
       "terminos": [
         "frejol"
       ],
-      "escena": "textura-arcilla",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-frejol-rojo.webp",
-        "alt": "Frejoles rojos y su polvo fino",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-frejol-rojo-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "menta",
@@ -2559,17 +2078,8 @@
       "terminos": [
         "menta"
       ],
-      "escena": "textura-barra",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-menta.webp",
-        "alt": "Ramita de menta fresca con polvo de menta",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-menta-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "algodon",
@@ -2578,17 +2088,8 @@
       "terminos": [
         "algodon"
       ],
-      "escena": "textura-barra",
       "destacado": false,
-      "visible": true,
-      "imagen": {
-        "src": "contenido/img/editorial/ingrediente-algodon.webp",
-        "alt": "Cápsula de algodón abierta en su rama",
-        "ancho": 1800,
-        "alto": 1200,
-        "foco": "50% 50%",
-        "srcMovil": "contenido/img/editorial/ingrediente-algodon-v.webp"
-      }
+      "visible": true
     },
     {
       "slug": "hierbas",
@@ -2597,172 +2098,71 @@
       "terminos": [
         "hierbas"
       ],
-      "escena": "textura-barra",
       "destacado": false,
       "visible": true
     }
   ],
-  "preguntasRutina": [
+  "pieles": [
     {
-      "id": "piel",
-      "texto": "¿Cómo es tu piel?",
-      "ayuda": "Si dudas, elige «No sé».",
-      "opciones": [
-        {
-          "id": "grasa",
-          "texto": "Grasa",
-          "ayuda": "Brilla en casi todo el rostro.",
-          "piel": "grasa"
-        },
-        {
-          "id": "mixta",
-          "texto": "Mixta",
-          "ayuda": "Brilla en frente, nariz y mentón.",
-          "piel": "mixta"
-        },
-        {
-          "id": "normal",
-          "texto": "Normal",
-          "ayuda": "Ni tirante ni brillosa.",
-          "piel": "normal"
-        },
-        {
-          "id": "seca",
-          "texto": "Seca",
-          "ayuda": "Se siente tirante.",
-          "piel": "seca"
-        },
-        {
-          "id": "sensible",
-          "texto": "Sensible",
-          "ayuda": "Se irrita con facilidad.",
-          "piel": "sensible"
-        },
-        {
-          "id": "no-se",
-          "texto": "No sé"
-        }
-      ]
+      "slug": "grasa",
+      "nombre": "Grasa",
+      "ayuda": "Brilla en casi todo el rostro."
     },
     {
-      "id": "objetivo",
-      "texto": "¿Qué te gustaría mejorar?",
-      "ayuda": "Elige lo más importante.",
-      "opciones": [
-        {
-          "id": "brillo-poros",
-          "texto": "Brillo y poros",
-          "palabras": [
-            "sebo",
-            "poros",
-            "no graso"
-          ]
-        },
-        {
-          "id": "manchas",
-          "texto": "Marcas y tono desigual",
-          "palabras": [
-            "tono desigual",
-            "marcas",
-            "tranexamico"
-          ]
-        },
-        {
-          "id": "hidratacion",
-          "texto": "Que no se sienta seca",
-          "palabras": [
-            "hidrata",
-            "hidratante",
-            "hialuronico"
-          ]
-        },
-        {
-          "id": "calma",
-          "texto": "Calmarla",
-          "palabras": [
-            "calmante",
-            "calmar",
-            "irritacion",
-            "cica"
-          ]
-        },
-        {
-          "id": "firmeza",
-          "texto": "Líneas y firmeza",
-          "palabras": [
-            "arrugas",
-            "lineas finas",
-            "elasticidad",
-            "firme",
-            "reafirmar"
-          ]
-        }
-      ]
+      "slug": "mixta",
+      "nombre": "Mixta",
+      "ayuda": "Brilla en frente, nariz y mentón."
     },
     {
-      "id": "protector",
-      "texto": "¿Cómo quieres tu protector solar?",
-      "ayuda": "Es el paso de todos los días.",
-      "opciones": [
-        {
-          "id": "barra",
-          "texto": "En barra, para retocar",
-          "palabras": [
-            "barra solar"
-          ],
-          "paso": "proteger"
-        },
-        {
-          "id": "mate",
-          "texto": "Sin brillo",
-          "palabras": [
-            "mate",
-            "sebo"
-          ],
-          "paso": "proteger"
-        },
-        {
-          "id": "luminoso",
-          "texto": "Con acabado luminoso",
-          "palabras": [
-            "luminoso"
-          ],
-          "paso": "proteger"
-        },
-        {
-          "id": "igual",
-          "texto": "Me da igual"
-        }
-      ]
+      "slug": "normal",
+      "nombre": "Normal",
+      "ayuda": "Ni tirante ni brillosa."
+    },
+    {
+      "slug": "seca",
+      "nombre": "Seca",
+      "ayuda": "Se siente tirante."
+    },
+    {
+      "slug": "sensible",
+      "nombre": "Sensible",
+      "ayuda": "Se irrita con facilidad."
     }
   ],
   "preguntasFrecuentes": [
     {
-      "id": "mezclar",
-      "tema": "cajas",
-      "pregunta": "¿Puedo mezclar productos en una caja?",
-      "respuesta": "Sí. Puedes combinar cualquiera de los productos de belleza, y repetir los que quieras, hasta completar 6 o 12 unidades.",
-      "visible": true
-    },
-    {
-      "id": "seis-doce",
-      "tema": "cajas",
-      "pregunta": "¿Qué cambia entre la caja de 6 y la de 12?",
-      "respuesta": "El precio de cada unidad. En la caja de 12 todas las unidades cuestan menos; verás el ahorro mientras la armas.",
-      "visible": true
-    },
-    {
-      "id": "unidad",
-      "tema": "cajas",
+      "id": "desde-1",
+      "tema": "precios",
       "pregunta": "¿Puedo comprar una sola unidad?",
-      "respuesta": "Los precios publicados de cuidado de la piel son por caja. Si quieres una sola unidad, escríbenos por WhatsApp y te decimos el precio. Los perfumes con entrega inmediata sí se piden desde 1.",
+      "respuesta": "Sí. Los productos de belleza se compran desde 1 unidad, igual que los perfumes con entrega inmediata.",
       "visible": true
     },
     {
-      "id": "varias-cajas",
-      "tema": "cajas",
-      "pregunta": "¿Puedo pedir más de una caja?",
-      "respuesta": "Sí. Arma las que quieras, de 6 o de 12, y todas salen en el mismo mensaje.",
+      "id": "baja",
+      "tema": "precios",
+      "pregunta": "¿Cuándo baja el precio?",
+      "respuesta": "Desde 6 unidades de belleza, y baja más desde 12. El precio nuevo vale para todas las de tu pedido.",
+      "visible": true
+    },
+    {
+      "id": "surtir",
+      "tema": "precios",
+      "pregunta": "¿Tienen que ser del mismo producto?",
+      "respuesta": "No. Puedes mezclar y repetir como quieras: cuenta el total.",
+      "visible": true
+    },
+    {
+      "id": "perfumes-cuentan",
+      "tema": "precios",
+      "pregunta": "¿Los perfumes cuentan para llegar a 6 o a 12?",
+      "respuesta": "No. Cuentan solo los productos de belleza.",
+      "visible": true
+    },
+    {
+      "id": "consultar",
+      "tema": "precios",
+      "pregunta": "¿Por qué un producto dice «Consultar precio»?",
+      "respuesta": "Porque su precio se da por WhatsApp. Escríbenos desde su ficha y te lo decimos.",
       "visible": true
     },
     {
@@ -2773,10 +2173,17 @@
       "visible": true
     },
     {
+      "id": "confirmar",
+      "tema": "comprar",
+      "pregunta": "¿Qué pasa después de enviar el mensaje?",
+      "respuesta": "Te respondemos por WhatsApp para confirmar disponibilidad, pago y entrega.",
+      "visible": true
+    },
+    {
       "id": "dos-pedidos",
       "tema": "comprar",
       "pregunta": "¿Puedo pedir belleza y perfumes juntos?",
-      "respuesta": "Sí, pero son dos pedidos: las cajas de belleza se envían por WhatsApp y los perfumes se confirman en la página, con su propio código.",
+      "respuesta": "Sí. Si llevas perfumes, primero te pedimos tus datos y te damos un código. Después se abre WhatsApp con un solo mensaje: tus perfumes y tus productos de belleza, cada grupo con su total.",
       "visible": true
     },
     {
@@ -2834,58 +2241,13 @@
       "pregunta": "Ya hice un pedido de perfumes y quiero agregar más",
       "respuesta": "Al confirmar, marca «Ya tengo un pedido» y escribe tu código. Lo nuevo se suma al mismo pedido.",
       "visible": true
-    }
-  ],
-  "cajasArmadas": [
-    {
-      "slug": "rutina-completa",
-      "nombre": "Rutina completa",
-      "texto": "Para limpiar, tratar, hidratar y proteger, sin repetir producto.",
-      "regla": "pasos",
-      "categoria": "",
-      "ingrediente": "",
-      "productos": [],
-      "visible": true
     },
     {
-      "slug": "protectores",
-      "nombre": "Protectores solares",
-      "texto": "Seis protectores distintos, todos SPF50+.",
-      "regla": "catalogo",
-      "categoria": "proteccion-solar",
-      "ingrediente": "",
-      "productos": [],
+      "id": "editar-belleza",
+      "tema": "pedido",
+      "pregunta": "¿Puedo cambiar mi pedido de belleza?",
+      "respuesta": "Escríbenos en el mismo chat de WhatsApp donde lo enviaste.",
       "visible": true
-    },
-    {
-      "slug": "niacinamida",
-      "nombre": "Seis con niacinamida",
-      "texto": "Todos llevan niacinamida, según su ficha.",
-      "regla": "catalogo",
-      "categoria": "",
-      "ingrediente": "niacinamida",
-      "productos": [],
-      "visible": true
-    },
-    {
-      "slug": "seis-marcas",
-      "nombre": "Seis marcas distintas",
-      "texto": "Seis productos y ninguna marca repetida.",
-      "regla": "marcas-distintas",
-      "categoria": "",
-      "ingrediente": "",
-      "productos": [],
-      "visible": true
-    },
-    {
-      "slug": "menor-precio",
-      "nombre": "Las seis de menor precio",
-      "texto": "Los seis productos de menor precio en caja de 6.",
-      "regla": "menor-precio",
-      "categoria": "",
-      "ingrediente": "",
-      "productos": [],
-      "visible": false
     }
   ],
   "perfumes": {

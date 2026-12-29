@@ -1,12 +1,12 @@
 @let porVolver = memoria.unidades();
-@if (porVolver && !hayCajas() && !hayPerfumes()) {
+@if (porVolver && !hayBelleza() && !hayPerfumes()) {
   <section class="vacio n-marco">
     <div>
       <h1 class="n-t1">{{ sec('cabecera').titulo }}</h1>
       <ng-container [ngTemplateOutlet]="volviendo" />
     </div>
   </section>
-} @else if (!hayCajas() && !hayPerfumes()) {
+} @else if (!hayBelleza() && !hayPerfumes()) {
   @let v = sec('vacio');
   <section class="vacio n-marco">
     <div>
@@ -20,7 +20,6 @@
         }
       </div>
     </div>
-    <a class="planta" routerLink="/arma-tu-caja" tabindex="-1" aria-hidden="true"><n-planta [tamano]="6" /></a>
   </section>
 } @else {
   <div class="n-marco cabeza">
@@ -39,15 +38,14 @@
   </div>
   @if (porVolver) { <div class="n-marco"><ng-container [ngTemplateOutlet]="volviendo" /></div> }
   <div class="mesa" [class.dos]="dos()" [class.uno]="!dos()">
-    @if (hayCajas()) { <n-paquete-cajas /> }
+    @if (hayBelleza()) { <n-paquete-belleza /> }
     @if (hayPerfumes()) { <n-paquete-perfumes /> }
   </div>
 
   <n-barra-compra [visible]="barra()">
-    @if (hayCajas()) {
-      <p class="resumen"><strong class="n-cifra">{{ soles(caja.totalPedido()) }}</strong><span>{{ caja.unidades() }} {{ caja.unidades() === 1 ? 'unidad' : 'unidades' }}</span></p>
-      @if (caja.puedePedir()) { <button nBoton estrella type="button" (click)="cajas()?.pedir()">{{ sec('cajas').textos['pedir'] }}</button> }
-      @else { <a nBoton estrella routerLink="/arma-tu-caja" (click)="cajas()?.irAIncompleta()">{{ sec('cajas').textos['completar'] }}</a> }
+    @if (hayBelleza()) {
+      <p class="resumen"><strong class="n-cifra">{{ soles(belleza.total()) }}</strong><span>{{ belleza.unidades() }} {{ belleza.unidades() === 1 ? 'unidad' : 'unidades' }}</span></p>
+      <button nBoton estrella type="button" (click)="paqueteBelleza()?.pedir()">{{ sec('belleza').textos['pedir'] }}</button>
     } @else {
       <p class="resumen"><strong class="n-cifra">{{ soles(s.cart.totalPen()) }}</strong><span>{{ s.cart.itemCount() }} {{ s.cart.itemCount() === 1 ? 'producto' : 'productos' }}</span></p>
       <button nBoton estrella type="button" [disabled]="!s.puedeContinuar()" (click)="s.continuar()">{{ sec('perfumes').textos['continuar'] }}</button>

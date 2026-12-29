@@ -2,14 +2,12 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { NavigationEnd, NavigationSkipped, NavigationStart, Router, RouterOutlet } from '@angular/router';
 import { ConsolidadoStateService } from './services/consolidado-state.service';
-import { AvisoPromosComponent } from './tienda/ui/aviso-promos.component';
 import { AvisosComponent } from './tienda/ui/avisos.component';
 import { BuscadorComponent } from './tienda/ui/buscador.component';
-import { AvisoConsolidadoComponent, FranjaComponent } from './tienda/ui/consolidado.component';
+import { FranjaComponent } from './tienda/ui/consolidado.component';
 import { EncabezadoComponent } from './tienda/ui/encabezado.component';
-import { BandejaCompararComponent, WhatsappComponent } from './tienda/ui/flotantes.component';
+import { WhatsappComponent } from './tienda/ui/flotantes.component';
 import { PieComponent } from './tienda/ui/pie.component';
-import { ZonaPerfumesService } from './tienda/ui/zona-perfumes.service';
 
 const LETRA_PANEL =
   'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap';
@@ -18,8 +16,8 @@ const LETRA_PANEL =
   selector: 'app-root',
   standalone: true,
   imports: [
-    RouterOutlet, AvisoPromosComponent, FranjaComponent, EncabezadoComponent, PieComponent, BuscadorComponent,
-    WhatsappComponent, BandejaCompararComponent, AvisosComponent, AvisoConsolidadoComponent,
+    RouterOutlet, FranjaComponent, EncabezadoComponent, PieComponent, BuscadorComponent,
+    WhatsappComponent, AvisosComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -29,7 +27,6 @@ export class App {
   private router = inject(Router);
   private consolidado = inject(ConsolidadoStateService);
   private doc = inject(DOCUMENT);
-  protected readonly zona = inject(ZonaPerfumesService);
 
   /** Encabezado, pie y estilos de la tienda: ocultos en el panel admin. */
   showChrome = signal(true);
@@ -46,8 +43,6 @@ export class App {
       this.update(e.urlAfterRedirects);
       const [sinAncla, ancla] = e.urlAfterRedirects.split('#');
       const ruta = sinAncla.split('?')[0];
-      const previa = this.doc.getElementById('previa'); // primera pantalla adelantada (herramientas/previas.mjs)
-      if (previa && previa.dataset['ruta'] !== ruta) previa.remove();
       // Página nueva de la tienda = arriba. Volver atrás y cambiar filtros conservan la posición.
       if (rutaVieja && ruta !== rutaVieja && !atras && !ancla && this.showChrome()) {
         try { this.doc.defaultView?.scrollTo({ top: 0, behavior: 'instant' }); } catch { /* sin ventana */ }
@@ -101,7 +96,7 @@ export class App {
     this.showChrome.set(tienda);
     this.doc.documentElement.classList.toggle('n-tienda', tienda);
     // El estado del consolidado se carga una sola vez, en cualquier ruta pública:
-    // así la franja y el aviso aparecen aunque el cliente entre directo a un perfume.
+    // así su fecha se conoce aunque el cliente entre directo a un perfume.
     if (tienda) this.consolidado.load();
     else this.pedirLetraPanel();
   }

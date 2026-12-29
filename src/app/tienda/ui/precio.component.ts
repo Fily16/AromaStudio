@@ -33,12 +33,12 @@ import { soles } from '../nucleo/texto';
 export class PrecioComponent {
   readonly precio = input.required<PrecioVista>();
   readonly tamano = input<'normal' | 'grande'>('normal');
-  /** Muestra también el segundo precio (caja de 12 en belleza). */
+  /** Muestra también el segundo precio (desde 6 en belleza). */
   readonly conSegundo = input(true);
   protected readonly antes = computed(() => { const a = this.precio().antes; return a ? soles(a) : null; });
   /** «por unidad» ya se leyó en la línea de arriba. */
   protected corta(t: string) { return this.unido(t.replace(/^por unidad en/, 'en')); }
-  /** «caja de 6» no se parte al final de la línea. */
+  /** «desde 6» no se parte al final de la línea. */
   protected unido(t: string) { return t.replace(/ (\d+)$/, '\u00a0$1'); }
   protected readonly segundo = computed(() => (this.conSegundo() ? this.precio().lineas[1] ?? null : null));
 }

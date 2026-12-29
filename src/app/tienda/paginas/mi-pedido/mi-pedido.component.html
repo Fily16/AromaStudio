@@ -82,12 +82,12 @@
   </div>
 </div>
 
-@if (cajas().visible) {
+@if (belleza().visible) {
   <section class="n-marco belleza">
-    <h2 class="n-t2">{{ cajas().titulo }}</h2>
+    <h2 class="n-t2">{{ belleza().titulo }}</h2>
     <div>
-      <p class="n-cuerpo">{{ cajas().texto }}</p>
-      @for (a of cajas().acciones; track a.texto) { <a nBoton="linea" [href]="destino(a).href" target="_blank" rel="noopener">{{ a.texto }}</a> }
+      <p class="n-cuerpo">{{ belleza().texto }}</p>
+      @for (a of belleza().acciones; track a.texto) { <a nBoton="linea" [href]="destino(a).href" target="_blank" rel="noopener">{{ a.texto }}</a> }
     </div>
   </section>
 }

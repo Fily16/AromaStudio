@@ -47,7 +47,7 @@ describe('buscador que entiende', () => {
     expect(r.slugs[0]).toBe('skin1004-poremizing-clay-stick-mask');
     expect(r.b.aclaracion()).toBe('Buscamos «mascarilla».');
     // 6, 7 y 8: llevan a su página, sin mensaje de «no encontramos».
-    for (const [t, ruta] of [['caja', '/arma-tu-caja'], ['envio', '/ayuda#envios'], ['cuanto cuesta', '/mayorista#precios'], ['mayorista', '/mayorista']]) {
+    for (const [t, ruta] of [['caja', '/ayuda'], ['envio', '/ayuda#envios'], ['cuanto cuesta', '/mayorista#precios'], ['mayorista', '/mayorista']]) {
       r = q(t);
       expect(r.rutas, t).toContain(ruta);
       expect(r.b.sinResultados(), t).toBe(false);
@@ -84,11 +84,16 @@ describe('buscador que entiende', () => {
     expect(q('rebell').slugs).toEqual(['perfume:2']);
     expect(q('9 pm').slugs[0]).toBe('perfume:2');
   });
-  it('sin resultados: ofrece Mi rutina y WhatsApp', () => {
+  it('sin resultados: ofrece el catálogo y WhatsApp', () => {
     const r = abrir()('zapatilla roja');
     expect([r.b.sinResultados(), r.b.total(), r.b.aclaracion()]).toEqual([true, 0, '']);
-    expect(r.rutas).toEqual(['/rutina', '/contacto']);
+    expect(r.rutas).toEqual(['/catalogo', '/contacto']);
     expect(decodeURIComponent(r.b.whatsapp())).toContain('Busco zapatilla roja.');
+  });
+  it('el origen se ignora: no se anuncia, pero tampoco deja sin resultados', () => {
+    const q = abrir();
+    expect(q('crema coreana').slugs).toEqual(q('crema').slugs);
+    expect(q('crema').slugs.length).toBeGreaterThan(0);
   });
   it('tolera un solo error y no inventa parecidos', () => {
     expect([aUnError('serun', 'serum'), aUnError('serm', 'serum'), aUnError('seruum', 'serum'), aUnError('esrum', 'serum')]).toEqual([true, true, true, true]);

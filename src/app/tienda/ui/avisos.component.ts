@@ -4,7 +4,7 @@ import { Resultado } from '../nucleo/modelos';
 
 interface Aviso { texto: string; ok: boolean; enlace?: { texto: string; ruta: string } }
 
-/** Mensajes cortos después de una acción: `avisos.mostrar(bolsa.agregar(v), { texto: 'Ver mi caja', ruta: '/arma-tu-caja' })`. */
+/** Mensajes cortos después de una acción: `avisos.mostrar(bolsa.agregar(v), { texto: 'Ver bolsa', ruta: '/cart' })`. */
 @Injectable({ providedIn: 'root' })
 export class AvisosService {
   readonly actual = signal<Aviso | null>(null);
@@ -35,7 +35,7 @@ export class AvisosService {
     </div>
   `,
   styles: `
-    /* Franja pegada al borde de abajo, igual que «Comparar» y la barra de compra: no flota sobre los textos. */
+    /* Franja pegada al borde de abajo, igual que la barra de compra: no flota sobre los textos. */
     .zona { position: fixed; z-index: 260; left: 0; right: 0; bottom: var(--n-abajo); overflow: hidden; pointer-events: none; }
     .aviso { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 6px 22px; background: var(--n-tinta); color: var(--n-papel); min-height: 52px;
       padding: 0 calc(var(--n-margen) - 14px) env(safe-area-inset-bottom, 0px) var(--n-margen); font-size: var(--n-t-chico); line-height: 1.3; animation: sube var(--n-medio) var(--n-salida); }

@@ -12,6 +12,9 @@ const APROBADOS: [number, number][] = [
   [98, 90], [98, 90], [101, 94], [108, 100], [109, 101], [111, 102], [114, 106], [203, 187],
 ];
 
+/** Precio de 1 unidad (ronda 2, precios.json). Madeca se consulta hasta que el dueño confirme. */
+const DE_UNA: (number | null)[] = [64, 66, 74, 74, 75, 83, 83, 84, 85, 93, 98, 106, 106, 108, 116, 117, 120, 122, null];
+
 describe('texto', () => {
   it('formatea soles', () => {
     expect([59, 1218, 59.9, 0, -5, 1234567].map(soles)).toEqual(['S/ 59', 'S/ 1,218', 'S/ 59.90', 'S/ 0', '-S/ 5', 'S/ 1,234,567']);
@@ -32,7 +35,23 @@ describe('belleza.json', () => {
   it('trae los 19 sin avisos y con el precio aprobado, uno por uno', () => {
     expect(avisos).toEqual([]);
     expect(productos.map((p) => [p.precios.caja6, p.precios.caja12])).toEqual(APROBADOS);
-    expect(productos.every((p) => p.precios.unidad === null)).toBe(true);
+    expect(productos.map((p) => p.precios.unidad)).toEqual(DE_UNA);
+    expect(productos.filter((p) => p.venta === 'consultar').map((p) => p.nombreCorto)).toEqual(['Madeca Cream Time Reverse']);
+  });
+  it('en todo lo que se vende, llevar más siempre baja el precio de cada uno', () => {
+    for (const { slug, venta, precios: p } of productos) if (venta === 'directa') expect(p.unidad! > p.caja6 && p.caja6 > p.caja12, slug).toBe(true);
+  });
+  it('cada producto dice qué es, y para qué sirve solo con palabras de su ficha', () => {
+    const libres = new Set('para que con sin sirve ayuda pensado incluso sobre todo tipo uso diario'.split(' '));
+    const raiz = (w: string) => w.slice(0, Math.max(4, w.length - 3));
+    for (const p of productos) {
+      expect(p.tipoProducto, p.slug).toMatch(/^\p{Lu}/u);
+      const ficha = normalizar([p.nombre, p.modoUso, ...p.datos, ...p.ingredientes, p.categoria.replace('-', ' '), p.textura, p.paso].join(' '));
+      const ajenas = normalizar(`${p.tipoProducto} ${p.paraQue}`).split(/[^a-z0-9+]+/).filter((w) => w.length > 3 && !libres.has(w) && !ficha.includes(raiz(w)));
+      expect(ajenas, p.slug).toEqual([]);
+      expect(p.paraQue.length, p.slug).toBeLessThanOrEqual(110);
+    }
+    expect(productos.filter((p) => !p.paraQue).map((p) => p.slug)).toEqual(['medicube-pdrn-collagen-capsule-cream']);
   });
   it('sus categorías, texturas e ingredientes existen en tienda.json', () => {
     const { tienda } = leerTienda(TIENDA);
@@ -47,7 +66,7 @@ describe('belleza.json', () => {
   });
   it('nada de lo editable usa palabras prohibidas', () => {
     const todo = JSON.stringify([BELLEZA, { ...TIENDA, perfumes: null }]);
-    for (const w of [/\bnso\b/i, /digemid/i, /aromastudio(?!pe\.com)/i /* el dominio real sí */, /m[aá]s vendid/i, /[uú]ltima llamada/i, /dupe/i, /inspirad[oa] en/i, /huele igual/i, /distribuidor oficial/i, /\bcosto\b|\bmargen\b/i, /\p{Extended_Pictographic}/u]) {
+    for (const w of [/\bnso\b/i, /digemid/i, /aromastudio(?!pe\.com)/i /* el dominio real sí */, /m[aá]s vendid/i, /[uú]ltima llamada/i, /dupe/i, /inspirad[oa] en/i, /huele igual/i, /distribuidor oficial/i, /\bcosto\b|\bmargen\b/i, /corean|\bcorea\b|k-?beauty/i, /\p{Extended_Pictographic}/u]) {
       expect(todo.match(w), String(w)).toBeNull();
     }
   });
@@ -64,8 +83,14 @@ describe('leerBelleza con datos incompletos', () => {
     expect(productos.map((p) => p.slug)).toEqual(['a']);
     expect(productos[0]).toMatchObject({ nombreCorto: 'A', paso: 'tratar', datos: [], galeria: [], modoUso: null, visible: true });
     expect(productos[0].recorte.src).toBe(IMAGEN_RESPALDO);
-    expect(productos[0].precios.unidad).toBeNull();
+    expect(productos[0]).toMatchObject({ venta: 'consultar', precios: { unidad: null, caja6: 10, caja12: 9 } }); // sin precio de 1 no se vende: se consulta
     expect(avisos.length).toBeGreaterThanOrEqual(5);
+  });
+  it('solo se vende directo con precios que bajan de 1 a 6 a 12', () => {
+    const de = (precios: object, venta?: string) => leerBelleza({ productos: [{ slug: 'a', nombre: 'A', precios, venta }] }).productos[0].venta;
+    expect(de({ unidad: 11, caja6: 10, caja12: 9 })).toBe('directa');
+    expect(de({ unidad: 11, caja6: 10, caja12: 9 }, 'consultar')).toBe('consultar');
+    for (const p of [{ unidad: 9, caja6: 10, caja12: 9 }, { unidad: 12, caja6: 10, caja12: 11 }, { unidad: 0, caja6: 10, caja12: 9 }, { unidad: '11', caja6: 10, caja12: 9 }]) expect(de(p, 'directa')).toBe('consultar');
   });
   it('un archivo que no es lista no rompe nada', () => {
     for (const x of [null, 3, 'x', {}, { productos: 'x' }]) expect(leerBelleza(x).productos).toEqual([]);
@@ -76,11 +101,16 @@ describe('leerTienda', () => {
   const base = leerTienda(TIENDA).tienda;
   it('tienda.json está completo', () => {
     expect(leerTienda(TIENDA).avisos).toEqual([]);
+    // El menú y el pie solo llevan a páginas que se quedan.
+    const destinos = [...base.menu, ...base.menuAparte, ...base.pie.flatMap((c) => c.enlaces)].map((e) => e.destino);
+    expect(destinos.filter((d) => /arma-tu-caja|rutina|textura|ingrediente|marcas|comparar/.test(d))).toEqual([]);
+    expect(base.menu.map((e) => e.texto)).toEqual(['Ver todo', 'Protección solar', 'Sérums', 'Cremas', 'Limpieza', 'Tónicos', 'Mascarillas', 'Perfumes']);
+    expect(base.menu.slice(1).map((e) => e.destino.split('/').pop())).toEqual(base.categorias.map((c) => c.slug));
     for (const p of PAGINAS) expect(base.paginas[p].secciones.length, p).toBeGreaterThan(0);
   });
   it('si falta una clave usa el respaldo', () => {
-    const { tienda, avisos } = leerTienda({ textos: { agregar_caja: 'Otro' }, paginas: { inicio: { secciones: [{ id: 'portada', titulo: 'Nuevo' }] } } }, base);
-    expect(tienda.textos['agregar_caja']).toBe('Otro');
+    const { tienda, avisos } = leerTienda({ textos: { agregar: 'Otro' }, paginas: { inicio: { secciones: [{ id: 'portada', titulo: 'Nuevo' }] } } }, base);
+    expect(tienda.textos['agregar']).toBe('Otro');
     expect(tienda.textos['consultar']).toBe(base.textos['consultar']);
     expect(tienda.categorias).toEqual(base.categorias);
     // El JSON manda en qué secciones hay; lo que no trae cada una se completa.
@@ -99,8 +129,7 @@ describe('leerTienda', () => {
   });
   it('el archivo público no lleva notas internas (van en PENDIENTES_DUENO.md)', () => {
     const conNota = Object.entries(base.paginas).flatMap(([p, x]) => x.secciones.filter((s) => s.pendiente).map((s) => `${p}/${s.id}`));
-    // Solo una nota técnica: espera el render de su escena.
-    expect(conNota.filter((x) => x !== 'texturas/cierre')).toEqual([]);
+    expect(conNota).toEqual([]);
   });
   it('lo pendiente del dueño nunca se muestra', () => {
     const { tienda } = leerTienda({ paginas: { legales: { secciones: [{ id: 'empresa', visible: true, pendiente: 'RUC' }] } } });
@@ -128,10 +157,10 @@ describe('ContenidoService', () => {
     const c = TestBed.inject(ContenidoService);
     expect(c.belleza().length).toBe(19);
     expect(c.estado()).toBe('cargando');
-    http.expectOne('contenido/tienda.json').flush({ ...TIENDA, textos: { agregar_caja: 'Meter' } });
+    http.expectOne('contenido/tienda.json').flush({ ...TIENDA, textos: { agregar: 'Meter' } });
     http.expectOne('contenido/belleza.json').flush({ productos: BELLEZA.productos.map((p, i) => ({ ...p, visible: i !== 0 })) });
     expect(c.estado()).toBe('listo');
-    expect(c.t('agregar_caja')).toBe('Meter');
+    expect(c.t('agregar')).toBe('Meter');
     expect(c.t('no_existe', 'Respaldo')).toBe('Respaldo');
     expect(c.belleza().length).toBe(18);
     expect(c.producto(BELLEZA.productos[0].slug)).toBeNull();

@@ -26,7 +26,7 @@ export class MiPedidoComponent {
   protected readonly buscar = computed(() => this.contenido.seccion('mi-pedido', 'buscar'));
   protected readonly editar = computed(() => this.contenido.seccion('mi-pedido', 'editar').textos);
   protected readonly listo = computed(() => this.contenido.seccion('mi-pedido', 'listo'));
-  protected readonly cajas = computed(() => this.contenido.seccion('mi-pedido', 'cajas'));
+  protected readonly belleza = computed(() => this.contenido.seccion('mi-pedido', 'belleza'));
   protected readonly hayCambios = computed(() => {
     const firma = (l: { id: number; n: number }[]) => l.map((x) => `${x.id}:${x.n}`).sort().join();
     return firma(this.s.lineas().map((l) => ({ id: l.productId, n: l.quantity })))

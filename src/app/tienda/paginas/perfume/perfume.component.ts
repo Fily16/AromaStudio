@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ConsolidadoStateService } from '../../../services/consolidado-state.service';
 import { openWhatsApp } from '../../../shared/whatsapp.util';
 import { BolsaService } from '../../nucleo/bolsa.service';
@@ -12,7 +11,7 @@ import { CanalPerfume, VistaProducto } from '../../nucleo/modelos';
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import {
-  AvisosService, BarraCompraComponent, BotonComponent, CompararComponent, FavoritoComponent, ImagenComponent, MigasComponent, TarjetaProductoComponent, plazoCorto, usarEncabezado, usarSeo,
+  AvisosService, BarraCompraComponent, BotonComponent, FavoritoComponent, ImagenComponent, MigasComponent, TarjetaProductoComponent, plazoCorto, usarSeo,
 } from '../../ui';
 import { sinFondo } from '../catalogo/partes/estante';
 
@@ -24,7 +23,7 @@ export function enFrase(lista: string[]): string {
 /** Ficha de perfume: la pirámide olfativa es el paisaje, y el frasco la recorre de la salida al fondo. */
 @Component({
   selector: 'n-perfume',
-  imports: [BarraCompraComponent, BotonComponent, CompararComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink, TarjetaProductoComponent],
+  imports: [BarraCompraComponent, BotonComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink, TarjetaProductoComponent],
   providers: [FichaPerfumeStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './perfume.component.html',
@@ -101,7 +100,6 @@ export class PerfumeComponent {
   protected readonly botonALaVista = signal(true);
 
   constructor() {
-    usarEncabezado({ tono: '#F6F0EA' });
     usarSeo('perfume', () => { const v = this.s.vista(); return v ? `${v.marca} ${v.nombreCorto}` : 'Perfume'; });
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe((p) => this.s.cargar(Number(p.get('id'))));
     let io: IntersectionObserver | undefined;

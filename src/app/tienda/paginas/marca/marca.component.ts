@@ -6,36 +6,31 @@ import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { plural } from '../../nucleo/texto';
-import { BotonComponent, ImagenComponent, MigasComponent, TarjetaProductoComponent, TonoDirective, usarSeo } from '../../ui';
+import { BotonComponent, MigasComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 
 const POR_TANDA = 24;
 
-/** La paleta: una franja por producto, en su color; el nombre de la marca encima, de lado a lado. */
+/** Productos de una marca. */
 @Component({
   selector: 'n-marca',
-  imports: [BotonComponent, ImagenComponent, MigasComponent, RouterLink, TarjetaProductoComponent, TonoDirective],
+  imports: [BotonComponent, MigasComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (actual(); as m) {
-      <section class="cabeza">
-        <div class="alto n-marco"><n-migas [pasos]="[{ texto: 'Marcas', ruta: '/marcas' }, { texto: m.nombre }]" /></div>
-        <h1 [style.--letras]="letras()">{{ m.nombre }}</h1>
-        <div class="paleta">
-          @for (v of franjas(); track v.clave) {
-            <a [routerLink]="v.ruta" [nTono]="v.tono" [attr.aria-label]="v.nombreCorto"><n-imagen [imagen]="v.imagen" alt="" prioridad apoyo="50% 100%" /><span aria-hidden="true">{{ v.nombreCorto }}</span></a>
-          }
-        </div>
-        <p class="n-marco n-cuerpo">{{ m.texto || plural(m.total, 'producto', 'productos') + ' en la tienda.' }}</p>
-      </section>
+      <header class="cabeza n-marco">
+        <n-migas [pasos]="[{ texto: 'Productos', ruta: '/catalogo' }, { texto: m.nombre }]" />
+        <h1 class="n-t2">{{ m.nombre }}</h1>
+        <p class="n-cuerpo">{{ m.texto || plural(m.total, 'producto', 'productos') + ' en la tienda.' }}</p>
+      </header>
       <div class="n-estante">@for (v of lista().slice(0, hasta()); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
       @if (lista().length > hasta()) { <div class="n-marco mas"><button nBoton="linea" type="button" (click)="hasta.set(hasta() + tanda)">Ver más</button><span>{{ hasta() }} de {{ lista().length }}</span></div> }
       @if (s('otras').visible) {
         <section class="otras n-marco"><h2 class="n-t3">{{ s('otras').titulo }}</h2>
-          <p class="n-t2">@for (o of otras(); track o.slug) { <a [routerLink]="['/marca', o.slug]">{{ o.nombre }}</a>{{ $last ? '.' : ', ' }} }</p>
+          <ul>@for (o of otras(); track o.slug) { <li><a [routerLink]="['/marca', o.slug]">{{ o.nombre }}</a></li> }</ul>
         </section>
       }
     } @else if (!cargando()) {
-      <div class="n-marco falta"><h1 class="n-t1">No tenemos esa marca</h1><p class="n-cuerpo">Puede que el enlace sea antiguo o que ya no la tengamos.</p><a nBoton routerLink="/marcas">Ver marcas</a></div>
+      <div class="n-marco falta"><h1 class="n-t2">No tenemos esa marca</h1><p class="n-cuerpo">Puede que el enlace sea antiguo o que ya no la tengamos.</p><a nBoton routerLink="/catalogo">Ver productos</a></div>
     } @else { <div class="falta" aria-busy="true"></div> }
   `,
   styleUrl: './marca.component.css',
@@ -49,8 +44,6 @@ export class MarcaComponent {
   protected readonly cargando = computed(() => this.catalogo.estadoPerfumes() === 'cargando');
   protected readonly actual = computed(() => this.catalogo.marca(this.slug()));
   protected readonly lista = computed(() => this.catalogo.productos().filter((v) => v.marcaSlug === this.slug()));
-  protected readonly franjas = computed(() => this.lista().slice(0, 6));
-  protected readonly letras = computed(() => Math.max(5, this.actual()?.nombre.length ?? 8));
   protected readonly hasta = linkedSignal(() => { this.slug(); return POR_TANDA; });
   protected readonly otras = computed(() => {
     const m = this.actual();

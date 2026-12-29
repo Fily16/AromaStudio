@@ -1,8 +1,7 @@
 import {
-  CajaArmadaEditable, ReglaMezcla,
   CategoriaEditable, ContenidoTienda, Enlace, ImagenEditable, IngredienteEditable, ItemSeccion, MarcaEditable,
-  PaginaEditable, PaginaId, PasoEditable, PasoRutina, PreguntaFrecuente, PreguntaRutina, ProductoBelleza,
-  RedSocial, Seccion, TexturaEditable,
+  PaginaEditable, PaginaId, PasoEditable, PasoRutina, PreguntaFrecuente, ProductoBelleza,
+  PielEditable, RedSocial, Seccion, TexturaEditable,
 } from './modelos';
 
 /**
@@ -17,9 +16,8 @@ export const IMAGEN_RESPALDO =
 export const PASOS: PasoRutina[] = ['limpiar', 'tratar', 'hidratar', 'proteger'];
 
 export const PAGINAS: PaginaId[] = [
-  'inicio', 'catalogo', 'categoria', 'marcas', 'marca', 'producto', 'perfume', 'promocion', 'caja', 'favoritos',
-  'comparador', 'buscador', 'bolsa', 'rutina', 'ingredientes', 'ingrediente', 'texturas', 'mayorista', 'nosotros',
-  'ayuda', 'mi-pedido', 'contacto', 'no-encontrada', 'legales',
+  'inicio', 'catalogo', 'categoria', 'marca', 'producto', 'perfume', 'promocion', 'favoritos', 'buscador', 'bolsa',
+  'mayorista', 'nosotros', 'ayuda', 'mi-pedido', 'contacto', 'no-encontrada', 'legales',
 ];
 
 type Obj = Record<string, unknown>;
@@ -30,6 +28,13 @@ const num = (v: unknown, def: number): number => (typeof v === 'number' && Numbe
 const textos = (v: unknown, def: string[] = []): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim() !== '') : def;
 
+/** Solo sirven si la dirección termina en uno de esos anchos ('…-1000.webp'): si no, no se sabría cómo pedir los demás. */
+function anchosDe(v: unknown, src: string): number[] | undefined {
+  const l = Array.isArray(v) ? v.filter((x): x is number => Number.isInteger(x) && x > 0).sort((a, b) => a - b) : [];
+  const propio = /-(\d+)\.webp$/.exec(src);
+  return propio && l.includes(+propio[1]) ? l : undefined;
+}
+
 export function leerImagen(v: unknown): ImagenEditable | undefined {
   if (!esObj(v) || !texto(v['src']).trim()) return undefined;
   const img: ImagenEditable = {
@@ -38,6 +43,9 @@ export function leerImagen(v: unknown): ImagenEditable | undefined {
   };
   if (texto(v['srcMovil'])) img.srcMovil = texto(v['srcMovil']);
   if (texto(v['foco'])) img.foco = texto(v['foco']);
+  const anchos = anchosDe(v['anchos'], img.src), movil = anchosDe(v['anchosMovil'], img.srcMovil ?? '');
+  if (anchos) img.anchos = anchos;
+  if (movil) img.anchosMovil = movil;
   return img;
 }
 
@@ -81,21 +89,29 @@ export function leerBelleza(json: unknown): { productos: ProductoBelleza[]; avis
     if (!paso) avisos.push(`${slug}: paso desconocido, se usa «tratar»`);
     const recorte = leerImagen(p['recorte']);
     if (!recorte) avisos.push(`${slug}: sin recorte, se usa la imagen neutra`);
-    const unidad = num(pr['unidad'], 0);
+    const foto = leerImagen(p['foto']);
+    const unidad = num(pr['unidad'], 0) > 0 ? num(pr['unidad'], 0) : null;
+    const pide = p['venta'] === 'consultar';
+    const baja = unidad !== null && unidad >= caja6 && caja6 >= caja12;
+    // Nunca se vende con un precio dudoso: si llevar más no baja (o falta el de 1), se consulta.
+    if (!pide && !baja) avisos.push(`${slug}: ${unidad === null ? 'sin precio de 1 unidad' : 'los precios no bajan de 1 a 6 a 12'}, se muestra «Consultar precio»`);
     const tono = texto(p['tono']);
     productos.push({
       slug, nombre, marca, paso: paso ?? 'tratar',
       codigoBarras: texto(p['codigoBarras']).trim() || null,
       nombreCorto: texto(p['nombreCorto']).trim() || nombre,
+      tipoProducto: texto(p['tipoProducto']).trim(), paraQue: texto(p['paraQue']).trim(),
       tamano: texto(p['tamano']),
       categoria: texto(p['categoria']), textura: texto(p['textura']),
       tono: /^#[0-9a-f]{6}$/i.test(tono) ? tono : '#EAE3DB',
       recorte: recorte ?? imagenRespaldo(`${marca} ${nombre}`.trim()),
+      ...(foto ? { foto } : {}),
       galeria: (Array.isArray(p['galeria']) ? p['galeria'] : []).map(leerImagen).filter((x): x is ImagenEditable => !!x),
       datos: textos(p['datos']), piel: textos(p['piel']), ingredientes: textos(p['ingredientes']),
       ingredientesSlugs: textos(p['ingredientesSlugs']),
       modoUso: texto(p['modoUso']).trim() || null,
-      precios: { caja6, caja12, unidad: unidad > 0 ? unidad : null },
+      venta: pide || !baja ? 'consultar' : 'directa',
+      precios: { unidad, caja6, caja12 },
       visible: bool(p['visible'], true), orden: num(p['orden'], i + 1),
     });
   });
@@ -150,7 +166,7 @@ function item(o: Obj, d?: ItemSeccion): ItemSeccion {
 }
 
 export function seccionVacia(id: string): Seccion {
-  return { id, visible: false, titulo: '', texto: '', textos: {}, imagenes: {}, acciones: [], items: [], productos: [], escena: '' };
+  return { id, visible: false, titulo: '', texto: '', textos: {}, imagenes: {}, acciones: [], items: [], productos: [] };
 }
 
 function seccion(o: Obj, d?: Seccion): Seccion {
@@ -168,7 +184,6 @@ function seccion(o: Obj, d?: Seccion): Seccion {
     acciones: enlaces(o['acciones'], d?.acciones ?? []),
     items: lista(o['items'], d?.items ?? [], 'id', item),
     productos: textos(o['productos'], d?.productos ?? []),
-    escena: texto(o['escena'], d?.escena),
   };
   const pendiente = texto(o['pendiente'], d?.pendiente);
   // Una sección marcada como pendiente nunca se muestra, aunque alguien le ponga visible:true sin completarla.
@@ -192,18 +207,19 @@ export function tiendaMinima(): ContenidoTienda {
   return {
     marca: { nombre: 'Nurevia', lema: '', descripcion: '' },
     contacto: { ciudad: '', mensajeWhatsApp: 'Hola, Nurevia. Tengo una consulta.' },
-    redes: [], menu: [{ texto: 'Catálogo', destino: '/catalogo' }, { texto: 'Arma tu caja', destino: '/arma-tu-caja' }],
+    redes: [], menu: [{ texto: 'Ver todo', destino: '/catalogo' }, { texto: 'Perfumes', destino: '/catalogo?tipo=perfume' }],
+    menuAparte: [{ texto: 'Para negocios', destino: '/mayorista' }, { texto: 'Cómo comprar', destino: '/ayuda' }],
     pie: [], textos: {}, paginas, categorias: [], marcas: [],
     pasos: [
       { slug: 'limpiar', nombre: 'Limpiar', texto: '' }, { slug: 'tratar', nombre: 'Tratar', texto: '' },
       { slug: 'hidratar', nombre: 'Hidratar', texto: '' }, { slug: 'proteger', nombre: 'Proteger', texto: '' },
     ],
-    texturas: [], ingredientes: [], preguntasRutina: [], preguntasFrecuentes: [], cajasArmadas: [],
+    texturas: [], ingredientes: [],
+    pieles: [['grasa', 'Grasa'], ['mixta', 'Mixta'], ['normal', 'Normal'], ['seca', 'Seca'], ['sensible', 'Sensible']].map(([slug, nombre]) => ({ slug, nombre, ayuda: '' })),
+    preguntasFrecuentes: [],
     perfumes: { noDestacar: [506], prioridad: [], recortes: {} },
   };
 }
-
-const REGLAS: ReglaMezcla[] = ['pasos', 'marcas-distintas', 'menor-precio', 'catalogo'];
 
 export function leerTienda(json: unknown, def: ContenidoTienda = tiendaMinima()): { tienda: ContenidoTienda; avisos: string[] } {
   const avisos: string[] = [];
@@ -220,7 +236,7 @@ export function leerTienda(json: unknown, def: ContenidoTienda = tiendaMinima())
     paginas[id] = pagina(pgs[id], def.paginas[id]);
   }
 
-  const basica = <T extends CategoriaEditable | MarcaEditable | PasoEditable>(o: Obj, d?: T) =>
+  const basica = <T extends CategoriaEditable | MarcaEditable>(o: Obj, d?: T) =>
     conImagen(
       { slug: texto(o['slug']), nombre: texto(o['nombre'], d?.nombre) || texto(o['slug']), texto: texto(o['texto'], d?.texto) } as {
         slug: string; nombre: string; texto: string; imagen?: ImagenEditable;
@@ -242,6 +258,7 @@ export function leerTienda(json: unknown, def: ContenidoTienda = tiendaMinima())
       url: texto(o['url'], d?.url), visible: bool(o['visible'], d?.visible ?? true),
     })).filter((r) => /^https:\/\//.test(r.url)),
     menu: enlaces(json['menu'], def.menu),
+    menuAparte: enlaces(json['menuAparte'], def.menuAparte),
     pie: Array.isArray(json['pie'])
       ? json['pie'].filter(esObj).map((g) => ({ titulo: texto(g['titulo']), enlaces: enlaces(g['enlaces'], []) }))
       : def.pie,
@@ -253,47 +270,31 @@ export function leerTienda(json: unknown, def: ContenidoTienda = tiendaMinima())
     marcas: lista<MarcaEditable>(json['marcas'], def.marcas, 'slug', (o, d) => ({
       ...basica(o, d), visible: bool(o['visible'], d?.visible ?? true),
     })),
-    // Los pasos son fijos (los usa el tipo PasoRutina): solo se editan nombre, texto, imagen y orden.
+    // Los pasos son fijos (los usa el tipo PasoRutina): solo se editan nombre, texto y orden.
     pasos: (() => {
-      const leidos = lista<PasoEditable>(json['pasos'], def.pasos, 'slug', (o, d) => basica(o, d) as PasoEditable)
+      const leidos = lista<PasoEditable>(json['pasos'], def.pasos, 'slug', (o, d) => ({
+        slug: texto(o['slug']) as PasoRutina, nombre: texto(o['nombre'], d?.nombre) || texto(o['slug']), texto: texto(o['texto'], d?.texto),
+      }))
         .filter((p) => PASOS.includes(p.slug));
       return [...leidos, ...def.pasos.filter((d) => !leidos.some((p) => p.slug === d.slug))];
     })(),
     texturas: lista<TexturaEditable>(json['texturas'], def.texturas, 'slug', (o, d) => ({
       slug: texto(o['slug']), nombre: texto(o['nombre'], d?.nombre) || texto(o['slug']), texto: texto(o['texto'], d?.texto),
-      escena: texto(o['escena'], d?.escena), visible: bool(o['visible'], d?.visible ?? true),
+      visible: bool(o['visible'], d?.visible ?? true),
     })),
-    ingredientes: lista<IngredienteEditable>(json['ingredientes'], def.ingredientes, 'slug', (o, d) =>
-      conImagen({
-        slug: texto(o['slug']), nombre: texto(o['nombre'], d?.nombre) || texto(o['slug']), texto: texto(o['texto'], d?.texto),
-        terminos: textos(o['terminos'], d?.terminos), escena: texto(o['escena'], d?.escena),
-        destacado: bool(o['destacado'], d?.destacado ?? false), visible: bool(o['visible'], d?.visible ?? true),
-      } as IngredienteEditable, o['imagen'], d?.imagen)),
-    preguntasRutina: lista<PreguntaRutina>(json['preguntasRutina'], def.preguntasRutina, 'id', (o, d) => ({
-      id: texto(o['id']), texto: texto(o['texto'], d?.texto), ayuda: texto(o['ayuda'], d?.ayuda),
-      opciones: lista(o['opciones'], d?.opciones ?? [], 'id', (q, dq) => {
-        const paso = PASOS.find((x) => x === q['paso']) ?? dq?.paso;
-        const palabras = textos(q['palabras'], dq?.palabras);
-        const piel = texto(q['piel'], dq?.piel);
-        const ayuda = texto(q['ayuda'], dq?.ayuda);
-        return {
-          id: texto(q['id']), texto: texto(q['texto'], dq?.texto) || texto(q['id']),
-          ...(ayuda ? { ayuda } : {}), ...(piel ? { piel } : {}),
-          ...(palabras?.length ? { palabras } : {}), ...(paso ? { paso } : {}),
-        };
-      }),
-    })).filter((p) => p.opciones.length > 0),
+    ingredientes: lista<IngredienteEditable>(json['ingredientes'], def.ingredientes, 'slug', (o, d) => ({
+      slug: texto(o['slug']), nombre: texto(o['nombre'], d?.nombre) || texto(o['slug']), texto: texto(o['texto'], d?.texto),
+      terminos: textos(o['terminos'], d?.terminos),
+      destacado: bool(o['destacado'], d?.destacado ?? false), visible: bool(o['visible'], d?.visible ?? true),
+    })),
+    pieles: lista<PielEditable>(json['pieles'], def.pieles, 'slug', (o, d) => ({
+      slug: texto(o['slug']), nombre: texto(o['nombre'], d?.nombre) || texto(o['slug']), ayuda: texto(o['ayuda'], d?.ayuda),
+    })),
     preguntasFrecuentes: lista<PreguntaFrecuente>(json['preguntasFrecuentes'], def.preguntasFrecuentes, 'id', (o, d) => ({
       id: texto(o['id']), tema: texto(o['tema'], d?.tema ?? 'comprar') as PreguntaFrecuente['tema'],
       pregunta: texto(o['pregunta'], d?.pregunta), respuesta: texto(o['respuesta'], d?.respuesta),
       visible: bool(o['visible'], d?.visible ?? true),
     })).filter((p) => p.pregunta && p.respuesta),
-    cajasArmadas: lista<CajaArmadaEditable>(json['cajasArmadas'], def.cajasArmadas, 'slug', (o, d) => ({
-      slug: texto(o['slug']), nombre: texto(o['nombre'], d?.nombre), texto: texto(o['texto'], d?.texto),
-      regla: REGLAS.find((r) => r === o['regla']) ?? d?.regla ?? 'catalogo',
-      categoria: texto(o['categoria']), ingrediente: texto(o['ingrediente']),
-      productos: textos(o['productos'], []), visible: bool(o['visible'], d?.visible ?? true),
-    })).filter((c) => c.nombre),
     perfumes: {
       noDestacar: Array.isArray(pf['noDestacar'])
         ? pf['noDestacar'].filter((x): x is number => typeof x === 'number')

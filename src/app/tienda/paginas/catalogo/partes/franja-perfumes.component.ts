@@ -6,14 +6,14 @@ import { Disponibilidad } from '../../../nucleo/filtros';
 import { MINIMO_ENCARGO } from '../../../nucleo/perfumes';
 import { plazoCorto } from '../../../ui/consolidado.component';
 
-/** Cabecera del estante de perfumes: cómo se piden HOY (stock, encargo, packs) y cómo ver solo eso. */
+/** Cabecera de los perfumes: cómo se piden HOY (stock, encargo, packs) y cómo ver solo eso. */
 @Component({
   selector: 'n-franja-perfumes',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="franja n-marco">
       <div class="dice">
-        <h2 class="n-t1">{{ titulo() }}</h2>
+        <h2 class="n-t2">{{ titulo() }}</h2>
         @switch (catalogo.estadoPerfumes()) {
           @case ('error') {
             <p class="n-cuerpo" role="alert">{{ t()['perfumes_error'] || 'No pudimos cargar los perfumes. La belleza sí está disponible.' }}</p>
@@ -35,7 +35,7 @@ import { plazoCorto } from '../../../ui/consolidado.component';
     </div>
   `,
   styles: `
-    .franja { background: var(--n-papel); padding-block: clamp(30px, 4.4vw, 68px) clamp(22px, 2.4vw, 36px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px 40px; }
+    .franja { background: var(--n-papel); padding-block: clamp(20px, 2.4vw, 36px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 22px 40px; }
     .dice { max-width: 42em; } p { margin-top: 12px; }
     .reloj { font-weight: 680; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .n-enlace { font: inherit; font-weight: 600; cursor: pointer; }

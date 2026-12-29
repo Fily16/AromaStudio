@@ -15,6 +15,13 @@ export interface ImagenEditable {
   ancho: number;
   alto: number;
   srcMovil?: string;
+  /**
+   * Anchos que existen de esta foto, en WebP y AVIF. `src` es la más grande y termina en su ancho: con
+   * 'x-1000.webp' y [360, 640, 1000] también están 'x-360.webp', 'x-360.avif'… Lo usa `n-imagen` para elegir.
+   */
+  anchos?: number[];
+  /** Lo mismo para `srcMovil`. */
+  anchosMovil?: number[];
   /** Valor CSS de object-position. */
   foco?: string;
 }
@@ -25,6 +32,10 @@ export interface ProductoBelleza {
   marca: string;
   nombre: string;
   nombreCorto: string;
+  /** Qué es, en español: «Protector solar en barra». Solo lo que dice la ficha. */
+  tipoProducto: string;
+  /** Para qué sirve, en una línea y solo si la ficha lo dice; '' = no se pinta. */
+  paraQue: string;
   /** '' cuando el tamaño no está confirmado: en ese caso no se muestra nada. */
   tamano: string;
   /** Slug de una categoría editable: 'proteccion-solar', 'serums', 'cremas', 'limpieza'… */
@@ -36,6 +47,8 @@ export interface ProductoBelleza {
   tono: string;
   /** Envase real sin fondo. */
   recorte: ImagenEditable;
+  /** Foto principal para tarjetas (4:5, fondo neutro igual en todas). Sin ella la tarjeta usa el recorte. */
+  foto?: ImagenEditable;
   /** Fotos oficiales. */
   galeria: ImagenEditable[];
   /** Solo de la ficha. */
@@ -47,8 +60,13 @@ export interface ProductoBelleza {
   /** Slugs de la biblioteca de ingredientes (tienda.json → ingredientes) que lleva este producto. */
   ingredientesSlugs: string[];
   modoUso: string | null;
-  /** Precios por unidad. `unidad: null` = no hay precio suelto; se consulta por WhatsApp. */
-  precios: { caja6: number; caja12: number; unidad: number | null };
+  /**
+   * 'directa' = se agrega a la bolsa · 'consultar' = su precio no está confirmado: no se agrega, se pregunta por WhatsApp.
+   * Sin precio de 1 unidad, o con precios que no bajan (1 ≥ 6 ≥ 12), se lee siempre como 'consultar'.
+   */
+  venta: 'directa' | 'consultar';
+  /** Precio POR UNIDAD según el total de unidades de belleza del pedido: 1 a 5, 6 a 11 y 12 o más. */
+  precios: { unidad: number | null; caja6: number; caja12: number };
   visible: boolean;
   orden: number;
 }
@@ -85,16 +103,13 @@ export interface Seccion {
   items: ItemSeccion[];
   /** Slugs de belleza elegidos a mano; [] = lo decide el catálogo. */
   productos: string[];
-  /** Carpeta de `public/escenas/` o '' si no usa. */
-  escena: string;
   /** Qué falta para poder mostrarla (solo secciones con visible:false). No se pinta en la tienda. */
   pendiente?: string;
 }
 
 export type PaginaId =
-  | 'inicio' | 'catalogo' | 'categoria' | 'marcas' | 'marca' | 'producto' | 'perfume' | 'promocion'
-  | 'caja' | 'favoritos' | 'comparador' | 'buscador' | 'bolsa'
-  | 'rutina' | 'ingredientes' | 'ingrediente' | 'texturas'
+  | 'inicio' | 'catalogo' | 'categoria' | 'marca' | 'producto' | 'perfume' | 'promocion'
+  | 'favoritos' | 'buscador' | 'bolsa'
   | 'mayorista' | 'nosotros' | 'ayuda' | 'mi-pedido' | 'contacto' | 'no-encontrada' | 'legales';
 
 export interface PaginaEditable {
@@ -125,15 +140,12 @@ export interface PasoEditable {
   slug: PasoRutina;
   nombre: string;
   texto: string;
-  imagen?: ImagenEditable;
 }
 
 export interface TexturaEditable {
   slug: string;
   nombre: string;
   texto: string;
-  /** Carpeta de `public/escenas/` o ''. */
-  escena: string;
   visible: boolean;
 }
 
@@ -144,33 +156,11 @@ export interface IngredienteEditable {
   texto: string;
   /** Palabras con las que aparece en las fichas (para citar la frase exacta). */
   terminos: string[];
-  imagen?: ImagenEditable;
-  /** Textura/escena que lo acompaña, o ''. */
-  escena: string;
   destacado: boolean;
   visible: boolean;
 }
 
-export interface OpcionPregunta {
-  id: string;
-  texto: string;
-  ayuda?: string;
-  /** Tipo de piel buscado en `ProductoBelleza.piel`. */
-  piel?: string;
-  /** Palabras buscadas en las frases de la ficha; la frase encontrada es la explicación. */
-  palabras?: string[];
-  /** Restringe `palabras` a un paso (ej. acabado del protector). */
-  paso?: PasoRutina;
-}
-
-export interface PreguntaRutina {
-  id: string;
-  texto: string;
-  ayuda: string;
-  opciones: OpcionPregunta[];
-}
-
-export type TemaPregunta = 'comprar' | 'cajas' | 'envios' | 'encargo' | 'perfumes' | 'pedido';
+export type TemaPregunta = 'comprar' | 'precios' | 'envios' | 'encargo' | 'perfumes' | 'pedido';
 
 export interface PreguntaFrecuente {
   id: string;
@@ -180,6 +170,9 @@ export interface PreguntaFrecuente {
   visible: boolean;
 }
 
+/** Opción del filtro «Tu piel». `slug` es el mismo de `ProductoBelleza.piel`. */
+export interface PielEditable { slug: string; nombre: string; ayuda: string }
+
 export interface RedSocial {
   id: string;
   nombre: string;
@@ -188,30 +181,14 @@ export interface RedSocial {
   visible: boolean;
 }
 
-/**
- * Mezcla de 6 ya elegida. El criterio se comprueba con las fichas:
- * - 'pasos': los cuatro pasos de la rutina · 'marcas-distintas': ninguna marca se repite
- * - 'menor-precio': los de menor precio · 'catalogo': los primeros del catálogo (con el filtro que se ponga)
- */
-export type ReglaMezcla = 'pasos' | 'marcas-distintas' | 'menor-precio' | 'catalogo';
-export interface CajaArmadaEditable {
-  slug: string;
-  nombre: string;
-  texto: string;
-  regla: ReglaMezcla;
-  /** Filtros opcionales: solo esa categoría o solo los que llevan ese ingrediente ('' = todos). */
-  categoria: string;
-  ingrediente: string;
-  /** 6 slugs elegidos a mano; [] = los elige la regla. */
-  productos: string[];
-  visible: boolean;
-}
-
 export interface ContenidoTienda {
   marca: { nombre: string; lema: string; descripcion: string };
   contacto: { ciudad: string; mensajeWhatsApp: string };
   redes: RedSocial[];
+  /** Categorías, a la vista. */
   menu: Enlace[];
+  /** Lo que va aparte: para negocios, ayuda, mi pedido, nosotros. */
+  menuAparte: Enlace[];
   pie: { titulo: string; enlaces: Enlace[] }[];
   /** Frases comunes a toda la tienda (botones, avisos). Ver `ContenidoService.t()`. */
   textos: Record<string, string>;
@@ -221,9 +198,8 @@ export interface ContenidoTienda {
   pasos: PasoEditable[];
   texturas: TexturaEditable[];
   ingredientes: IngredienteEditable[];
-  preguntasRutina: PreguntaRutina[];
+  pieles: PielEditable[];
   preguntasFrecuentes: PreguntaFrecuente[];
-  cajasArmadas: CajaArmadaEditable[];
   perfumes: {
     /** Ids que nunca van en piezas destacadas (sí aparecen en el catálogo). */
     noDestacar: number[];
@@ -242,22 +218,28 @@ export interface ContenidoTienda {
 export type TipoProducto = 'belleza' | 'perfume';
 export type CanalPerfume = 'STOCK' | 'CONSOLIDADO';
 
+/** Desde cuántas unidades rige un precio de belleza. */
+export type Tramo = 1 | 6 | 12;
+
 /**
- * - 'caja': belleza; se compra dentro de una caja de 6 o 12 (WhatsApp).
+ * - 'disponible': belleza; se agrega desde 1 unidad y se pide por WhatsApp.
+ * - 'consultar': belleza sin precio confirmado; no se agrega, se pregunta por WhatsApp.
  * - 'inmediata': hay stock en tienda; va al carrito.
  * - 'encargo': consolidado abierto; va al carrito (mínimo 3).
  * - 'encargo-cerrado': hoy no se puede comprar.
  */
-export type EstadoCompra = 'caja' | 'inmediata' | 'encargo' | 'encargo-cerrado';
+export type EstadoCompra = 'disponible' | 'consultar' | 'inmediata' | 'encargo' | 'encargo-cerrado';
 
 export interface PrecioVista {
   /** Precio protagonista en soles; null = se consulta. */
   valor: number | null;
-  /** Listo para pintar: 'S/ 54' o 'Consultar'. */
+  /** Listo para pintar: 'S/ 64' o 'Consultar precio'. */
   texto: string;
-  /** Qué significa ese precio: 'por unidad en caja de 12'. Mostrarla SIEMPRE junto al precio. */
+  /** Qué significa ese precio: 'por unidad', 'con entrega inmediata'… */
   explicacion: string;
-  /** Todos los precios con su etiqueta (caja de 6, caja de 12, inmediata, encargo). */
+  /** Segundo precio, chico: 'S/ 59 c/u desde 6'. '' = no se pinta. */
+  nota: string;
+  /** Todos los precios con su etiqueta. Belleza: [1 a 5, desde 6, desde 12]. Perfumes: inmediata y encargo. */
   lineas: { etiqueta: string; valor: number; texto: string }[];
   /** Precio de referencia tachado (solo perfumes que lo traen) o null. */
   antes: number | null;
@@ -276,7 +258,7 @@ export interface OpcionCanal {
 }
 
 export interface AccionProducto {
-  tipo: 'agregar-caja' | 'agregar-stock' | 'agregar-encargo' | 'esperar';
+  tipo: 'agregar' | 'consultar' | 'agregar-stock' | 'agregar-encargo' | 'esperar';
   texto: string;
   habilitada: boolean;
 }
@@ -291,9 +273,16 @@ export interface VistaProducto {
   marcaSlug: string;
   nombre: string;
   nombreCorto: string;
+  /** Qué es, en español: 'Protector solar en barra', 'Perfume'. */
+  tipoProducto: string;
+  /** Para qué sirve en una línea; '' = no se pinta. */
+  paraQue: string;
   /** '50 ml', '18 g' o '' si no se sabe. */
   tamano: string;
+  /** Recorte sin fondo (belleza y algunos perfumes) o la foto del panel. Para miniaturas y la ficha. */
   imagen: ImagenEditable;
+  /** Foto principal de la tarjeta (4:5, con su fondo). null = pintar `imagen` sobre el mismo fondo neutro. */
+  foto: ImagenEditable | null;
   /** Slug de categoría; todos los perfumes van en 'perfumes'. */
   categoria: string;
   categoriaNombre: string;
@@ -333,56 +322,64 @@ export interface IngredienteVista extends IngredienteEditable {
   citas: { slug: string; producto: string; marca: string; frase: string }[];
 }
 
-/* ───────────── Caja, bolsa y resultados ───────────── */
+/* ───────────── Bolsa de belleza ───────────── */
 
-export type TamanoCaja = 6 | 12;
-
-/** Lo que se guarda en el navegador. */
-export interface CajaGuardada {
-  id: string;
-  tamano: TamanoCaja;
-  /** Un slug por espacio, null = vacío. Longitud = tamano. */
-  espacios: (string | null)[];
-}
-
-export interface LineaCaja {
+export interface RenglonBolsa {
   producto: ProductoBelleza;
   cantidad: number;
+  /** Con el precio que rige hoy para todo el pedido. */
   precioUnidad: number;
   subtotal: number;
 }
-
-export interface CajaVista {
-  id: string;
-  /** 'Caja 1', 'Caja 2'… */
-  nombre: string;
-  tamano: TamanoCaja;
-  espacios: (ProductoBelleza | null)[];
-  lineas: LineaCaja[];
-  llenos: number;
+export interface Avance {
+  /** Unidades que faltan para el siguiente precio. */
   faltan: number;
-  completa: boolean;
-  vacia: boolean;
-  /**
-   * Precio que se paga HOY: el de caja de 12 solo con las 12 puestas; mientras falte algo, el de caja de 6.
-   * `lineas`, `total` y `precioPromedio` ya vienen con esta tarifa: nunca se muestra menos de lo que se pagaría.
-   */
-  tarifa: TamanoCaja;
-  /** Suma de lo que hay dentro, según `tarifa`. */
+  meta: 6 | 12;
+  /** Lo que se paga ahora. */
+  hoy: { unidades: number; total: number };
+  /** Lo que se pagaría sumando `faltan` unidades de `referencia`, ya con el precio de `meta`. */
+  con: { unidades: number; total: number };
+  /** El de menor precio de los que ya lleva: con ese se calcula `con`. */
+  referencia: ProductoBelleza;
+}
+/** Cálculo completo de una bolsa. Ver `calcularBolsa()`. */
+export interface CuentaBolsa {
+  renglones: RenglonBolsa[];
+  unidades: number;
+  tramo: Tramo;
   total: number;
-  /** total / llenos (los productos tienen precios distintos); null si está vacía. */
-  precioPromedio: number | null;
-  /** Lo que ya se ahorra frente al precio de la caja de 6 (0 mientras no haya una caja de 12 completa). */
+  /** Lo que costaría lo mismo al precio de 1 unidad. */
+  sinRebaja: number;
   ahorro: number;
-  /** Cuánto baja lo que ya está dentro al completar 12 (0 si ya se ganó). */
-  ahorroPosible: number;
-  /** Promedio por unidad de lo que hay dentro cuando se complete 12; null si ya se ganó, no baja o está vacía. */
-  promedioCon12: number | null;
+  avance: Avance | null;
+}
+/** Fila de la escala de precios de la ficha. */
+export interface FilaEscala {
+  desde: Tramo;
+  etiqueta: string;
+  precio: number;
+  texto: string;
+  /** «Tu precio ahora». */
+  vigente: boolean;
+}
+export interface UltimoPedido {
+  fecha: Date;
+  /** false = se abrió WhatsApp con este pedido, pero la persona no ha dicho si lo envió. */
+  confirmado: boolean;
+  /** Código del pedido de perfumes que salió en el mismo mensaje; '' si fue solo belleza. */
+  codigo: string;
+  /** Con los precios de hoy. */
+  renglones: RenglonBolsa[];
+  unidades: number;
+  total: number;
+  /** Productos distintos de ese pedido que hoy ya no se venden. */
+  faltan: number;
 }
 
+/* ───────────── Resultados ───────────── */
+
 export type MotivoRechazo =
-  | 'caja-llena' | 'no-cabe' | 'no-disponible' | 'encargo-cerrado' | 'otro-canal' | 'sin-stock'
-  | 'tope' | 'otro-tipo' | 'repetido';
+  | 'no-cabe' | 'no-disponible' | 'consultar' | 'vacia' | 'encargo-cerrado' | 'otro-canal' | 'sin-stock' | 'tope';
 
 export interface Resultado {
   ok: boolean;

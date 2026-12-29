@@ -1,111 +1,49 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { BolsaService } from '../../nucleo/bolsa.service';
+import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
-import { CubreDirective, EncabezadoService, usarEncabezado } from '../../ui';
-import { usarSeo } from '../../ui/seo';
-import { CategoriasInicioComponent } from './categorias.component';
-import {
-  CierreComponent,
-  MarcasInicioComponent,
-  PerfumesInicioComponent,
-} from './finales.component';
-import { LlenarComponent } from './llenar.component';
-import { NegocioComponent } from './negocio.component';
-import { PielesComponent } from './pieles.component';
-import { PortadaComponent } from './portada.component';
-import { ProductosComponent } from './productos.component';
-import { ReversoComponent } from './reverso.component';
-import { RutinaInicioComponent } from './rutina.component';
-import { TexturasInicioComponent } from './texturas.component';
-
-const TONO_PORTADA = '#BFE3B4';
+import { surtido } from '../../nucleo/cuenta-bolsa';
+import { eventoVerPagina } from '../../nucleo/eventos';
+import { plural, soles } from '../../nucleo/texto';
+import { VistosService } from '../../nucleo/vistos.service';
+import { AcordeonComponent, ImagenComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { AccionComponent } from '../servicio-comun/accion.component';
 
 /**
- * Inicio: la página es una caja que se abre. El orden y la visibilidad salen de tienda.json → paginas.inicio.
- * «caminos» vive dentro de la portada, las categorías van pegadas a los productos; «pieles» va después de «caja» si el contenido no la trae.
+ * Inicio PROVISIONAL: sencillo y con datos reales, hasta que entre el diseño elegido.
+ * Las secciones, su orden y sus textos salen de tienda.json → paginas.inicio.
  */
 @Component({
   selector: 'n-inicio',
-  imports: [
-    CategoriasInicioComponent,
-    CierreComponent,
-    CubreDirective,
-    LlenarComponent,
-    MarcasInicioComponent,
-    NegocioComponent,
-    PerfumesInicioComponent,
-    PielesComponent,
-    PortadaComponent,
-    ProductosComponent,
-    ReversoComponent,
-    RutinaInicioComponent,
-    TexturasInicioComponent,
-  ],
+  imports: [AccionComponent, AcordeonComponent, ImagenComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @for (s of secciones(); track s.id) {
-      @switch (s.id) {
-        @case ('portada') {
-          <n-inicio-portada
-            [s]="s"
-            [nCubre]="tono"
-            [style.--n-tono]="tono"
-            (logoALaVista)="encabezado.poner({ logo: !$event })"
-          />
-        }
-        @case ('caja') {
-          <n-inicio-llenar [s]="s" />
-          @if (!conPieles()) {
-            <n-inicio-pieles />
-          }
-        }
-        @case ('pieles') {
-          <n-inicio-pieles />
-        }
-        @case ('productos') {
-          <n-inicio-productos [s]="s" />
-          <n-inicio-categorias />
-        }
-        @case ('texturas') {
-          <n-inicio-texturas [s]="s" />
-        }
-        @case ('rutina') {
-          <n-inicio-rutina [s]="s" />
-        }
-        @case ('ingredientes') {
-          <n-inicio-reverso [s]="s" />
-        }
-        @case ('negocio') {
-          <n-inicio-negocio [s]="s" />
-        }
-        @case ('perfumes') {
-          <n-inicio-perfumes [s]="s" />
-        }
-        @case ('marcas') {
-          <n-inicio-marcas [s]="s" />
-        }
-        @case ('cierre') {
-          <n-inicio-cierre [s]="s" />
-        }
-      }
-    }
-  `,
-  styles: `
-    :host {
-      --n-aire: clamp(60px, 7.5vw, 124px);
-      display: block;
-    }
-  `,
+  templateUrl: './inicio.component.html',
+  styleUrl: './inicio.component.css',
 })
 export class InicioComponent {
+  private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
-  protected readonly tono = TONO_PORTADA;
+  private vistos = inject(VistosService);
+  protected readonly bolsa = inject(BolsaService);
+  protected readonly soles = soles;
+  protected readonly plural = plural;
+
   protected readonly secciones = computed(() => this.contenido.secciones('inicio'));
-  protected readonly conPieles = computed(() =>
-    this.contenido.tienda().paginas.inicio.secciones.some((s) => s.id === 'pieles'),
-  );
-  protected readonly encabezado = inject(EncabezadoService);
+  protected readonly categorias = computed(() => this.catalogo.categorias().filter((c) => c.imagen));
+  /** Los que elija el dueño en la sección «productos»; si no eligió, uno de cada tipo hasta 8. */
+  protected readonly productos = computed(() => {
+    const elegidos = this.contenido.seccion('inicio', 'productos').productos;
+    const slugs = elegidos.length ? elegidos : surtido(this.catalogo.paraBolsa().map((v) => v.belleza!), 8).map((p) => p.slug);
+    return slugs.map((s) => this.catalogo.bellezaPorSlug(s)).filter((v) => v !== null);
+  });
+  protected readonly ejemplo = computed(() => this.catalogo.paraBolsa()[0] ?? null);
+  protected readonly perfumes = computed(() => this.catalogo.destacadosPerfumes().slice(0, 4));
+  protected readonly recientes = computed(() => this.vistos.otros('', 4));
+  protected t(clave: string, respaldo: string) { return this.contenido.t(clave, respaldo); }
+
   constructor() {
-    usarEncabezado({ tono: TONO_PORTADA, logo: false, sostener: true });
     usarSeo('inicio');
+    eventoVerPagina('Inicio');
   }
 }

@@ -7,7 +7,7 @@ import { normalizar, rellenar } from './texto';
 import { waLink } from '../../shared/whatsapp.util';
 
 export interface AtajoBusqueda {
-  /** 'pagina' = «caja», «envío», «mayorista»…; 'ayuda' = a dónde ir cuando no hay resultados. */
+  /** 'pagina' = «envío», «precios», «mayorista»…; 'ayuda' = a dónde ir cuando no hay resultados. */
   tipo: 'pagina' | 'categoria' | 'marca' | 'ingrediente' | 'paso' | 'textura' | 'ayuda';
   nombre: string; detalle: string; ruta: string[]; parametros: Record<string, string>; ancla?: string;
 }
@@ -47,14 +47,14 @@ export class BuscadorService {
       ...paginas.map((p) => atajoDe('pagina', p.titulo, p.enlace)),
       ...c.categorias().filter((x) => va(x.nombre) || esCategoria(x.singular)).map((x) => ({ tipo: 'categoria' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/categoria', x.slug], parametros: {} })),
       ...c.marcas().filter((x) => va(x.nombre)).map((x) => ({ tipo: 'marca' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/marca', x.slug], parametros: {} })),
-      ...c.ingredientes().filter((x) => va(x.nombre) || x.terminos.some(va)).map((x) => ({ tipo: 'ingrediente' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/ingrediente', x.slug], parametros: {} })),
+      ...c.ingredientes().filter((x) => va(x.nombre) || x.terminos.some(va)).map((x) => ({ tipo: 'ingrediente' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/catalogo'], parametros: { ingrediente: x.slug } })),
       ...c.pasos().filter((x) => va(x.nombre)).map((x) => ({ tipo: 'paso' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/catalogo'], parametros: { paso: x.slug } })),
       ...c.texturas().filter((x) => va(x.nombre)).map((x) => ({ tipo: 'textura' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/catalogo'], parametros: { textura: x.slug } })),
     ].slice(0, 6);
   });
   readonly sinResultados = computed(() =>
     this.activo() && !this.total() && !this.propios().length && this.catalogo.estadoPerfumes() !== 'cargando');
-  /** Lo que coincide; sin resultados, a dónde seguir (Mi rutina y WhatsApp: `acciones` de la sección «buscador»). */
+  /** Lo que coincide; sin resultados, a dónde seguir (catálogo y WhatsApp: `acciones` de la sección «buscador»). */
   readonly atajos = computed<AtajoBusqueda[]>(() => (this.sinResultados()
     ? this.seccion().acciones.filter((a) => a.destino.startsWith('/')).map((a) => atajoDe('ayuda', a.texto, { ...a, texto: '' }))
     : this.propios()));

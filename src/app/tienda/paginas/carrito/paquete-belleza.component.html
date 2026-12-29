@@ -1,0 +1,38 @@
+@let tx = seccion().textos;
+<div class="solapa" aria-hidden="true"></div>
+<section class="paquete n-oscuro" id="belleza" aria-labelledby="t-belleza">
+  <div class="cuerpo">
+    <div class="renglones">
+      <h2 class="n-t2" id="t-belleza">{{ seccion().titulo }}</h2>
+      @if (bolsa.avisoRetirados(); as a) { <p class="alerta" role="alert">{{ a }}</p> }
+      <ul class="recibo">
+        @for (l of bolsa.renglones(); track l.producto.slug) {
+          <li>
+            <span class="n">{{ l.cantidad }}</span><a [routerLink]="['/belleza', l.producto.slug]">{{ l.producto.marca }} {{ l.producto.nombreCorto }}</a><span class="cu">{{ soles(l.precioUnidad) }} c/u</span><b>{{ soles(l.subtotal) }}</b>
+            <span class="mandos" style="grid-column: 2 / -1">
+              <button type="button" class="n-enlace" [attr.aria-label]="'Una unidad menos de ' + l.producto.nombreCorto" (click)="poner(l.producto.slug, l.cantidad - 1)">Quitar 1</button>
+              <button type="button" class="n-enlace" [attr.aria-label]="'Una unidad más de ' + l.producto.nombreCorto" (click)="poner(l.producto.slug, l.cantidad + 1)">Agregar 1</button>
+              <button type="button" class="n-enlace" [attr.aria-label]="'Quitar ' + l.producto.nombreCorto" (click)="bolsa.quitar(l.producto.slug)">Quitar</button>
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="cierre">
+      @if (bolsa.avance(); as a) { <p class="unir"><b>{{ a.titulo }}</b> {{ a.detalle }} <button type="button" class="n-enlace" (click)="bolsa.agregarAvance()">Agregar</button></p> }
+      @if (bolsa.fraseAhorro(); as f) { <p class="baja">{{ f }}</p> }
+      <p class="total"><span>Total <small>por {{ bolsa.unidades() }} {{ bolsa.unidades() === 1 ? 'unidad' : 'unidades' }}</small></span><strong class="n-cifra">{{ soles(bolsa.total()) }}</strong></p>
+      <div class="quien">
+        <label class="campo"><span>{{ tx['nombre'] }}</span><input type="text" autocomplete="name" maxlength="80" [value]="nombre()" (input)="nombre.set($any($event.target).value)"></label>
+        <label class="campo"><span>{{ tx['ciudad'] }}</span><input type="text" autocomplete="address-level2" maxlength="80" [value]="ciudad()" (input)="ciudad.set($any($event.target).value)"></label>
+      </div>
+      <button nBoton="papel" estrella ancho type="button" (click)="pedir()">{{ bolsa.porConfirmar() ? tx['reabrir'] : tx['pedir'] }}</button>
+      @if (bolsa.porConfirmar()) {
+        <p class="nota" role="status">{{ tx['confirmar'] }}</p>
+        <button type="button" class="n-enlace" (click)="bolsa.confirmarEnvio()">{{ tx['si'] }}</button>
+        <button type="button" class="n-enlace" (click)="bolsa.descartarEnvio()">{{ tx['no'] }}</button>
+      } @else { <p class="nota">{{ tx['nota'] }}</p> }
+    </div>
+  </div>
+</section>

@@ -43,14 +43,14 @@ export function eventoAgregar(p: ProductoEvento, cantidad = 1): void {
     { content_ids: [p.id], content_name: p.nombre, content_type: 'product', value: valor, currency: 'PEN' });
 }
 
-/** El cliente pasa a dar sus datos (perfumes) o abre WhatsApp con su caja (belleza). */
+/** El cliente pasa a dar sus datos (perfumes) o abre WhatsApp con su bolsa (belleza). */
 export function eventoIniciarPedido(valor: number, unidades: number): void {
   enviar('InitiateCheckout', 'InitiateCheckout',
     { content_type: 'product', value: valor, currency: 'PEN', quantity: unidades },
     { value: valor, currency: 'PEN', num_items: unidades });
 }
 
-/** Solo cuando el backend registró el pedido. Una caja enviada por WhatsApp todavía NO es una compra. */
+/** Solo cuando el backend registró el pedido. Una bolsa enviada por WhatsApp todavía NO es una compra. */
 export function eventoPedidoCreado(total: number): void {
   enviar('PlaceAnOrder', 'Purchase',
     { content_type: 'product', value: total, currency: 'PEN' }, { value: total, currency: 'PEN', content_type: 'product' });

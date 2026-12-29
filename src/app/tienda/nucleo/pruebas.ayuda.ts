@@ -22,7 +22,7 @@ export function pack(id: number, productIds: number[], stockQty = 2): Promotion 
   };
 }
 
-export interface Montaje { productos?: Observable<Product[]>; stock?: Record<number, number>; promos?: Promotion[]; api?: Partial<ApiService>; abierto?: boolean; providers?: (Provider | EnvironmentProviders)[] }
+export interface Montaje { productos?: Observable<Product[]>; stock?: Record<number, number>; promos?: Promotion[]; api?: Partial<ApiService>; abierto?: boolean; consolidado?: Partial<ConsolidadoStateService>; providers?: (Provider | EnvironmentProviders)[] }
 
 export function montar(m: Montaje = {}) {
   try { localStorage.clear(); sessionStorage.clear(); } catch { /* jsdom */ }
@@ -40,7 +40,7 @@ export function montar(m: Montaje = {}) {
     providers: [
       provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
       { provide: ApiService, useValue: api },
-      { provide: ConsolidadoStateService, useValue: { open: abierto, modalClaimed: signal(false) } },
+      { provide: ConsolidadoStateService, useValue: { open: abierto, modalClaimed: signal(false), ...m.consolidado } },
       ...(m.providers ?? []),
     ],
   });

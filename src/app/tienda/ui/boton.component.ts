@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
 import { EstrellaComponent } from './estrella.component';
 
 /**
- * Botón con forma de solapa de caja: los lados se cierran hacia abajo y, al pasar el cursor, se pliega.
- *   <button nBoton="tinta" estrella>Agregar a mi caja</button>
+ * Botón con forma de solapa: los lados se cierran hacia abajo y, al pasar el cursor, se pliega.
+ *   <button nBoton="tinta" estrella>Agregar a mi bolsa</button>
  *   <a nBoton="linea" routerLink="/catalogo">Ver todo</a>
  * Variantes: tinta (acción principal) · tono (principal sobre blanco, con el color del producto) · papel (sobre tinta) · linea (secundaria)
  */
@@ -44,7 +44,7 @@ import { EstrellaComponent } from './estrella.component';
 })
 export class BotonComponent {
   readonly nBoton = input<'tinta' | 'tono' | 'papel' | 'linea' | ''>('tinta');
-  /** Solo en acciones de agregar a la caja o sellarla. */
+  /** Solo en acciones de agregar o pedir. */
   readonly estrella = input(false, { transform: booleanAttribute });
   readonly ancho = input(false, { transform: booleanAttribute });
 }

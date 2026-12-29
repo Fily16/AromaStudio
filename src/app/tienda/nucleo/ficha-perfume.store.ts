@@ -8,6 +8,7 @@ import { BolsaService } from './bolsa.service';
 import { CanalPerfume, Resultado, VistaProducto } from './modelos';
 import { opcionesCanal, perfilOlfativo, promoAgotada, similaresDe, sugerenciasDe, variantesDe } from './perfumes';
 import { eventoVerProducto } from './eventos';
+import { VistosService } from './vistos.service';
 
 export type EstadoFicha = 'cargando' | 'listo' | 'no-existe' | 'error';
 
@@ -18,6 +19,7 @@ export class FichaPerfumeStore {
   private catalogo = inject(CatalogoService);
   private datos = inject(PerfumesService);
   private bolsa = inject(BolsaService);
+  private vistos = inject(VistosService);
 
   readonly estado = signal<EstadoFicha>('cargando');
   readonly producto = signal<Product | null>(null);
@@ -81,6 +83,7 @@ export class FichaPerfumeStore {
       next: (p) => {
         this.producto.set(p);
         this.estado.set('listo');
+        this.vistos.registrar(`perfume:${p.id}`);
         eventoVerProducto({ id: String(p.id), nombre: `${p.brand} - ${p.name}`, precio: this.precio() });
       },
       // 404 = ya no se vende; cualquier otro error = reintentar.

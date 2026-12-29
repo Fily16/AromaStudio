@@ -4,11 +4,12 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { Order, OrderRequest, Product } from '../../models/api.models';
 import { SHALOM_AGENCIES } from '../../data/shalom-agencies';
-import { AvisoPromosStore } from './aviso-promos.store';
+import { AvisosPerfumesService } from './avisos-perfumes.service';
+import { BolsaBellezaService } from './bolsa-belleza.service';
 import { EditarPedidoStore } from './editar-pedido.store';
 import { FichaPerfumeStore, PromocionStore } from './ficha-perfume.store';
 import { PedidoStore } from './pedido.store';
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { Montaje, montar, pack, perfume } from './pruebas.ayuda';
 
 const MSG = '«Lattafa Khamrah» ya no está disponible. Retíralo de tu pedido para continuar.';
@@ -107,6 +108,90 @@ describe('PedidoStore', () => {
     expect(enviar.mock.calls.length).toBe(1);
     r.error(new HttpErrorResponse({ status: 0 }));
     expect([s.error(), s.enviando(), cart.isEmpty()]).toEqual(['Error al crear el pedido. Intenta de nuevo.', false, false]);
+  });
+});
+
+describe('belleza y perfumes: un solo mensaje', () => {
+  const TOCOBO = 'tocobo-cica-cooling-sun-stick'; // 64 / 59 / 54
+  const armar = (m: Montaje = {}) => {
+    const r = abrir(PedidoStore, { stock: { 1: 2 }, ...m });
+    const belleza = TestBed.inject(BolsaBellezaService);
+    belleza.fijar(TOCOBO, 6);
+    r.cart.addItem(perfume(1), 1, 'STOCK', 105);
+    r.s.nombre.set('Ana'); r.s.celular.set('987654321');
+    return { ...r, belleza };
+  };
+  it('lleva el código, los perfumes y la belleza con su total; al backend solo van los perfumes', () => {
+    let cuerpo: OrderRequest | null = null;
+    const abrirVentana = vi.spyOn(window, 'open').mockReturnValue(null);
+    const { s, belleza } = armar({ api: { createOrder: (o) => { cuerpo = o; return of(orden({ totalPen: 105 })); } } });
+    s.continuar(); s.confirmar();
+    expect(cuerpo).toEqual({
+      clientName: 'Ana', clientPhone: '987654321', channel: 'STOCK', deliveryMethod: 'LIMA', shippingName: '', shippingDni: '',
+      shippingPhone: '', shippingAddress: '', shippingDepartment: '', shippingAgency: '',
+      items: [{ productId: 1, quantity: 1, unitPricePen: 105 }], promotions: [], existingOrderCode: undefined,
+    });
+    const m = s.mensajeWhatsApp();
+    for (const t of ['Mi código de pedido de perfumes es *AS-0050*', '- Lattafa Perfume 1 100ml x1: S/ 105.00', '*Total perfumes:* S/ 105.00',
+      '*Belleza:*', '- 6 x Tocobo Cica Cooling Sun Stick (18 g): S/ 59.00 c/u = S/ 354.00', '*Total belleza:* S/ 354.00 (6 unidades, precio desde 6)',
+      '*Total de todo el pedido:* S/ 459.00']) expect(m).toContain(t);
+    expect(m.indexOf('AS-0050')).toBeLessThan(m.indexOf('*Belleza:*'));
+    expect([belleza.unidades(), belleza.ultimo()]).toEqual([6, null]);
+    s.enviarWhatsApp();
+    expect(abrirVentana).toHaveBeenCalledTimes(1);
+    expect(decodeURIComponent(String(abrirVentana.mock.calls[0][0]))).toContain('*Belleza:*');
+    expect([belleza.unidades(), belleza.porConfirmar()]).toEqual([6, true]);
+    expect(belleza.ultimo()).toMatchObject({ confirmado: false, codigo: 'AS-0050', unidades: 6 });
+    belleza.confirmarEnvio();
+    expect([belleza.vacia(), belleza.ultimo()!.confirmado, belleza.ultimo()!.codigo]).toEqual([true, true, 'AS-0050']);
+    expect(decodeURIComponent(belleza.enlaceUltimo())).toContain('(fue junto con el pedido AS-0050).');
+  });
+  it('el mensaje dice lo que había al confirmar, aunque la bolsa cambie después', () => {
+    const { s, belleza } = armar({ api: { createOrder: () => of(orden({ totalPen: 105 })) } });
+    s.confirmar();
+    belleza.fijar(TOCOBO, 1);
+    expect(s.mensajeWhatsApp()).toContain('- 6 x Tocobo');
+  });
+  it('si el pedido de perfumes falla, la belleza sigue en la bolsa y no queda como enviada', () => {
+    const { s, belleza } = armar({ api: { createOrder: () => throwError(() => new HttpErrorResponse({ status: 0 })) } });
+    s.confirmar();
+    expect([s.pedido(), belleza.unidades(), belleza.ultimo()]).toEqual([null, 6, null]);
+  });
+  it('sin belleza el mensaje es el de siempre', () => {
+    const { s, belleza } = armar({ api: { createOrder: () => of(orden({ totalPen: 105 })) } });
+    belleza.vaciar(); s.confirmar();
+    const m = s.mensajeWhatsApp();
+    expect(m).toContain('Mi código de pedido es *AS-0050*');
+    expect(m).toContain('*Mi pedido:*');
+    expect(m).not.toMatch(/belleza/i);
+  });
+});
+
+describe('AvisosPerfumesService', () => {
+  it('da las promociones como datos, sin las agotadas, y no abre nada', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const { s } = abrir(AvisosPerfumesService, {
+      promos: [pack(1, [1, 2]), pack(2, [1], 0)], consolidado: { announcement: signal(null), state: signal(null) },
+      api: { getPublicConfig: () => of({ yapeNumber: '', exchangeRate: 3.5, minOrderUsd: 0, promos: [{ title: 'Ofertas', subtitle: 'Hoy', linkType: 'brand', linkValue: 'Lattafa' }] } as never) as never },
+    });
+    s.cargar(); vi.advanceTimersByTime(5000);
+    expect(s.promociones().map((p) => [p.clave, p.tipo, p.titulo, p.detalle, p.accion, p.enlace.ruta])).toEqual([
+      ['pack:1', 'pack', 'Pack 1', 'Pack de 2 perfumes, S/ 200', 'Ver el pack', ['/promocion', 1]],
+      ['banner:1', 'banner', 'Ofertas', 'Hoy', 'Ver promoción', ['/catalogo']],
+    ]);
+    expect([s.consolidado(), document.querySelector('dialog'), sessionStorage.length]).toEqual([null, null, 0]);
+  });
+  it('consolidado: cierre con fecha, plazo ampliado y apertura', () => {
+    const modo = signal<'closes' | 'opens' | null>('closes');
+    const estado = signal({ title: 'Enero', description: null, extended: false });
+    const { s } = abrir(AvisosPerfumesService, { consolidado: { announcement: modo, state: estado as never, remainingMs: signal(5000), remainingToOpenMs: signal(9000), imageUrl: () => null } });
+    expect(s.consolidado()).toEqual({ tipo: 'cierra', titulo: 'El pedido de perfumes cierra en', faltaMs: 5000, nombre: 'Enero', descripcion: '', imagen: '' });
+    estado.update((e) => ({ ...e, extended: true }));
+    expect(s.consolidado()!.titulo).toContain('Ampliamos el plazo');
+    modo.set('opens');
+    expect(s.consolidado()).toMatchObject({ tipo: 'abre', faltaMs: 9000 });
+    modo.set(null);
+    expect(s.consolidado()).toBeNull();
   });
 });
 
@@ -213,18 +298,5 @@ describe('FichaPerfumeStore y PromocionStore', () => {
     s.cargar(9); expect(s.estado()).toBe('no-existe');
     s.cargar(2); expect([s.agotada(), s.agregar().ok]).toEqual([true, false]);
     s.cargar(1); expect([s.agregar().ok, cart.promoItems().length]).toEqual([true, 1]);
-  });
-});
-
-describe('AvisoPromosStore', () => {
-  it('sale una vez por sesión', () => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    let { s } = abrir(AvisoPromosStore, { promos: [pack(1, [1])] });
-    TestBed.inject(ApplicationRef).tick();
-    expect(s.visible()).toBeNull();
-    vi.advanceTimersByTime(1300);
-    expect(s.visible()).toMatchObject({ tipo: 'promo' });
-    s.cerrar();
-    expect([s.visible(), sessionStorage.getItem('promo_popup_seen')]).toEqual([null, '1']);
   });
 });

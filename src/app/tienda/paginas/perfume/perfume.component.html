@@ -64,7 +64,7 @@
             }
           </div>
           @if (bolsa.cantidadDe(v); as n) { <p class="n-chico ya">Ya tienes {{ n }} en tu pedido. <a class="n-enlace" routerLink="/cart">Ver pedido</a></p> }
-          <div class="otros"><n-favorito [producto]="v" [conTexto]="true" /><n-comparar [producto]="v" [conTexto]="true" />@if (s.puedeComprar()) { <button type="button" class="n-enlace" (click)="preguntar(v)">Preguntar por WhatsApp</button> }</div>
+          <div class="otros"><n-favorito [producto]="v" [conTexto]="true" />@if (s.puedeComprar()) { <button type="button" class="n-enlace" (click)="preguntar(v)">Preguntar por WhatsApp</button> }</div>
           <p class="n-chico pie">Original. El pago se coordina por WhatsApp; aquí no se cobra nada.</p>
         </div>
       </section>

@@ -5,10 +5,12 @@ import { OrderRequest, Product } from '../../models/api.models';
 import { SHALOM_AGENCIES, SHALOM_DEPARTMENTS, ShalomAgency } from '../../data/shalom-agencies';
 import { removedItemsNotice, unavailableIdsFrom } from '../../shared/unavailable-items.util';
 import { waLink } from '../../shared/whatsapp.util';
+import { BolsaBellezaService } from './bolsa-belleza.service';
 import { CatalogoService } from './catalogo.service';
+import { lineasBolsa, resumenBolsa } from './cuenta-bolsa';
 import { MemoriaPedidoService } from './memoria-pedido.service';
 import { PerfumesService } from './perfumes.service';
-import { Resultado } from './modelos';
+import { CuentaBolsa, Resultado } from './modelos';
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, SUGERIDO_REVENTA, marcaVisible, nombreVisible } from './perfumes';
 import { eventoIniciarPedido, eventoPedidoCreado } from './eventos';
 
@@ -29,12 +31,14 @@ interface PedidoGuardado {
   separacion: number;
   resto: number;
   lineas: { nombre: string; cantidad: number; subtotal: number }[];
+  /** Belleza que va en el mismo mensaje de WhatsApp, tal como estaba al confirmar. No se envía al backend. */
+  belleza: CuentaBolsa | null;
   reventa: { brand: string; name: string; ml: number | null; imageUrl: string | null; unitPen: number }[];
 }
 
 /**
  * Pedido de PERFUMES: bolsa → datos → listo. Mismo contrato de `POST /orders` que el carrito anterior.
- * Las cajas de belleza no pasan por aquí (CajaService). Por página: `providers: [PedidoStore]`.
+ * La belleza no va al backend: al confirmar se copia al mensaje de WhatsApp, que es uno solo para todo el pedido. Por página: `providers: [PedidoStore]`.
  */
 @Injectable()
 export class PedidoStore {
@@ -43,6 +47,7 @@ export class PedidoStore {
   private catalogo = inject(CatalogoService);
   readonly cart = inject(CartService);
   private memoria = inject(MemoriaPedidoService);
+  private belleza = inject(BolsaBellezaService);
 
   readonly fase = signal<FasePedido>('bolsa');
 
@@ -155,7 +160,7 @@ export class PedidoStore {
     if (!this.llegaAlMinimo()) return false;
     this.avisoRetirados.set('');
     this.error.set('');
-    eventoIniciarPedido(this.cart.totalPen(), this.cart.itemCount());
+    eventoIniciarPedido(this.cart.totalPen() + this.belleza.total(), this.cart.itemCount() + this.belleza.unidades());
     this.fase.set('datos');
     return true;
   }
@@ -205,6 +210,7 @@ export class PedidoStore {
     const items = this.cart.cartItems();
     const previo = {
       sumado: this.sumarAPedido(), canal: this.cart.catalogType() || ('CONSOLIDADO' as const), totalEnviado: this.cart.totalPen(), separacion: this.separacion(),
+      belleza: this.belleza.vacia() ? null : this.belleza.cuenta(),
       lineas: [
         ...items.map((i) => ({
           nombre: `${i.product.brand} ${i.product.name} ${i.product.ml ? i.product.ml + 'ml' : ''}`.trim(),
@@ -257,16 +263,18 @@ export class PedidoStore {
   mensajeWhatsApp(): string {
     const p = this.pedido();
     if (!p) return '';
+    const b = p.belleza;
     const s = (n: number) => `S/ ${n.toFixed(2)}`;
     const out = [
       `Hola, soy *${this.nombre().trim()}* (${this.celular().trim()})`,
-      `Mi código de pedido es *${p.codigo}*`, '',
+      `Mi código de pedido${b ? ' de perfumes' : ''} es *${p.codigo}*`, '',
       `*Modalidad:* ${p.canal === 'STOCK' ? 'Entrega inmediata (stock)' : 'Por encargo (consolidado)'}`, '',
-      '*Mi pedido:*', ...p.lineas.map((l) => `- ${l.nombre} x${l.cantidad}: ${s(l.subtotal)}`), '',
-      `*Total:* ${s(p.totalEnviado)}`,
+      b ? '*Perfumes:*' : '*Mi pedido:*', ...p.lineas.map((l) => `- ${l.nombre} x${l.cantidad}: ${s(l.subtotal)}`), '',
+      `*Total${b ? ' perfumes' : ''}:* ${s(p.totalEnviado)}`,
     ];
     if (p.separacion > 0) out.push(`*Separación (adelanto):* ${s(p.separacion)}`);
     if (p.resto > 0) out.push(`*Resto por pagar:* ${s(p.resto)}`);
+    if (b) out.push('', '*Belleza:*', ...lineasBolsa(b, s), '', `*Total belleza:* ${s(b.total)} (${resumenBolsa(b)})`, '', `*Total de todo el pedido:* ${s(p.totalEnviado + b.total)}`);
     out.push('');
     if (this.entrega() === 'SHALOM') {
       out.push('*Entrega:* Provincia (Shalom)', `DNI: ${this.recibeDni().trim()}`, `Nombre: ${this.recibeNombre().trim()}`,
@@ -275,7 +283,13 @@ export class PedidoStore {
     out.push('', 'Quiero coordinar el pago. Gracias.');
     return out.join('\n');
   }
-  enviarWhatsApp(): void { if (this.pedido()) window.open(waLink(this.mensajeWhatsApp()), '_blank'); }
+  /** Un solo mensaje. Si lleva belleza, queda anotada como enviada: la bolsa pregunta «¿Ya enviaste el mensaje?». */
+  enviarWhatsApp(): void {
+    const p = this.pedido();
+    if (!p) return;
+    window.open(waLink(this.mensajeWhatsApp()), '_blank');
+    if (p.belleza) this.belleza.anotarEnvio(p.codigo, p.belleza.renglones.map((r) => [r.producto.slug, r.cantidad]));
+  }
 
   /**
    * Lista de reventa con fotos y precio + S/ 30 por perfume (como siempre). exceljs/jspdf se descargan recién aquí.

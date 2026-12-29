@@ -1,5 +1,5 @@
 <div class="cabeza n-marco intro">
-  <h2 class="n-t1">{{ s().titulo }}</h2>
+  <h2 class="n-t2">{{ s().titulo }}</h2>
   <div>
     <p class="n-cuerpo">{{ s().texto }}</p>
     @if (!total().unidades) { <button nBoton="linea" type="button" (click)="ejemplo()">{{ t().ejemplo }}</button> }
@@ -33,7 +33,7 @@
 <div class="mesa n-marco">
   <div class="lista" #lista>
     <div class="titulos" aria-hidden="true">
-      <span>Producto</span><span>Caja de 6</span><span>Caja de 12</span><span>Cantidad</span><span>{{ t().precio }}</span><span>{{ t().ganancia }}</span>
+      <span>Producto</span><span>De 1</span><span>Desde 6</span><span>Desde 12</span><span>Cantidad</span><span>{{ t().precio }}</span><span>{{ t().ganancia }}</span>
     </div>
     @for (gr of grupos(); track gr.slug) {
       <section [attr.aria-label]="gr.nombre">
@@ -45,8 +45,9 @@
             <li [class.dentro]="n" [attr.data-fila]="p.slug">
               <a class="mini" [routerLink]="['/belleza', p.slug]" tabindex="-1" aria-hidden="true" [style.background]="p.tono"><n-imagen [imagen]="p.recorte" alt="" apoyo="50% 100%" /></a>
               <a class="nombre" [routerLink]="['/belleza', p.slug]"><small>{{ p.marca }}@if (p.tamano) {, {{ p.tamano }}}</small><b>{{ p.nombreCorto }}</b></a>
-              <p class="p6" [class.vigente]="precioUnidad(p) === p.precios.caja6"><b class="n-cifra">{{ soles(p.precios.caja6) }}</b><span> en caja de 6</span></p>
-              <p class="p12" [class.vigente]="precioUnidad(p) === p.precios.caja12"><b class="n-cifra">{{ soles(p.precios.caja12) }}</b><span> en caja de 12</span></p>
+              <p class="px" [class.vigente]="n && total().tramo === 1"><b class="n-cifra">{{ soles(unidadDe(p)) }}</b><span> de 1</span></p>
+              <p class="px" [class.vigente]="n && total().tramo === 6"><b class="n-cifra">{{ soles(p.precios.caja6) }}</b><span> desde 6</span></p>
+              <p class="px" [class.vigente]="n && total().tramo === 12"><b class="n-cifra">{{ soles(p.precios.caja12) }}</b><span> desde 12</span></p>
               <div class="cantidad" role="group" [attr.aria-label]="'Cantidad de ' + p.nombreCorto">
                 <button type="button" class="menos" (click)="sumar(p.slug, -1)" [disabled]="!n" [attr.aria-label]="'Quitar una de ' + p.nombreCorto"></button>
                 <input #q type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" [value]="n || ''" (change)="escribir(p.slug, q)" (focus)="q.select()" [attr.aria-label]="'Unidades de ' + p.nombreCorto">
@@ -68,29 +69,21 @@
   <aside class="resumen n-oscuro" aria-labelledby="n-tu-calculo">
     <h3 class="n-t3" id="n-tu-calculo">{{ t().calculo }}</h3>
     @if (total().unidades) {
-      <ul class="cajas">
-        @for (c of cajas(); track c.id) {
-          <li>
-            <n-planta [tamano]="c.tamano" [espacios]="c.espacios" [style.width.px]="c.tamano === 6 ? 96 : 186" />
-            <span>Caja de {{ c.tamano }}<br>{{ c.completa ? soles(c.total) : 'faltan ' + c.faltan }}</span>
-          </li>
-        }
-      </ul>
+      <p class="n-cuerpo cuantas">{{ plural(total().unidades, 'producto', 'productos') }}@if (total().tramo > 1) {, precio desde {{ total().tramo }}}</p>
       <dl aria-live="polite">
         <div><dt>{{ t().inversion }}</dt><dd class="n-cifra">{{ soles(total().inversion) }}</dd></div>
-        @if (total().ahorro) { <div class="chica"><dt>Ya con ahorro por caja de 12</dt><dd>{{ soles(total().ahorro) }}</dd></div> }
+        @if (total().ahorro) { <div class="chica"><dt>Ya ahorraste</dt><dd>{{ soles(total().ahorro) }}</dd></div> }
         <div><dt>{{ t().ingreso }}</dt>@if (total().venta !== null) { <dd class="n-cifra">{{ soles(total().venta!) }}</dd> } @else { <dd class="nada">{{ t().pon }}</dd> }</div>
         <div class="gana"><dt>{{ (total().ganancia ?? 0) < 0 ? 'Pierdes' : t().ganancia }}</dt>
           @if (total().ganancia !== null) { <dd class="n-cifra" [style.font-size]="tamanoGanancia()">{{ soles(abs(total().ganancia!)) }}</dd> } @else { <dd class="nada">{{ t().pon }}</dd> }</div>
       </dl>
       @if (faltaPrecio()) { <p class="n-chico">{{ faltaPrecio() }}</p> }
       @else if (total().porcentaje !== null) { <p class="n-chico">{{ (total().porcentaje ?? 0) < 0 ? 'Es' : 'Es el' }} {{ abs(total().porcentaje!) }} % {{ (total().porcentaje ?? 0) < 0 ? 'menos de lo que inviertes.' : 'de lo que inviertes.' }}</p> }
-      <p class="estado" role="status">{{ estado() }}@if (baja()) { <span>{{ baja() }}</span> }</p>
-      <button nBoton="papel" [estrella]="lista6o12()" ancho type="button" [disabled]="!lista6o12()" (click)="pedir()">{{ t().pedir }}</button>
+      <p class="estado" role="status">{{ estado() }}</p>
+      <button nBoton="papel" ancho type="button" (click)="pedir()">{{ t().pedir }}</button>
       <button class="n-enlace" type="button" (click)="pasar()">{{ t().pasar }}</button>
-      <p class="n-chico suma">{{ sumaA() }}</p>
+      @if (sumaA()) { <p class="n-chico suma">{{ sumaA() }}</p> }
     } @else {
-      <n-planta class="vacia" [tamano]="12" />
       <p class="n-cuerpo">{{ t().vacia }}</p>
     }
   </aside>
@@ -102,8 +95,7 @@
     <div><dt>{{ t().inversion }}</dt><dd class="n-cifra">{{ soles(total().inversion) }}</dd></div>
     <div><dt>{{ (total().ganancia ?? 0) < 0 ? 'Pierdes' : t().ganancia }}</dt>@if (total().ganancia !== null) { <dd class="n-cifra">{{ soles(abs(total().ganancia!)) }}</dd> } @else { <dd class="nada">{{ t().pon }}</dd> }</div>
   </dl>
-  @if (lista6o12()) { <button nBoton estrella type="button" (click)="pedir()">Pedir</button> }
-  @else { <span class="faltan">{{ total().faltan === 1 ? 'Falta 1' : 'Faltan ' + total().faltan }}<small>para tu caja de {{ cajas().at(-1)?.tamano }}</small></span> }
+  <button nBoton type="button" (click)="pedir()">Pedir</button>
 </n-barra-compra>
 
 <dialog class="lista-venta" [nHoja]="verLista()" (cerrada)="verLista.set(false)" aria-labelledby="n-lista-t">

@@ -20,17 +20,3 @@ export function contraste(a: string, b: string): number {
 export function tintaSobre(tono: string): string {
   return contraste(tono, TINTA) >= contraste(tono, PAPEL) ? TINTA : PAPEL;
 }
-
-/** El tono, aclarado u oscurecido lo justo para que el texto pequeño encima cumpla 4.5:1. */
-export function tonoLegible(tono: string): string {
-  const texto = tintaSobre(tono);
-  const hacia = texto === TINTA ? 255 : 0;
-  let n = parseInt(tono.slice(1), 16);
-  let c = tono;
-  for (let i = 0; i < 40 && contraste(c, texto) < 4.5; i++) {
-    const m = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (hacia - v) * 0.06));
-    n = (m[0] << 16) | (m[1] << 8) | m[2];
-    c = '#' + n.toString(16).padStart(6, '0');
-  }
-  return c;
-}

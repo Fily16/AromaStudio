@@ -1,21 +1,10 @@
 <div class="cabecera n-marco">
-  <h1 class="n-t1">{{ cabecera().titulo || 'Catálogo' }} <span class="total n-cifra" aria-hidden="true">{{ catalogo.productos().length }}</span></h1>
+  <h1 class="n-t2">{{ cabecera().titulo || 'Catálogo' }}</h1>
   <label class="buscar" [class.con-texto]="f().texto">
     <span class="n-solo-lector">{{ cabecera().textos['buscar'] || 'Busca por nombre, marca o ingrediente' }}</span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
     <input type="search" enterkeyhint="search" autocomplete="off" [value]="f().texto" (input)="escribir($event)" [placeholder]="cabecera().textos['buscar'] || 'Busca por nombre, marca o ingrediente'">
   </label>
-</div>
-
-<div class="repisas" role="group" aria-label="Categorías">
-  @for (r of repisas(); track r.slug; let n = $index) {
-    <button type="button" [attr.aria-pressed]="r.activa" [style.--tono]="r.tono" (click)="irA(r.slug)">
-      <span class="nicho" [class.varios]="r.envases.length > 1">
-        @for (v of r.envases; track v.clave) { <n-imagen [class.fundir]="v.tipo === 'perfume'" [imagen]="v.imagen" alt="" apoyo="50% 100%" [style.height.%]="alto(v)" [prioridad]="n < 4" /> }
-      </span>
-      <span class="nombre">{{ r.nombre }} @if (r.slug !== 'perfumes' || r.total) { <small>{{ r.total }}</small> }</span>
-    </button>
-  }
 </div>
 
 <div class="barra" #barra>
@@ -30,7 +19,6 @@
       </select>
     </label>
     <span class="cuantos" role="status">@if (lista.verPromociones()) { {{ catalogo.promociones().length }} {{ catalogo.promociones().length === 1 ? 'promoción' : 'promociones' }} } @else if (!paseando()) { {{ lista.total() }} {{ lista.total() === 1 ? 'producto' : 'productos' }} }</span>
-    <n-cambia-caja class="ancha" /><n-cambia-caja class="corta" [corto]="true" />
   </div>
 </div>
 @if (lista.etiquetas().length) { <div class="puestos n-marco"><n-filtros-activos /></div> }
@@ -39,8 +27,8 @@
   <section class="packs n-marco"><h2 class="n-t2">Promociones</h2><n-packs [promos]="catalogo.promociones()" /></section>
 } @else {
   @if (belleza().length) {
-    <h2 class="n-solo-lector">Cuidado de la piel</h2>
-    <n-estante-vivo [productos]="belleza()" [dobles]="dobles()" [guia]="paseando() && !quedanB()" [prioridad]="true" (verDoble)="verDoble($event)" />
+    <h2 class="n-solo-lector">Belleza</h2>
+    <div class="n-estante">@for (v of belleza(); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 4" /> }</div>
     @if (quedanB() > 0) { <div class="mas"><button nBoton="linea" type="button" (click)="masBelleza()">{{ cabecera().textos['ver_mas'] || 'Ver más' }} ({{ quedanB() }})</button></div> }
   }
 
@@ -51,7 +39,12 @@
         <div class="n-estante" aria-hidden="true">@for (i of esqueletos; track i) { <div class="espera"><span></span><i></i><i></i></div> }</div>
       }
       @if (perfumes().length) {
-        <n-estante-vivo [productos]="perfumes()" [prioridad]="!belleza().length" />
+        <div class="n-estante">
+          @for (v of perfumes(); track v.clave; let i = $index) {
+            @if (i === corte() && i > 0) { <div class="grupo"><h3 class="n-t3">{{ textosPerfumes()['grupo_cerrado'] }}</h3><p>{{ textosPerfumes()['grupo_cerrado_nota'] }}</p></div> }
+            <n-tarjeta [producto]="v" [prioridad]="!belleza().length && i < 4" />
+          }
+        </div>
         @if (quedanP() > 0) { <div class="mas"><button nBoton="linea" type="button" (click)="masPerfumes()">Ver más perfumes ({{ quedanP() }})</button></div> }
       }
       @if (enPerfumes()) { <n-panel-perfumes /> }
@@ -60,12 +53,9 @@
 
   @if (vacio()) {
     <section class="vacio n-marco" role="status">
-      <div class="planta" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="hueco"></i><i></i></div>
-      <div>
-        <h2 class="n-t2">{{ textos()['vacio_titulo'] || 'No encontramos nada con esos filtros' }}</h2>
-        <p class="n-cuerpo">{{ textos()['vacio_texto'] || 'Quita alguno o búscalo de otra forma.' }}</p>
-        <button nBoton type="button" (click)="limpiar()">{{ cabecera().textos['limpiar'] || 'Quitar filtros' }}</button>
-      </div>
+      <h2 class="n-t2">{{ textos()['vacio_titulo'] || 'No encontramos nada con esos filtros' }}</h2>
+      <p class="n-cuerpo">{{ textos()['vacio_texto'] || 'Quita alguno o búscalo de otra forma.' }}</p>
+      <button nBoton type="button" (click)="limpiar()">{{ cabecera().textos['limpiar'] || 'Quitar filtros' }}</button>
     </section>
   }
 }
@@ -80,4 +70,3 @@
 }
 
 <n-panel-filtros [(abierto)]="filtrosAbiertos" />
-<n-bandeja-caja />

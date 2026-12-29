@@ -289,7 +289,8 @@ html { scroll-padding-top: calc(84px + var(--announce-h)); }
   --n-tinta: #303024;
   --n-tinta-2: #45453a;
   --n-papel: #f6f0ea;
-  --n-carton: #e3d8cb;          /* interior de la caja */
+  --n-carton: #e3d8cb;
+  --n-foto: #eeebe5;            /* fondo de las fotos de producto (el mismo que traen las tarjetas) */
   --n-oro: #bc9e73;
   --n-piedra: #665b50;          /* texto secundario: 6.6:1 sobre blanco */
   --n-blanco: #ffffff;
@@ -313,9 +314,9 @@ html { scroll-padding-top: calc(84px + var(--announce-h)); }
   --n-margen: clamp(16px, 2.8vw, 44px);
   --n-hueco: clamp(12px, 1.7vw, 28px);
   --n-aire: clamp(72px, 10vw, 168px);
-  --n-encabezado-h: 64px;
-  --n-comparar-h: 0px;          /* alto de la franja «Comparar» cuando está visible */
-  --n-abajo: calc(var(--n-barra-h) + var(--n-comparar-h)); /* todo lo que hay pegado al borde de abajo */
+  --n-categorias-h: 46px;       /* fila de categorías, dentro del encabezado */
+  --n-encabezado-h: 114px;      /* encabezado completo: barra y categorías */
+  --n-abajo: var(--n-barra-h);  /* todo lo que hay pegado al borde de abajo */
   --n-barra-h: 0px;             /* alto de la barra de compra cuando está visible */
 
   /* Movimiento */
@@ -329,7 +330,7 @@ html { scroll-padding-top: calc(84px + var(--announce-h)); }
   :root { --n-t-portada: clamp(3.4rem, min(7.1vw, 13.4vh), 8.5rem); }
 }
 @media (max-width: 700px) {
-  :root { --n-encabezado-h: 56px; }
+  :root { --n-encabezado-h: 102px; }
 }
 
 /* En la tienda, las variables generales toman la letra y la tinta de Nurevia (el panel conserva las suyas). */
@@ -359,7 +360,7 @@ html.n-tienda.n-hoja-abierta { overflow: hidden; }
 /* La página llega después del encabezado y del pie: sin este alto, el pie aparece arriba y salta. */
 html.n-tienda #contenido { min-height: 100vh; }
 
-.n-titular, .n-t1, .n-t2, .n-t3 {
+.n-t1, .n-t2, .n-t3 {
   font-family: var(--n-letra);
   font-stretch: var(--n-ancho-titular);
   font-weight: 660;
@@ -367,7 +368,6 @@ html.n-tienda #contenido { min-height: 100vh; }
   line-height: 0.94;
   text-wrap: balance;
 }
-.n-titular { font-size: var(--n-t-portada); }
 .n-t1 { font-size: var(--n-t-1); }
 .n-t2 { font-size: var(--n-t-2); line-height: 0.98; }
 .n-t3 { font-size: var(--n-t-3); line-height: 1.08; letter-spacing: -0.02em; font-weight: 620; }
@@ -378,9 +378,7 @@ html.n-tienda #contenido { min-height: 100vh; }
   line-height: 0.9; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .n-marco { padding-inline: var(--n-margen); }
-.n-rejilla { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--n-hueco); }
-@media (max-width: 700px) { .n-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* Estante de productos: comparten línea base y tocan entre sí, como en una repisa. */
+/* Lista de productos. */
 .n-estante {
   display: grid; overflow: hidden;
   grid-template-columns: repeat(auto-fill, minmax(clamp(168px, 22vw, 320px), 1fr));
@@ -399,11 +397,6 @@ html.n-tienda #contenido { min-height: 100vh; }
 }
 .n-enlace:hover { text-underline-offset: 0.38em; }
 
-/* Revelados: solo existen si el motor puso .n-espera (sin JS o si falla, todo se ve). */
-.n-espera[data-revela='solapa'] { transform: perspective(1200px) rotateX(-68deg); transform-origin: 50% 0; opacity: 0; }
-.n-espera[data-revela='asoma'] { transform: translateY(38%); opacity: 0; }
-[data-revela].n-visto { transition: transform var(--n-largo) var(--n-pliegue), opacity var(--n-corto) linear; transition-delay: var(--n-turno, 0ms); }
-
 /* Cambio de página: el producto tocado viaja a su ficha; lo demás se pliega rápido. */
 html.n-tienda::view-transition-old(root) { animation: n-se-va 140ms linear both; }
 html.n-tienda::view-transition-new(root) { animation: n-llega var(--n-medio) var(--n-salida) both; }
@@ -413,6 +406,5 @@ html.n-tienda::view-transition-group(n-producto) { animation-duration: 460ms; an
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .n-espera[data-revela] { transform: none !important; opacity: 1 !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

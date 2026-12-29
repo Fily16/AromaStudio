@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { CajaService } from './caja.service';
 import { ContenidoService } from './contenido.service';
-import { CajaVista, ProductoBelleza, TamanoCaja } from './modelos';
+import { ProductoBelleza, Tramo } from './modelos';
+import { BolsaBellezaService } from './bolsa-belleza.service';
+import { precioEn, tramoDe } from './cuenta-bolsa';
 import { leerPrecio } from './texto';
 
 export interface LineaGanancia {
@@ -29,11 +30,13 @@ export interface ResumenGanancia {
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
+/** `tramo`: precio con el que se compra (1, 6 o 12). Sin él sale del total de unidades, igual que en la bolsa. */
 export function calcularGanancia(
-  items: { producto: ProductoBelleza; cantidad: number; precioVenta: number | null }[], tamano: TamanoCaja,
+  items: { producto: ProductoBelleza; cantidad: number; precioVenta: number | null }[],
+  tramo: Tramo = tramoDe(items.reduce((s, i) => s + Math.max(0, i.cantidad), 0)),
 ): ResumenGanancia {
   const lineas = items.filter((i) => i.cantidad > 0).map((i): LineaGanancia => {
-    const costoUnidad = tamano === 12 ? i.producto.precios.caja12 : i.producto.precios.caja6;
+    const costoUnidad = precioEn(i.producto, tramo);
     const inversion = costoUnidad * i.cantidad;
     const pv = i.precioVenta;
     return {
@@ -56,47 +59,29 @@ export function calcularGanancia(
 
 /**
  * Simulador para negocio. El precio de venta SIEMPRE lo escribe la persona; aquí no se sugiere ninguno.
- * Dos modos: un producto (elige producto, tamaño y precio) o la caja que ya armó.
+ * `deBolsa()` hace la cuenta de lo que ya está en la bolsa; para otra lista de cantidades, `calcularGanancia()`.
  */
 @Injectable({ providedIn: 'root' })
 export class GananciaService {
   private contenido = inject(ContenidoService);
-  private caja = inject(CajaService);
+  private bolsa = inject(BolsaBellezaService);
 
-  /** 'producto' = una caja completa del mismo producto · 'caja' = la caja activa del cliente. */
-  readonly modo = signal<'producto' | 'caja'>('producto');
+  /** Producto elegido para la cuenta rápida. */
   readonly slug = signal('');
-  readonly tamanoElegido = signal<TamanoCaja>(6);
   /** Precio de venta por slug, tal como lo entendimos. */
   readonly precios = signal<Record<string, number | null>>({});
 
+  /** Ganancia de lo que hay en la bolsa, con el precio que rige hoy y los precios de venta que escribió la persona. */
+  readonly deBolsa = computed(() => calcularGanancia(
+    this.bolsa.renglones().map((r) => ({ producto: r.producto, cantidad: r.cantidad, precioVenta: this.precios()[r.producto.slug] ?? null })),
+    this.bolsa.tramo()));
+
   readonly producto = computed(() => this.contenido.producto(this.slug()) ?? this.contenido.belleza()[0] ?? null);
-  readonly tamano = computed<TamanoCaja>(() => (this.modo() === 'caja' ? this.caja.tamano() : this.tamanoElegido()));
-  private readonly items = computed(() => {
-    const precio = (s: string) => this.precios()[s] ?? null;
-    if (this.modo() === 'caja') {
-      return this.caja.activa().lineas.map((l) => ({ producto: l.producto, cantidad: l.cantidad, precioVenta: precio(l.producto.slug) }));
-    }
-    const p = this.producto();
-    return p ? [{ producto: p, cantidad: this.tamanoElegido() as number, precioVenta: precio(p.slug) }] : [];
-  });
-  /** Con la caja del cliente se invierte lo que se paga hoy: el precio de 12 recién cuenta con las 12 puestas. */
-  private readonly tarifa = computed<TamanoCaja>(() => (this.modo() === 'caja' ? this.caja.activa().tarifa : this.tamanoElegido()));
-  readonly resumen = computed(() => calcularGanancia(this.items(), this.tarifa()));
-  /** Mismos precios de venta en caja de 6 y en caja de 12 (ganancia por unidad), para comparar. */
-  readonly comparacion = computed(() => {
-    const por = (t: TamanoCaja) => {
-      const r = calcularGanancia(this.items(), t);
-      return r.ganancia == null || !r.unidades ? null : r2(r.ganancia / r.unidades);
-    };
-    return { caja6: por(6), caja12: por(12) };
-  });
 
   /** Recibe lo que se escribió en el campo ('75', '75,50'). Texto inválido o vacío = sin precio. */
   escribirPrecio(slug: string, texto: string | number): void {
     this.precios.update((p) => ({ ...p, [slug]: leerPrecio(texto) }));
   }
-  elegirProducto(slug: string): void { this.slug.set(slug); this.modo.set('producto'); }
-  usarMiCaja(): CajaVista { this.modo.set('caja'); return this.caja.activa(); }
+  elegirProducto(slug: string): void { this.slug.set(slug); }
   limpiar(): void { this.precios.set({}); }
 }

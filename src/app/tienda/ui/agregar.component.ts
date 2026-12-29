@@ -3,7 +3,7 @@ import { ESTRELLA } from './estrella.component';
 
 /**
  * Signo de agregar: un «+» que gira y se vuelve la estrella de Nurevia cuando el producto entra.
- *   <n-agregar [etiqueta]="'Agregar ' + v.nombreCorto + ' a mi caja'" [cantidad]="n" (agregar)="..." />
+ *   <n-agregar [etiqueta]="'Agregar ' + v.nombreCorto + ' a mi bolsa'" [cantidad]="n" (agregar)="..." />
  */
 @Component({
   selector: 'n-agregar',
