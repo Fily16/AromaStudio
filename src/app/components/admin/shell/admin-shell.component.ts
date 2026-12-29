@@ -18,7 +18,7 @@ import { NsoStateService } from '../../../services/nso-state.service';
         @if (menuOpen()) { <div class="adm-scrim" (click)="menuOpen.set(false)"></div> }
 
         <aside class="adm-sidebar" [class.open]="menuOpen()">
-          <div class="adm-brand">AromaStudio <small>ERP</small></div>
+          <div class="adm-brand">Nurevia <small>ERP</small></div>
           <nav class="adm-nav" (click)="menuOpen.set(false)">
             <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>

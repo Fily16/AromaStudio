@@ -1,5 +1,5 @@
 // ============================================================
-// AromaStudio - Registro de Ventas (Google Apps Script)
+// Nurevia - Registro de Ventas (Google Apps Script)
 // ============================================================
 // INSTRUCCIONES:
 // 1. Crea un Google Sheet nuevo
@@ -76,7 +76,7 @@ function crearFormulario_() {
   }
 
   // Crear formulario nuevo
-  form = FormApp.create('AromaStudio - Registrar Venta');
+  form = FormApp.create('Nurevia - Registrar Venta');
   form.setDescription('Registra cada venta aqui. El stock se actualiza automaticamente.');
 
   form.addListItem()
@@ -462,7 +462,7 @@ function jsonResponse_(data) {
 // Menu personalizado
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('AromaStudio')
+    .createMenu('Nurevia')
     .addItem('Actualizar Formulario', 'crearFormulario_')
     .addItem('Ver URL Formulario', 'mostrarUrlForm_')
     .addToUi();

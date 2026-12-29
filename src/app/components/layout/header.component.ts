@@ -25,7 +25,7 @@ import { CdnImgPipe } from '../../shared/cdn-img.pipe';
 
     <header class="hdr">
       <div class="as-container hdr-row">
-        <a class="brand" routerLink="/" aria-label="AromaStudio inicio">AromaStudio</a>
+        <a class="brand" routerLink="/" aria-label="Nurevia inicio">Nurevia</a>
 
         <div class="search" [class.open]="search.open()">
           <input class="search-input" type="search" autocomplete="off"

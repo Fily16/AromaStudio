@@ -30,7 +30,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
-    expect(app.title).toContain('AromaStudio');
+    expect(app.title).toContain('Nurevia');
   });
 
   it('en la tienda muestra la cabecera y el pie', () => {

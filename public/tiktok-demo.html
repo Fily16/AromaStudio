@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aroma Studio - TikTok Integration</title>
+    <title>Nurevia - TikTok Integration</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0a; color: #f5f5f5; min-height: 100vh; }
@@ -34,8 +34,8 @@
 </head>
 <body>
     <div class="header">
-        <img src="/logo.png" alt="Aroma Studio">
-        <h1>Aroma Studio - TikTok Content Manager</h1>
+        <img src="/logo.png" alt="Nurevia">
+        <h1>Nurevia - TikTok Content Manager</h1>
     </div>
 
     <div class="container">
@@ -43,7 +43,7 @@
         <div class="card" id="login-card">
             <h2><span class="step-num">1</span> Connect with TikTok</h2>
             <p style="color:#999; font-size:13px; margin-bottom:16px;">
-                Authorize AromaStudio Manager to publish photo carousels on your TikTok account.
+                Authorize Nurevia Manager to publish photo carousels on your TikTok account.
             </p>
             <ul class="scope-list">
                 <li><span class="scope-check">&#10003;</span> <strong>user.info.basic</strong> - Read profile info (avatar, display name)</li>
@@ -68,7 +68,7 @@
 
             <div style="margin-bottom:16px">
                 <label style="display:block; font-size:12px; color:#888; margin-bottom:6px;">Caption</label>
-                <textarea id="caption" rows="2" style="width:100%; background:#0f0f0f; border:1px solid #333; border-radius:8px; padding:10px; color:#f5f5f5; font-size:13px; resize:none;">Descubre nuestra coleccion exclusiva de perfumes arabes #aromastudio #perfumes #peru</textarea>
+                <textarea id="caption" rows="2" style="width:100%; background:#0f0f0f; border:1px solid #333; border-radius:8px; padding:10px; color:#f5f5f5; font-size:13px; resize:none;">Descubre nuestra coleccion exclusiva de perfumes arabes #nurevia #perfumes #peru</textarea>
             </div>
 
             <button class="btn btn-publish" id="publish-btn" onclick="publishCarousel()">
@@ -150,7 +150,7 @@
                     <span style="font-size:12px; color:#86efac;">
                         OAuth code received: <code style="background:#0a2e1a; padding:2px 6px; border-radius:4px;">${code.substring(0, 30)}...</code><br>
                         Scopes granted: user.info.basic, video.publish, video.upload<br>
-                        Account: @aroma.stvdio (Aroma Studio)
+                        Account: @aroma.stvdio (Nurevia)
                     </span>
                 `;
                 document.getElementById('login-btn').className = 'btn btn-disabled';

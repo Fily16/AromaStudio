@@ -17,7 +17,7 @@ import { ConsolidadoStateService } from './services/consolidado-state.service';
   styleUrl: './app.css'
 })
 export class App {
-  title = 'AromaStudio - Catálogo de Perfumes';
+  title = 'Nurevia - Catálogo de Perfumes';
   private router = inject(Router);
   private consolidado = inject(ConsolidadoStateService);
   private doc = inject(DOCUMENT);

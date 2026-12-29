@@ -1,5 +1,5 @@
 /**
- * AromaStudio - Generador de Catálogo PDF
+ * Nurevia - Generador de Catálogo PDF
  * Genera un HTML listo para imprimir como PDF (Ctrl+P → Guardar como PDF)
  * Cada perfume en una página separada con imagen, nombre, marca, precios, etc.
  */
@@ -240,7 +240,7 @@ function generateHTML() {
       </div>
 
       <div class="page-footer">
-        <span>AromaStudio</span>
+        <span>Nurevia</span>
         <span>WhatsApp: 981 587 009</span>
       </div>
     </div>`;
@@ -283,7 +283,7 @@ function generateHTML() {
       </div>
 
       <div class="page-footer">
-        <span>AromaStudio</span>
+        <span>Nurevia</span>
         <span>WhatsApp: 981 587 009</span>
       </div>
     </div>`;
@@ -295,7 +295,7 @@ function generateHTML() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AromaStudio - Catálogo de Perfumes 2026</title>
+  <title>Nurevia - Catálogo de Perfumes 2026</title>
   <style>
     @page {
       size: A4 portrait;
@@ -654,7 +654,7 @@ function generateHTML() {
   <!-- ═══ COVER PAGE ═══ -->
   <div class="cover">
     <div class="cover-content">
-      <div class="cover-logo">AromaStudio</div>
+      <div class="cover-logo">Nurevia</div>
       <div class="cover-subtitle">Catálogo de Perfumes</div>
       <div class="cover-line"></div>
       <div class="cover-year">2026</div>

@@ -17,10 +17,10 @@ interface OnboardingStep {
 const SECTION_MESSAGES: Record<string, OnboardingStep> = {
   intro: {
     id: 'intro',
-    title: 'Bienvenido a Aroma Studio',
+    title: 'Bienvenido a Nurevia',
     greeting: 'Hola!',
     lines: [
-      { text: 'Somos Aroma Studio, tu destino para los mejores perfumes importados.' },
+      { text: 'Somos Nurevia, tu destino para los mejores perfumes importados.' },
       { text: 'Tenemos 3 secciones especiales para ti:' },
       { text: 'Tienda - Compra cualquier perfume por unidad', icon: '🛍️', highlight: true },
       { text: 'Por Mayor - Los mejores precios desde 3 unidades', icon: '📦', highlight: true },
