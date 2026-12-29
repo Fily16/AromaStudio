@@ -1,0 +1,89 @@
+@if (actual(); as c) {
+  <section class="escena" [class.corta]="!repisa().length && catalogo.estadoPerfumes() === 'error'" [class.n-oscuro]="letra() !== '#303024'" [style.--fondo]="tono()" [style.--letra]="letra()">
+    <div class="n-marco cabeza">
+      <n-migas [pasos]="migas()" />
+      <h1 class="n-t1">{{ c.nombre }}</h1>
+      <p class="n-cuerpo">{{ c.texto }}</p>
+    </div>
+
+    @if (repisa().length) {
+      <div class="mueble">
+        <ul class="tabla" #tabla (scroll)="alDeslizar()" [class.pocos]="repisa().length < 4" [style.--n]="repisa().length">
+          @for (v of repisa(); track v.clave; let i = $index) {
+            <li [class.activo]="activo() === v" [style.--alto]="alto(v)" (mouseenter)="senalar(i)" (focusin)="senalar(i)" data-tarjeta>
+              <a class="envase" [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true"><n-imagen data-viaja [imagen]="v.imagen" alt="" apoyo="50% 100%" [prioridad]="i < 3" /></a>
+              <div class="etiqueta">
+                <a [routerLink]="v.ruta" nViaja><small>{{ v.marca }}@if (v.tamano) {, {{ v.tamano }}}</small><b>{{ v.nombreCorto }}</b></a>
+                <p><strong class="n-cifra">{{ v.precio.texto }}</strong>
+                  @if (v.belleza) { <span>c/u en caja de {{ v.precio.valor === v.belleza.precios.caja12 ? 12 : 6 }}</span> } @else { <span>{{ v.estadoTexto }}</span> }</p>
+                @if (repisa().length < 4 && v.belleza?.datos?.[0]; as d) { <p class="dato">{{ d }}</p> }
+                <n-agregar [etiqueta]="v.accion.texto + ': ' + v.nombreCorto" [cantidad]="bolsa.cantidadDe(v)" [deshabilitado]="!v.accion.habilitada" (agregar)="agregar(v)" />
+              </div>
+            </li>
+          }
+        </ul>
+        @if (desliza()) {
+          <div class="mandos">
+            <button type="button" (click)="mover(-1)" aria-label="Ver anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" /></svg></button>
+            <span class="n-cifra cuenta" aria-hidden="true">{{ indice() + 1 }} de {{ repisa().length }}</span>
+            <button type="button" (click)="mover(1)" aria-label="Ver siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8" /></svg></button>
+          </div>
+        }
+      </div>
+    } @else if (dePerfumes() && catalogo.estadoPerfumes() !== 'error') { <div class="mueble hueca" aria-hidden="true"></div> }
+  </section>
+
+  @if (dePerfumes()) {
+    <n-franja-perfumes titulo="Todos los perfumes" [disponibilidad]="lista.filtros().disponibilidad" (elegir)="entrega($event)" />
+    @if (catalogo.estadoPerfumes() !== 'error') {
+    <div class="barra n-marco">
+      <button type="button" (click)="filtrosAbiertos.set(true)" aria-haspopup="dialog">Filtros@if (lista.activos()) { ({{ lista.activos() }}) }</button>
+      <label><span>Ordenar</span> <select [value]="lista.filtros().orden" (change)="ordenar($event)">@for (o of orden; track o.valor) { <option [value]="o.valor" [selected]="lista.filtros().orden === o.valor">{{ o.texto }}</option> }</select></label>
+      <span class="n-chico" role="status">{{ lista.total() }} {{ lista.total() === 1 ? 'perfume' : 'perfumes' }}</span>
+    </div>
+    }
+    @if (lista.etiquetas().length) { <div class="n-marco puestos"><n-filtros-activos /></div> }
+    @if (lista.mostrados().length) {
+      <n-estante-vivo [productos]="perfumes()" />
+      @if (lista.hayMas()) { <div class="mas"><button nBoton="linea" type="button" (click)="lista.verMas()">Ver más perfumes</button></div> }
+    } @else if (catalogo.estadoPerfumes() === 'listo') {
+      <div class="n-marco nada" role="status"><h2 class="n-t2">Ningún perfume coincide</h2><button nBoton type="button" (click)="lista.limpiar()">Quitar filtros</button></div>
+    }
+    <n-panel-perfumes />
+    <n-panel-filtros [(abierto)]="filtrosAbiertos" [soloPerfumes]="true" [ocultar]="['categorias']" />
+  } @else {
+    <section class="leer">
+      <header class="n-marco"><h2 class="n-t2">{{ repisa().length > 1 ? textos()['fichas'] || 'Léelos antes de elegir' : textos()['ficha'] || 'Lo que dice su ficha' }}</h2><n-cambia-caja /></header>
+      <ul>
+        @for (v of repisa(); track v.clave) {
+          @let b = v.belleza!;
+          <li class="n-marco" [style.--tono]="v.tono">
+            <a class="foto" [routerLink]="v.ruta" tabindex="-1" aria-hidden="true"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 100%" /></a>
+            <div class="quien"><small>{{ v.marca }}@if (v.tamano) {, {{ v.tamano }}}</small><h3 class="n-t3"><a [routerLink]="v.ruta">{{ v.nombreCorto }}</a></h3>
+              <div class="otros"><n-favorito [producto]="v" /><n-comparar [producto]="v" /></div></div>
+            <div class="ficha">
+              @for (d of b.datos.slice(0, 2); track d) { <p>{{ d }}</p> }
+              @if (b.ingredientes.length) { <p class="lleva"><b>Lleva</b> {{ b.ingredientes.slice(0, 4).join(', ') }}</p> }
+              @if (b.piel.length) { <p class="lleva"><b>Piel</b> {{ b.piel.join(', ') }}</p> }
+            </div>
+            <div class="precio"><strong class="n-cifra">{{ v.precio.texto }}</strong><span>{{ v.precio.explicacion }}</span><button nBoton="linea" type="button" [disabled]="!v.accion.habilitada" (click)="agregar(v)">@if (bolsa.cantidadDe(v); as n) { En tu caja: {{ n }} } @else { Agregar }</button></div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (otrasSeccion().visible) {
+    <nav class="otras" [attr.aria-label]="otrasSeccion().titulo">
+      <h2 class="n-marco n-chico">{{ otrasSeccion().titulo }}</h2>
+      @for (o of otras(); track o.slug) { <a class="n-marco" [routerLink]="['/categoria', o.slug]" [style.--tono]="o.tono"><span class="n-t2">{{ o.nombre }}</span><span class="n-cifra">{{ o.total || '' }}</span></a> }
+    </nav>
+  }
+  <n-bandeja-caja />
+} @else {
+  <section class="n-marco nada falta">
+    <h1 class="n-t1">{{ textos()['no_existe'] || 'Esta categoría no existe' }}</h1>
+    <p class="n-cuerpo">Estas son las que tenemos hoy.</p>
+    <div>@for (o of otras(); track o.slug) { <a class="n-t2" [routerLink]="['/categoria', o.slug]">{{ o.nombre }}</a> }</div>
+  </section>
+}

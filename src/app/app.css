@@ -1,5 +1,6 @@
-/* App Component Styles */
-:host {
-  display: block;
-  min-height: 100vh;
-}
+:host { display: block; min-height: 100vh; }
+#contenido { outline: none; }
+#contenido:focus-visible { outline: none; box-shadow: none; }
+
+.saltar { position: fixed; left: var(--n-margen); top: 8px; z-index: 90; padding: 12px 18px; background: var(--n-tinta); color: var(--n-papel); transform: translateY(-90px); }
+.saltar:focus { transform: none; }

@@ -1,0 +1,105 @@
+@if (v(); as p) {
+  @let b = p.belleza!;
+  <article [nTono]="p.tono">
+    <section class="compra">
+      <div class="escenario" #esc (pointermove)="inclinar($event, esc)" (pointerleave)="soltar(esc)">
+        <n-imagen class="envase" [class.pote]="b.recorte.ancho > b.recorte.alto * .75" #envase style="view-transition-name: n-producto" [imagen]="p.imagen" prioridad apoyo="50% 100%" />
+        <div class="arriba"><n-migas [pasos]="migas()" /><span class="iconos"><n-comparar [producto]="p" /><n-favorito [producto]="p" /></span></div>
+      </div>
+
+      <div class="datos">
+        <div class="quien">
+          <p class="marca"><a [routerLink]="['/marca', p.marcaSlug]">{{ p.marca }}</a>@if (p.tamano) {, {{ p.tamano }}}</p>
+          <h1 [class]="titulo()">{{ p.nombreCorto }}</h1>
+          <p class="n-cuerpo">{{ dato() }}</p>
+        </div>
+        <div class="comprar">
+          @if (p.estado === 'caja') { <n-selector-caja [(tamano)]="tamano" [producto]="b" /> }
+          @else { <p class="suelto"><strong class="n-cifra">{{ p.precio.texto }}</strong> {{ p.precio.explicacion }}</p> }
+          <button #comprar nBoton="tono" estrella ancho type="button" [disabled]="!p.accion.habilitada" (click)="agregar()">{{ p.estado === 'caja' ? t('agregar', 'Agregar a mi caja') : p.accion.texto }}</button>
+          <div class="pie">
+            @if (p.estado === 'caja') { <a class="n-enlace" [href]="consulta()" target="_blank" rel="noopener">{{ t('unidad', 'Consultar por unidad') }}</a> }
+            @if (dentro()) { <span>Tienes {{ dentro() }} en tu caja</span> }
+          </div>
+          <p class="mezcla">{{ t('mezcla', '') }}</p>
+        </div>
+      </div>
+    </section>
+
+    @if (s('textura').visible && textura(); as t) {
+      @if (dentroDe() === 'escena') {
+        <n-escena class="dentro" [nTono]="b.tono" #e="nEscena" [nombre]="carpeta()" [largo]="260" [tramoCuadros]="[.06, .85]" [encaje]="'cubrir'" style="--tope: calc(var(--n-encabezado-h) + var(--announce-h))">
+          <h2 class="n-t1">{{ s('textura').titulo }}</h2>
+          <a class="n-t2" routerLink="/texturas" [queryParams]="{ ver: t.slug }">{{ t.nombre }}</a>
+        </n-escena>
+      } @else if (dentroDe() === 'foto' && foto(); as f) {
+        <section class="dentro foto">
+          <n-imagen [imagen]="f" encaje="cubrir" />
+          <div><h2 class="n-t2">{{ s('textura').titulo }}</h2><p class="n-cuerpo"><b>{{ t.nombre }}.</b> {{ t.texto }}</p><a class="n-enlace" routerLink="/texturas" [queryParams]="{ ver: t.slug }">Ver más texturas</a></div>
+        </section>
+      }
+    }
+
+    @if (s('ingredientes').visible && ingredientes().length) {
+      <section class="lleva" [class.con-macro]="macro()">
+        @if (macro(); as m) { <n-imagen class="macro" [imagen]="m" encaje="cubrir" alt="" /> }
+        <div class="lista">
+          <h2 class="n-t3">{{ s('ingredientes').titulo }}</h2>
+          <p class="n-t2" (mouseleave)="senalado.set(null)">
+            @for (i of ingredientes(); track i.texto) {
+              @if (i.slug) { <a [routerLink]="['/ingrediente', i.slug]" (mouseenter)="senalado.set(i.slug)" (focus)="senalado.set(i.slug)" (blur)="senalado.set(null)">{{ i.texto }}</a> } @else { <span>{{ i.texto }}</span> }{{ $last ? '.' : ', ' }}
+            }
+          </p>
+        </div>
+        @if (s('datos').visible) {
+          <div class="hechos"><h2 class="n-t3">{{ s('datos').titulo }}</h2><ul>@for (d of b.datos; track d) { <li>{{ d }}</li> }</ul></div>
+        }
+      </section>
+    }
+
+    @if ((s('uso').visible && b.modoUso) || (s('piel').visible && pieles().length)) {
+      <section class="uso" [class.uno]="!b.modoUso || !pieles().length" [nTono]="legible(p.tono)">
+        @if (b.modoUso) { <div class="modo"><h2 class="n-t3">{{ s('uso').titulo }}</h2><p class="n-t2">{{ b.modoUso }}</p></div> }
+        @if (pieles().length) { <div class="piel"><h2 class="n-t3">{{ s('piel').titulo }}</h2><ul>@for (x of pieles(); track x) { <li class="n-t2">{{ x }}</li> }</ul></div> }
+      </section>
+    }
+
+    @if (s('rutina').visible && rutina().length > 1) {
+      <section class="rutina">
+        <header class="n-marco"><h2 class="n-t2">{{ s('rutina').titulo }}</h2><button type="button" nBoton estrella (click)="ponerRutina()">{{ t('rutina', 'Poner la rutina en mi caja') }}</button></header>
+        <ol>
+          @for (x of rutina(); track x.paso.slug) {
+            @let o = x.vista!;
+            <li [class.actual]="x.actual" [nTono]="o.tono">
+              <h3 class="n-t3">{{ x.paso.nombre }}</h3>
+              <a class="parado" [routerLink]="o.ruta" [attr.aria-label]="o.marca + ' ' + o.nombreCorto" [attr.aria-current]="x.actual ? 'page' : null"><n-imagen [imagen]="o.imagen" alt="" apoyo="50% 100%" /></a>
+              <div class="cual">
+                <p><b>{{ o.nombreCorto }}</b><small>{{ x.actual ? 'Lo estás viendo' : o.precio.texto + ' ' + o.precio.explicacion }}</small></p>
+                <n-agregar [etiqueta]="o.accion.texto + ': ' + o.nombreCorto" [cantidad]="bolsa.cantidadDe(o)" (agregar)="ponerUno(o)" />
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @if (galeria().length) {
+      <section class="galeria" [style.--n]="galeria().length" [attr.aria-label]="'Fotos de ' + p.nombreCorto" tabindex="0">
+        @for (g of galeria(); track g.src) { <n-imagen [imagen]="g" encaje="cubrir" /> }
+      </section>
+    }
+
+    @if (s('similares').visible && parecidos().length) {
+      <section class="parecidos" [style.--n]="parecidos().length"><h2 class="n-t2 n-marco">{{ s('similares').titulo }}</h2>
+        <div class="n-estante">@for (o of parecidos(); track o.clave) { <n-tarjeta [producto]="o" /> }</div>
+      </section>
+    }
+
+    <n-barra-compra [visible]="!botonALaVista()">
+      <p class="resumen"><b class="n-cifra">{{ p.estado === 'caja' ? soles(precioElegido()) : p.precio.texto }}</b><span>{{ p.estado === 'caja' ? 'c/u en caja de ' + tamano() : p.precio.explicacion }}</span></p>
+      <button nBoton="tono" estrella type="button" [disabled]="!p.accion.habilitada" (click)="agregar()">Agregar</button>
+    </n-barra-compra>
+  </article>
+} @else {
+  <div class="n-marco falta"><h1 class="n-t1">No encontramos este producto</h1><p class="n-cuerpo">Puede que el enlace sea antiguo o que ya no lo tengamos.</p><a nBoton routerLink="/catalogo">Ver catálogo</a></div>
+}

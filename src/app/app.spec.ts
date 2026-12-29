@@ -38,8 +38,8 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance.showChrome()).toBe(true);
-    expect(compiled.querySelector('as-header')).not.toBeNull();
-    expect(compiled.querySelector('as-footer')).not.toBeNull();
+    expect(compiled.querySelector('n-encabezado')).not.toBeNull();
+    expect(compiled.querySelector('n-pie')).not.toBeNull();
   });
 
   it('en el panel admin oculta la cabecera y el pie de la tienda', async () => {
@@ -48,7 +48,7 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(fixture.componentInstance.showChrome()).toBe(false);
-    expect(compiled.querySelector('as-header')).toBeNull();
-    expect(compiled.querySelector('as-footer')).toBeNull();
+    expect(compiled.querySelector('n-encabezado')).toBeNull();
+    expect(compiled.querySelector('n-pie')).toBeNull();
   });
 });

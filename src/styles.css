@@ -12,58 +12,13 @@
 }
 
 :root {
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   --gold: #B8860B;
-  --gold-light: #D4A843;
-  --gold-soft: rgba(184, 134, 11, 0.08);
-  --gold-border: rgba(184, 134, 11, 0.2);
 
   --surface-primary: #FAFAF8;
-  --surface-card: #FFFFFF;
-  --surface-elevated: #FFFFFF;
-  --surface-dark: #1A1A1A;
 
   --text-primary: #1C1C1E;
-  --text-secondary: #636366;
-  --text-muted: #AEAEB2;
-
-  --border-light: rgba(0, 0, 0, 0.06);
-  --border-medium: rgba(0, 0, 0, 0.1);
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.12);
-
-  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-
-  /* ===== Rediseño tienda 2026 — claro/editorial (FragranceNet/Sephora) ===== */
-  --accent: #5b1a6b;        /* morado FragranceNet */
-  --accent-700: #46124f;
-  --accent-600: #6b2480;
-  --accent-050: #f5eef7;
-  --ink: #1a1a1a;
-  --muted: #6b6b6b;
-  --line: #ececec;
-  --line-strong: #d9d9d9;
-  --sale: #b3122b;
-  --ok: #1a7f37;
-  --bg: #ffffff;
-  --bg-soft: #faf8fb;
-  --maxw: 1320px;
-  --r: 12px;
-  --r-sm: 8px;
-  --fz-display: clamp(1.9rem, 1rem + 3vw, 3.1rem);
-  --fz-h2: clamp(1.25rem, 0.9rem + 1.5vw, 1.9rem);
 }
 
 html {
@@ -107,53 +62,6 @@ button { font-family: inherit; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 input, select, textarea { font-family: inherit; }
 
-/* ========================================
-   Global Animations
-   ======================================== */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeSlideDown {
-  from { opacity: 0; transform: translateY(-12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes scaleIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-@keyframes pulse-soft {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-@keyframes toast-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(16px) scale(0.96); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -163,120 +71,6 @@ input, select, textarea { font-family: inherit; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* ========================================
-   Rediseño tienda 2026 — utilidades compartidas
-   Layout intrínseco (grid auto-fill + clamp + container queries):
-   las columnas se reacomodan solas por ancho disponible, sin breakpoints fijos.
-   ======================================== */
-.as-container {
-  width: 100%;
-  max-width: var(--maxw);
-  margin-inline: auto;
-  padding-inline: clamp(14px, 4vw, 36px);
-}
-
-.as-grid {
-  display: grid;
-  gap: clamp(14px, 1.8vw, 26px);
-  grid-template-columns: repeat(auto-fill, minmax(clamp(185px, 31vw, 255px), 1fr));
-}
-
-/* Carrusel horizontal con scroll-snap (carruseles de home / cross-sell) */
-.as-scroller {
-  display: flex;
-  gap: clamp(12px, 1.6vw, 20px);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: clamp(14px, 4vw, 36px);
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  padding-bottom: 4px;
-}
-.as-scroller::-webkit-scrollbar { display: none; }
-.as-scroller > * {
-  scroll-snap-align: start;
-  flex: 0 0 clamp(190px, 46vw, 260px);
-}
-
-.as-section { padding-block: clamp(28px, 5vw, 60px); }
-.as-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: clamp(14px, 2vw, 26px);
-}
-.as-title {
-  font-family: var(--font-display);
-  font-size: var(--fz-h2);
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-.as-link {
-  color: var(--accent);
-  font-weight: 600;
-  font-size: 0.85rem;
-  white-space: nowrap;
-}
-.as-link:hover { text-decoration: underline; }
-
-/* Botones */
-.as-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px solid var(--line-strong);
-  background: #fff;
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 0.9rem;
-  padding: 12px 20px;
-  border-radius: var(--r-sm);
-  transition: background .15s var(--ease-out), border-color .15s var(--ease-out), transform .12s var(--ease-out);
-}
-.as-btn:hover { border-color: var(--ink); }
-.as-btn:active { transform: scale(0.98); }
-.as-btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-.as-btn-primary:hover { background: var(--accent-700); border-color: var(--accent-700); }
-.as-btn-wa { background: #25d366; border-color: #25d366; color: #0a3d20; }
-.as-btn-wa:hover { background: #1eb858; border-color: #1eb858; }
-.as-btn-block { width: 100%; }
-
-/* Badges */
-.as-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: var(--accent-050);
-  color: var(--accent-700);
-  line-height: 1;
-}
-.as-badge--new { background: #e7f6ec; color: var(--ok); }
-.as-badge--sale { background: #fdeaed; color: var(--sale); }
-.as-badge--stock { background: #e7f6ec; color: var(--ok); }
-.as-badge--order { background: #f1f1f1; color: var(--muted); }
-.as-badge--top { background: #fff3e0; color: #a55a00; }
-
-/* Skeleton de carga */
-.as-skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #f7f7f7 37%, #f0f0f0 63%);
-  background-size: 400% 100%;
-  animation: shimmer 1.4s ease infinite;
-  border-radius: var(--r-sm);
 }
 
 /* ========================================================================
@@ -465,10 +259,6 @@ input, select, textarea { font-family: inherit; }
 .adm .admin-nav { display: none !important; }
 .adm .admin-content { padding: 0 !important; max-width: none !important; margin: 0 !important; }
 
-/* Fade-in suave de imágenes al cargar (evita el "pop" brusco) */
-img.fade-img { opacity: 0; transition: opacity .45s ease; }
-img.fade-img.ld { opacity: 1; }
-
 /* ========================================================================
    Franja de anuncio del consolidado — token de altura compartido.
    `has-announce` se activa en <html> desde App solo cuando hay algo que
@@ -482,17 +272,147 @@ html.has-announce { --announce-h: 46px; }
 html { scroll-padding-top: calc(84px + var(--announce-h)); }
 
 /* ========================================================================
-   Móvil (≤640px): grillas de producto a 2 columnas exactas.
-   El mínimo intrínseco de .as-grid (185px) está calibrado para tablet y
-   dejaba UNA sola columna en todo teléfono; a 2 columnas las tarjetas caen
-   bajo 190px y el container query del product-card las compacta solo.
+   NUREVIA — sistema visual de la tienda (prefijo --n- / .n-)
+   La clase `n-tienda` la pone App en <html> en toda ruta que no sea /admin.
+   No toca las variables --a-* del panel.
    ======================================================================== */
-@media (max-width: 640px) {
-  .as-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
+@font-face {
+  font-family: 'Archivo Nurevia';
+  src: url('/fuentes/archivo-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
 }
-@media (max-width: 380px) {
-  .as-grid { gap: 8px; }
+
+:root {
+  /* Color: tinta y blanco cargan el peso; papel apoya; oro solo en la estrella. */
+  --n-tinta: #303024;
+  --n-tinta-2: #45453a;
+  --n-papel: #f6f0ea;
+  --n-carton: #e3d8cb;          /* interior de la caja */
+  --n-oro: #bc9e73;
+  --n-piedra: #665b50;          /* texto secundario: 6.6:1 sobre blanco */
+  --n-blanco: #ffffff;
+  --n-linea: #30302433;
+  --n-aviso: #a3271c;           /* errores y límites reales */
+  --n-tono: #bfe3b4;            /* color vivo de la sección; lo cambia cada escena */
+
+  /* Letra: una sola familia, tres anchos con trabajo propio. */
+  --n-letra: 'Archivo Nurevia', 'Arial Nova', Arial, sans-serif;
+  --n-ancho-titular: 84%;
+  --n-ancho-dato: 90%;
+  --n-t-portada: clamp(2.9rem, 12.2vw, 3.4rem);
+  --n-t-1: clamp(2.65rem, 1.7rem + 4.2vw, 5.25rem);
+  --n-t-2: clamp(2.05rem, 1.55rem + 2.2vw, 3.4rem);
+  --n-t-3: clamp(1.35rem, 1.2rem + 0.75vw, 1.8rem);
+  --n-t-cuerpo: 1.0625rem;
+  --n-t-chico: 0.9375rem;
+  --n-t-minimo: 0.875rem;
+
+  /* Espacio */
+  --n-margen: clamp(16px, 2.8vw, 44px);
+  --n-hueco: clamp(12px, 1.7vw, 28px);
+  --n-aire: clamp(72px, 10vw, 168px);
+  --n-encabezado-h: 64px;
+  --n-comparar-h: 0px;          /* alto de la franja «Comparar» cuando está visible */
+  --n-abajo: calc(var(--n-barra-h) + var(--n-comparar-h)); /* todo lo que hay pegado al borde de abajo */
+  --n-barra-h: 0px;             /* alto de la barra de compra cuando está visible */
+
+  /* Movimiento */
+  --n-corto: 160ms;
+  --n-medio: 320ms;
+  --n-largo: 620ms;
+  --n-salida: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --n-pliegue: cubic-bezier(0.6, 0, 0.15, 1);
+}
+@media (min-width: 701px) {
+  :root { --n-t-portada: clamp(3.4rem, min(7.1vw, 13.4vh), 8.5rem); }
+}
+@media (max-width: 700px) {
+  :root { --n-encabezado-h: 56px; }
+}
+
+/* En la tienda, las variables generales toman la letra y la tinta de Nurevia (el panel conserva las suyas). */
+html.n-tienda {
+  --font-body: var(--n-letra);
+  --gold: var(--n-tinta);
+  --surface-primary: #fff;
+  --text-primary: var(--n-tinta);
+  scroll-padding-top: calc(var(--n-encabezado-h) + var(--announce-h) + 16px);
+  scroll-padding-bottom: calc(var(--n-abajo) + 16px);
+}
+html.n-tienda body {
+  font-family: var(--n-letra);
+  font-size: var(--n-t-cuerpo);
+  line-height: 1.45;
+  color: var(--n-tinta);
+  background: var(--n-blanco);
+}
+html.n-tienda ::selection { background: var(--n-tinta); color: var(--n-papel); }
+html.n-tienda *:focus-visible {
+  outline: 3px solid var(--n-tinta);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+html.n-tienda .n-oscuro *:focus-visible { outline-color: var(--n-papel); box-shadow: 0 0 0 3px var(--n-tinta); }
+html.n-tienda.n-hoja-abierta { overflow: hidden; }
+/* La página llega después del encabezado y del pie: sin este alto, el pie aparece arriba y salta. */
+html.n-tienda #contenido { min-height: 100vh; }
+
+.n-titular, .n-t1, .n-t2, .n-t3 {
+  font-family: var(--n-letra);
+  font-stretch: var(--n-ancho-titular);
+  font-weight: 660;
+  letter-spacing: -0.03em;
+  line-height: 0.94;
+  text-wrap: balance;
+}
+.n-titular { font-size: var(--n-t-portada); }
+.n-t1 { font-size: var(--n-t-1); }
+.n-t2 { font-size: var(--n-t-2); line-height: 0.98; }
+.n-t3 { font-size: var(--n-t-3); line-height: 1.08; letter-spacing: -0.02em; font-weight: 620; }
+.n-cuerpo { font-size: var(--n-t-cuerpo); line-height: 1.45; max-width: 34em; text-wrap: pretty; }
+.n-chico { font-size: var(--n-t-chico); line-height: 1.4; }
+.n-cifra {
+  font-stretch: var(--n-ancho-titular); font-weight: 680; letter-spacing: -0.04em;
+  line-height: 0.9; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.n-marco { padding-inline: var(--n-margen); }
+.n-rejilla { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--n-hueco); }
+@media (max-width: 700px) { .n-rejilla { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Estante de productos: comparten línea base y tocan entre sí, como en una repisa. */
+.n-estante {
+  display: grid; overflow: hidden;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(168px, 22vw, 320px), 1fr));
+  border-block: 1px solid var(--n-linea);
+}
+/* La línea la dibuja cada casilla: los huecos del final quedan en blanco. */
+.n-estante > * { min-width: 0; box-shadow: 1px 0 0 var(--n-linea), 0 1px 0 var(--n-linea); }
+.n-solo-lector {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.n-enlace {
+  text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.22em;
+  background: none; border: 0; color: inherit; padding: 0; min-height: 44px;
+  display: inline-flex; align-items: center; transition: text-underline-offset var(--n-corto);
+}
+.n-enlace:hover { text-underline-offset: 0.38em; }
+
+/* Revelados: solo existen si el motor puso .n-espera (sin JS o si falla, todo se ve). */
+.n-espera[data-revela='solapa'] { transform: perspective(1200px) rotateX(-68deg); transform-origin: 50% 0; opacity: 0; }
+.n-espera[data-revela='asoma'] { transform: translateY(38%); opacity: 0; }
+[data-revela].n-visto { transition: transform var(--n-largo) var(--n-pliegue), opacity var(--n-corto) linear; transition-delay: var(--n-turno, 0ms); }
+
+/* Cambio de página: el producto tocado viaja a su ficha; lo demás se pliega rápido. */
+html.n-tienda::view-transition-old(root) { animation: n-se-va 140ms linear both; }
+html.n-tienda::view-transition-new(root) { animation: n-llega var(--n-medio) var(--n-salida) both; }
+html.n-tienda::view-transition-group(n-producto) { animation-duration: 460ms; animation-timing-function: var(--n-pliegue); }
+@keyframes n-se-va { to { opacity: 0; } }
+@keyframes n-llega { from { opacity: 0; transform: translateY(14px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .n-espera[data-revela] { transform: none !important; opacity: 1 !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }

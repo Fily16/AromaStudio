@@ -1,0 +1,68 @@
+@for (s of secciones(); track s.id) {
+  @switch (s.id) {
+    @case ('portada') {
+      <section class="portada n-oscuro">
+        <div class="dicho">
+          <h1 class="n-t1">{{ s.titulo }}</h1>
+          <p class="n-cuerpo">{{ s.texto }}</p>
+          <p class="desde"><b class="n-cifra">{{ desde() }}</b><span>por unidad es el precio más bajo, en caja de 12. Son {{ lista().length }} productos.</span></p>
+          <div class="acciones">
+            @for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" [variante]="$first ? 'papel' : 'linea'" [estrella]="$first" /> }
+          </div>
+        </div>
+        <n-cuenta-rapida (usar)="llevar($event)" />
+      </section>
+    }
+    @case ('tamanos') { <n-seis-doce /> }
+    @case ('simulador') { <n-hoja-pedido /> }
+    @case ('precios') {
+      <section class="precios n-marco" [id]="s.id">
+        <div class="afiche">
+          <div class="cabeza"><h2 class="n-t2">{{ s.titulo }}</h2><p class="n-chico">{{ s.texto }}</p><n-logo /></div>
+          <table>
+            <caption class="n-solo-lector">{{ s.texto }}</caption>
+            <thead><tr><th scope="col">Producto</th><th scope="col">Caja de 6</th><th scope="col">Caja de 12</th></tr></thead>
+            <tbody>
+              @for (p of lista(); track p.slug) {
+                <tr>
+                  <th scope="row"><i [style.background]="p.tono" aria-hidden="true"></i><span>{{ p.nombreCorto }}@if (p.tamano) {<em>, {{ p.tamano }}</em>} <small>{{ p.marca }}</small></span></th>
+                  <td>{{ soles(p.precios.caja6) }}</td><td>{{ soles(p.precios.caja12) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+    @case ('pedido') {
+      <section class="pedido">
+        <div class="frases">
+          <h2 class="n-t3">{{ s.titulo }}</h2>
+          <ol>
+            @for (i of s.items; track i.id) { <li class="n-t2">{{ i.titulo }}. <span>{{ i.texto }}</span></li> }
+          </ol>
+        </div>
+        <n-pila />
+      </section>
+      <div class="fotos">@for (f of fotos(); track f.src) { <n-imagen [imagen]="f" encaje="cubrir" /> }</div>
+    }
+    @case ('perfumes') {
+      <section class="perfumes">
+        <div class="n-marco">
+          <h2 class="n-t2">{{ s.titulo }}</h2>
+          <p class="n-cuerpo">{{ s.texto }}</p>
+          @if (consolidado.state()) { <p class="hoy">{{ consolidado.open() ? 'Hoy está abierto.' : 'Hoy está cerrado.' }}</p> }
+          @for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }
+        </div>
+        @if (perfumes().length) {
+          <ul>
+            @for (v of perfumes(); track v.clave) {
+              <li><a [routerLink]="v.ruta"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 100%" /><span>{{ v.marca }}<b>{{ v.nombreCorto }}</b></span></a></li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
+}
+<p class="ilustrativas n-marco n-chico">Las fotos con personas son ilustrativas.</p>

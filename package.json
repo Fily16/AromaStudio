@@ -5,6 +5,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "postbuild": "node herramientas/metadatos.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "deploy": "ng build --base-href https://fily16.github.io/AromaStudio/ && npx gh-pages -d dist/paginaweb"

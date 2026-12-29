@@ -1,0 +1,247 @@
+{
+ "cuadros": 90,
+ "pc": {
+  "ruta": "pc/%03d.webp",
+  "ancho": 1600,
+  "alto": 1000,
+  "cuadros": 90,
+  "quietos": [
+   26,
+   70
+  ]
+ },
+ "anclas": {
+  "p1": [
+   26,
+   33.04,
+   57.2,
+   40.29
+  ],
+  "p2": [
+   26,
+   40.31,
+   61.74,
+   37.71
+  ],
+  "p3": [
+   26,
+   27.4,
+   62.0,
+   33.15
+  ],
+  "p4": [
+   26,
+   47.96,
+   66.6,
+   38.2
+  ],
+  "p5": [
+   26,
+   34.57,
+   66.97,
+   31.8
+  ],
+  "p6": [
+   26,
+   21.33,
+   67.53,
+   18.36
+  ],
+  "p7": [
+   26,
+   55.59,
+   71.15,
+   35.06
+  ],
+  "p8": [
+   26,
+   42.13,
+   72.4,
+   28.25
+  ],
+  "p9": [
+   26,
+   28.58,
+   73.8,
+   24.03
+  ],
+  "p10": [
+   26,
+   49.92,
+   76.76,
+   28.99
+  ],
+  "p11": [
+   26,
+   36.24,
+   79.14,
+   24.77
+  ],
+  "p12": [
+   26,
+   44.12,
+   83.64,
+   18.81
+  ]
+ },
+ "movil": {
+  "ruta": "movil/%03d.webp",
+  "ancho": 900,
+  "alto": 1100,
+  "cuadros": 45,
+  "quietos": [
+   13,
+   35
+  ]
+ },
+ "fijo": "llena.webp",
+ "alt": "La caja Nurevia se arma, recibe doce productos de belleza y se cierra con su sello dorado.",
+ "productos": {
+  "p1": {
+   "slug": "skin1004-light-cleansing-oil",
+   "giro": -1.77,
+   "capa": 1,
+   "giroMovil": -0.83
+  },
+  "p2": {
+   "slug": "skin1004-poremizing-deep-cleansing-foam",
+   "giro": 1.35,
+   "capa": 2,
+   "giroMovil": 2.62
+  },
+  "p3": {
+   "slug": "dralthea-345-relief-cream",
+   "giro": -7.05,
+   "capa": 3,
+   "giroMovil": -6.35
+  },
+  "p4": {
+   "slug": "beautyofjoseon-rice-milk",
+   "giro": -1.4,
+   "capa": 4,
+   "giroMovil": 0.2
+  },
+  "p5": {
+   "slug": "beautyofjoseon-relief-sun",
+   "giro": 0.75,
+   "capa": 5,
+   "giroMovil": 1.82
+  },
+  "p6": {
+   "slug": "tocobo-cica-cooling-sun-stick",
+   "giro": -6.55,
+   "capa": 6,
+   "giroMovil": -6.1
+  },
+  "p7": {
+   "slug": "centellian24-madeca-cream-time-reverse",
+   "giro": 5.38,
+   "capa": 7,
+   "giroMovil": 7.41
+  },
+  "p8": {
+   "slug": "celimax-pore-dark-spot-sunscreen",
+   "giro": 2.76,
+   "capa": 8,
+   "giroMovil": 4.21
+  },
+  "p9": {
+   "slug": "anua-niacinamide-txa-serum",
+   "giro": -2.28,
+   "capa": 9,
+   "giroMovil": -1.46
+  },
+  "p10": {
+   "slug": "celimax-retinal-shot-booster",
+   "giro": 6.02,
+   "capa": 10,
+   "giroMovil": 7.9
+  },
+  "p11": {
+   "slug": "medicube-pdrn-pink-peptide-serum",
+   "giro": -1.47,
+   "capa": 11,
+   "giroMovil": -0.28
+  },
+  "p12": {
+   "slug": "tocobo-cotton-soft-sun-stick",
+   "giro": 3.01,
+   "capa": 12,
+   "giroMovil": 4.68
+  }
+ },
+ "anclasMovil": {
+  "p1": [
+   13,
+   40.25,
+   55.88,
+   35.14
+  ],
+  "p2": [
+   13,
+   52.76,
+   59.83,
+   33.02
+  ],
+  "p3": [
+   13,
+   30.94,
+   60.05,
+   28.91
+  ],
+  "p4": [
+   13,
+   66.09,
+   64.11,
+   33.56
+  ],
+  "p5": [
+   13,
+   43.34,
+   64.44,
+   27.88
+  ],
+  "p6": [
+   13,
+   20.82,
+   64.93,
+   15.98
+  ],
+  "p7": [
+   13,
+   79.52,
+   68.17,
+   31.01
+  ],
+  "p8": [
+   13,
+   56.59,
+   69.29,
+   24.87
+  ],
+  "p9": [
+   13,
+   33.44,
+   70.55,
+   21.1
+  ],
+  "p10": [
+   13,
+   70.33,
+   73.24,
+   25.68
+  ],
+  "p11": [
+   13,
+   46.9,
+   75.41,
+   21.85
+  ],
+  "p12": [
+   13,
+   60.87,
+   79.54,
+   16.63
+  ]
+ }
+}

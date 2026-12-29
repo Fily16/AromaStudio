@@ -1,0 +1,48 @@
+@switch (s.estado()) {
+  @case ('cargando') { <section class="pack" aria-busy="true"><div class="caja vacia"><i></i><i></i><i></i><i></i></div><div class="datos"><p class="n-t3" role="status">Cargando promoción…</p></div></section> }
+  @case ('listo') {
+    @if (s.promo(); as p) {
+      <section class="pack">
+        <ul class="caja" [style.--c]="columnas()" [class.uno]="fotos().length < 2">
+          @for (f of fotos(); track $index) {
+            <li [style.--turno]="$index * 70 + 'ms'" [class.ancho]="$last && fotos().length % columnas() === 1 && columnas() === 2">
+              @if (f.ruta; as r) { <a [routerLink]="r"><n-imagen [imagen]="f.imagen" alt="" apoyo="50% 100%" [prioridad]="$index < 2" /><span>{{ f.nombre }}</span></a> }
+              @else { <div><n-imagen [imagen]="f.imagen" alt="" apoyo="50% 100%" /><span>{{ f.nombre }}</span></div> }
+            </li>
+          } @empty { @if (portada(); as i) { <li><div><n-imagen [imagen]="i" /></div></li> } }
+        </ul>
+        <div class="datos">
+          <n-migas [pasos]="migas()" />
+          <div class="centro">
+            <h1 class="n-t1">{{ p.name }}</h1>
+            @if (p.items.length) {
+              <p class="incluye"><b>{{ textos()['incluye'] || 'Incluye' }} {{ plural(p.items.length, 'perfume', 'perfumes') }}:</b>&ngsp;@for (it of p.items; track $index) {{{ it.name }}@if (!$last) {<span>, </span>}}.</p>
+            }
+          </div>
+          <div class="precio">
+            <strong class="n-cifra">{{ soles(p.pricePen) }}</strong>
+            <p>por el pack completo, con entrega inmediata.
+              @if (ahorro(); as a) { <span>Por separado cuestan <s>{{ soles(a.suelto) }}</s>: pagas {{ soles(a.ahorro) }} menos.</span> }</p>
+          </div>
+          @if (hasta(); as h) { <p class="linea">Hasta el {{ h }}.</p> }
+          @if (!s.agotada() && p.stockQty <= 5) { <p class="linea"><b>{{ p.stockQty === 1 ? 'Queda 1 pack.' : 'Quedan ' + p.stockQty + ' packs.' }}</b></p> }
+          <button class="principal" nBoton estrella ancho type="button" [disabled]="s.agotada()" (click)="agregar()">{{ s.agotada() ? textos()['agotado'] || 'Agotado' : textos()['agregar'] || 'Agregar al pedido' }}</button>
+          @if (enPedido(); as n) { <p class="n-chico">Ya tienes {{ n }} en tu pedido. <a class="n-enlace" routerLink="/cart">Ver pedido</a></p> }
+          <p class="n-chico nota">{{ textos()['nota'] || 'Entrega inmediata. Puedes combinarlo con perfumes en stock u otros packs.' }}</p>
+        </div>
+      </section>
+      <n-barra-compra [visible]="!s.agotada()"><p class="resumen"><strong class="n-cifra">{{ soles(p.pricePen) }}</strong><span>el pack completo</span></p><button nBoton estrella type="button" (click)="agregar()">{{ textos()['agregar'] || 'Agregar al pedido' }}</button></n-barra-compra>
+    }
+  }
+  @default {
+    <section class="n-marco falta" [attr.role]="s.estado() === 'error' ? 'alert' : null">
+      @if (s.estado() === 'error') {
+        <h1 class="n-t1">{{ textos()['error_titulo'] || 'No pudimos cargar esta promoción' }}</h1><p class="n-cuerpo">{{ textos()['error'] || 'Revisa tu conexión e inténtalo otra vez.' }}</p>
+        <div><button nBoton type="button" (click)="s.reintentar()">{{ textos()['reintentar'] || 'Reintentar' }}</button><a nBoton="linea" routerLink="/catalogo">{{ textos()['ver_catalogo'] || 'Ver catálogo' }}</a></div>
+      } @else {
+        <h1 class="n-t1">{{ textos()['no_existe'] || 'Esta promoción ya no está' }}</h1><p class="n-cuerpo">{{ textos()['no_existe_nota'] || 'Puede que haya terminado.' }}</p>
+        <div>@if (catalogo.promociones().length) { <a nBoton routerLink="/catalogo" [queryParams]="{ disponibilidad: 'promos' }">Ver promociones de hoy</a> }<a nBoton="linea" routerLink="/categoria/perfumes">Ver perfumes</a></div>
+      }
+    </section>
+  }
+}

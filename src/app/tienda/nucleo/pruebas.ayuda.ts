@@ -1,0 +1,48 @@
+import { EnvironmentProviders, Provider, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { Observable, of } from 'rxjs';
+import { ApiService } from '../../services/api.service';
+import { ConsolidadoStateService } from '../../services/consolidado-state.service';
+import { Product, Promotion } from '../../models/api.models';
+
+/** Montaje común de las pruebas del núcleo (solo lo usan los *.spec.ts). */
+export function perfume(id: number, extra: Partial<Product> = {}): Product {
+  return {
+    id, sku: `S${id}`, brand: 'Lattafa', name: `Perfume ${id}`, ml: 100, category: 'women', available: true, imageUrl: 'https://x.pe/a.jpg',
+    wholesalePricePen: 90, stockPricePen: 105, retailPricePen: null, isNew: false, isHighlighted: false, gtin: null, ...extra,
+  } as Product;
+}
+export function pack(id: number, productIds: number[], stockQty = 2): Promotion {
+  return {
+    id, name: `Pack ${id}`, imageUrl: null, pricePen: 200, profitPen: 0, stockQty, validUntil: null, active: true,
+    items: productIds.map((productId) => ({ productId, name: 'x', imageUrl: null })),
+  };
+}
+
+export interface Montaje { productos?: Observable<Product[]>; stock?: Record<number, number>; promos?: Promotion[]; api?: Partial<ApiService>; abierto?: boolean; providers?: (Provider | EnvironmentProviders)[] }
+
+export function montar(m: Montaje = {}) {
+  try { localStorage.clear(); sessionStorage.clear(); } catch { /* jsdom */ }
+  const abierto = signal(m.abierto ?? true);
+  const api: Partial<ApiService> = {
+    getProducts: () => m.productos ?? of([]),
+    getRetailStock: () => of(m.stock ?? {}),
+    getActivePromotions: () => of(m.promos ?? []),
+    getPublicConfig: () => of({ yapeNumber: '', exchangeRate: 3.5, minOrderUsd: 0 }),
+    getCartCrossSell: () => of([]),
+    getRelated: () => of([]),
+    ...m.api,
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
+      { provide: ApiService, useValue: api },
+      { provide: ConsolidadoStateService, useValue: { open: abierto, modalClaimed: signal(false) } },
+      ...(m.providers ?? []),
+    ],
+  });
+  return { abierto, http: TestBed.inject(HttpTestingController) };
+}

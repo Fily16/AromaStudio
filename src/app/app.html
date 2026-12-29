@@ -1,7 +1,16 @@
-@if (showChrome()) { <as-announcement-bar /> <as-header /> }
-<router-outlet />
-@if (showChrome()) { <as-footer /> }
-<!-- Aviso del consolidado: por encima de banners y promociones, en cualquier ruta pública. -->
-@if (showChrome()) { <app-countdown-modal /> }
-<!-- WhatsApp flotante (solo móvil, todas las rutas públicas). -->
-@if (showChrome()) { <as-whatsapp-fab /> }
+@if (showChrome()) {
+  <a class="saltar" href="#contenido" (click)="$event.preventDefault(); irAlContenido()">Saltar al contenido</a>
+  <n-franja />
+  <n-encabezado />
+}
+<div id="contenido" [attr.role]="showChrome() ? 'main' : null" tabindex="-1"><router-outlet /></div>
+@if (showChrome()) {
+  <n-pie />
+  <n-buscador />
+  <n-whatsapp />
+  <n-bandeja-comparar />
+  <n-avisos />
+  <!-- Aviso del consolidado: por encima de todo, solo en páginas de perfumes. -->
+  <n-aviso-consolidado />
+  @if (zona.enLista()) { @defer (on immediate) { <n-aviso-promos /> } }
+}

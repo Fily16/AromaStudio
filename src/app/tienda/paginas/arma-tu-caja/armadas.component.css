@@ -1,0 +1,23 @@
+:host { display: block; padding-block: clamp(36px, 4.6vw, 76px) var(--n-aire); }
+.cabeza { display: grid; grid-template-columns: 7fr 5fr; gap: 12px var(--n-hueco); align-items: end; margin-bottom: clamp(24px, 3vw, 48px); }
+h2 { max-width: 11em; }
+ul { list-style: none; margin: 0; padding: 0 var(--n-margen); display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(14px, 1.7vw, 32px); }
+li { display: grid; grid-template-rows: auto auto 1fr auto auto; min-width: 0; }
+/* La planta de la caja de 6: tres columnas, dos filas y el cartón de tinta entre espacios. */
+.planta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; background: var(--n-tinta); transition: transform var(--n-medio) var(--n-salida); }
+i { display: block; aspect-ratio: 5 / 8; padding: 12% 9% 0; overflow: hidden; }
+n-imagen { height: 100%; transition: transform var(--n-medio) var(--n-salida); }
+h3 { margin-top: 16px; } .dice { margin-top: 6px; font-size: var(--n-t-chico); line-height: 1.35; }
+.precio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-block: 14px 12px; } .precio strong { font-size: clamp(1.9rem, 2.3vw, 3rem); line-height: 1; } .precio span { font-size: var(--n-t-minimo); color: var(--n-piedra); }
+li button { padding-inline: 18px; }
+.aviso { margin-top: 20px; font-size: var(--n-t-chico); }
+@media (hover: hover) {
+  li:hover n-imagen { transform: translateY(-6%); }
+  li:hover i:nth-child(2n) n-imagen { transition-delay: 50ms; } li:hover i:nth-child(3n) n-imagen { transition-delay: 90ms; }
+}
+@media (max-width: 1180px) {
+  .cabeza { grid-template-columns: 1fr; }
+  ul { grid-auto-columns: min(74vw, 290px); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--n-margen); scrollbar-width: none; } ul::-webkit-scrollbar { display: none; }
+  li { scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { n-imagen { transition: none; } }

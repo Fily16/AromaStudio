@@ -1,0 +1,45 @@
+:host { display: block; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 18px 40px; padding-block: clamp(12px, 2vw, 32px) clamp(18px, 2vw, 30px); }
+header p { margin-top: 12px; }
+.mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 26px; font-size: var(--n-t-chico); } .mandos button { font: inherit; cursor: pointer; }
+label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-weight: 580; }
+input[type='checkbox'] { appearance: none; margin: 0; width: 22px; height: 22px; border: 2px solid var(--n-tinta); background: #fff; cursor: pointer; } input[type='checkbox']:checked { background: var(--n-tinta); box-shadow: inset 0 0 0 3px #fff; }
+
+.ventana { overflow-x: auto; scrollbar-width: thin; } .ventana:focus-visible { outline-offset: -4px; }
+.fila { display: grid; grid-template-columns: clamp(150px, 15vw, 230px) repeat(var(--c), minmax(0, 1fr)); border-top: 1px solid var(--n-linea); }
+.fila > * { padding: 18px 20px; min-width: 0; } .fila > .rotulo { padding-left: var(--n-margen); font-weight: 620; font-size: var(--n-t-chico); line-height: 1.45; }
+.fila > [role='cell'] { border-left: 1px solid var(--n-linea); line-height: 1.4; } .cifra { font-weight: 680; font-stretch: var(--n-ancho-titular); font-size: 1.75rem; letter-spacing: -.03em; line-height: 1 !important; }
+.fila > .sin { color: var(--n-piedra); font-size: var(--n-t-chico); } .igual { background: var(--n-papel); }
+
+/* Los envases, en la misma línea. */
+.cabezas { border-top: 0; } .cabezas > * { padding: 0; }
+.cabeza { position: relative; height: clamp(280px, 48svh, 500px); background: var(--tono); color: var(--letra); border-bottom: 10px solid var(--n-tinta); }
+.foto { position: absolute; inset: 0; } .foto n-imagen { position: absolute; left: 14%; right: 14%; bottom: 0; height: calc(var(--alto) * 86%); } .fundir { mix-blend-mode: multiply; }
+.fuera { position: absolute; right: 0; top: 0; z-index: 1; width: 48px; height: 48px; border: 0; background: none; color: inherit; cursor: pointer; }
+.fuera::before, .fuera::after { content: ''; position: absolute; left: 15px; right: 15px; top: 23px; height: 2px; background: currentColor; transform: rotate(45deg); } .fuera::after { transform: rotate(-45deg); }
+.otro { background: var(--n-papel); color: var(--n-tinta); } .otro button { position: absolute; inset: 0; width: 100%; border: 0; background: none; color: inherit; font: 600 1.0625rem/1.25 var(--n-letra); cursor: pointer; display: grid; place-items: center; }
+i { position: absolute; left: 26%; right: 26%; bottom: 0; height: 66%; border: 2px dashed var(--n-piedra); border-bottom: 0; } .otro span { position: relative; margin-top: 30%; max-width: 8em; text-decoration: underline; text-underline-offset: .2em; } .otro button:hover i { background: #fff; border-style: solid; }
+.nombres { border-top: 0; } .nombres small { display: block; font-size: var(--n-t-minimo); color: var(--n-piedra); margin-bottom: 4px; } .nombres a { color: inherit; text-decoration: none; } .nombres a:hover { text-decoration: underline; text-underline-offset: .16em; }
+.pie { border-bottom: 1px solid var(--n-linea); margin-bottom: var(--n-aire); } .pie button { min-height: 56px; }
+
+.nada { min-height: calc(100svh - var(--n-encabezado-h) - var(--announce-h)); display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-block: clamp(14px, 2.4vw, 38px) 28px; }
+.lugares { flex: 1; align-self: stretch; margin-inline: calc(var(--n-margen) * -1); min-height: 260px; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 12px solid var(--n-tinta); }
+.lugares button { position: relative; border: 0; background: none; cursor: pointer; } .lugares button::before, .lugares button::after { content: ''; position: absolute; left: 50%; top: 66%; width: 26px; height: 3px; margin-left: -13px; background: var(--n-tinta); } .lugares button::after { transform: rotate(90deg); }
+.lugares i { height: 78%; } .lugares button:hover i, .lugares button:focus-visible i { background: var(--n-papel); border-style: solid; z-index: -1; }
+
+dialog { border: 0; padding: 0; margin: 0 0 0 auto; width: min(480px, 100vw); max-width: none; height: 100dvh; max-height: none; background: #fff; color: var(--n-tinta); } dialog::backdrop { background: #30302499; }
+dialog[open] { animation: entra var(--n-medio) var(--n-salida); } @keyframes entra { from { transform: translateX(100%); } }
+.hoja { height: 100%; display: flex; flex-direction: column; } .tapa { position: relative; padding: 16px 20px 18px; border-bottom: 2px solid var(--n-tinta); }
+.tapa input { width: 100%; margin-top: 16px; height: 52px; border: 2px solid var(--n-tinta); border-radius: 0; background: #fff; color: inherit; padding: 0 14px; font: inherit; }
+dialog ul { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 0; } dialog li button { width: 100%; display: grid; grid-template-columns: 68px 1fr auto; gap: 14px; align-items: center; padding: 0 20px 0 0; min-height: 84px; border: 0; border-bottom: 1px solid var(--n-linea); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+dialog li button:hover { background: var(--n-papel); } dialog li button:focus-visible { outline-offset: -4px; box-shadow: none; }
+.mini { position: relative; height: 84px; } .mini n-imagen { position: absolute; inset: 8px 8px 0; } dialog small { display: block; font-size: var(--n-t-minimo); color: var(--n-piedra); } dialog b { font-weight: 620; line-height: 1.2; display: block; } .ninguno { padding: 24px 20px; }
+
+@media (max-width: 760px) {
+  /* Dos a la vista; el rótulo va encima de su fila y no se mueve al deslizar. */
+  .ventana { scroll-snap-type: x proximity; } .tabla { width: calc(var(--c) * 46vw); min-width: 100%; }
+  .fila { grid-template-columns: repeat(var(--c), minmax(0, 1fr)); } .fila > .rotulo { grid-column: 1 / -1; padding: 12px 0 0; position: sticky; left: 14px; width: max-content; color: var(--n-piedra); font-size: var(--n-t-minimo); }
+  .cabezas .rotulo, .nombres .rotulo, .pie .rotulo { display: none; }
+  .fila > [role='cell'] { padding: 4px 14px 14px; } .fila > [role='cell']:first-of-type { border-left: 0; } .nombres > [role='cell'] { padding-top: 14px; } .pie > [role='cell'] { padding: 14px 10px; }
+  .cabeza { height: 220px; scroll-snap-align: start; } .cifra { font-size: 1.5rem; } .lugares { min-height: 220px; } .lugares i { left: 12%; right: 12%; }
+}

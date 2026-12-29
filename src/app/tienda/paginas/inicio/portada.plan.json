@@ -1,0 +1,23 @@
+{
+  "pc": [
+    {
+      "slug": "skin1004-poremizing-clay-stick-mask",
+      "alto": 27,
+      "x": 8.5,
+      "giro": -3,
+      "dentro": 14
+    },
+    { "slug": "celimax-pore-dark-spot-sunscreen", "alto": 40, "x": 21, "giro": 4, "dentro": 19 },
+    { "slug": "tocobo-cica-cooling-sun-stick", "alto": 34, "x": 34.5, "giro": -6, "dentro": 14 },
+    { "slug": "anua-niacinamide-txa-serum", "alto": 43, "x": 49.5, "giro": 3, "dentro": 19 },
+    { "slug": "skin1004-light-cleansing-oil", "alto": 57, "x": 65, "giro": -2, "dentro": 15 },
+    { "slug": "dralthea-345-relief-cream", "alto": 50, "x": 80, "giro": 4, "dentro": 16 },
+    { "slug": "beautyofjoseon-rice-milk", "alto": 58, "x": 93, "giro": -4, "dentro": 15 }
+  ],
+  "cel": [
+    { "slug": "tocobo-cica-cooling-sun-stick", "alto": 29, "x": 12, "giro": -6, "dentro": 9 },
+    { "slug": "anua-niacinamide-txa-serum", "alto": 36, "x": 40, "giro": 3, "dentro": 10 },
+    { "slug": "skin1004-light-cleansing-oil", "alto": 45, "x": 70, "giro": -2, "dentro": 11 },
+    { "slug": "celimax-pore-dark-spot-sunscreen", "alto": 37, "x": 98, "giro": 5, "dentro": 11 }
+  ]
+}

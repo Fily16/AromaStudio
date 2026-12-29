@@ -1,0 +1,39 @@
+:host { display: block; min-height: 100svh; } /* mientras carga, el pie no sube a la primera pantalla */
+.sala { position: relative; isolation: isolate; overflow: hidden; height: calc(100svh - var(--n-encabezado-h) - var(--announce-h)); min-height: 560px; background: var(--n-papel); touch-action: pan-y; }
+.capa { position: absolute; inset: 0; z-index: -1; background: #fff; }
+.capa[data-modo='envase'], .capa[data-modo='escena'] { background: var(--n-tono); }
+.capa n-imagen { position: absolute; inset: 0; }
+.capa n-imagen.posar { inset: 0 0 0 34%; } .capa n-imagen.envase { inset: 6% 6% 0 46%; }
+.entra { animation: barre 760ms var(--n-pliegue) both; } .entra.atras { animation-name: barre-atras; }
+.entra n-imagen { animation: asienta 1200ms var(--n-salida) both; }
+@keyframes barre { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes barre-atras { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes asienta { from { transform: scale(1.14); } }
+.nombre { position: absolute; left: var(--n-margen); top: clamp(12px, 3vh, 36px); margin-left: -.05em; font-size: min(17vw, 44vh); line-height: .86; letter-spacing: -.055em; font-weight: 680; font-stretch: var(--n-ancho-titular); color: var(--n-tinta); }
+
+.pie { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; background: var(--n-papel); color: var(--n-tinta); }
+.dice { padding: 18px 28px 18px var(--n-margen); display: grid; gap: 6px; align-content: center; }
+.dice a { text-underline-offset: .2em; }
+.mandos { display: flex; }
+.mandos button { position: relative; min-width: clamp(84px, 7.4vw, 140px); min-height: 104px; border: 0; background: var(--n-tono); color: var(--n-tono-letra); font: inherit; font-weight: 600; font-stretch: var(--n-ancho-dato); text-align: left; padding: 12px; display: flex; align-items: flex-end; cursor: pointer; transition: margin-top var(--n-medio) var(--n-salida); margin-top: 0; }
+.mandos button:hover { margin-top: -10px; } .mandos button[aria-selected='true'] { margin-top: -34px; }
+.mandos button:focus-visible { outline: 3px solid currentColor; outline-offset: -7px; }
+.con { padding-block: var(--n-aire); } .con h2 { margin-bottom: 28px; }
+
+.cierre { --tope: calc(var(--n-encabezado-h) + var(--announce-h)); background: #ECB881; }
+.dicho { position: absolute; left: var(--n-margen); top: clamp(24px, 6vh, 64px); max-width: min(26rem, 80vw); display: grid; gap: 14px; }
+.pieza { position: absolute; transform: translateY(-50%); display: flex; align-items: center; gap: 12px; padding-left: 10px; font-weight: 620; font-stretch: var(--n-ancho-dato); font-size: 1.25rem; line-height: 1; white-space: nowrap; }
+.pieza::before { content: ''; width: clamp(20px, 4vw, 64px); height: 2px; background: currentColor; }
+.ir { position: absolute; right: var(--n-margen); bottom: clamp(28px, 6vh, 64px); }
+
+@media (max-width: 860px) {
+  .capa { bottom: 150px; } .capa n-imagen.posar { inset: 16% 0 12%; } .capa n-imagen.envase { inset: 22% 18% 0; }
+  .nombre { font-size: min(25vw, 8.5rem); }
+  .pie { grid-template-columns: minmax(0, 1fr); } .dice { padding: 14px var(--n-margen) 12px; min-height: 96px; }
+  .mandos { overflow-x: auto; scrollbar-width: none; order: -1; margin-top: -30px; padding-top: 30px; } .mandos::-webkit-scrollbar { display: none; }
+  .mandos button { flex: 1 0 auto; min-width: 88px; min-height: 60px; } .mandos button[aria-selected='true'] { margin-top: -18px; } .mandos button:hover { margin-top: 0; } .mandos button[aria-selected='true']:hover { margin-top: -18px; }
+}
+@media (prefers-reduced-motion: reduce) { .entra, .entra n-imagen { animation-duration: 1ms; } .mandos button { transition: none; } }
+@media (max-width: 600px) { .ir { left: var(--n-margen); bottom: 16px; } }
+/* Celular bajo: el título va en una línea y el botón al borde, para no tapar el frasco. */
+@media (max-width: 600px) and (max-height: 720px) { .dicho { top: 18px; gap: 6px; max-width: none; } .dicho h2 { font-size: min(8.4vw, 2rem); white-space: nowrap; } .ir { left: 0; right: 0; bottom: 0; } }

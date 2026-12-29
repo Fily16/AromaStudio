@@ -1,0 +1,41 @@
+<div class="mueble">
+  @if (total()) {
+    <div class="n-marco cabecera">
+      <div><h1 class="n-t1">{{ lista().titulo || 'Tus favoritos' }}</h1><p class="n-cuerpo">{{ lista().texto }}</p></div>
+      @if (repisas()[0].id === 'belleza') {
+        <div class="a-caja">
+          <p class="n-chico" role="status">{{ notaCaja() }}</p>
+          @if (paraCaja().length && cabe()) { <button nBoton estrella type="button" (click)="todosACaja()">{{ lista().textos['a_caja'] || 'Poner los de belleza en mi caja' }}</button> }
+          @else { <a nBoton="linea" routerLink="/arma-tu-caja">Ver mi caja</a> }
+        </div>
+      }
+    </div>
+    @for (r of repisas(); track r.id) {
+      <section [attr.aria-label]="r.nombre">
+        @if (repisas().length > 1) { <h2 class="n-t3 n-marco">{{ r.nombre }} <span class="n-cifra">{{ r.productos.length }}</span></h2> }
+        <ul>
+          @for (v of r.productos; track v.clave; let i = $index) {
+            <li [style.--alto]="alto(v)" data-tarjeta>
+              <a class="envase" [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true"><n-imagen data-viaja [class.fundir]="!recortado(v)" [imagen]="v.imagen" alt="" apoyo="50% 100%" [prioridad]="i < 4" /></a>
+              <div class="etiqueta">
+                <a [routerLink]="v.ruta" nViaja><small>{{ v.marca }}@if (v.tamano) {, {{ v.tamano }}}</small><b>{{ v.nombreCorto }}</b></a>
+                <p><strong class="n-cifra">{{ v.precio.texto }}</strong><span>{{ v.precio.explicacion }}</span></p>
+                <button type="button" class="n-enlace" (click)="quitar(v)" [attr.aria-label]="'Quitar ' + v.nombreCorto + ' de tus favoritos'">Quitar</button>
+                <n-agregar [etiqueta]="v.accion.texto + ': ' + v.nombreCorto" [cantidad]="bolsa.cantidadDe(v)" [deshabilitado]="!v.accion.habilitada" (agregar)="agregar(v)" />
+              </div>
+            </li>
+          }
+          <li class="proximo"><a class="envase" [routerLink]="r.mas"><i aria-hidden="true"></i><span>{{ lista().textos['guardar_otro'] || 'Guardar otro' }}</span></a><div class="etiqueta" aria-hidden="true"></div></li>
+        </ul>
+      </section>
+    }
+  } @else if (esperando()) {
+    <div class="n-marco cabecera"><h1 class="n-t1">{{ lista().titulo || 'Tus favoritos' }}</h1><p role="status">Buscando lo que guardaste…</p></div>
+  } @else {
+    <div class="n-marco cabecera"><div><h1 class="n-t1">{{ vacio().titulo || 'Todavía no guardas nada' }}</h1><p class="n-cuerpo">{{ vacio().texto }}</p></div></div>
+    <section class="sin" aria-label="Repisa vacía">
+      <div class="huecos" aria-hidden="true"><i style="--w: .62; --a: .8"></i><i style="--w: .5; --a: 1"></i><i style="--w: .8; --a: .55"></i><i style="--w: .56; --a: .9"></i></div>
+      <div class="canto n-oscuro"><a nBoton="papel" routerLink="/catalogo">{{ vacio().acciones[0]?.texto || 'Ver catálogo' }}</a></div>
+    </section>
+  }
+</div>

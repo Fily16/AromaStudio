@@ -18,17 +18,41 @@ export async function fetchImages(
     while (idx < uniq.length) {
       const u = uniq[idx++];
       try {
+        if (new URL(u).origin === location.origin) {
+          const propia = await propiaAJpg(u, size);
+          if (propia) map.set(u, propia);
+          continue;
+        }
         const proxied = `https://images.weserv.nl/?url=${encodeURIComponent(u)}&w=${size}&h=${size}&fit=cover&output=jpg`;
         const res = await fetch(proxied);
         if (res.ok) map.set(u, await res.arrayBuffer());
-      } catch { /* omite */ }
-      done++;
-      onProgress?.(done, total);
+      } catch { /* omite */ } finally {
+        done++;
+        onProgress?.(done, total);
+      }
     }
   }
 
   await Promise.all(Array.from({ length: Math.min(concurrency, uniq.length) }, () => worker()));
   return map;
+}
+
+/** Foto de la propia tienda (los recortes): entera, centrada sobre blanco y en JPG, sin pasar por el servicio externo. */
+async function propiaAJpg(url: string, size: number): Promise<ArrayBuffer | null> {
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const lienzo = document.createElement('canvas');
+  lienzo.width = lienzo.height = size;
+  const c = lienzo.getContext('2d');
+  if (!c) return null;
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, size, size);
+  const e = (size * 0.94) / Math.max(img.naturalWidth, img.naturalHeight);
+  const w = img.naturalWidth * e, h = img.naturalHeight * e;
+  c.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+  const blob = await new Promise<Blob | null>((ok) => lienzo.toBlob(ok, 'image/jpeg', 0.9));
+  return blob ? blob.arrayBuffer() : null;
 }
 
 /** ArrayBuffer -> data URL base64 (para jsPDF.addImage). */

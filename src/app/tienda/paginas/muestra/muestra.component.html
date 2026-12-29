@@ -1,0 +1,23 @@
+@if (escena) {
+  <n-escena #e="nEscena" [nombre]="escena" [largo]="400">
+    <div class="prueba"><p class="n-cifra n-t1">{{ (e.p() * 100).toFixed(0) }} %</p><p>{{ e.datos()?.cuadros ?? 'sin escena.json' }} cuadros{{ e.quieta() ? ', movimiento reducido' : '' }}</p></div>
+  </n-escena>
+}
+<section><n-migas [pasos]="[{ texto: 'Catálogo', ruta: '/catalogo' }, { texto: 'Sérums y ampollas', ruta: '/categoria/serums' }, { texto: 'Muestrario' }]" />
+  <h1 class="n-titular">Titular de portada</h1><h2 class="n-t1">Título 1: ¿qué hay adentro?</h2><h3 class="n-t2">Título 2: limpiar, tratar, hidratar</h3><h4 class="n-t3">Título 3: niacinamida al 10 %</h4>
+  <p class="n-cuerpo">Cuerpo. Lleva niacinamida, ácido tranexámico y pantenol. Cada dato sale de la ficha del producto o de su envase.</p></section>
+<section class="oscuro n-oscuro"><n-logo [claro]="true" /><div class="fila"><n-estrella style="font-size: 40px; color: var(--n-oro)" /><button nBoton="papel" estrella>Sellar mi caja</button><button nBoton="linea">Ver productos</button></div></section>
+<section [nTono]="p().tono"><n-logo /><div class="fila"><button nBoton (click)="avisos.mostrar({ ok: true, mensaje: 'Agregado. Te faltan 3 para completar tu caja.' }, { texto: 'Ver mi caja', ruta: '/arma-tu-caja' })">Botón tinta</button>
+  <button nBoton estrella>Agregar a mi caja</button><button nBoton="tono" estrella>Con el tono</button><button nBoton="linea" (click)="avisos.mostrar({ ok: false, mensaje: 'Tu caja de 6 está llena. Pásala a 12 o abre otra caja.' })">Línea</button><button nBoton disabled>Apagado</button><button class="n-enlace">Enlace de texto</button></div></section>
+<section><div class="fila"><n-agregar etiqueta="Agregar" [cantidad]="n()" (agregar)="n.set(n() + 1)" /><n-agregar etiqueta="Agregar" [cantidad]="1" /><n-agregar etiqueta="Agregar" [deshabilitado]="true" />
+  @if (p(); as v) { <n-favorito [producto]="v" [conTexto]="true" /><n-comparar [producto]="v" [conTexto]="true" /> }</div></section>
+@if (p(); as v) {
+  <section><div class="doble"><div><n-selector-caja [(tamano)]="tamano" [producto]="v.belleza" /></div><div><n-selector-caja [(tamano)]="tamano" /></div><n-precio [precio]="v.precio" tamano="grande" /></div></section>
+}
+<section><small>Caja real: {{ caja.llenos() }} de {{ caja.tamano() }}</small><div class="doble"><n-planta [tamano]="caja.tamano()" [espacios]="caja.espacios()" fotos interactiva (quitar)="caja.quitarEspacio($event)" /><n-planta [tamano]="12" [espacios]="[p().belleza, null, p().belleza]" fotos /></div>
+  <div class="fila"><button nBoton="linea" (click)="caja.cambiarTamano(12)">Pasar a 12</button><button nBoton="linea" (click)="caja.vaciar()">Vaciar</button></div></section>
+<section><button nBoton="linea" (click)="filtros.set(true)">Abrir filtros</button><n-filtros-activos /><n-panel-filtros [(abierto)]="filtros" /></section>
+<div class="n-estante">@for (v of algunos(); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
+<section><div class="ancho"><n-acordeon titulo="¿Puedo mezclar productos en una caja?" grupo="m" [abierto]="true">Sí. Los 19 productos de belleza se combinan como quieras.</n-acordeon><n-acordeon titulo="¿Cómo pago?" grupo="m">Se coordina por WhatsApp.</n-acordeon></div></section>
+<section><div class="ancho plano" nRevela="solapa"><span class="n-t2">Bloque que se despliega</span></div><button nBoton="linea" (click)="barra.set(!barra())">Barra de compra</button></section>
+@if (p(); as v) { <n-barra-compra [visible]="barra()" [enPc]="true"><n-precio [precio]="v.precio" [conSegundo]="false" /><button nBoton estrella>Agregar</button></n-barra-compra> }

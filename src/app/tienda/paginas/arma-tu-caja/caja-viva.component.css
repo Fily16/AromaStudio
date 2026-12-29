@@ -1,0 +1,55 @@
+:host { display: block; }
+.caja { position: relative; width: 100%; perspective: 2400px; perspective-origin: 50% 40%; }
+.render { position: absolute; max-width: none; }
+/* Recorta la sombra del render: en esta tienda la caja se apoya plana sobre el color. */
+.marco { position: absolute; inset: 0; overflow: hidden; }
+n-sello { aspect-ratio: 1; transform: translateY(-50%); }
+/* Dibujo propio mientras llega la foto (o si falla): mismas medidas y casi los mismos colores, para que el cambio no salte. */
+.pintada { --canto: 2.3%; --carton: #baa895; background: linear-gradient(90deg, #35342a var(--canto), #dccdb9 var(--canto) calc(100% - var(--canto)), #35342a calc(100% - var(--canto))); }
+.pintada.de-doce { --canto: 1.4%; --carton: #c4b49e; }
+.espacios { list-style: none; padding: 0; position: absolute; inset: 0; }
+.pintada li { background: linear-gradient(color-mix(in srgb, var(--carton) 94%, #000), var(--carton) 30% 70%, color-mix(in srgb, var(--carton) 90%, #000)); }
+li { position: absolute; }
+li button { position: absolute; inset: 0; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--n-piedra); cursor: pointer; }
+li button.vacio { cursor: default; }
+.vacio span { font: 560 clamp(.875rem, 1.4vw, 1.25rem)/1 var(--n-letra); font-stretch: var(--n-ancho-dato); }
+li::before { content: ''; position: absolute; inset: 0; background: var(--tono, transparent); transform: scaleY(0); transform-origin: 50% 100%; transition: transform var(--n-medio) var(--n-pliegue); }
+.lleno::before { transform: none; }
+.destino { box-shadow: inset 0 0 0 3px var(--n-tinta); }
+n-imagen { position: absolute; inset: 0; margin: auto; width: 88%; }
+.lleno n-imagen { animation: asienta 340ms var(--n-salida); }
+@keyframes asienta { from { transform: scale(1.16) translateY(-4%); } 55% { transform: scale(.965, 1.02); } }
+button:focus-visible { outline-offset: -5px !important; box-shadow: none !important; z-index: 1; }
+
+.fuera { position: absolute; top: 0; right: 0; width: 28px; height: 28px; background: var(--n-tinta); opacity: 0; transition: opacity var(--n-corto); }
+.fuera::before, .fuera::after { content: ''; position: absolute; left: 8px; right: 8px; top: 13px; height: 2px; background: var(--n-papel); transform: rotate(45deg); }
+.fuera::after { transform: rotate(-45deg); }
+button:focus-visible .fuera { opacity: 1; }
+@media (hover: hover) {
+  button:hover .fuera { opacity: 1; }
+  li button n-imagen { transition: transform var(--n-medio) var(--n-salida); }
+  button:hover n-imagen { transform: translateY(-5%) rotate(-3deg); }
+}
+
+/* La tapa: vertical cuando está abierta (no se ve desde arriba) y se acuesta al completar. */
+.tapa { position: absolute; inset: 0; transform-origin: 50% 0; transform: rotateX(92deg); visibility: hidden; backface-visibility: hidden;
+  display: grid; justify-items: center; align-content: center; gap: 9%;
+  transition: transform 460ms var(--n-pliegue), visibility 0s 460ms; }
+.pintada .tapa:not(:has(.marco)) { background: var(--n-tinta); }
+.cerrada .tapa { transform: none; visibility: visible; transition: transform var(--n-largo) var(--n-pliegue), visibility 0s; }
+.tapa n-logo { width: 46%; order: 2; }
+.sello { color: var(--n-oro); font-size: clamp(3.4rem, 9cqw, 7.5rem); opacity: 0; }
+.cerrada .sello { opacity: 1; animation: sella 520ms calc(var(--n-largo) - 60ms) var(--n-pliegue) backwards; }
+@keyframes sella { 0% { opacity: 0; transform: translateY(-120%) scale(2.6) rotate(-180deg); } 30% { opacity: 1; } 78% { transform: scale(.9); } 100% { transform: none; } }
+.cerrada { animation: recibe 260ms calc(var(--n-largo) + 330ms) var(--n-salida); }
+@keyframes recibe { 40% { transform: scale(.985); } }
+
+.lisa { position: absolute; max-width: none; }
+/* Toma final: en el cuadro en que el sello golpea, la tapa vista desde arriba se cambia por la caja entera.
+   Entra con la estrella en el mismo punto y casi del mismo tamaño, así la mirada no salta; después se acomoda. */
+.entera { position: absolute; left: 50%; top: 50%; width: 305%; max-width: none; visibility: hidden; pointer-events: none; transform-origin: 38% 30%; transform: translate(-38%, -52%); will-change: transform; }
+.de-doce .entera { width: 160%; }
+.tomada > .marco, .tomada > .espacios, .tomada .tapa { visibility: hidden; transition: none; }
+.tomada .entera { visibility: visible; animation: llega 620ms var(--n-salida); }
+@keyframes llega { from { transform: translate(-38%, -42%) scale(1.3); } 30% { transform: translate(-38%, -50.5%) scale(1.02, .97); } }
+@media (prefers-reduced-motion: reduce) { .tomada .entera { animation: none; } }

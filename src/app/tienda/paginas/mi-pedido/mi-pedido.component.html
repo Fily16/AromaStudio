@@ -1,0 +1,112 @@
+@let tb = buscar().textos;
+@let te = editar();
+<div class="n-marco">
+  <div class="talon">
+    @if (s.paso() === 'buscar') {
+      <form class="frente" novalidate (submit)="enviar($event)">
+        <div>
+          <h1 class="n-t1" tabindex="-1" #titulo>{{ buscar().titulo }}</h1>
+          <p class="n-cuerpo">{{ buscar().texto }}</p>
+        </div>
+        <div class="datos">
+          <label><span>{{ tb['codigo'] }}</span><input class="n-cifra" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="20" placeholder="AS-0012" aria-describedby="ayuda-codigo" [value]="s.codigo()" (input)="s.codigo.set($any($event.target).value)"></label>
+          <p class="n-chico" id="ayuda-codigo">{{ tb['ayuda'] }}</p>
+          <label><span>{{ tb['celular'] }}</span><input class="n-cifra" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="987 654 321" [value]="s.celular()" (input)="s.celular.set($any($event.target).value)"></label>
+          <div role="alert">@if (s.error(); as e) { <p class="alerta">{{ e }}@if (s.noExiste()) { {{ tb['no_existe'] || 'Revísalo o escríbenos.' }} <a class="n-enlace" [href]="preguntar()" target="_blank" rel="noopener">{{ tb['escribir'] || 'Escribir por WhatsApp' }}</a> }</p> }</div>
+          <button nBoton ancho estrella type="submit" [disabled]="s.cargando()">{{ s.cargando() ? 'Buscando' : tb['buscar'] }}</button>
+        </div>
+      </form>
+    } @else if (s.pedido(); as p) {
+      <div class="frente hallado">
+        <div>
+          <h1 class="n-cifra codigo" tabindex="-1" #titulo [style.--letras]="p.orderCode.length">{{ p.orderCode }}</h1>
+          <p class="n-cuerpo">{{ p.clientName }}. {{ s.esStock() ? 'Entrega inmediata' : 'Por encargo' }}.</p>
+        </div>
+        <button type="button" class="n-enlace" (click)="s.reiniciar()">{{ tb['otro'] }}</button>
+      </div>
+      <div class="corte" aria-hidden="true"></div>
+
+      @if (s.paso() === 'listo') {
+        <div class="hecho">
+          <n-estrella />
+          <div>
+            <h2 class="n-t2">{{ listo().titulo }}</h2>
+            <p class="n-cuerpo" role="status">{{ s.mensaje() }}</p>
+            <p class="total"><span>Nuevo total</span><strong class="n-cifra">{{ soles(p.totalPen) }}</strong></p>
+            <a nBoton estrella [href]="avisoWhatsapp()" target="_blank" rel="noopener">{{ listo().textos['whatsapp'] }}</a>
+          </div>
+        </div>
+      } @else {
+        @if (s.bloqueado()) { <p class="alerta cerrado">{{ te['cerrado'] }}</p> }
+        <div class="cuerpo">
+          <div>
+            <ul class="lineas">
+              @for (l of s.lineas(); track l.productId) {
+                @let v = vista(l.product);
+                <li>
+                  <span class="foto" aria-hidden="true"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 100%" /></span>
+                  <div class="que"><span>{{ v.marca }}@if (v.tamano) {, {{ v.tamano }}}</span><b>{{ v.nombreCorto }}</b><span class="n-chico">{{ soles(l.unitPrice) }} cada uno</span></div>
+                  <strong class="n-cifra">{{ soles(l.unitPrice * l.quantity) }}</strong>
+                  <div class="cuanto">
+                    @if (s.bloqueado()) { <span>{{ l.quantity }} {{ l.quantity === 1 ? 'unidad' : 'unidades' }}</span> } @else {
+                      <n-cantidad [valor]="l.quantity" [nombre]="v.nombreCorto" (cambio)="cantidad($index, $event)" />
+                      <button type="button" class="n-enlace" (click)="s.abrirCambio($index)">{{ te['cambiar'] }}<span class="n-solo-lector"> {{ v.nombreCorto }} por otro perfume</span></button>
+                      <button type="button" class="n-enlace" (click)="s.quitar($index)">{{ te['quitar'] }}<span class="n-solo-lector"> {{ v.nombreCorto }}</span></button>
+                    }
+                  </div>
+                </li>
+              } @empty { <li class="nada">{{ te['vacio'] }}</li> }
+              @for (k of s.packs(); track k.id) {
+                <li class="pack"><div class="que"><span>Pack</span><b>{{ k.promoName }}</b><span class="n-chico">{{ k.quantity }} x {{ soles(k.unitPricePen) }}</span></div><strong class="n-cifra">{{ soles(k.subtotalPen) }}</strong></li>
+              }
+            </ul>
+            @if (s.packs().length) { <p class="n-chico">{{ te['packs'] }}</p> }
+            @if (!s.bloqueado()) { <button nBoton="linea" type="button" (click)="s.abrirAgregar()">{{ te['agregar'] }}</button> }
+          </div>
+          <div class="cierre">
+            @if (!s.esStock()) {
+              <p class="fila"><span>{{ te['separacion'] }} (S/ 20 por unidad)</span><b>{{ soles(s.separacion()) }}</b></p>
+              @if (s.separacionExtra()) { <p class="fila extra"><span>{{ te['extra'] }}, por {{ s.unidadesNuevas() }} {{ s.unidadesNuevas() === 1 ? 'unidad nueva' : 'unidades nuevas' }}</span><b>{{ soles(s.separacionExtra()) }}</b></p> }
+              <p class="fila"><span>{{ te['resto'] }}</span><b>{{ soles(s.resto()) }}</b></p>
+            }
+            <p class="total"><span>Total @if (!s.packs().length) { <small>por {{ s.unidades() }} {{ s.unidades() === 1 ? 'unidad' : 'unidades' }}</small> }</span><strong class="n-cifra">{{ soles(s.total()) }}</strong></p>
+            <div role="alert">@if (s.error(); as e) { <p class="alerta">{{ e }}</p> }</div>
+            @if (!s.bloqueado()) {
+              <button nBoton estrella ancho type="button" [disabled]="s.cargando() || !hayCambios() || !s.lineas().length" (click)="s.guardar()">{{ s.cargando() ? te['guardando'] : te['guardar'] }}</button>
+              @if (!hayCambios()) { <p class="n-chico nota">Cambia algo para poder guardar.</p> }
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+@if (cajas().visible) {
+  <section class="n-marco belleza">
+    <h2 class="n-t2">{{ cajas().titulo }}</h2>
+    <div>
+      <p class="n-cuerpo">{{ cajas().texto }}</p>
+      @for (a of cajas().acciones; track a.texto) { <a nBoton="linea" [href]="destino(a).href" target="_blank" rel="noopener">{{ a.texto }}</a> }
+    </div>
+  </section>
+}
+
+<dialog [nHoja]="s.selector() !== null" (cerrada)="s.cerrarSelector()" aria-labelledby="t-selector">
+  @if (s.selector(); as modo) {
+    <header>
+      <h2 class="n-t3" id="t-selector">{{ modo === 'agregar' ? te['agregar'] : 'Cambiar por otro perfume' }}</h2>
+      <button type="button" class="n-enlace" (click)="s.cerrarSelector()">{{ modo === 'agregar' ? 'Listo' : 'Cerrar' }}</button>
+      <input type="search" [attr.aria-label]="te['buscar_perfume']" [placeholder]="te['buscar_perfume']" [value]="s.busqueda()" (input)="s.busqueda.set($any($event.target).value)">
+    </header>
+    <ul>
+      @for (v of s.opciones(); track v.clave) {
+        <li><button type="button" (click)="elegir(v.perfume!)">
+          <span class="foto" aria-hidden="true"><n-imagen [imagen]="v.imagen" alt="" apoyo="50% 100%" /></span>
+          <span class="que"><span>{{ v.marca }}@if (v.tamano) {, {{ v.tamano }}}</span><b>{{ v.nombreCorto }}</b></span>
+          <strong class="n-cifra">{{ soles(s.precioDe(v.perfume!) ?? 0) }}</strong>
+        </button></li>
+      } @empty { <li class="nada">{{ te['sin_resultados'] }}</li> }
+    </ul>
+  }
+</dialog>

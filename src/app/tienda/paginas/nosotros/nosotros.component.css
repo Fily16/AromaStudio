@@ -1,0 +1,36 @@
+:host { display: block; }
+.lima { position: relative; display: grid; height: min(94svh, 1000px); }
+.lima n-imagen { position: absolute; inset: 0; }
+.lima p { position: relative; align-self: end; justify-self: start; background: #fff; padding: clamp(20px, 2.6vw, 44px) clamp(24px, 4vw, 72px) clamp(20px, 2.6vw, 40px) var(--n-margen); max-width: 16.5em; }
+
+.datos { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 96px); align-items: center; padding-block: var(--n-aire); }
+.dicho { display: grid; gap: 20px; }
+.prueba { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 560px; background: var(--n-tono); color: var(--n-tono-letra); text-decoration: none; }
+.prueba n-imagen { position: absolute; left: 6%; bottom: 0; width: 34%; height: 90%; }
+.prueba ul { grid-column: 2; list-style: none; padding: 8% 6% 8% 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+/* Cada dato sale de una raya que toca el envase. */
+.prueba li { position: relative; font-size: 1.1875rem; font-weight: 600; font-stretch: var(--n-ancho-dato); line-height: 1.18; padding-left: 0; text-wrap: balance; }
+.prueba li::before { content: ''; position: absolute; right: calc(100% + 10px); top: .6em; width: clamp(26px, 3vw, 54px); height: 2px; background: currentColor; }
+
+.precio { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 96px); align-items: end; padding-block: clamp(48px, 7vw, 120px); background: var(--n-papel); }
+.precio a { display: grid; grid-template-columns: 1fr 1.6fr 1.6fr; align-items: end; color: inherit; text-decoration: none; border-bottom: 2px solid var(--n-tinta); }
+.mini { height: clamp(180px, 22vw, 340px); padding: 16px 18% 0; background: var(--n-tono); } .mini n-imagen { height: 100%; }
+.cifra { padding: 0 0 18px clamp(14px, 2vw, 32px); font-size: var(--n-t-chico); } .cifra b { display: block; font-size: clamp(3.2rem, 1rem + 7.6vw, 9.5rem); margin-bottom: 12px; }
+
+.trato { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); background: var(--n-tinta); color: var(--n-papel); min-height: min(86svh, 860px); }
+.vista { position: relative; background: var(--n-papel); } .vista n-imagen { position: absolute; inset: 0; }
+.habla { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 18px; padding: clamp(32px, 4vw, 72px) var(--n-margen) clamp(32px, 4vw, 64px) clamp(24px, 3vw, 56px); }
+.trato h3 { font-size: clamp(2.65rem, 1.6rem + 3vw, 4.4rem); }
+.suelta { padding-block: var(--n-aire); display: grid; gap: 18px; }
+.modelos { background: var(--n-tinta); color: #cfc6b9; padding-block: 14px; border-top: 1px solid #f6f0ea33; }
+
+@media (max-width: 980px) {
+  .datos, .precio { grid-template-columns: 1fr; padding-block: 64px; }
+  .trato { grid-template-columns: minmax(0, 1fr); } .trato { min-height: 0; } .vista { aspect-ratio: 8 / 5; }
+}
+@media (max-width: 700px) {
+  .vista { aspect-ratio: 1 / 1.12; }
+  .lima { height: 88svh; } .lima p { max-width: none; margin-right: 32px; }
+  .prueba { min-height: 440px; margin-inline: calc(-1 * var(--n-margen)); } .prueba li { font-size: 1.0625rem; } .prueba li::before { width: 26px; right: calc(100% + 6px); }
+  .precio a { grid-template-columns: 1fr 1fr; } .mini { grid-column: 1 / -1; } .cifra { padding: 18px 0 16px; } .cifra b { font-size: 4.2rem; }
+}

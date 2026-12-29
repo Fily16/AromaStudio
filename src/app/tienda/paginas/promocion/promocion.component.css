@@ -1,0 +1,28 @@
+:host { display: block; }
+.pack { display: grid; grid-template-columns: 58fr 42fr; min-height: calc(100svh - var(--n-encabezado-h) - var(--announce-h)); }
+
+/* La caja abierta, vista desde arriba: paredes tinta, interior de cartón. */
+.caja { list-style: none; margin: 0; padding: clamp(8px, .9vw, 14px); display: grid; grid-template-columns: repeat(var(--c, 2), minmax(0, 1fr)); gap: clamp(5px, .6vw, 9px); background: var(--n-tinta); min-height: 460px; }
+.caja li { position: relative; overflow: hidden; background: var(--n-carton); min-height: 0; } .caja .ancho { grid-column: 1 / -1; }
+.caja a, .caja div { position: absolute; inset: 0; display: block; color: var(--n-tinta); text-decoration: none; }
+.caja n-imagen { position: absolute; inset: 12% 14% 0; mix-blend-mode: multiply; animation: baja var(--n-largo) var(--n-salida) var(--turno) backwards; transition: transform var(--n-largo) var(--n-salida); }
+@keyframes baja { from { transform: translateY(-34%); opacity: 0; } }
+.caja li span { position: absolute; left: 0; bottom: 0; background: #fff; padding: 9px 14px 8px; font-size: var(--n-t-chico); font-weight: 600; line-height: 1.2; max-width: 80%; }
+.caja a:focus-visible { outline-offset: -6px; box-shadow: none; }
+@media (hover: hover) { .caja a:hover n-imagen { transform: translateY(-3%); } .caja a:hover span { text-decoration: underline; text-underline-offset: .2em; } }
+.vacia i { background: var(--n-carton); }
+
+.datos { display: flex; flex-direction: column; padding: 14px var(--n-margen) 30px clamp(24px, 3.4vw, 56px); }
+.centro { margin-block: auto; padding-block: 20px 26px; } .incluye { margin-top: 18px; max-width: 32em; } .incluye b { font-weight: 640; }
+.precio { border-top: 2px solid var(--n-tinta); padding-block: 18px 14px; } .precio strong { font-size: clamp(3.4rem, 2.2rem + 4vw, 6rem); } .precio p { margin-top: 12px; max-width: 30em; } .precio p span { display: block; }
+.linea { margin-bottom: 6px; } .principal { min-height: 66px; margin-block: 8px 12px; } .nota { color: var(--n-piedra); margin-top: 6px; } .n-enlace { margin-left: 6px; } @media (max-width: 980px) { :host { padding-bottom: 8px; } }
+.resumen strong { display: block; font-size: 1.6rem; } .resumen span { display: block; font-size: var(--n-t-minimo); margin-top: 4px; }
+
+.falta { min-height: 62vh; display: grid; align-content: center; justify-items: start; gap: 20px; padding-block: 56px; } .falta h1 { max-width: 12ch; } .falta div { display: flex; flex-wrap: wrap; gap: 12px; }
+
+@media (max-width: 980px) {
+  .pack { grid-template-columns: 1fr; min-height: 0; } .caja { min-height: 0; height: clamp(330px, 48svh, 640px); }
+  .datos { padding: 10px var(--n-margen) 40px; } .datos n-migas { display: none; } .centro { padding-block: 8px 16px; } .incluye { margin-top: 10px; }
+  .precio { padding-block: 14px 8px; } .principal { display: none; }
+  .caja li span { font-size: var(--n-t-minimo); padding: 7px 10px 6px; }
+}

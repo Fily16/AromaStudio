@@ -1,0 +1,74 @@
+@let porVolver = memoria.unidades();
+@if (porVolver && !hayCajas() && !hayPerfumes()) {
+  <section class="vacio n-marco">
+    <div>
+      <h1 class="n-t1">{{ sec('cabecera').titulo }}</h1>
+      <ng-container [ngTemplateOutlet]="volviendo" />
+    </div>
+  </section>
+} @else if (!hayCajas() && !hayPerfumes()) {
+  @let v = sec('vacio');
+  <section class="vacio n-marco">
+    <div>
+      <h1 class="n-t1">{{ v.titulo }}</h1>
+      @if (s.avisoRetirados(); as a) { <p class="alerta" role="alert">{{ a }}</p> }
+      <p class="n-cuerpo">{{ v.texto }}</p>
+      <div class="acciones">
+        @for (a of v.acciones; track a.texto) {
+          @let d = destino(a);
+          <a [nBoton]="$first ? 'tinta' : 'linea'" [estrella]="$first" [routerLink]="d.ruta" [queryParams]="d.parametros">{{ a.texto }}</a>
+        }
+      </div>
+    </div>
+    <a class="planta" routerLink="/arma-tu-caja" tabindex="-1" aria-hidden="true"><n-planta [tamano]="6" /></a>
+  </section>
+} @else {
+  <div class="n-marco cabeza">
+    <h1 class="n-t1">{{ sec('cabecera').titulo }}</h1>
+    @if (dos()) {
+      @let d = sec('dos-pedidos');
+      <div>
+        <p class="n-cuerpo"><b>{{ d.titulo }}</b> {{ d.texto }}</p>
+        @if (s.fase() === 'bolsa') {
+          <nav aria-label="Tus dos pedidos">
+            @for (p of pedidos(); track p.tipo) { <a class="n-enlace" routerLink="/cart" [fragment]="p.tipo">{{ p.titulo }}, {{ soles(p.total) }}</a> }
+          </nav>
+        }
+      </div>
+    }
+  </div>
+  @if (porVolver) { <div class="n-marco"><ng-container [ngTemplateOutlet]="volviendo" /></div> }
+  <div class="mesa" [class.dos]="dos()" [class.uno]="!dos()">
+    @if (hayCajas()) { <n-paquete-cajas /> }
+    @if (hayPerfumes()) { <n-paquete-perfumes /> }
+  </div>
+
+  <n-barra-compra [visible]="barra()">
+    @if (hayCajas()) {
+      <p class="resumen"><strong class="n-cifra">{{ soles(caja.totalPedido()) }}</strong><span>{{ caja.unidades() }} {{ caja.unidades() === 1 ? 'unidad' : 'unidades' }}</span></p>
+      @if (caja.puedePedir()) { <button nBoton estrella type="button" (click)="cajas()?.pedir()">{{ sec('cajas').textos['pedir'] }}</button> }
+      @else { <a nBoton estrella routerLink="/arma-tu-caja" (click)="cajas()?.irAIncompleta()">{{ sec('cajas').textos['completar'] }}</a> }
+    } @else {
+      <p class="resumen"><strong class="n-cifra">{{ soles(s.cart.totalPen()) }}</strong><span>{{ s.cart.itemCount() }} {{ s.cart.itemCount() === 1 ? 'producto' : 'productos' }}</span></p>
+      <button nBoton estrella type="button" [disabled]="!s.puedeContinuar()" (click)="s.continuar()">{{ sec('perfumes').textos['continuar'] }}</button>
+    }
+  </n-barra-compra>
+
+  @if (hayPerfumes() && s.fase() === 'bolsa') {
+    @if (s.sugeridos().length > 1) {
+      <section class="sugeridos">
+        <h2 class="n-t2 n-marco">{{ sec('sugeridos').titulo }}</h2>
+        <div class="n-estante">@for (v of s.sugeridos().slice(0, 4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
+      </section>
+    }
+  }
+}
+
+<ng-template #volviendo>
+  @let t = sec('perfumes').textos;
+  @if (memoria.fallo()) {
+    <p class="alerta" role="alert">{{ t['volver_error'] || 'No pudimos cargar los perfumes de tu pedido. Siguen guardados.' }} <button type="button" class="n-enlace" (click)="memoria.reintentar()">{{ t['volver_reintentar'] || 'Intentar otra vez' }}</button></p>
+  } @else {
+    <p class="n-cuerpo" role="status">{{ t['volver'] || 'Estamos trayendo los perfumes de tu pedido.' }}</p>
+  }
+</ng-template>

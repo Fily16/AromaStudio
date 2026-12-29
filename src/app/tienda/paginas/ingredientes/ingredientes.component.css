@@ -1,0 +1,31 @@
+:host { display: block; background: var(--n-carton); }
+.reverso { --tira: clamp(130px, 19vh, 220px); display: flex; flex-direction: column; overflow: clip; min-height: calc(100svh - var(--n-encabezado-h) - var(--announce-h)); }
+header { display: grid; grid-template-columns: auto 1fr minmax(240px, 340px); align-items: baseline; gap: 8px 28px; padding-block: 20px 0; }
+.busca input { width: 100%; min-height: 48px; border: 0; border-bottom: 2px solid var(--n-tinta); border-radius: 0; background: none; font: inherit; color: inherit; padding: 0; }
+.busca input::placeholder { color: var(--n-tinta); opacity: .72; }
+.corrido { list-style: none; margin: clamp(20px, 2.4vw, 44px) 0 0; font-size: clamp(2.3rem, min(4.45vw, 6.9vh), 7rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 680; font-stretch: var(--n-ancho-titular); }
+.corrido li { display: inline; transition: opacity var(--n-medio); }
+.corrido a { text-decoration: none; white-space: normal; background: linear-gradient(currentColor, currentColor) 0 92% / 0 .05em no-repeat; transition: background-size var(--n-medio) var(--n-salida); }
+.corrido a:hover, .corrido a:focus-visible, .va a { background-size: 100% .05em; }
+.corrido small { font-size: .24em; letter-spacing: 0; font-weight: 560; vertical-align: 2.05em; margin-left: .25em; line-height: 0; }
+.pal { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* en computadora la frase de arriba explica el número */
+.fuera { opacity: .28; } .nada { margin-top: 28px; }
+
+/* Los envases de la tienda, a la vista mientras dura la lista: los que lo llevan se paran. Se quedan dentro de su sección;
+   el margen de arriba es su propio alto, así al llegar al final no tapan ningún nombre ni el pie. */
+.fila { margin-top: auto; padding-top: calc(var(--tira) + 24px); position: sticky; bottom: 0; z-index: 2; height: 0; pointer-events: none; }
+.fila { display: flex; align-items: flex-end; }
+.fila span { flex: 1; min-width: 0; height: var(--tira); padding: 10px 5px 0; background: var(--n-tono); transform: translateY(calc(100% - 26px)); transition: transform var(--n-largo) var(--n-salida), flex-grow var(--n-largo) var(--n-salida); }
+.fila span:nth-child(3n + 1) { transition-delay: 40ms; } .fila span:nth-child(3n + 2) { transition-delay: 80ms; }
+.fila n-imagen { height: 100%; }
+.eligiendo span:not(.lo-lleva) { transform: translateY(calc(100% - 10px)); }
+.eligiendo .lo-lleva { transform: none; }
+
+@media (max-width: 860px) {
+  header { grid-template-columns: 1fr; gap: 4px; } .busca { margin-top: 8px; }
+  .corrido { font-size: clamp(2.35rem, 11vw, 4rem); line-height: 1.06; } .corrido li { display: block; } .corrido a { display: inline-block; padding-block: .04em; }
+  .corrido li { opacity: .5; } .corrido li.va { opacity: 1; } .corrido li.fuera { opacity: .28; }
+  .corrido small { font-size: .375em; vertical-align: 1.05em; } .pal { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } .coma { display: none; }
+  .fila { overflow-x: clip; } .reverso { --tira: 124px; } .fila span { padding: 8px 0 0; } .eligiendo .lo-lleva { flex-grow: 3.4; padding-inline: 3px; } .fila span:not(.lo-lleva) n-imagen { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .fila span, .corrido li, .corrido a { transition: none; } }
