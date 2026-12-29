@@ -15,7 +15,7 @@
       }
     }
     @case ('categorias') {
-      <nav class="categorias" [attr.aria-label]="s.titulo">
+      <nav class="categorias" [attr.aria-label]="t('elige_categoria', 'Elige por categoría')">
         <ul>
           @for (c of categorias(); track c.slug) {
             <li><a [routerLink]="['/categoria', c.slug]"><n-imagen [imagen]="c.imagen" alt="" encaje="cubrir" tamanos="(max-width: 999px) 80px, 170px" prioridad /><span>{{ corto(c.slug, c.nombre) }}</span></a></li>

@@ -218,7 +218,7 @@ describe('un solo pedido registrado', () => {
   it('se cansa de esperar, y al reintentar llega el mismo pedido', () => {
     vi.useFakeTimers();
     let n = 0;
-    const { s } = armar(() => (n++ ? of(orden({ totalPen: 459, beautyItems: [renglon(6, 59)], clientPhone: '911111111' })) : new Subject<Order>()));
+    const { s } = armar(() => (n++ ? of(orden({ totalPen: 459, beautyItems: [renglon(6, 59)], detailsChanged: true })) : new Subject<Order>()));
     s.confirmar(); vi.advanceTimersByTime(ESPERA_MS - 1);
     expect([s.enviando(), s.sinRegistro()]).toEqual([true, false]);
     vi.advanceTimersByTime(1);
@@ -313,7 +313,7 @@ describe('EditarPedidoStore', () => {
     return r.s;
   };
   it('código que no existe (404 o 500) no culpa a la conexión', () => {
-    for (const [status, texto, existe] of [[404, 'No encontramos un pedido con ese código.', true], [500, 'No encontramos un pedido con ese código.', true],
+    for (const [status, texto, existe] of [[404, 'No encontramos un pedido con ese código y ese celular.', true], [500, 'No encontramos un pedido con ese código y ese celular.', true], [429, 'Demasiados intentos', false],
       [0, 'Revisa tu conexión', false], [503, 'Intenta otra vez en un momento', false]] as const) {
       TestBed.resetTestingModule();
       const { s } = abrir(EditarPedidoStore, { api: { getOrderByCode: () => throwError(() => new HttpErrorResponse({ status })) } });
@@ -322,6 +322,11 @@ describe('EditarPedidoStore', () => {
       expect(s.error().includes('conexión')).toBe(status === 0);
       expect([s.noExiste(), s.cargando()]).toEqual([existe, false]);
     }
+  });
+  it('manda el celular y acepta el pedido que el servidor ya comprobó', () => {
+    const vistos: string[][] = [];
+    const s = entrar({ api: { getOrderByCode: (...a) => { vistos.push(a); return of({ ...mio, clientPhone: undefined } as unknown as Order); } } });
+    expect([vistos, s.paso()]).toEqual([[['AS-0012', '987654321']], 'editar']);
   });
   it('exige que el celular coincida', () => {
     const { s } = abrir(EditarPedidoStore, { api: { getOrderByCode: () => of(mio) } });

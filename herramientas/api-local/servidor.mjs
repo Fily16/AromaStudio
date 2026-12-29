@@ -62,9 +62,17 @@ function armarBelleza(pedidos, previos = []) {
   });
 }
 
+/** Sin sesión, el servidor solo devuelve esto: nada de celular, DNI, dirección ni agencia. */
+const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'createdAt', 'clientName', 'detailsChanged'];
+const publico = (o) => Object.fromEntries(PUBLICO.filter((k) => k in o).map((k) => [k, o[k]]));
+
 /** POST /orders: pedido nuevo o «sumar a mi pedido». Los perfumes se suman línea por línea, como el servidor. */
 function registrar(b) {
-  if (b.requestKey && porClave.has(b.requestKey)) return pedidos.get(porClave.get(b.requestKey));
+  if (b.requestKey && porClave.has(b.requestKey)) {
+    const o = pedidos.get(porClave.get(b.requestKey));
+    const igual = (k) => o[k] == null || o[k].replace(/\s+/g, '') === (b[k] ?? '').replace(/\s+/g, '');
+    return { ...o, detailsChanged: !['clientPhone', 'deliveryMethod', ...(b.deliveryMethod === 'LIMA' ? [] : ['shippingAgency', 'shippingName', 'shippingPhone', 'shippingDni'])].every(igual) };
+  }
   const soloBelleza = !!b.beautyItems?.length && !b.items?.length && !b.promotions?.length;
   const previo = b.existingOrderCode ? pedidos.get(b.existingOrderCode) : null;
   if (b.existingOrderCode && !previo) throw 'El código de pedido ingresado no existe.';
@@ -126,15 +134,18 @@ createServer(async (req, res) => {
     if (r === '/consolidados/current') return enviar(200, consolidado());
     if (r === '/promotions/active') return enviar(200, promos());
     if ((m = r.match(/^\/promotions\/(\d+)$/))) { const p = promos().find((x) => x.id === +m[1]); return p ? enviar(200, p) : enviar(404, { message: 'No existe' }); }
-    if ((m = r.match(/^\/orders\/code\/(.+)$/))) { const o = pedidos.get(decodeURIComponent(m[1])); return o ? enviar(200, o) : enviar(500, { message: 'Pedido no encontrado' }); } // la API real también responde 500
+    if ((m = r.match(/^\/orders\/code\/(.+)$/))) { const o = pedidos.get(decodeURIComponent(m[1])), cel = (t) => (t ?? '').replace(/\D/g, '');
+      // Como el servidor en su segunda etapa: el celular es obligatorio. Aquí no hay límite de intentos.
+      if (!cel(req.headers['x-order-phone'])) return enviar(400, { message: 'Se requiere el celular del pedido.' });
+      return o && cel(o.clientPhone) === cel(req.headers['x-order-phone']) ? enviar(200, publico(o)) : enviar(404, { message: 'No encontramos un pedido con esos datos.' }); }
   }
   if (req.method === 'POST' && r === '/orders') {
     let o; try { o = registrar(b); } catch (e) { if (typeof e !== 'string') throw e; return enviar(400, { message: e }); }
-    return esc.pedido === 'mudo' ? req.socket.destroy() : enviar(200, o);
+    return esc.pedido === 'mudo' ? req.socket.destroy() : enviar(200, publico(o));
   }
   if (req.method === 'PUT' && r === '/orders/edit-by-client') { const previo = pedidos.get(b.existingOrderCode);
     if (!previo) return enviar(404, { message: 'Pedido no encontrado' });
     const { requestKey, beautyItems, ...datos } = b; // la belleza no se edita por aquí
-    const o = armarPedido({ ...datos, channel: previo.channel, promotions: previo.promos }, previo); pedidos.set(o.orderCode, o); return enviar(200, o); }
+    const o = armarPedido({ ...datos, channel: previo.channel, promotions: previo.promos }, previo); pedidos.set(o.orderCode, o); return enviar(200, publico(o)); }
   enviar(404, { message: `La API local no tiene ${req.method} ${r}` });
 }).listen(PUERTO, '127.0.0.1', () => console.log(`API local de prueba en http://localhost:${PUERTO}/api`));

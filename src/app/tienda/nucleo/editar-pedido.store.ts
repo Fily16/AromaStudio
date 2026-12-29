@@ -70,10 +70,11 @@ export class EditarPedidoStore {
     if (this.cargando()) return;
     this.error.set('');
     this.cargando.set(true);
-    this.api.getOrderByCode(codigo).subscribe({
+    this.api.getOrderByCode(codigo, celular).subscribe({
       next: (o) => {
         this.cargando.set(false);
-        if ((o.clientPhone ?? '').replace(/\s+/g, '') !== celular) { this.error.set('El número de celular no coincide con este pedido.'); return; }
+        // El servidor ya comparó el celular y no lo devuelve; uno anterior lo manda y se compara aquí.
+        if (o.clientPhone && o.clientPhone.replace(/\s+/g, '') !== celular) { this.error.set('El número de celular no coincide con este pedido.'); return; }
         this.pedido.set(o);
         this.unidadesAntes.set(o.items.reduce((s, i) => s + i.quantity, 0));
         this.lineas.set(o.items.map((i) => ({ productId: i.product.id, product: i.product, quantity: i.quantity, unitPrice: i.unitPricePen })));
@@ -81,10 +82,11 @@ export class EditarPedidoStore {
       },
       error: (e) => {
         this.cargando.set(false);
-        // La API responde 500 (no 404) cuando el código no existe.
+        // Código o celular equivocados: 404 (500 en un servidor anterior).
         const noExiste = e?.status === 404 || e?.status === 500;
         this.noExiste.set(noExiste);
-        this.error.set(noExiste ? 'No encontramos un pedido con ese código.'
+        this.error.set(noExiste ? 'No encontramos un pedido con ese código y ese celular.'
+          : e?.status === 429 ? e.error?.message || 'Demasiados intentos. Espera una hora o escríbenos por WhatsApp.'
           : e?.status === 0 ? 'No pudimos buscar tu pedido. Revisa tu conexión e intenta otra vez.'
           : 'No pudimos buscar tu pedido. Intenta otra vez en un momento.');
       },

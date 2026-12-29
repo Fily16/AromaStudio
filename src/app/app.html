@@ -2,7 +2,7 @@
   <a class="saltar" href="#contenido" (click)="$event.preventDefault(); irAlContenido()">Saltar al contenido</a>
   <n-encabezado />
 }
-<div id="contenido" [attr.role]="showChrome() ? 'main' : null" tabindex="-1"><router-outlet /></div>
+<div id="contenido" [attr.role]="showChrome() ? 'main' : null" [style.min-height]="showChrome() ? '100vh' : null" tabindex="-1"><router-outlet /></div>
 @if (showChrome()) {
   <n-pie />
   <n-buscador />

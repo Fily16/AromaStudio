@@ -109,8 +109,9 @@ export class ApiService {
     return this.http.post<Order>(`${this.url}/orders`, order);
   }
 
-  getOrderByCode(code: string): Observable<Order> {
-    return this.http.get<Order>(`${this.url}/orders/code/${code}`);
+  /** El celular va en cabecera (no en la URL): el servidor solo muestra el pedido si coincide. */
+  getOrderByCode(code: string, phone: string): Observable<Order> {
+    return this.http.get<Order>(`${this.url}/orders/code/${encodeURIComponent(code)}`, { headers: { 'X-Order-Phone': phone.replace(/\D/g, '') } });
   }
 
   editOrderByClient(request: OrderRequest): Observable<Order> {

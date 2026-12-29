@@ -1,2 +1,4 @@
 .completa { font-size: var(--n-t-chico); line-height: 1.55; overflow-wrap: anywhere; } .completa + .n-nota, .detalles ul + .n-nota { margin-top: 10px; }
 .consultar { margin-top: 18px; display: grid; gap: 12px; }
+/* Celular, dos columnas: con 3 productos el último dejaba un hueco. */
+@media (max-width: 719px) { .n-estante > :last-child:nth-child(odd) { display: none; } }

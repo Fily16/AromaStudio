@@ -104,6 +104,7 @@ export interface Order {
   channel?: string | null;        // CONSOLIDADO | STOCK
   promos?: OrderPromo[];          // líneas de promoción (packs)
   beautyItems?: OrderBeautyItem[]; // productos de belleza (falta en servidores viejos)
+  detailsChanged?: boolean;        // al reintentar una compra ya registrada: los datos de entrega guardados son otros
 }
 
 /** Producto de belleza de un pedido, con nombre y precio congelados por el servidor. */

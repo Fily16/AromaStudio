@@ -292,13 +292,11 @@ export class PedidoStore {
     // Un servidor que todavía no conoce la belleza responde solo con el total de los perfumes.
     const bellezaCobrada = foto.belleza && o.beautyItems?.length ? belleza!.total : 0;
     const cobrado = o.totalPen - bellezaCobrada, distinto = !foto.sumado && Math.abs(cobrado - foto.totalEnviado) > 0.005;
-    const igual = (a: string | null | undefined, b: string | undefined) => a == null || a.replace(/\s+/g, '') === (b ?? '').replace(/\s+/g, '');
     const p: PedidoGuardado = {
       ...foto, belleza, codigo: o.orderCode, totalPedido: o.totalPen, totalEnviado: distinto ? cobrado : foto.totalEnviado,
       resto: foto.canal === 'CONSOLIDADO' ? o.remainingPen + (belleza?.total ?? 0) - bellezaCobrada : 0,
       cambioPrecio: distinto || (!foto.sumado && !!belleza && Math.abs(belleza.total - foto.belleza!.total) > 0.005),
-      cambioDatos: intento.dudoso && !(igual(o.clientPhone, foto.cliente.celular) && igual(o.deliveryMethod, foto.entrega.tipo)
-        && (foto.entrega.tipo === 'LIMA' || (igual(o.shippingAgency, this.agencia()?.nombre) && igual(o.shippingName, foto.entrega.nombre) && igual(o.shippingPhone, foto.entrega.telefono) && igual(o.shippingDni, this.recibeDni())))),
+      cambioDatos: intento.dudoso && !!o.detailsChanged,
       intentoPrevio: intento.previo,
     };
     this.vaciarPedido(p);
