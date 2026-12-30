@@ -71,3 +71,6 @@ ol b { font-weight: 600; font-size: 1.0625rem; line-height: 1.4; } ol h3 { font-
   .dudas { grid-template-columns: 1fr 1fr; } .dudas > div:first-child { max-width: 420px; }
 }
 @media (min-width: 1601px) { .portada { margin: 24px var(--n-margen) 0; height: 424px; border-radius: var(--n-radio); } .portada div { padding-inline: 48px; } }
+/* «¿No sabes cuál elegir?» y «¿Buscas un regalo?»: un solo renglón, para que los productos sigan en la primera pantalla. Abierta, cada una ocupa todo el ancho. */
+.ayudas { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: start; } .ayudas > :empty { display: none; } .ayudas > :has(.abierta) { grid-column: 1 / -1; }
+.productos .destino { padding-top: 14px; } .productos .destino:empty { padding: 0; }

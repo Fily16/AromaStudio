@@ -24,14 +24,13 @@
           @if (negocio(); as x) { <li><a [routerLink]="x.destino"><n-imagen [imagen]="x.imagen" alt="" encaje="cubrir" apoyo="50% 58%" tamanos="(max-width: 999px) 80px, 170px" /><span>{{ t('negocios_corto', x.texto) }}</span></a></li> }
         </ul>
       </nav>
-      <n-entrada-regalo />
     }
     @case ('productos') {
       <section class="productos">
-        <n-para-empezar plegado class="n-marco" />
+        <div class="ayudas n-marco"><n-para-empezar plegado /><n-entrada-regalo /></div>
         <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
-        <n-confianza solo class="n-marco" />
         <div class="n-estante">@for (v of productos().slice(0, 4); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
+        <n-confianza solo class="n-marco destino" />
         <ng-container [ngTemplateOutlet]="entrega" />
         <n-clientes class="n-marco" />
         <div class="n-estante">@for (v of productos().slice(4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>

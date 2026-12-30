@@ -30,7 +30,7 @@ import { DosPreguntasComponent } from './piel.component';
     @if (prendida() && eleccion(); as e) {
       <section [attr.aria-label]="t('abrir')" [class.abierta]="abierta()">
         <button type="button" class="abre" [attr.aria-expanded]="abierta()" (click)="alternar()">
-          <span>@if (abierta()) { <b>{{ t('titulo') }}</b> } @else { <b>{{ t('abrir') }}</b> {{ t('abrir_mas') }} }</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+          <span>@if (abierta()) { <b>{{ t('titulo') }}</b> } @else { <b>{{ t('abrir') }}</b>&ngsp;<span class="mas">{{ t('abrir_mas') }}</span> }</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
         </button>
         @if (abierta()) {
           @if (metas().length > 1) {
@@ -62,7 +62,7 @@ import { DosPreguntasComponent } from './piel.component';
     }
   `,
   styles: `
-    :host { display: block; } :host:empty { display: none; }
+    :host { display: block; container-type: inline-size; } :host:empty { display: none; } @container (max-width: 260px) { .mas { display: none; } }
     section { margin-bottom: 14px; background: var(--n-papel); border-radius: var(--n-radio); } .abierta { padding-bottom: 14px; } .abierta > :not(.abre) { margin-inline: 12px; }
     .abre { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; background: none; color: inherit; font: 400 var(--n-t-chico)/1.3 var(--n-letra); text-align: left; cursor: pointer; }
     .abre b { font-weight: 600; } .abierta .abre b { font-size: var(--n-t-3); } .abre:hover b { text-decoration: underline; text-underline-offset: .2em; }
