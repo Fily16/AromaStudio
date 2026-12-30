@@ -44,7 +44,8 @@
       "textos": {},
       "frases": {
         "Pagas al recibir, llega en {dias} y te damos boleta.": "Pagas al recibir y te damos boleta.",
-        "En Lima pagas al recibir y llega en {dias}.": "En Lima pagas al recibir."
+        "En Lima pagas al recibir y llega en {dias}.": "En Lima pagas al recibir.",
+        "Llega en {dias_lima}": "Llega aprox. {fecha_lima}"
       }
     },
     "regalo": {
