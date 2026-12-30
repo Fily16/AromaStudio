@@ -1,18 +1,20 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, output, signal, viewChild } from '@angular/core';
+import { CondicionesService } from '../../nucleo/condiciones.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { EnvioService } from '../../nucleo/envio.service';
 import { datosRecordados } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
-import { montosEnteros, soles } from '../../nucleo/texto';
-import { BarraCompraComponent, BotonComponent, DestinoComponent, EntregadosComponent, RegaloComponent, SiAlgoComponent, VendeComponent } from '../../ui';
+import { RegaloService } from '../../nucleo/regalo.service';
+import { montosEnteros, rellenar, soles } from '../../nucleo/texto';
+import { BarraCompraComponent, BotonComponent, DestinoComponent, EntregadosComponent, MediosPagoComponent, RegaloComponent, SiAlgoComponent, VendeComponent } from '../../ui';
 import { aLaVista } from '../a-la-vista';
 import { AgenciaShalomComponent } from './agencia-shalom.component';
 
 /** Segundo paso, para belleza y perfumes: nombre, celular y entrega. El estado vive en PedidoStore, que da la página. */
 @Component({
   selector: 'n-datos-pedido',
-  imports: [NgTemplateOutlet, AgenciaShalomComponent, BarraCompraComponent, BotonComponent, DestinoComponent, EntregadosComponent, RegaloComponent, SiAlgoComponent, VendeComponent],
+  imports: [NgTemplateOutlet, AgenciaShalomComponent, BarraCompraComponent, BotonComponent, DestinoComponent, EntregadosComponent, MediosPagoComponent, RegaloComponent, SiAlgoComponent, VendeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datos-pedido.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './datos-pedido.component.css'],
@@ -23,6 +25,8 @@ export class DatosPedidoComponent {
   private host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly soles = soles;
   protected readonly envio = inject(EnvioService);
+  private condiciones = inject(CondicionesService);
+  private regalo = inject(RegaloService);
   protected readonly datos = computed(() => this.contenido.seccion('bolsa', 'datos'));
   protected readonly cierre = computed(() => this.contenido.seccion('bolsa', 'cierre').textos);
   protected readonly tp = computed(() => this.contenido.seccion('bolsa', 'perfumes').textos);
@@ -42,10 +46,27 @@ export class DatosPedidoComponent {
   });
   /** A provincia, antes de decir que se paga antes. */
   protected readonly garantia = computed(() => `${this.contenido.t('sello_mal_provincia')}.`);
+  /** Cuánto, cómo se paga y la garantía van arriba del nombre, y el DNI se pide después por WhatsApp. (tienda.json → palancas.sinSalir) */
+  protected readonly sinSalir = computed(() => this.contenido.palanca('sinSalir'));
+  protected readonly cuanto = computed(() => (!this.s.sumarAPedido() && !this.s.envioGratis() && this.envio.sumadoA(this.total())) || soles(this.total()));
+  /** A provincia, todo en stock: el envío al pedir y el resto cuando llega. */
+  protected readonly adelanto = this.s.conAdelanto;
+  /** Lo que se registra ahora, con el empaque de regalo si lo pidió. Sin envío. */
+  protected readonly total = computed(() => this.ahora().total + this.s.empaque());
+  protected readonly partes = computed(() => this.condiciones.partes(this.total()));
+  /** Si se suma a otro pedido, los montos exactos salen al confirmar. */
+  protected readonly frase = computed(() => montosEnteros(this.s.sumarAPedido() ? this.contenido.t('adelanto_sumar') : this.condiciones.frase(this.total())));
+  protected readonly cobro = computed(() => montosEnteros(this.conPartes(this.s.sumarAPedido() ? 'cobro_adelanto_sumar' : 'cobro_adelanto')));
+  protected readonly barraAdelanto = computed(() => montosEnteros(this.conPartes('barra_adelanto')));
+  private conPartes(k: string) { const { envio, resto } = this.partes(); return rellenar(this.datos().textos[k], { envio, resto }); }
+  protected contenidoT(k: string) { return this.contenido.t(k); }
+  /** El empaque también se ofrece a provincia. */
+  protected readonly conEmpaque = computed(() => !!this.regalo.precio());
+  protected readonly empaque = computed(() => this.contenido.t('regalo_empaque'));
   /** Con qué se paga por adelantado. */
   protected readonly medios = computed(() => this.contenido.t('pago'));
   /** Pedido mixto: lo que se paga en la puerta, con el envío. */
-  protected readonly alRecibir = computed(() => { const b = this.ahora().belleza; return (!this.s.envioGratis() && this.envio.sumadoA(b)) || soles(b); });
+  protected readonly alRecibir = computed(() => { const b = this.ahora().belleza + this.s.empaque(); return (!this.s.envioGratis() && this.envio.sumadoA(b)) || soles(b); });
   /** Venían de una compra anterior en este dispositivo. */
   protected readonly recordados = signal(!!datosRecordados()?.nombre);
   /** El pedido salió por WhatsApp sin código. */

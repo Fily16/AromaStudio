@@ -31,7 +31,7 @@
           <n-otras-tiendas [slug]="b.slug" [precio]="b.precios.unidad" />
           <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
         }
-        <n-compromisos />
+        <n-compromisos [precio]="p.precio.valor" />
         <n-destino [precio]="p.precio.valor" belleza />
         <n-regalo />
 

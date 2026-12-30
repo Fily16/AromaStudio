@@ -3,6 +3,13 @@
   <button type="button" class="n-enlace volver" (click)="s.volverABolsa()">{{ td['volver'] }}</button>
   <h1 class="n-t1" tabindex="-1">{{ datos().titulo }}</h1>
   @if (s.perfumesEsperan(); as e) { <p class="alerta">{{ e }} {{ cierre()['solo_belleza'] }}</p> }
+  @if (sinSalir()) {
+    <div class="arriba">
+      <p><b class="n-cifra">{{ cuanto() }}</b> {{ s.sumarAPedido() ? td['barra_sumar'] : s.envioGratis() ? 'con envío gratis' : envio.rango() ? envio.aprox() + td['barra_con_envio'] : cierre()['sin_envio'] }}</p>
+      @if (adelanto()) { <p><b>{{ frase() }}</b> {{ td['adelanto_nota'] }}</p> } @else { <n-medios-pago [pago]="s.quePaga()" /> }
+      <n-si-algo />
+    </div>
+  }
   @if (recordados()) { <p class="nota previos">{{ td['recordados'] }} <button type="button" class="n-enlace" (click)="olvidar()">{{ td['olvidar'] }}</button></p> }
   <form class="dos" novalidate (submit)="confirmar($event)" (input)="s.error.set('')">
     <div class="campos">
@@ -23,19 +30,22 @@
             <legend>{{ td['quien_recibe'] }}</legend>
             <label class="campo"><span>Su nombre completo</span><input type="text" required [value]="s.recibeNombre()" (input)="s.recibeNombre.set($any($event.target).value)"></label>
             <label class="campo"><span>Su celular</span><input type="tel" inputmode="tel" required [value]="s.recibeCelular()" (input)="s.recibeCelular.set($any($event.target).value)"></label>
-            <ng-container [ngTemplateOutlet]="dni" />
+            @if (!s.sinDni()) { <ng-container [ngTemplateOutlet]="dni" /> }
           </fieldset>
-        } @else { <ng-container [ngTemplateOutlet]="dni" /> }
+        } @else if (!s.sinDni()) { <ng-container [ngTemplateOutlet]="dni" /> }
+        @if (s.sinDni()) { <p class="nota">{{ td['dni_despues'] }}</p> }
         <ng-template #dni><label class="campo"><span>{{ otro() ? 'Su DNI' : td['dni'] }} <small>{{ td['dni_nota'] }}</small></span><input type="text" name="dni" inputmode="numeric" maxlength="12" required [value]="s.recibeDni()" (input)="s.recibeDni.set($any($event.target).value)"></label></ng-template>
       }
-      @if (s.entrega() !== 'SHALOM') { <n-regalo /> }
+      @if (s.entrega() !== 'SHALOM' || conEmpaque()) { <n-regalo /> }
       @if (s.puedePagarAlRecibir()) {
         <fieldset class="pagos">
           <legend>{{ td['pago_titulo'] }}</legend>
           <label class="opcion"><input type="radio" name="pago" value="recibir" [checked]="s.pagoElegido() === 'recibir'" (change)="s.pagoElegido.set('recibir')"><span><b>{{ td['pago_recibir'] }}</b>{{ mixto() ? td['pago_recibir_mixto'] : td['pago_recibir_nota'] }}</span></label>
           <label class="opcion"><input type="radio" name="pago" value="antes" [checked]="s.pagoElegido() === 'antes'" (change)="s.pagoElegido.set('antes')"><span><b>{{ td['pago_antes'] }}</b>{{ medios() }}</span></label>
         </fieldset>
-      } @else if (s.entrega()) { <p class="medios">@if (s.entrega() === 'SHALOM') { <b>{{ garantia() }}</b> {{ td['pago_provincia'] }} } @else { <b>{{ s.quePaga() === 'encargo' ? td['pago_perfumes'] : td['pago_lejos'] }}</b> }{{ ' ' + medios() }}</p> }
+      } @else if (sinSalir() && s.entrega()) { <p class="medios">{{ medios() }}</p> }
+      @else if (adelanto()) { <p class="medios"><b>{{ frase() }}</b> {{ td['adelanto_nota'] }} {{ garantia() }} {{ medios() }}</p> }
+      @else if (s.entrega()) { <p class="medios">@if (s.entrega() === 'SHALOM') { <b>{{ garantia() }}</b> {{ td['pago_provincia'] }} } @else { <b>{{ s.quePaga() === 'encargo' ? td['pago_perfumes'] : td['pago_lejos'] }}</b> }{{ ' ' + medios() }}</p> }
       <div class="previo">
         <label class="opcion"><input type="checkbox" [checked]="s.sumarAPedido()" (change)="s.sumarAPedido.set($any($event.target).checked)"><span>{{ td['sumar'] }}</span></label>
         @if (s.sumarAPedido()) {
@@ -49,17 +59,22 @@
           <div class="fila"><dt>{{ titulos.belleza() }}</dt><dd>{{ soles(ahora().belleza) }}</dd></div>
           <div class="fila"><dt>{{ titulos.perfumes() }}</dt><dd>{{ soles(ahora().perfumes) }}</dd></div>
         }
-        @if (dias(); as d) { <div class="fila"><dt>Llega en</dt><dd>{{ d }}{{ s.pagaAlRecibir() ? '' : ' desde el pago' }}</dd></div> }
+        @if (s.empaque(); as m) { <div class="fila"><dt>{{ empaque() }}</dt><dd>{{ soles(m) }}</dd></div> }
+        @if (dias(); as d) { <div class="fila"><dt>Llega en</dt><dd>{{ d }}{{ s.pagaAlRecibir() ? '' : adelanto() ? ' desde que pagas el envío' : ' desde el pago' }}</dd></div> }
         @if (s.sumarAPedido()) {
-          <div class="total"><dt>{{ td['sumar_agregas'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div>
+          <div class="total"><dt>{{ td['sumar_agregas'] }}</dt><dd>{{ soles(total()) }}</dd></div>
         } @else if (s.envioGratis()) {
           <div class="fila"><dt>Envío a {{ envio.destino() }}</dt><dd>Gratis</dd></div>
-          <div class="total con-envio"><dt>Total con envío</dt><dd>{{ soles(ahora().total) }}</dd></div>
+          <div class="total con-envio"><dt>Total con envío</dt><dd>{{ soles(total()) }}</dd></div>
         } @else if (envio.rango(); as r) {
-          <div class="fila"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div>
+          <div class="fila"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(total()) }}</dd></div>
           <div class="fila"><dt>Envío {{ envio.aprox() }}{{ envio.aProvincia() ? 'por Shalom' : 'a ' + envio.destino() }}</dt><dd>{{ r }}</dd></div>
-          <div class="total con-envio"><dt>Total {{ envio.aprox() }}con envío</dt><dd>{{ envio.sumadoA(ahora().total) }}</dd></div>
-        } @else { <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div> }
+          <div class="total con-envio"><dt>Total {{ envio.aprox() }}con envío</dt><dd>{{ envio.sumadoA(total()) }}</dd></div>
+          @if (adelanto()) {
+            <div class="fila"><dt>{{ contenidoT('adelanto_ahora') }}</dt><dd>{{ partes().envio }}</dd></div>
+            <div class="fila"><dt>{{ contenidoT('adelanto_luego') }}</dt><dd>{{ partes().resto }}</dd></div>
+          }
+        } @else { <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(total()) }}</dd></div> }
         @if (s.separacion() && !s.soloBelleza()) {
           <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
           @if (mixto() && s.pagaAlRecibir()) { <div class="fila"><dt>Resto de los perfumes</dt><dd>{{ soles(s.resto() - ahora().belleza) }}</dd></div> }
@@ -68,7 +83,7 @@
         @if (mixto() && s.pagaAlRecibir() && !s.sumarAPedido()) { <div class="fila"><dt>Al recibir: belleza y su envío</dt><dd>{{ alRecibir() }}</dd></div> }
       </dl>
       @if (s.sumarAPedido()) { <p class="cobro">{{ td['sumar_total'] }}</p> }
-      <p class="cobro">{{ s.pagaAlRecibir() ? (mixto() ? td['cobro_mixto'] : td['cobro_recibir']) : td['cobro'] }}</p>
+      <p class="cobro">{{ s.pagaAlRecibir() ? (mixto() ? td['cobro_mixto'] : td['cobro_recibir']) : adelanto() ? cobro() : td['cobro'] }}</p>
       <div role="alert">
         @if (s.error(); as e) { <p class="alerta">{{ e }}</p> }
         @if (s.sinRegistro() && !s.sinCodigoAbierto()) { <p class="alerta"><b>{{ td['sin_registro'] }}</b>{{ s.pudoRegistrarse() ? td['pudo_registrarse'] : td['sin_registro_nota'] }}</p> }
@@ -84,7 +99,7 @@
       } @else {
         <button nBoton ancho class="principal" #principal type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : s.sinRegistro() ? td['reintentar'] : td['confirmar'] }}</button>
         @if (s.sinRegistro() && !s.enviando()) { <button nBoton="linea" ancho class="otra" type="button" (click)="s.enviarSinCodigo()">{{ td['sin_codigo'] }}</button> }
-        <n-si-algo class="nota" />
+        @if (!sinSalir()) { <n-si-algo class="nota" /> }
         <n-entregados class="nota" />
         <n-vende class="nota" />
         <p class="nota">{{ td['recordar'] }}</p>
@@ -93,7 +108,7 @@
     <n-barra-compra [visible]="barra()">
       <p [class.falta]="s.error()">
         @if (s.error(); as e) { <b>{{ e }}</b> } @else {
-          <b class="n-cifra">{{ (!s.sumarAPedido() && !s.envioGratis() && envio.sumadoA(ahora().total)) || soles(ahora().total) }}</b>{{ s.sumarAPedido() ? td['barra_sumar'] : s.envioGratis() ? 'con envío gratis' : envio.rango() ? envio.aprox() + td['barra_con_envio'] : cierre()['sin_envio'] }}<br>{{ td['barra_cobro'] }}
+          <b class="n-cifra">{{ (!s.sumarAPedido() && !s.envioGratis() && envio.sumadoA(total())) || soles(total()) }}</b>{{ s.sumarAPedido() ? td['barra_sumar'] : s.envioGratis() ? 'con envío gratis' : envio.rango() ? envio.aprox() + td['barra_con_envio'] : cierre()['sin_envio'] }}<br>{{ adelanto() && !s.sumarAPedido() ? barraAdelanto() : td['barra_cobro'] }}
         }
       </p>
       <button nBoton type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : td['confirmar'] }}</button>

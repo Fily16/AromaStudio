@@ -7,6 +7,7 @@ import { EnvioService, PROVINCIA } from '../../../nucleo/envio.service';
 import { ContenidoService } from '../../../nucleo/contenido.service';
 import { VistaProducto } from '../../../nucleo/modelos';
 import { NO_SE, PielService, rangoPiel } from '../../../nucleo/piel.service';
+import { RegaloService } from '../../../nucleo/regalo.service';
 import { RutinasService } from '../../../nucleo/rutinas';
 import { DosPreguntasComponent, ParaEmpezarComponent, TarjetaProductoComponent } from '../../../ui';
 import { RutinaComponent } from '../../rutinas/partes/rutina.component';
@@ -49,14 +50,15 @@ export class ListaBellezaComponent {
   /** Para regalar: cada tarjeta dice cuánto suma con el envío a donde va o, sin destino, entre cuánto y cuánto. */
   readonly conEnvio = input(false);
   private envio = inject(EnvioService);
+  private regalo = inject(RegaloService);
   private readonly general = computed(() => {
     const c = [...DISTRITOS_LIMA, PROVINCIA].flatMap((d) => this.envio.costoDe(d, 1) ?? []);
     return c.length ? { desde: Math.min(...c.map((x) => x.desde)), hasta: Math.max(...c.map((x) => x.hasta)), gratisDesde: 0 } : null;
   });
   protected sumado(v: VistaProducto): string {
     if (!this.conEnvio() || v.precio.valor === null) return '';
-    const d = this.envio.destino(), c = d ? this.envio.costoDe(d, 1) : this.general(), x = this.envio.sumadoA(v.precio.valor, c);
-    return x && `${d ? this.envio.aprox(c) : ''}${x} con envío`;
+    const d = this.envio.destino(), c = d ? this.envio.costoDe(d, 1) : this.general(), mas = this.regalo.monto(), x = this.envio.sumadoA(v.precio.valor + mas, c);
+    return x && `${d ? this.envio.aprox(c) : ''}${x} con envío${mas ? ' y empaque' : ''}`;
   }
   private piel = inject(PielService);
   private contenido = inject(ContenidoService);

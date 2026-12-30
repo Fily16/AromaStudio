@@ -200,10 +200,14 @@ export interface RedSocial {
 }
 
 /** Cambios que se prenden y apagan en tienda.json. Apagado, la tienda queda como antes de tenerlo. */
-export type Palanca = 'provinciaAdelanto' | 'clientesReales' | 'regalo' | 'compararPrecio' | 'ayudaElegir';
+export type Palanca = 'provinciaAdelanto' | 'clientesReales' | 'regalo' | 'compararPrecio' | 'ayudaElegir' | 'sinSalir';
 
 export interface ContenidoTienda {
   palancas: Record<Palanca, boolean>;
+  /** Lo que cambia de texto cuando esa palanca está prendida: `textos`, por clave; `frases`, ese trozo por el otro en toda la tienda. */
+  siPalanca: Partial<Record<Palanca, { textos: Record<string, string>; frases: Record<string, string> }>>;
+  /** Soles del empaque de regalo con tarjeta. Aquí y en ningún otro lado. */
+  empaqueRegalo: number;
   marca: { nombre: string; lema: string; descripcion: string };
   contacto: { ciudad: string; mensajeWhatsApp: string };
   redes: RedSocial[];

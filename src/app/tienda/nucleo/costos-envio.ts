@@ -44,7 +44,7 @@ export function montosDeEnvio(c: Costos, textos: Record<string, string>): Record
   const s = (n: number | undefined) => (n ? soles(n) : ''), monto = {
     envio_lima: c.fijo ? desde.map(soles).join(', ').replace(/, ([^,]*)$/, ' o $1') : `aprox. ${s(desde[0])} a ${s(hasta.at(-1))}`,
     envio_provincia: c.fijo ? `${s(c.provincia?.desde)} hasta ${c.hastaUnidades} unidades` : `aprox. ${s(c.provincia?.desde)}`,
-    envio_desde: s(desde[0]), envio_gratis: s(gratis[0]), envio_gratis_lejos: s(gratis.at(-1)),
+    envio_lejos: s(c.provincia?.desde), envio_desde: s(desde[0]), envio_gratis: s(gratis[0]), envio_gratis_lejos: s(gratis.at(-1)),
   };
   const frase = (k: string) => rellenar(textos[`${k}_${c.fijo ? 'fijo' : 'aprox'}`] ?? '', monto);
   return { ...monto, ...Object.fromEntries(['envio_mas', 'envio_agencia', 'envio_total', 'envio_luego', 'envio_antes', 'envio_paga'].map((k) => [k, frase(k)])) };

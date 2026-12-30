@@ -1,10 +1,13 @@
 import { Injectable, computed, inject } from '@angular/core';
 import { BolsaBellezaService } from './bolsa-belleza.service';
+import { CartService } from '../../services/cart.service';
+import { BolsaService } from './bolsa.service';
 import { CatalogoService } from './catalogo.service';
 import { Renglon, calcularBolsa } from './cuenta-bolsa';
 import { ContenidoService } from './contenido.service';
-import { CostoEnvio, EnvioService } from './envio.service';
+import { CostoEnvio, EnvioService, PROVINCIA } from './envio.service';
 import { VistaProducto } from './modelos';
+import { RegaloService } from './regalo.service';
 import { montosEnteros, soles } from './texto';
 
 /**
@@ -26,6 +29,21 @@ export class CondicionesService {
   private belleza = inject(BolsaBellezaService);
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
+  private cart = inject(CartService);
+  private bolsa = inject(BolsaService);
+  private regalo = inject(RegaloService);
+
+  /** Va a provincia y todo lo que se registra ahora está en stock: paga el envío al pedir y el resto cuando llega. */
+  readonly conAdelanto = computed(() => this.envio.adelanto() && this.envio.aProvincia() && (this.cart.isEmpty() || this.cart.catalogType() !== 'CONSOLIDADO' || !!this.bolsa.cierre()?.soloBelleza));
+  /** Los dos montos de ese total (sin envío). `envio`: «S/ 20» o, con más unidades de las que cubre el precio, «desde S/ 20». */
+  partes(total: number, c = this.envio.costoDe(PROVINCIA)) { return { envio: this.envio.sumadoA(0, c), resto: soles(total), exacto: c?.clase === 'exacto' }; }
+  /** «Pagas S/ 20 ahora y S/ 64 cuando llega a tu agencia.» Sin total, «el resto». */
+  frase(total: number | null, c = this.envio.costoDe(PROVINCIA)): string {
+    const p = this.partes(total ?? 0, c);
+    return this.contenido.t(p.exacto ? 'adelanto' : 'adelanto_desde', '', { envio: p.envio, resto: total ? p.resto : 'el resto' });
+  }
+  /** De qué total se habla en una ficha: el de la bolsa o, vacía, el de 1 unidad. Con el empaque de regalo, si lo eligió. */
+  base(precio: number | null): number | null { const t = this.bolsa.cierre()?.total || precio; return t ? t + this.regalo.monto() : null; }
 
   /** Monto del destino elegido; 0 = sin destino o ahí el envío se paga siempre. */
   readonly gratisDesde = computed(() => this.envio.costo()?.gratisDesde ?? 0);

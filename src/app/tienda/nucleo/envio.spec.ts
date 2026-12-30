@@ -152,7 +152,7 @@ expect(paginas.ayuda.secciones.find((s) => s.id === 'pago')!.texto).toContain('p
     expect([lima, provincia, Object.keys(ENVIOS).filter((k) => k.startsWith('_'))]).toEqual(['1 a 2 días', '2 a 5 días', []]);
     const conDias = todos.filter((x) => /\d a \d+ días/.test(x));
     expect(conDias.length).toBeGreaterThan(4);
-    for (const x of conDias) { expect(x).toMatch(/desde que confirmas el pago/); for (const [d] of x.matchAll(/\d+ a \d+ días/g)) expect([lima, provincia]).toContain(d); }
+    for (const x of conDias) { expect(x).toMatch(/desde que (confirmas el pago|pagas el envío)/); for (const [d] of x.matchAll(/\d+ a \d+ días/g)) expect([lima, provincia]).toContain(d); }
     expect(todos.filter((x) => /entrega inmediata/i.test(x))).toEqual([]);
     montar();
     const e = TestBed.inject(EnvioService);

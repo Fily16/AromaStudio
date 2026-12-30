@@ -209,7 +209,7 @@ function pagina(v: unknown, d: PaginaEditable): PaginaEditable {
   };
 }
 
-const PALANCAS: readonly Palanca[] = ['provinciaAdelanto', 'clientesReales', 'regalo', 'compararPrecio', 'ayudaElegir'];
+const PALANCAS: readonly Palanca[] = ['provinciaAdelanto', 'clientesReales', 'regalo', 'compararPrecio', 'ayudaElegir', 'sinSalir'];
 
 /** Lo mínimo para que la tienda se vea aunque los dos JSON fallen por completo. */
 export function tiendaMinima(): ContenidoTienda {
@@ -217,7 +217,7 @@ export function tiendaMinima(): ContenidoTienda {
     PAGINAS.map((id) => [id, { seo: { titulo: 'Nurevia', descripcion: '' }, secciones: [] }]),
   ) as unknown as Record<PaginaId, PaginaEditable>;
   return {
-    palancas: Object.fromEntries(PALANCAS.map((k) => [k, false])) as ContenidoTienda['palancas'],
+    palancas: Object.fromEntries(PALANCAS.map((k) => [k, false])) as ContenidoTienda['palancas'], siPalanca: {}, empaqueRegalo: 0,
     marca: { nombre: 'Nurevia', lema: '', descripcion: '' },
     contacto: { ciudad: '', mensajeWhatsApp: 'Hola, Nurevia. Tengo una consulta.' },
     redes: [], menu: [{ texto: 'Ver todo', destino: '/catalogo' }, { texto: 'Perfumes', destino: '/catalogo?tipo=perfume' }],
@@ -257,9 +257,11 @@ export function leerTienda(json: unknown, def: ContenidoTienda = tiendaMinima())
       o['imagen'], d?.imagen,
     );
 
-  const pal = esObj(json['palancas']) ? json['palancas'] : {};
+  const sip = esObj(json['siPalanca']) ? json['siPalanca'] : {}, pal = esObj(json['palancas']) ? json['palancas'] : {};
   const tienda: ContenidoTienda = {
     palancas: Object.fromEntries(PALANCAS.map((k) => [k, bool(pal[k], def.palancas[k])])) as ContenidoTienda['palancas'],
+    siPalanca: Object.fromEntries(PALANCAS.flatMap((k) => { const x = sip[k]; return esObj(x) ? [[k, { textos: mapa(x['textos'], {}), frases: mapa(x['frases'], {}) }]] : []; })),
+    empaqueRegalo: typeof json['empaqueRegalo'] === 'number' && json['empaqueRegalo'] > 0 ? json['empaqueRegalo'] : def.empaqueRegalo,
     marca: {
       nombre: texto(m['nombre'], def.marca.nombre), lema: texto(m['lema'], def.marca.lema),
       descripcion: texto(m['descripcion'], def.marca.descripcion),

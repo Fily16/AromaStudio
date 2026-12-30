@@ -4,6 +4,7 @@ import { BolsaService } from '../nucleo/bolsa.service';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
+import { RegaloService } from '../nucleo/regalo.service';
 import { montosEnteros, soles } from '../nucleo/texto';
 
 /**
@@ -34,6 +35,7 @@ import { montosEnteros, soles } from '../nucleo/texto';
           <div><dt>Envío{{ e.aProvincia() ? ' por Shalom' : ' por inDrive' }}</dt><dd>{{ c.gratis() ? 'Gratis' : e.rango() ? e.aprox() + e.rango() : t('envio_confirmar', 'Se confirma por WhatsApp') }}</dd></div>
           @if (dias(); as x) { <div><dt>Llega en</dt><dd>{{ x }}</dd></div> }
           @if (suma(); as s) { @if (e.rango()) { <div class="total"><dt>Total {{ s.de }}</dt><dd>{{ c.gratis() ? dinero(s.total) : e.aprox() + e.sumadoA(s.total) }}</dd></div> } }
+          @if (partes(); as p) { <div><dt>{{ t('adelanto_ahora', '') }}</dt><dd>{{ p.envio }}</dd></div><div><dt>{{ t('adelanto_luego', '') }}</dt><dd>{{ p.resto }}</dd></div> }
         </dl>
         @if (e.aProvincia()) { <p>{{ sube() }}</p> }
         @if (paraGratis(); as x) { <p>{{ x }}</p> }
@@ -58,20 +60,24 @@ export class DestinoComponent {
   protected readonly dinero = soles;
   private contenido = inject(ContenidoService);
   private bolsa = inject(BolsaService);
+  private regalo = inject(RegaloService);
   /** Precio de 1 unidad. Sin él y con la bolsa vacía, solo se dice cuánto cuesta enviar. */
   readonly precio = input<number | null>(null);
   readonly campo = input(false, { transform: booleanAttribute });
   readonly escrito = input('');
   protected readonly suma = computed(() => {
     const c = this.bolsa.cierre(), uno = this.precio();
-    return c?.total ? { total: c.total, de: 'con envío' } : uno ? { total: uno, de: 'de 1 unidad con envío' } : null;
+    const mas = this.regalo.monto(), con = mas ? 'con envío y empaque' : 'con envío';
+    return c?.total ? { total: c.total + mas, de: con } : uno ? { total: uno + mas, de: `de 1 unidad ${con}` } : null;
   });
+  /** A provincia, lo que está en stock: cuánto ahora y cuánto cuando llega. */
+  protected readonly partes = computed(() => { const s = this.suma(); return s && !this.encargo() && this.c.conAdelanto() ? this.c.partes(s.total) : null; });
   /** Con perfumes por encargo, que tienen su propio plazo, no se dicen días. */
   readonly encargo = input(false);
   /** Es la ficha de un producto de belleza, o la bolsa lleva alguno: ahí vale el envío gratis. */
   readonly belleza = input(false, { transform: booleanAttribute });
   /** «1 a 2 días»; si se paga antes, cuentan desde el pago. */
-  protected readonly dias = computed(() => { const d = this.e.destino(), n = this.encargo() ? '' : this.e.dias(d); return n && (this.e.alRecibir(d) ? n : `${n} desde el pago`); });
+  protected readonly dias = computed(() => { const d = this.e.destino(), n = this.encargo() ? '' : this.e.dias(d); return n && (this.e.alRecibir(d) ? n : `${n} desde ${this.e.adelanto() && this.e.aProvincia() ? 'que pagas el envío' : 'el pago'}`); });
   /** Ficha: desde cuánto es gratis o, con algo en la bolsa, cuánto falta. En la bolsa lo dice `n-envio-gratis`. */
   protected readonly paraGratis = computed(() => {
     if (!this.belleza() || this.precio() === null || !this.c.gratisDesde() || this.c.gratis()) return '';

@@ -2,6 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { DISTRITOS_LIMA, distritoEscrito } from '../../data/distritos-lima';
 import { CartService } from '../../services/cart.service';
 import { alCambiarEnOtraPestana, guardar, leerGuardado } from './almacen';
+import { ContenidoService } from './contenido.service';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { CostoEnvio, CostosEnvioService } from './costos-envio';
 import { soles } from './texto';
@@ -21,6 +22,7 @@ export class EnvioService {
   private readonly costos = inject(CostosEnvioService).costos;
   private belleza = inject(BolsaBellezaService);
   private cart = inject(CartService);
+  private contenido = inject(ContenidoService);
   private readonly elegido = signal('');
   /** Un distrito de la lista, `PROVINCIA`, o '' si no se sabe. */
   readonly destino = this.elegido.asReadonly();
@@ -37,12 +39,14 @@ export class EnvioService {
   readonly rango = computed(() => this.sumadoA(0));
   /** En ese destino la belleza se paga al recibir: distritos de Lima y Callao con tarifa. */
   alRecibir(destino: string): boolean { return destino !== PROVINCIA && this.costos().pagoAlRecibir && !!this.costoDe(destino); }
+  /** A provincia: el envío al pedir y el resto cuando llega a la agencia. (tienda.json → palancas) */
+  readonly adelanto = computed(() => this.contenido.palanca('provinciaAdelanto') && !!this.costos().provincia);
   /** «1 a 2 días», contados desde que se confirma el pago; '' si envios.json no lo dice. No vale para perfumes por encargo. */
   dias(destino: string): string { return !destino ? '' : this.costos().plazo[destino === PROVINCIA ? 'provincia' : 'lima']; }
   /** Lo mismo en una frase; sin destino, los dos plazos. `alRecibir`: no hay pago previo desde el cual contar. */
   llega(destino: string, alRecibir = false): string {
     const { lima, provincia: lejos } = this.costos().plazo, d = this.dias(destino);
-    const desde = alRecibir ? (destino ? 'desde que lo confirmamos por WhatsApp' : 'desde que queda confirmado') : 'desde que confirmas el pago';
+    const desde = destino === PROVINCIA && this.adelanto() ? 'desde que pagas el envío' : alRecibir ? (destino ? 'desde que lo confirmamos por WhatsApp' : 'desde que queda confirmado') : 'desde que confirmas el pago';
     return d ? `Llega en ${d} ${desde}.` : !destino && lima && lejos ? `Llega en ${lima} a Lima y en ${lejos} a provincia, ${desde}.` : '';
   }
 

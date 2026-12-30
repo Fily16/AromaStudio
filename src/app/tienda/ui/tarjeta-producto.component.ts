@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { VistaProducto } from '../nucleo/modelos';
+import { generoTexto } from '../nucleo/perfumes';
+import { RegaloService } from '../nucleo/regalo.service';
 import { PielService } from '../nucleo/piel.service';
 import { ViajaDirective } from '../movimiento/transicion';
 import { ComprarComponent } from './comprar.component';
@@ -43,6 +45,7 @@ export function pielEnTarjeta(piel: string[]): string {
       <h3><a [routerLink]="v.ruta" nViaja>
           <span class="tipo">{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</span>
           @if (v.belleza && v.paraQueCorto) { <span class="sirve">{{ v.paraQueCorto }}</span> }
+          @if (paraQuien(); as x) { <span class="sirve">{{ x }}</span> }
           @if (piel(); as x) { <span class="piel">{{ x }}</span> }
           <span class="nombre">@if (v.tamano) {<span class="tam primero">{{ v.tamano }} · </span>}{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam ultimo"> · {{ v.tamano }}</span>}</span>
         </a></h3>
@@ -93,6 +96,9 @@ export class TarjetaProductoComponent {
   /** Textura o uso. No se pide hasta pasar el cursor o empezar a deslizar. */
   protected readonly segunda = computed(() => { const v = this.producto(); return (v.foto && v.belleza?.galeria[0]) || null; });
   private tuPiel = inject(PielService);
+  private regalo = inject(RegaloService);
+  /** Perfumes: «Para ella», «Para él» o «Unisex», solo si su ficha lo dice. (tienda.json → palancas.regalo) */
+  protected readonly paraQuien = computed(() => { const p = this.producto().perfume, c = p?.category; return !!this.regalo.precio() && !this.producto().belleza && !!c && ['men', 'women', 'unisex'].includes(c) ? generoTexto(c) : ''; });
   /** Para qué piel, si su ficha lo dice y «para qué sirve» no lo dijo ya. A quien tiene piel sensible, antes el aviso de la marca. */
   protected readonly piel = computed(() => {
     const v = this.producto(), b = v.belleza;

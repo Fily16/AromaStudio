@@ -7,6 +7,7 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad } from '../../nucleo/filtros';
 import { NO_SE, PielService, rangoPiel } from '../../nucleo/piel.service';
+import { RegaloService } from '../../nucleo/regalo.service';
 import { RutinasService } from '../../nucleo/rutinas';
 import { alternar, plural } from '../../nucleo/texto';
 import { BotonComponent, ConfianzaComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
@@ -35,6 +36,13 @@ export class CategoriaComponent {
   protected readonly catalogo = inject(CatalogoService);
   protected readonly lista = inject(ListadoCatalogo);
   private contenido = inject(ContenidoService);
+  protected readonly regalo = inject(RegaloService);
+  /** Para quién es, solo si hay de los dos en la lista de hoy. */
+  protected readonly generos = computed(() => {
+    const hay = new Set(this.catalogo.perfumes().map((v) => v.perfume?.category));
+    return ([['women', 'para_ella'], ['men', 'para_el']] as const).filter(([g]) => hay.has(g)).map(([valor, k]) => ({ valor, texto: this.contenido.t(k) }));
+  });
+  protected readonly regaloTexto = computed(() => this.contenido.t('regalo_desde_perfumes'));
 
   protected readonly slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('slug') ?? '')), { initialValue: '' });
   protected readonly actual = computed(() => this.catalogo.categoria(this.slug()));

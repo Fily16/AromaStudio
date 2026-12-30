@@ -5,6 +5,7 @@ export * from './cantidad.component';
 export * from './comprar.component';
 export * from './consolidado.component';
 export * from './encabezado.component';
+export * from './entrada-regalo.component';
 export * from './estrella.component';
 export * from './filtros.component';
 export * from './flotantes.component';

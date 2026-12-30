@@ -24,6 +24,7 @@
           @if (negocio(); as x) { <li><a [routerLink]="x.destino"><n-imagen [imagen]="x.imagen" alt="" encaje="cubrir" apoyo="50% 58%" tamanos="(max-width: 999px) 80px, 170px" /><span>{{ t('negocios_corto', x.texto) }}</span></a></li> }
         </ul>
       </nav>
+      <n-entrada-regalo />
     }
     @case ('productos') {
       <section class="productos">

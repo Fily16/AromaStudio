@@ -19,6 +19,9 @@ export function aSlug(texto: string | null | undefined): string {
 
 /** 1218 → 'S/ 1,218' · 59.9 → 'S/ 59.90' · -5 → '-S/ 5'. */
 /** «S/ 20» no se parte al final de la línea, tampoco dentro de un texto editable. */
+/** Tope de la tarjeta de regalo: lo que entra escrito a mano. */
+export const LARGO_TARJETA = 160;
+
 export const montosEnteros = (t: string): string => t.replace(/S\/ (?=\d)/g, 'S/\u00a0');
 
 export function soles(valor: number): string {
