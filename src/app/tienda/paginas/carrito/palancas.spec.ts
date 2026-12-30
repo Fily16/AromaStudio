@@ -1,5 +1,6 @@
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import TIENDA from '../../../../../public/contenido/tienda.json';
 import { Order } from '../../../models/api.models';
@@ -13,7 +14,9 @@ import { PedidoStore } from '../../nucleo/pedido.store';
 import { Montaje, montar, perfume } from '../../nucleo/pruebas.ayuda';
 import { RegaloService } from '../../nucleo/regalo.service';
 import { leerTienda } from '../../nucleo/validar-contenido';
-import { CompromisosComponent, SiAlgoComponent } from '../../ui';
+import { CompromisosComponent, EncabezadoComponent, SiAlgoComponent } from '../../ui';
+import { InicioComponent } from '../inicio/inicio.component';
+import { ProductoBellezaComponent } from '../producto-belleza/producto-belleza.component';
 import { CarritoComponent } from './carrito.component';
 
 const SOL = 'tocobo-cica-cooling-sun-stick';
@@ -42,12 +45,12 @@ describe('palancas', () => {
 
   it('en el archivo van todas apagadas, y apagadas no cambian ni un texto', () => {
     const { tienda } = leerTienda(TIENDA);
-    expect(tienda.palancas).toEqual({ provinciaAdelanto: false, clientesReales: false, regalo: false, compararPrecio: false, ayudaElegir: false, sinSalir: false });
+    expect(tienda.palancas).toEqual({ provinciaAdelanto: false, clientesReales: false, regalo: false, compararPrecio: false, ayudaElegir: false, sinSalir: false, fechaLlegada: false });
     expect(conPalancas(tienda)).toBe(tienda);
   });
   it('cada frase que se cambia existe en la tienda, y prendida no queda la de antes', () => {
     const { tienda } = leerTienda(TIENDA), { siPalanca, ...resto } = tienda, todo = JSON.stringify(resto);
-    for (const x of Object.values(siPalanca)) for (const [a] of Object.entries(x!.frases)) expect(todo).toContain(JSON.stringify(a).slice(1, -1));
+    for (const x of Object.values(siPalanca)) for (const [a] of Object.entries({ ...x!.frases, ...x!.ayuda })) expect(todo).toContain(JSON.stringify(a).slice(1, -1));
     const dichos: string[] = [], junta = (v: unknown): void => { if (typeof v === 'string') dichos.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(junta); };
     junta({ ...conPalancas({ ...tienda, palancas: { ...tienda.palancas, provinciaAdelanto: true } }), siPalanca: null });
     // «pago_provincia» sigue para lo que lleva perfumes por encargo.
@@ -56,7 +59,7 @@ describe('palancas', () => {
   it('provincia: los dos montos en ficha, bolsa, datos, confirmación y WhatsApp', async () => {
     const crear = vi.fn((_: unknown): Observable<Order> => of(orden));
     await pagina(['provinciaAdelanto'], CarritoComponent, undefined, { api: { createOrder: crear } });
-    expect(texto('n-medios-pago')).toContain('En Lima pagas al recibir. A provincia, S/ 20 ahora y el resto cuando llega a tu agencia.');
+    expect(texto()).not.toMatch(/S\/ 20 ahora|el resto|cuando llega a tu agencia/); expect(texto('n-medios-pago')).toContain('En Lima pagas al recibir.');
     const s = await aProvincia(); s.recibeDni.set('12345678'); await pintar();
     for (const t of ['Pagas S/ 20 ahora y S/ 64 cuando llega a tu agencia.', 'Pagas ahoraS/ 20', 'Pagas cuando llegaS/ 64', 'Confirmar no te cobra.', 'te damos la clave para recogerlo']) expect(texto()).toContain(t);
     expect(texto()).not.toContain('antes del envío');
@@ -74,6 +77,32 @@ describe('palancas', () => {
     await pagina(['provinciaAdelanto'], CarritoComponent, (b, c) => c.addItem(perfume(1), 3, 'CONSOLIDADO', 90));
     TestBed.inject(EnvioService).elegir(PROVINCIA); await pintar();
     expect([texto('n-medios-pago').includes('Lo separas con un adelanto'), texto().includes('cuando llega a tu agencia')]).toEqual([true, false]);
+  });
+  it('el adelanto solo lo ve quien eligió provincia: ni sin destino ni con un distrito de Lima', async () => {
+    const dice = /S\/ 20 ahora|S\/ 20 y|resto al llegar|el resto cuando/;
+    for (const c of [EncabezadoComponent, CarritoComponent, ProductoBellezaComponent, InicioComponent] as Type<unknown>[]) {
+      await pagina(['provinciaAdelanto'], c, undefined, c === ProductoBellezaComponent ? { providers: [{ provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: SOL })), snapshot: {} } }] } : {});
+      const e = TestBed.inject(EnvioService), v: boolean[] = [];
+      for (const d of ['', 'Lince', 'Ancón', PROVINCIA]) { e.elegir(d); await pintar(); v.push(dice.test(texto())); }
+      // En la portada, sin destino, una línea en la columna «Provincia» de la franja de entrega.
+      expect([c.name, v]).toEqual([c.name, [c === InicioComponent, false, false, true]]);
+      if (c === InicioComponent) { e.elegir(''); await pintar(); expect(texto().match(/S\/ 20 ahora/g)!.length).toBe(1); }
+      f.destroy(); el.remove(); TestBed.resetTestingModule();
+    }
+  });
+  it('fecha de llegada: en bolsa, datos y confirmación, contada desde que se paga; el encargo no cambia', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-30T15:00:00-05:00') });
+    try {
+      await pagina(['fechaLlegada'], CarritoComponent, undefined, { api: { createOrder: () => of(orden) } });
+      const e = TestBed.inject(EnvioService); expect(texto('n-destino')).not.toContain('Fecha estimada');
+      e.elegir('Lince'); await pintar(); expect(texto('n-destino')).toContain('Si confirmas hoy, llega entre el jue 31 de diciembre y el sáb 2 de enero'); expect(texto('n-destino')).toContain('Fecha estimada, sin contar domingos ni feriados.');
+      const s = await aProvincia(); s.recibeDni.set('12345678'); await pintar();
+      expect(texto('.destino .llega')).toContain('Si pagas hoy, llega entre el sáb 2 y el mié 6 de enero.'); expect(texto()).not.toContain('2 a 5 días');
+      await confirmar(); expect(texto()).toContain('Si pagas hoy, llega entre el sáb 2 y el mié 6 de enero. Fecha estimada, sin contar domingos ni feriados.');
+      f.destroy(); el.remove(); TestBed.resetTestingModule();
+      await pagina(['fechaLlegada'], CarritoComponent, (b, c) => c.addItem(perfume(1), 3, 'CONSOLIDADO', 90));
+      for (const d of [PROVINCIA, 'Lince']) { TestBed.inject(EnvioService).elegir(d); await pintar(); expect(texto()).not.toMatch(/Fecha estimada|de enero/); }
+    } finally { vi.useRealTimers(); }
   });
   it('empaque de regalo: nunca marcado, suma a la vista y va en el mensaje con la tarjeta', async () => {
     await pagina(['regalo'], CarritoComponent, undefined, { api: { createOrder: () => of({ ...orden, shippingPen: 15 } as Order) } });

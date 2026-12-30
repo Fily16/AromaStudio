@@ -209,7 +209,7 @@ function pagina(v: unknown, d: PaginaEditable): PaginaEditable {
   };
 }
 
-const PALANCAS: readonly Palanca[] = ['provinciaAdelanto', 'clientesReales', 'regalo', 'compararPrecio', 'ayudaElegir', 'sinSalir'];
+const PALANCAS: readonly Palanca[] = ['provinciaAdelanto', 'clientesReales', 'regalo', 'compararPrecio', 'ayudaElegir', 'sinSalir', 'fechaLlegada'];
 
 /** Lo mínimo para que la tienda se vea aunque los dos JSON fallen por completo. */
 export function tiendaMinima(): ContenidoTienda {
@@ -260,7 +260,7 @@ export function leerTienda(json: unknown, def: ContenidoTienda = tiendaMinima())
   const sip = esObj(json['siPalanca']) ? json['siPalanca'] : {}, pal = esObj(json['palancas']) ? json['palancas'] : {};
   const tienda: ContenidoTienda = {
     palancas: Object.fromEntries(PALANCAS.map((k) => [k, bool(pal[k], def.palancas[k])])) as ContenidoTienda['palancas'],
-    siPalanca: Object.fromEntries(PALANCAS.flatMap((k) => { const x = sip[k]; return esObj(x) ? [[k, { textos: mapa(x['textos'], {}), frases: mapa(x['frases'], {}) }]] : []; })),
+    siPalanca: Object.fromEntries(PALANCAS.flatMap((k) => { const x = sip[k]; return esObj(x) ? [[k, { textos: mapa(x['textos'], {}), ayuda: mapa(x['ayuda'], {}), frases: mapa(x['frases'], {}) }]] : []; })),
     empaqueRegalo: typeof json['empaqueRegalo'] === 'number' && json['empaqueRegalo'] > 0 ? json['empaqueRegalo'] : def.empaqueRegalo,
     marca: {
       nombre: texto(m['nombre'], def.marca.nombre), lema: texto(m['lema'], def.marca.lema),

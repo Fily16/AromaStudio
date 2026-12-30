@@ -63,8 +63,6 @@ export class CompromisosComponent {
   protected readonly nota = computed(() => {
     if (this.adelanto()) return montosEnteros([this.t('sello_adelanto_nota'), this.sinCobro() ? '' : this.t('sello_cobro')].filter(Boolean).join(' '));
     if (this.sinCobro()) return '';
-    const base = this.condiciones.base(this.precio()), p = this.condiciones.partes(base ?? 0);
-    if (this.envio.adelanto() && this.pago() === 'stock' && !this.envio.destino()) return montosEnteros([this.t('sello_medios'), this.contenido.t('sello_todos_adelanto', '', { envio: p.envio, resto: base ? p.resto : 'el resto' }), this.t('sello_cobro')].join(' '));
     const suya = this.pago() === 'encargo' ? '' : this.aProvincia() ? this.t('sello_provincia_nota') : this.envio.destino() ? '' : this.contenido.t('sello_todos_nota', '', { dias: this.envio.dias(PROVINCIA) });
     const medios = this.pago() === 'stock' && !this.aProvincia() && (!this.envio.destino() || this.envio.alRecibir(this.envio.destino())) ? this.t('sello_medios') : '';
     return [medios, suya, this.t('sello_cobro')].filter(Boolean).join(' ');

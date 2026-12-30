@@ -70,7 +70,9 @@ export class PedidoListoComponent {
 
   /** Los perfumes por encargo tienen su propio plazo. */
   protected llega(p: PedidoGuardado): string {
-    return conEncargo(p) ? '' : this.envio.llega(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino || 'Lima', this.soloAlRecibir(p));
+    if (conEncargo(p)) return '';
+    const d = p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino || 'Lima', recibir = this.soloAlRecibir(p), f = this.envio.fechas(d, recibir, recibir ? 'fecha_lista' : this.adelanto(p) ? 'fecha_adelanto' : 'fecha_paga');
+    return f ? `${f.si} ${f.cuando}. ${f.nota}` : this.envio.llega(d, recibir);
   }
 
   protected enviar() { this.s.enviarWhatsApp(); this.abierto.set(true); }

@@ -53,7 +53,9 @@ export class InicioComponent {
   protected readonly motivos = computed(() => this.s('portada').items.map((i) => {
     const texto = montosEnteros(rellenar(i.texto, { dias_lima: this.envio.dias(DISTRITOS_LIMA[0]), dias_provincia: this.envio.dias(PROVINCIA) }));
     const m = i.titulo ? null : /^(.+?) (en .+)$/.exec(texto);
-    return { id: i.id, titulo: m ? m[1] : i.titulo, dice: (m ? m[2] : texto).split(' · ').filter(Boolean) };
+    const dice = (m ? m[2] : texto).split(' · ').filter(Boolean);
+    // Cómo se paga a provincia no se le dice a quien ya eligió un distrito de Lima. (tienda.json → palancas.provinciaAdelanto)
+    return { id: i.id, titulo: m ? m[1] : i.titulo, dice: i.id === 'provincia' && this.envio.adelanto() && (!this.envio.destino() || this.envio.aProvincia()) ? [montosEnteros(this.contenido.t('adelanto_portada')), ...dice] : dice };
   }));
   /** Van después de los 4 primeros productos; si esa sección se apaga, bajo la portada. */
   protected readonly conProductos = computed(() => this.secciones().some((x) => x.id === 'productos'));

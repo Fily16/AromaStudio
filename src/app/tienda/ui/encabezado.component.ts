@@ -48,13 +48,15 @@ export class EncabezadoComponent {
     const d = this.envio.destino(), lima = this.envio.alRecibir(d);
     return d === PROVINCIA ? 'franja_provincia' : d && !lima ? 'franja_lejos' : this.enPerfumes() ? (d ? 'franja_perfumes_lima' : 'franja_perfumes') : d ? 'franja_lima' : 'franja';
   });
-  protected readonly franja = computed(() => this.adelanto() || montosEnteros(this.contenido.t(this.cual(), '', { monto: soles(this.envio.costo()?.gratisDesde ?? 0), dias: this.envio.dias(PROVINCIA) })));
-  /** A provincia, los dos montos de su bolsa o, sin nada todavía, el primero. Sin destino, lo de Lima y lo de provincia. */
+  protected readonly franja = computed(() => this.adelanto() || this.fecha() || montosEnteros(this.contenido.t(this.cual(), '', { monto: soles(this.envio.costo()?.gratisDesde ?? 0), dias: this.envio.dias(PROVINCIA) })));
+  /** A provincia, con el interruptor `fechaLlegada`: «Si pagas hoy, llega del…». */
+  private readonly fecha = computed(() => { const x = this.cual() === 'franja_provincia' && !this.enPerfumes() && this.condiciones.sinEncargo() ? this.envio.fechasCortas(PROVINCIA) : ''; return x && this.contenido.t('franja_fecha', '', { fechas: x }); });
+  /** Solo a quien eligió provincia: los dos montos de su bolsa o, sin nada todavía, el primero. */
   private readonly adelanto = computed(() => {
-    const cual = this.cual(), c = this.condiciones;
-    if (!this.envio.adelanto() || (cual === 'franja_provincia' ? !c.conAdelanto() : cual !== 'franja')) return '';
+    const c = this.condiciones;
+    if (!c.conAdelanto()) return '';
     const p = c.partes(c.base(null) ?? 0);
-    return montosEnteros(this.contenido.t(cual === 'franja' ? 'franja_adelanto_todos' : this.enPerfumes() ? 'franja_adelanto_perfumes' : 'franja_adelanto', '', { envio: p.envio, resto: c.base(null) && !this.enPerfumes() ? p.resto : 'el resto' }));
+    return montosEnteros(this.contenido.t(this.enPerfumes() ? 'franja_adelanto_perfumes' : 'franja_adelanto', '', { envio: p.envio, resto: c.base(null) && !this.enPerfumes() ? p.resto : 'el resto' }));
   });
   /** Computadora: lo que en celular no cabe en un renglón. */
   protected readonly franjaMas = computed(() => this.contenido.t(`${this.cual()}_mas`));

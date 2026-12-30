@@ -33,9 +33,10 @@ const GRUPOS = [{ nombre: 'Lima', distritos: DISTRITOS_LIMA.slice(0, 43) }, { no
     @if (!campo()) { <div role="status">
       @if (!e.destino()) { <p>{{ belleza() ? t('envio_belleza', '') : t('envio', '') }}</p> }
       @else {
+        @if (fechas(); as f) { <p class="llega">{{ f.si }} <b>{{ f.cuando }}</b>. <span>{{ f.nota }}</span></p> }
         <dl>
           <div><dt>Envío{{ e.aProvincia() ? ' por Shalom' : ' por inDrive' }}</dt><dd>{{ c.gratis() ? 'Gratis' : e.rango() ? e.aprox() + e.rango() : t('envio_confirmar', 'Se confirma por WhatsApp') }}</dd></div>
-          @if (dias(); as x) { <div><dt>Llega en</dt><dd>{{ x }}</dd></div> }
+          @if (!fechas() && dias(); as x) { <div><dt>Llega en</dt><dd>{{ x }}</dd></div> }
           @if (suma(); as s) { @if (e.rango()) { <div class="total"><dt>{{ cuenta() ? t(e.aProvincia() ? 'comparar_total_agencia' : 'comparar_total', '') : 'Total ' + s.de }}</dt><dd>@if (cuenta() && !c.gratis()) { <span class="suma">{{ dinero(s.total) }} + {{ e.rango() }} = </span> }{{ c.gratis() ? dinero(s.total) : e.aprox() + e.sumadoA(s.total) }}</dd></div> } }
           @if (partes(); as p) { <div><dt>{{ t('adelanto_ahora', '') }}</dt><dd>{{ p.envio }}</dd></div><div><dt>{{ t('adelanto_luego', '') }}</dt><dd>{{ p.resto }}</dd></div> }
         </dl>
@@ -52,6 +53,7 @@ const GRUPOS = [{ nombre: 'Lima', distritos: DISTRITOS_LIMA.slice(0, 43) }, { no
     :host(.tarjeta) { padding: 14px; background: var(--n-papel); border-radius: var(--n-radio); }
     [role=status] { margin-top: 10px; } p { text-wrap: pretty; } dl + p { margin-top: 8px; font-size: .875rem; }
     dl div { display: flex; justify-content: space-between; gap: 12px; padding-block: 5px; } dd { flex: none; max-width: 70%; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .llega { margin-bottom: 6px; font-size: 1rem; } .llega b { font-weight: 600; } .llega span { display: block; font-size: .875rem; }
     .suma { font-weight: 400; } .total { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--n-borde); }
   `,
   host: { '[class.tarjeta]': '!campo()' },
@@ -78,6 +80,8 @@ export class DestinoComponent {
   readonly encargo = input(false);
   /** Es la ficha de un producto de belleza, o la bolsa lleva alguno: ahí vale el envío gratis. */
   readonly belleza = input(false, { transform: booleanAttribute });
+  /** Con el interruptor `fechaLlegada`: entre qué fechas. */
+  protected readonly fechas = computed(() => (this.encargo() ? null : this.e.fechas(this.e.destino())));
   /** «1 a 2 días»; si se paga antes, cuentan desde el pago. */
   protected readonly dias = computed(() => { const d = this.e.destino(), n = this.encargo() ? '' : this.e.dias(d); return n && (this.e.alRecibir(d) ? n : `${n} desde ${this.e.adelanto() && this.e.aProvincia() ? 'que pagas el envío' : 'el pago'}`); });
   /** Ficha: desde cuánto es gratis o, con algo en la bolsa, cuánto falta. En la bolsa lo dice `n-envio-gratis`. */

@@ -122,9 +122,10 @@ export function conPalancas(t: ContenidoTienda): ContenidoTienda {
   const van = (Object.keys(t.palancas) as Palanca[]).filter((k) => t.palancas[k]).flatMap((k) => t.siPalanca[k] ?? []);
   if (!van.length) return t;
   // De la frase más larga a la más corta: una puede estar dentro de otra.
-  const frases = van.flatMap((x) => Object.entries(x.frases)).sort((a, b) => b[0].length - a[0].length);
-  const poner = (v: unknown): unknown => typeof v === 'string' ? frases.reduce((s, [a, b]) => s.replaceAll(a, b), v) : Array.isArray(v) ? v.map(poner) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, poner(x)])) : v;
-  const { siPalanca, ...resto } = t, r = poner(resto) as Omit<ContenidoTienda, 'siPalanca'>;
+  const largas = (de: 'frases' | 'ayuda') => van.flatMap((x) => Object.entries(x[de])).sort((a, b) => b[0].length - a[0].length);
+  const poner = (v: unknown, frases: [string, string][]): unknown => typeof v === 'string' ? frases.reduce((s, [a, b]) => s.replaceAll(a, b), v) : Array.isArray(v) ? v.map((x) => poner(x, frases)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, poner(x, frases)])) : v;
+  const { siPalanca, ...resto } = t, suya = largas('ayuda');
+  const r = poner({ ...resto, preguntasFrecuentes: poner(t.preguntasFrecuentes, suya), paginas: { ...t.paginas, ayuda: poner(t.paginas['ayuda'], suya) } }, largas('frases')) as Omit<ContenidoTienda, 'siPalanca'>;
   return { ...r, siPalanca, textos: Object.assign({}, r.textos, ...van.map((x) => x.textos)) };
 }
 

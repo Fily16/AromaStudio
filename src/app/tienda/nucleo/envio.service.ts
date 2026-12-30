@@ -5,6 +5,7 @@ import { alCambiarEnOtraPestana, guardar, leerGuardado } from './almacen';
 import { ContenidoService } from './contenido.service';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { CostoEnvio, CostosEnvioService } from './costos-envio';
+import { fechasCortas, fechasEnFrase, hoyEnLima, llegadaEntre } from './fechas';
 import { soles } from './texto';
 
 export type { CostoEnvio } from './costos-envio';
@@ -43,10 +44,24 @@ export class EnvioService {
   readonly adelanto = computed(() => this.contenido.palanca('provinciaAdelanto') && !!this.costos().provincia);
   /** «1 a 2 días», contados desde que se confirma el pago; '' si envios.json no lo dice. No vale para perfumes por encargo. */
   dias(destino: string): string { return !destino ? '' : this.costos().plazo[destino === PROVINCIA ? 'provincia' : 'lima']; }
+  private readonly hoy = signal(hoyEnLima());
+  private entre(destino: string) { return destino && this.contenido.palanca('fechaLlegada') ? llegadaEntre(this.dias(destino), this.hoy()) : null; }
+  /**
+   * «Si pagas hoy, llega» · «entre el sáb 2 y el mié 6 de enero». Cuenta desde lo mismo que `dias`: el pago o, si se paga al
+   * recibir, la confirmación. null sin destino o sin el interruptor `fechaLlegada`. No vale para perfumes por encargo.
+   */
+  fechas(destino: string, alRecibir = this.alRecibir(destino), clave = alRecibir ? 'fecha_confirma' : destino === PROVINCIA && this.adelanto() ? 'fecha_adelanto' : 'fecha_paga'): { si: string; cuando: string; nota: string } | null {
+    const e = this.entre(destino);
+    return e && { si: this.contenido.t(clave), cuando: fechasEnFrase(e), nota: this.contenido.t('fecha_nota') };
+  }
+  /** «sáb 2 ene al mié 6 ene», para la franja; '' sin el interruptor. */
+  fechasCortas(destino: string): string { const e = this.entre(destino); return e ? fechasCortas(e) : ''; }
   /** Lo mismo en una frase; sin destino, los dos plazos. `alRecibir`: no hay pago previo desde el cual contar. */
   llega(destino: string, alRecibir = false): string {
     const { lima, provincia: lejos } = this.costos().plazo, d = this.dias(destino);
     const desde = destino === PROVINCIA && this.adelanto() ? 'desde que pagas el envío' : alRecibir ? (destino ? 'desde que lo confirmamos por WhatsApp' : 'desde que queda confirmado') : 'desde que confirmas el pago';
+    const f = this.fechas(destino, alRecibir);
+    if (f) return `${f.si} ${f.cuando}. ${this.contenido.t('fecha_detalle', '', { dias: d })}`;
     return d ? `Llega en ${d} ${desde}.` : !destino && lima && lejos ? `Llega en ${lima} a Lima y en ${lejos} a provincia, ${desde}.` : '';
   }
 
@@ -60,6 +75,8 @@ export class EnvioService {
   constructor() {
     this.leer();
     alCambiarEnOtraPestana(CLAVE, () => this.leer());
+    // La página puede quedar abierta de un día para otro.
+    document.addEventListener('visibilitychange', () => this.hoy.set(hoyEnLima()));
   }
 
   elegir(destino: string): void {

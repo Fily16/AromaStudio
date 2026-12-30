@@ -39,6 +39,7 @@ export class DatosPedidoComponent {
   protected readonly mixto = computed(() => this.s.quePaga() === 'mixto');
   /** Los perfumes por encargo tienen su propio plazo. */
   protected readonly dias = computed(() => (this.ahora().perfumes > 0 && !this.s.esStock() ? '' : this.envio.dias(this.envio.destino())));
+  protected readonly fechas = computed(() => (this.dias() ? this.envio.fechas(this.envio.destino(), this.s.pagaAlRecibir()) : null));
   /** Una línea bajo el destino: sin elegir, cuánto cuesta; después, cómo llega y si hace falta DNI. */
   protected readonly nota = computed(() => {
     const t = this.datos().textos, e = this.s.entrega();

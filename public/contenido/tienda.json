@@ -5,21 +5,32 @@
     "regalo": false,
     "compararPrecio": false,
     "ayudaElegir": false,
-    "sinSalir": false
+    "sinSalir": false,
+    "fechaLlegada": false
   },
   "empaqueRegalo": 10,
   "siPalanca": {
     "provinciaAdelanto": {
       "textos": {
-        "pagas_general": "En Lima pagas al recibir. A provincia, {envio_lejos} ahora y el resto cuando llega a tu agencia."
+        "pagas_general": "En Lima pagas al recibir. A provincia te decimos cómo se paga al elegir tu destino."
       },
       "frases": {
-        "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape, Plin, transferencia o tarjeta": "Pagas {envio_lejos} ahora y el resto cuando llega a tu agencia · Shalom, {dias_provincia} · Si no llega, te devolvemos tu dinero · Yape, Plin, transferencia o tarjeta",
+        "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape, Plin, transferencia o tarjeta": "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Yape, Plin, transferencia o tarjeta",
+        "A provincia se paga antes de enviar,": "A provincia te decimos cómo se paga al elegir tu destino,",
+        "A provincia, antes del envío": "A provincia te decimos cómo se paga al elegir tu destino"
+      },
+      "ayuda": {
         "A provincia se paga antes de enviar, y los perfumes por encargo se separan con un adelanto.": "A provincia pagas el envío al pedir ({envio_provincia}) y el resto cuando el paquete llega a tu agencia Shalom: ahí te damos la clave para recogerlo. Los perfumes por encargo se separan con un adelanto.",
         "A provincia y a los distritos más lejanos de Lima se paga antes,": "A provincia pagas el envío al pedir y el resto cuando el paquete llega a tu agencia, antes de recogerlo. A los distritos más lejanos de Lima se paga antes,",
         "A provincia, antes del envío": "A provincia pagas el envío al pedir y el resto cuando llega a tu agencia",
-        "en 2 a 5 días desde que confirmas el pago.": "en 2 a 5 días desde que pagas el envío. Cuando llega a tu agencia pagas el resto y te damos la clave para recogerlo.",
-        "Cuentan desde que confirmas el pago o,": "Cuentan desde que confirmas el pago (a provincia, el del envío) o,"
+        "en 2 a 5 días desde que confirmas el pago.": "en 2 a 5 días desde que pagas el envío. Cuando llega a tu agencia pagas el resto y te damos la clave para recogerlo."
+      }
+    },
+    "fechaLlegada": {
+      "textos": {},
+      "frases": {
+        "Pagas al recibir, llega en {dias} y te damos boleta.": "Pagas al recibir y te damos boleta.",
+        "Lo recoges en tu agencia en {dias} y te damos boleta.": "Lo recoges en tu agencia y te damos boleta."
       }
     },
     "regalo": {
@@ -307,16 +318,22 @@
     "adelanto": "Pagas {envio} ahora y {resto} cuando llega a tu agencia.",
     "adelanto_desde": "Pagas el envío ahora ({envio}, te confirmamos el monto) y {resto} cuando llega a tu agencia.",
     "adelanto_sumar": "Pagas el envío ahora y el resto cuando llega a tu agencia.",
+    "adelanto_portada": "Pagas {envio_lejos} ahora y el resto cuando llega a tu agencia",
+    "fecha_confirma": "Si confirmas hoy, llega",
+    "fecha_paga": "Si pagas hoy, llega",
+    "fecha_adelanto": "Si pagas el envío hoy, llega",
+    "fecha_lista": "Si lo confirmamos hoy por WhatsApp, llega",
+    "fecha_nota": "Fecha estimada, sin contar domingos ni feriados.",
+    "fecha_detalle": "Es una fecha estimada: {dias}, sin contar domingos ni feriados.",
+    "franja_fecha": "Si pagas hoy, llega del {fechas}",
     "adelanto_ahora": "Pagas ahora",
     "adelanto_luego": "Pagas cuando llega",
     "adelanto_barra": "Ahora pagas {envio}",
     "adelanto_medios": "Con Yape, Plin, transferencia o tarjeta.",
     "adelanto_detalle": "Al pedir pagas solo el envío. Cuando el paquete llega a tu agencia Shalom, pagas el resto y te damos la clave para recogerlo. Con Yape, Plin, transferencia o tarjeta con enlace de pago.",
     "sello_adelanto_nota": "Al pagar el resto te damos la clave para recogerlo.",
-    "sello_todos_adelanto": "A provincia: {envio} ahora y {resto} cuando llega a tu agencia.",
     "franja_adelanto": "Pagas {envio} ahora y {resto} cuando llega",
     "franja_adelanto_perfumes": "En stock: {envio} ahora y {resto} cuando llega",
-    "franja_adelanto_todos": "Lima: pagas al recibir · Provincia: {envio} y resto al llegar",
     "regalo_adelanto": "Tú pagas y recibes la clave; esa persona lo recoge con su DNI.",
     "regalo_empaque": "Empaque de regalo con tarjeta escrita",
     "regalo_tarjeta": "¿Qué escribimos en la tarjeta? (puedes decirlo después)",

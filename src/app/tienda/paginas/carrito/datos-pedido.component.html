@@ -21,6 +21,7 @@
       <div class="destino">
         <n-destino campo [escrito]="s.entrega() === 'LIMA' ? s.distrito() : ''" />
         <p class="nota" id="n-destino-nota">{{ nota() }}</p>
+        @if (fechas(); as f) { <p class="llega" role="status">{{ f.si }} <b>{{ f.cuando }}</b>. <span class="nota">{{ f.nota }}</span></p> }
       </div>
       @if (s.entrega() === 'SHALOM') {
         <n-agencia-shalom />
@@ -60,7 +61,7 @@
           <div class="fila"><dt>{{ titulos.perfumes() }}</dt><dd>{{ soles(ahora().perfumes) }}</dd></div>
         }
         @if (s.empaque(); as m) { <div class="fila"><dt>{{ empaque() }}</dt><dd>{{ soles(m) }}</dd></div> }
-        @if (dias(); as d) { <div class="fila"><dt>Llega en</dt><dd>{{ d }}{{ s.pagaAlRecibir() ? '' : adelanto() ? ' desde que pagas el envío' : ' desde el pago' }}</dd></div> }
+        @if (!fechas() && dias(); as d) { <div class="fila"><dt>Llega en</dt><dd>{{ d }}{{ s.pagaAlRecibir() ? '' : adelanto() ? ' desde que pagas el envío' : ' desde el pago' }}</dd></div> }
         @if (s.sumarAPedido()) {
           <div class="total"><dt>{{ td['sumar_agregas'] }}</dt><dd>{{ soles(total()) }}</dd></div>
         } @else if (s.envioGratis()) {

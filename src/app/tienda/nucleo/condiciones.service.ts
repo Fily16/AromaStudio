@@ -34,7 +34,9 @@ export class CondicionesService {
   private regalo = inject(RegaloService);
 
   /** Va a provincia y todo lo que se registra ahora está en stock: paga el envío al pedir y el resto cuando llega. */
-  readonly conAdelanto = computed(() => this.envio.adelanto() && this.envio.aProvincia() && (this.cart.isEmpty() || this.cart.catalogType() !== 'CONSOLIDADO' || !!this.bolsa.cierre()?.soloBelleza));
+  readonly conAdelanto = computed(() => this.envio.adelanto() && this.envio.aProvincia() && this.sinEncargo());
+  /** Nada de lo que se registra ahora es por encargo. */
+  readonly sinEncargo = computed(() => this.cart.isEmpty() || this.cart.catalogType() !== 'CONSOLIDADO' || !!this.bolsa.cierre()?.soloBelleza);
   /** Los dos montos de ese total (sin envío). `envio`: «S/ 20» o, con más unidades de las que cubre el precio, «desde S/ 20». */
   partes(total: number, c = this.envio.costoDe(PROVINCIA)) { return { envio: this.envio.sumadoA(0, c), resto: soles(total), exacto: c?.clase === 'exacto' }; }
   /** «Pagas S/ 20 ahora y S/ 64 cuando llega a tu agencia.» Sin total, «el resto». */
