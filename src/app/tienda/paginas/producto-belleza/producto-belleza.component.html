@@ -6,7 +6,7 @@
       <div class="fotos" [class.sola]="fotos().length < 2">
         <ul class="pista" #pista tabindex="0" aria-label="Fotos del producto" (scroll)="deslizo($event)">
           @for (f of fotos(); track f.src; let i = $index) {
-            <li [class.vista]="foto() === i"><n-imagen class="grande" [style.view-transition-name]="foto() === i ? 'n-producto' : null" [imagen]="f" [encaje]="p.foto || i ? 'cubrir' : 'contener'" [apoyo]="i ? '50% 50%' : '50% 80%'" [prioridad]="!i" tamanos="(max-width: 719px) 80vw, 50vw" /></li>
+            <li [class.vista]="foto() === i" [class.sigue]="siguen().includes(i)"><n-imagen class="grande" [style.view-transition-name]="foto() === i ? 'n-producto' : null" [imagen]="f" [encaje]="p.foto || i ? 'cubrir' : 'contener'" [apoyo]="i ? '50% 50%' : '50% 80%'" [prioridad]="!i" tamanos="(max-width: 719px) 80vw, 50vw" /></li>
           }
         </ul>
         @if (fotos().length > 1) {
@@ -22,11 +22,13 @@
         <p class="marca"><a [routerLink]="['/marca', p.marcaSlug]">{{ p.marca }}</a></p>
         <h1>{{ b.tipoProducto }}<span>{{ p.nombreCorto }}@if (p.tamano) {, {{ p.tamano }}}</span></h1>
         @if (meSirve().length) { <dl class="me-sirve">@for (x of meSirve(); track x.que) { <div><dt>{{ x.que }}</dt><dd>{{ x.dice }}</dd></div> }</dl> }
+        <n-guia-piel />
 
         @if (p.estado === 'consultar') {
           <div class="consultar" #comprar><p>{{ t('consultar_nota') }}</p><n-comprar [producto]="p" grande /></div>
         } @else {
           <n-tramos [filas]="escala()" [nota]="t('mezcla')" (llevar)="llevar($event)" />
+          <n-otras-tiendas [slug]="b.slug" [precio]="b.precios.unidad" />
           <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
         }
         <n-compromisos />

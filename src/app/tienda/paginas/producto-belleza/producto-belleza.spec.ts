@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import BELLEZA from '../../../../../public/contenido/belleza.json';
 import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
+import { ContenidoService } from '../../nucleo/contenido.service';
 import { PielService } from '../../nucleo/piel.service';
 import { montar } from '../../nucleo/pruebas.ayuda';
 import { ProductoBellezaComponent } from './producto-belleza.component';
@@ -26,6 +27,25 @@ describe('ficha de belleza: «¿me sirve?» antes del precio', () => {
     expect(dice()).toMatch(/^S\/ 66 ?cada uno ?Llevar 6: S\/ 61 c\/u ?Llevar 12: S\/ \d+ c\/u/);
     el.querySelector<HTMLButtonElement>('n-tramos button')!.click(); f.detectChanges();
     expect([TestBed.inject(BolsaBellezaService).unidades(), dice().startsWith('S/ 61cada uno, precio desde 6'), el.querySelectorAll('n-tramos button').length]).toEqual([6, true, 1]);
+  });
+  it('el precio en otras tiendas: solo donde es verdad y a favor, con su enlace a cómo se midió', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-30T12:00:00-05:00') });
+    const dice = (x: string) => { const r = ficha(x).el.querySelector('n-otras-tiendas'); const t = r?.textContent?.replace(/\u00a0/g, ' ').trim() ?? ''; TestBed.resetTestingModule(); return t; };
+    expect([dice('tocobo-cica-cooling-sun-stick'), dice('anua-niacinamide-txa-serum'), dice('beautyofjoseon-relief-sun')]).toEqual(['En otras tiendas de Perú suele costar S/ 90. 11 avisos vistos el 29/12/2026', '', '']);
+    vi.setSystemTime(new Date('2027-03-01T12:00:00-05:00')); expect(dice('tocobo-cica-cooling-sun-stick')).toBe('');
+    vi.useRealTimers();
+  });
+  it('«¿No sabes qué piel tienes?» aparece solo cuando están escritos los pasos del filtro «Tu piel»', () => {
+    const { el, f } = ficha('tocobo-cotton-soft-sun-stick'), c = TestBed.inject(ContenidoService);
+    const con = (textos: Record<string, string>) => { c.tienda.update((t) => ({ ...t, paginas: { ...t.paginas, catalogo: { ...t.paginas.catalogo, secciones: t.paginas.catalogo.secciones.map((x) => (x.id === 'piel' ? { ...x, textos } : x)) } } })); f.detectChanges(); return el.querySelector('n-guia-piel')!.textContent!.trim(); };
+    expect(con({})).toBe('');
+    expect(con({ guia_titulo: 'x', guia_1: 'Lávate.', guia_2: 'Espera.', guia_3: 'Mira.', guia_nota: 'Nota.' })).toBe('¿No sabes qué piel tienes?Lávate.Espera.Mira.Nota.');
+    expect(el.querySelector<HTMLDetailsElement>('n-guia-piel details')!.open).toBe(false);
+  });
+  it('computadora: debajo de la foto grande van las dos que siguen, y cambian con ella', () => {
+    const { el, f } = ficha('tocobo-cotton-soft-sun-stick'), van = () => [...el.querySelectorAll('.pista li')].map((l) => l.className);
+    expect(van()).toEqual(['vista', 'sigue', 'sigue', '', '']);
+    el.querySelectorAll<HTMLButtonElement>('.fotos button')[4].click(); f.detectChanges(); expect(van()).toEqual(['sigue', 'sigue', '', '', 'vista']);
   });
   it('en los 5 que la tienen, la foto en la mano va en segundo lugar', () => {
     for (const x of ['tocobo-cotton-soft-sun-stick', 'skin1004-centella-soothing-cream', 'beautyofjoseon-rice-milk', 'dralthea-345-relief-cream', 'beautyofjoseon-dynasty-cream'])

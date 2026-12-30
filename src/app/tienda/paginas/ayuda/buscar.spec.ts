@@ -1,5 +1,5 @@
 import { PreguntaFrecuente } from '../../nucleo/modelos';
-import { buscarAgencias, buscarPreguntas } from './buscar';
+import { buscarPreguntas } from './buscar';
 
 const p = (id: string, pregunta: string, respuesta: string): PreguntaFrecuente => ({ id, tema: 'comprar', pregunta, respuesta, visible: true });
 const lista = [
@@ -16,15 +16,5 @@ describe('buscador de ayuda', () => {
   it('entiende plurales y devuelve vacío si no hay nada', () => {
     expect(buscarPreguntas(lista, 'provincias').map((x) => x.id)).toEqual(['provincia']);
     expect(buscarPreguntas(lista, 'zapatos')).toEqual([]);
-  });
-});
-
-describe('agencias', () => {
-  const a = [{ nombre: 'Centro', direccion: 'Av. Huaraz 27', departamento: 'Lima' }, { nombre: 'Huaraz', direccion: 'Jr. Unión', departamento: 'Ancash' }];
-  it('no lista nada hasta que se escribe', () => expect(buscarAgencias(a, ' ')).toEqual([]));
-  it('busca sin tildes en nombre y dirección, con el nombre primero', () => {
-    expect(buscarAgencias(a, 'huaraz').map((x) => x.nombre)).toEqual(['Huaraz', 'Centro']);
-    expect(buscarAgencias(a, 'UNION')[0].nombre).toBe('Huaraz');
-    expect(buscarAgencias(a, 'cusco')).toEqual([]);
   });
 });

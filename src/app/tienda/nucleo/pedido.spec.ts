@@ -78,7 +78,7 @@ describe('PedidoStore', () => {
     cart.addItem(perfume(1), 1, 'STOCK', 105);
     llenar(s);
     s.entrega.set('SHALOM');
-    expect(s.revisar()).toBe('Selecciona una agencia Shalom de la lista.');
+    expect(s.revisar()).toBe('Elige tu agencia Shalom, o toca «No veo mi agencia».');
     const a = SHALOM_AGENCIES.find((x) => x.departamento === 'Cusco')!;
     s.elegirDepartamento('Cusco'); s.elegirAgencia(a.nombre);
     expect(s.revisar()).toBe('Escribe tu DNI.');

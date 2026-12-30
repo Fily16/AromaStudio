@@ -1,3 +1,4 @@
+import { recordarAgencia } from './agencias';
 import { SHALOM_AGENCIES, ShalomAgency } from '../../data/shalom-agencies';
 import { borrarGuardado, guardar, leerGuardado } from './almacen';
 import { lineasBolsa, resumenBolsa, tramoDe } from './cuenta-bolsa';
@@ -92,8 +93,8 @@ export function datosRecordados(): DatosRecordados | null {
   const d = leerGuardado(CLAVE_DATOS) as Record<string, unknown> | null;
   if (!d || typeof d !== 'object') return null;
   const t = (k: string) => (typeof d[k] === 'string' ? (d[k] as string).slice(0, 120) : '');
-  const agencia = SHALOM_AGENCIES.find((a) => a.nombre === t('agencia') && a.departamento === t('departamento')) ?? null;
-  return { nombre: t('nombre'), celular: t('celular'), entrega: t('entrega') === 'SHALOM' ? 'SHALOM' : 'LIMA', departamento: SHALOM_AGENCIES.some((a) => a.departamento === t('departamento')) ? t('departamento') : '', agencia, recibeNombre: t('recibeNombre'), recibeCelular: t('recibeCelular'), distrito: t('distrito') };
+  const agencia = recordarAgencia(SHALOM_AGENCIES, t('agencia'), t('departamento'));
+  return { nombre: t('nombre'), celular: t('celular'), entrega: t('entrega') === 'SHALOM' ? 'SHALOM' : 'LIMA', departamento: agencia || SHALOM_AGENCIES.some((a) => a.departamento === t('departamento')) ? t('departamento') : '', agencia, recibeNombre: t('recibeNombre'), recibeCelular: t('recibeCelular'), distrito: t('distrito') };
 }
 export const olvidarDatos = (): void => borrarGuardado(CLAVE_DATOS);
 

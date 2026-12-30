@@ -194,6 +194,15 @@
     "sello_antes": "Pagas antes del envío",
     "sello_encargo": "Lo separas con un adelanto",
     "sello_mixto": "Belleza al recibir; el encargo, antes",
+    "agencia_no_veo": "No veo mi agencia",
+    "agencia_libre": "Tu ciudad y distrito",
+    "agencia_usar": "Usar",
+    "agencia_nota": "Por WhatsApp te decimos en qué agencia lo recoges, antes de que pagues.",
+    "agencia_otras": "En {ciudad} no vemos agencia en nuestra lista. Estas son de {departamento}:",
+    "agencia_ninguna": "No vemos agencia en {ciudad} en nuestra lista. Igual puedes pedir: la coordinamos por WhatsApp.",
+    "otras_tiendas": "En otras tiendas de Perú suele costar {monto}.",
+    "otras_tiendas_vistos": "{n} avisos vistos el {fecha}",
+    "guia_piel": "¿No sabes qué piel tienes?",
     "sello_cobro": "Confirmar no te cobra.",
     "sello_original": "Original o te devolvemos tu dinero",
     "sello_mal": "Si llega mal, lo cambiamos",
@@ -1495,6 +1504,12 @@
           "titulo": "Medios de pago",
           "texto": "",
           "visible": false
+        },
+        {
+          "id": "otras-tiendas",
+          "visible": true,
+          "titulo": "El precio en otras tiendas",
+          "texto": "En algunos productos decimos cuánto suele costar en otras tiendas de Perú. Ese día leímos en sus páginas los avisos de 1 unidad del mismo producto, tamaño y versión. Cada vendedor cuenta una vez, también los más baratos, y tomamos el precio del medio: la mitad cobra eso o más, y la otra mitad, eso o menos. Son precios sin envío. Solo lo mostramos con 5 avisos o más y si nuestro precio de 1 es al menos 5 % menor, y se quita a los 45 días. Algunas tiendas venden más barato."
         },
         {
           "id": "comprobante",

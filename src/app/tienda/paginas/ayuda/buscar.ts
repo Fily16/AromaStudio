@@ -1,4 +1,3 @@
-import { ShalomAgency } from '../../../data/shalom-agencies';
 import { PreguntaFrecuente } from '../../nucleo/modelos';
 import { normalizar } from '../../nucleo/texto';
 
@@ -21,16 +20,4 @@ export function buscarPreguntas(preguntas: readonly PreguntaFrecuente[], consult
     .filter((x) => x.completa)
     .sort((a, b) => b.puntos - a.puntos || a.orden - b.orden)
     .map((x) => x.p);
-}
-
-/**
- * Agencias por nombre o dirección, primero las que coinciden en el nombre. Sin texto, ninguna.
- * No se filtra por `departamento`: en la lista de origen muchos están mal asignados (Abancay o Puno figuran en Lima).
- */
-export function buscarAgencias(agencias: readonly ShalomAgency[], consulta: string): ShalomAgency[] {
-  const claves = palabras(consulta);
-  if (!claves.length) return [];
-  const enNombre = (a: ShalomAgency) => claves.every((c) => normalizar(a.nombre).includes(c));
-  const halladas = agencias.filter((a) => { const t = normalizar(`${a.nombre} ${a.direccion}`); return claves.every((c) => t.includes(c)); });
-  return [...halladas.filter(enNombre), ...halladas.filter((a) => !enNombre(a))];
 }

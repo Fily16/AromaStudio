@@ -14,3 +14,8 @@
   .pista::-webkit-scrollbar { display: none; } .pista:focus-visible { outline-offset: -2px; } .pista li { flex: 0 0 100%; scroll-snap-align: start; }
 }
 @media (min-width: 720px) { .fotos .pista { position: static; display: block; width: auto; } .pista li:not(.vista) { display: none; } }
+/* Computadora: debajo de la grande, las dos que siguen; la columna de fotos llega hasta donde acaban los datos. */
+@media (min-width: 1000px) {
+  .fotos:has(.sigue) .pista { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: auto; gap: 12px; } .pista li.vista { grid-column: 1 / -1; order: -1; } .pista li.sigue { display: block; }
+  .fotos .sigue .grande { max-height: none; }
+}

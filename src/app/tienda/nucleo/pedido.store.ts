@@ -255,7 +255,7 @@ export class PedidoStore {
     if (!this.entrega() || (this.entrega() === 'LIMA' && !this.distrito().trim())) return 'Elige a dónde te lo enviamos.';
     if (this.entrega() === 'SHALOM') {
       // En el orden de la pantalla: el foco va al primero que falta.
-      if (!this.agencia()) return 'Selecciona una agencia Shalom de la lista.';
+      if (!this.agencia()) return 'Elige tu agencia Shalom, o toca «No veo mi agencia».';
       if (this.recibeOtro() && (!this.recibeNombre().trim() || !this.recibeCelular().trim())) return 'Escribe el nombre y el celular de quien recibe.';
       if (!this.recibeDni().trim()) return this.recibeOtro() ? 'Escribe el DNI de quien recibe.' : 'Escribe tu DNI.';
     }
@@ -273,7 +273,7 @@ export class PedidoStore {
       clientName: this.nombre().trim(), clientPhone: this.celular().trim(),
       channel: conPerfumes ? this.cart.catalogType() || 'CONSOLIDADO' : 'STOCK', deliveryMethod: this.entrega(),
       shippingName: shalom ? quien.nombre : '', shippingDni: shalom ? this.recibeDni().trim() : '', shippingPhone: shalom ? quien.celular : '',
-      shippingAddress: a ? `Shalom ${a.nombre} - ${a.direccion}` : shalom ? '' : distritoEscrito(this.distrito()),
+      shippingAddress: a ? `Shalom ${[a.nombre, a.direccion].filter(Boolean).join(' - ')}` : shalom ? '' : distritoEscrito(this.distrito()),
       shippingDepartment: a?.departamento ?? '', shippingAgency: a?.nombre ?? '',
       items: conPerfumes ? this.cart.getOrderItems() : [], promotions: conPerfumes ? this.cart.getPromoLines() : [],
     };

@@ -12,7 +12,7 @@ import { PielService } from '../../nucleo/piel.service';
 import { RutinasService, conRetinoide } from '../../nucleo/rutinas';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
-  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, ImagenComponent, MigasComponent, RegaloComponent, TramosComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
   TarjetaProductoComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -24,7 +24,7 @@ import { enlazarIngredientes } from './ingredientes';
 @Component({
   selector: 'n-producto-belleza',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, ImagenComponent, MigasComponent, RegaloComponent, TramosComponent,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
     RouterLink, RutinaComponent, TarjetaProductoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +56,8 @@ export class ProductoBellezaComponent {
   /** Foto principal y, después, las oficiales. */
   protected readonly fotos = computed(() => { const v = this.v(), b = this.b(); return v && b ? [v.foto ?? v.imagen, ...b.galeria] : []; });
   protected readonly foto = linkedSignal(() => { this.slug(); return 0; });
+  /** Computadora: las dos que siguen van chicas debajo de la grande. Con menos de tres fotos, ninguna. */
+  protected readonly siguen = computed(() => { const n = this.fotos().length, i = this.foto(); return n < 3 ? [] : [(i + 1) % n, (i + 2) % n]; });
   protected verFoto(i: number) {
     this.foto.set(i);
     const p = this.pista()?.nativeElement, li = p?.children[i] as HTMLElement | undefined;
