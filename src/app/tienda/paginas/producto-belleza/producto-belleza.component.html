@@ -29,12 +29,13 @@
           <n-escala [filas]="escala()" [ahora]="t('tu_precio', 'Tu precio ahora')" />
           @if (t('cuenta'); as x) { <p class="n-nota cuenta">{{ x }}</p> }
           <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
-          <n-sin-cobro />
+          <n-sin-cobro belleza />
         }
-        <n-destino [precio]="p.precio.valor" />
+        <n-respaldo />
+        <n-destino [precio]="p.precio.valor" belleza />
         <ul class="sabe">
-          @if (pago(); as x) { <li>{{ x }}</li> }
-          <li><n-si-algo enlace /></li>
+          <li><n-pago belleza corto /></li>
+          <li><n-respaldo pago /></li>
         </ul>
         @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
 
@@ -57,7 +58,7 @@
     }
 
     <n-barra-compra [visible]="!compraALaVista()">
-      <p class="resumen"><b class="n-cifra">{{ precioAhora() }}</b><span><n-envio-corto /></span></p>
+      <p class="resumen"><b class="n-cifra">{{ precioAhora() }}</b><span><n-envio-corto belleza /></span></p>
       <n-comprar [producto]="p" grande />
     </n-barra-compra>
   </article>

@@ -177,7 +177,7 @@ describe('un solo pedido registrado', () => {
     expect(s.pedido()).toMatchObject({ codigo: 'AS-0050', canal: 'STOCK', totalPedido: 459, totalEnviado: 105, resto: 0, cambioPrecio: false, cambioDatos: false });
     const m = s.mensajeWhatsApp();
     for (const t of ['Mi código de pedido es *AS-0050*', '- Lattafa Perfume 1 100ml x1: S/ 105.00', '*Total perfumes:* S/ 105.00', '*Belleza:*',
-      '- 6 x Tocobo Cica Cooling Sun Stick (18 g): S/ 59.00 c/u = S/ 354.00', '*Total belleza:* S/ 354.00 (6 unidades, precio desde 6)', '*Total sin envío:* S/ 459.00']) expect(m).toContain(t);
+      '- 6 x Tocobo Cica Cooling Sun Stick (18 g): S/ 59.00 c/u = S/ 354.00', '*Total belleza:* S/ 354.00 (6 unidades, precio desde 6)', '*Total:* S/ 459.00']) expect(m).toContain(t);
     expect([belleza.vacia(), cart.isEmpty(), belleza.porConfirmar()]).toEqual([true, true, false]);
     expect(belleza.ultimo()).toMatchObject({ confirmado: true, codigo: 'AS-0050', unidades: 6 });
     expect(decodeURIComponent(belleza.enlaceUltimo())).toContain('mi pedido AS-0050 del');
@@ -269,7 +269,7 @@ describe('un solo pedido registrado', () => {
     const { s, belleza, cart, ventana, crear } = armar(caida(0));
     s.enviarSinCodigo(); s.confirmar(); s.enviarSinCodigo();
     expect(ventana).toHaveBeenCalledTimes(1);
-    for (const t of ['no me dio un código', 'puede que el pedido ya les haya llegado', '*Total sin envío:* S/ 459.00']) expect(texto(ventana)).toContain(t);
+    for (const t of ['no me dio un código', 'puede que el pedido ya les haya llegado', '*Total:* S/ 459.00']) expect(texto(ventana)).toContain(t);
     expect(texto(ventana)).not.toContain('AS-');
     expect([s.sinCodigoAbierto(), belleza.unidades(), cart.itemCount()]).toEqual([true, 6, 1]);
     const antes = crear.mock.calls[0][0].requestKey;

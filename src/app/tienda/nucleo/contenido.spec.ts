@@ -8,12 +8,12 @@ import { montar } from './pruebas.ayuda';
 
 /** Copia de la lista aprobada (semana-13/00_PLAN/lista_blanca.json): [caja de 6, caja de 12]. */
 const APROBADOS: [number, number][] = [
-  [59, 54], [61, 56], [68, 62], [69, 64], [70, 65], [77, 71], [77, 71], [78, 72], [79, 73], [86, 79], [91, 84],
-  [98, 90], [98, 90], [101, 94], [108, 100], [109, 101], [111, 102], [114, 106], [203, 187],
+  [59, 54], [61, 56], [68, 62], [69, 64], [70, 65], [77, 71], [77, 71], [78, 72], [79, 73], [82, 75], [86, 79], [91, 84],
+  [98, 90], [98, 90], [101, 94], [108, 100], [109, 101], [111, 102], [114, 106],
 ];
 
-/** Precio de 1 unidad (ronda 2, precios.json). Madeca se consulta hasta que el dueño confirme. */
-const DE_UNA: (number | null)[] = [64, 66, 74, 74, 75, 83, 83, 84, 85, 93, 98, 106, 106, 108, 116, 117, 120, 122, null];
+/** Precio de 1 unidad (ronda 2, precios.json). Madeca: precio de mercado del 30/12, por revisar por el dueño. */
+const DE_UNA: (number | null)[] = [64, 66, 74, 74, 75, 83, 83, 84, 85, 89, 93, 98, 106, 106, 108, 116, 117, 120, 122];
 
 describe('texto', () => {
   it('formatea soles', () => {
@@ -36,7 +36,7 @@ describe('belleza.json', () => {
     expect(avisos).toEqual([]);
     expect(productos.map((p) => [p.precios.caja6, p.precios.caja12])).toEqual(APROBADOS);
     expect(productos.map((p) => p.precios.unidad)).toEqual(DE_UNA);
-    expect(productos.filter((p) => p.venta === 'consultar').map((p) => p.nombreCorto)).toEqual(['Madeca Cream Time Reverse']);
+    expect(productos.filter((p) => p.venta === 'consultar')).toEqual([]);
   });
   it('en todo lo que se vende, llevar más siempre baja el precio de cada uno', () => {
     for (const { slug, venta, precios: p } of productos) if (venta === 'directa') expect(p.unidad! > p.caja6 && p.caja6 > p.caja12, slug).toBe(true);
@@ -45,10 +45,10 @@ describe('belleza.json', () => {
     const de = (f: (p: (typeof productos)[number]) => unknown) => productos.filter(f).map((p) => p.slug);
     expect(de((p) => !p.tamano || !p.ingredientesCompletos || !p.modoUso)).toEqual([]);
     // La lista va entera y literal: cuántos nombres trae cada una en la fuente.
-    expect(productos.map((p) => p.ingredientesCompletos.split(', ').length)).toEqual([49, 48, 42, 48, 38, 32, 42, 23, 42, 40, 40, 30, 38, 14, 51, 26, 37, 59, 117]);
+    expect(productos.map((p) => p.ingredientesCompletos.split(', ').length)).toEqual([49, 48, 42, 48, 38, 32, 42, 23, 42, 117, 40, 40, 30, 38, 14, 51, 26, 37, 59]);
     expect(de((p) => p.ingredientesCompletos.includes('*') !== !!p.ingredientesNota)).toEqual([]);
     // Anua y Madeca no declaran piel: vacío, nunca «todo tipo».
-    expect(de((p) => !p.piel.length)).toEqual(['anua-niacinamide-txa-serum', 'centellian24-madeca-cream-time-reverse']);
+    expect(de((p) => !p.piel.length)).toEqual(['centellian24-madeca-cream-time-reverse', 'anua-niacinamide-txa-serum']);
     expect(de((p) => p.piel.includes('todo tipo') && p.piel.length > 1)).toEqual([]);
     expect(de((p) => !!p.proteccion !== (p.categoria === 'proteccion-solar'))).toEqual([]);
     expect(de((p) => p.duracionAbierto && !/^\d+ meses$/.test(p.duracionAbierto))).toEqual([]);

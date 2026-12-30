@@ -1,6 +1,6 @@
 <header>
   <div class="franja n-oscuro">
-    <p>{{ franja() }}</p>
+    <p>{{ franja() }}@if (franjaMas(); as x) { <span>{{ ' ' + x }}</span> }</p>
     <nav aria-label="Ayuda y pedido">
       @for (e of aparte().slice(1); track e.destino) { @let d = ruta(e); <a [routerLink]="d.ruta" [queryParams]="d.parametros" [fragment]="d.ancla">{{ e.texto }}</a> }
       @if (favoritos.total()) { <a routerLink="/favoritos">Guardados ({{ favoritos.total() }})</a> }

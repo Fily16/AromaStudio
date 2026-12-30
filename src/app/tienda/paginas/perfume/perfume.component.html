@@ -63,10 +63,11 @@
             }
           </div>
           @if (bolsa.cantidadDe(v); as n) { <p class="ya">Tienes {{ n }} en tu bolsa. <a class="n-enlace" routerLink="/cart">Ver bolsa</a></p> }
+          <n-respaldo />
           <n-destino [encargo]="porEncargo()" />
           <ul class="sabe">
-            <li>{{ pago() }}</li>
-            <li><n-si-algo enlace /></li>
+            <li><n-pago /></li>
+            <li><n-respaldo pago /></li>
           </ul>
           @if (s.puedeComprar()) { <button type="button" class="n-enlace preguntar" (click)="preguntar(v)">Preguntar por WhatsApp</button> }
 

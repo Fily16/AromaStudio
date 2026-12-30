@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { CartService } from '../../services/cart.service';
 import { BolsaService } from './bolsa.service';
 import { CatalogoService } from './catalogo.service';
-import { montar, pack, perfume, Montaje } from './pruebas.ayuda';
+import { montar, pack, perfume, Montaje, enConsulta } from './pruebas.ayuda';
 
 const TOCOBO = 'tocobo-cica-cooling-sun-stick'; // 64 / 59 / 54
 const MADECA = 'centellian24-madeca-cream-time-reverse';
@@ -65,8 +65,8 @@ describe('BolsaService', () => {
     r.cart.addItem(perfume(2), 3, 'CONSOLIDADO', 90);
     expect(r.b.pedidos()[0]).toMatchObject({ listo: false, falta: 'El encargo está cerrado. Espera la próxima apertura.' });
   });
-  it('1 unidad de belleza ya se puede pedir; Madeca no se agrega', () => {
-    const { b, cat } = abrir({});
+  it('1 unidad de belleza ya se puede pedir; lo que se consulta no se agrega', () => {
+    const { b, cat } = abrir({}); enConsulta(MADECA);
     expect(b.agregar(cat.bellezaPorSlug(TOCOBO)!)).toEqual({ ok: true, mensaje: 'Agregaste Cica Cooling Sun Stick.' });
     expect(b.pedidos()).toMatchObject([{ tipo: 'belleza', unidades: 1, total: 64, listo: true, falta: '' }]);
     const m = cat.bellezaPorSlug(MADECA)!;

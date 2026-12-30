@@ -11,7 +11,7 @@ import { IMAGEN_RESPALDO } from './validar-contenido';
 import { FILTROS_VACIOS, filtrosAUrl, filtrosDesdeUrl } from './filtros';
 import { marcaVisible, nombreVisible, destinoBanner, perfilOlfativo, variantesDe, similaresDe } from './perfumes';
 import { Banner } from '../../models/api.models';
-import { montar, perfume } from './pruebas.ayuda';
+import { montar, perfume, enConsulta } from './pruebas.ayuda';
 
 afterEach(() => TestBed.resetTestingModule());
 
@@ -214,7 +214,7 @@ describe('filtros y dirección', () => {
     expect([l.filtros().texto, TestBed.inject(Router).url]).toEqual(['', '/catalogo']);
   });
   it('ordena y filtra por el precio de 1 unidad; lo que se consulta va al final y no entra en un rango', async () => {
-    const l = await pagina('/catalogo');
+    const l = await pagina('/catalogo'); enConsulta('centellian24-madeca-cream-time-reverse');
     for (const orden of ['precio-asc', 'precio-desc'] as const) {
       l.cambiar({ tipo: 'belleza', orden });
       const p = l.resultados().map((v) => v.precio.valor);
@@ -240,7 +240,7 @@ describe('filtros y dirección', () => {
     expect(l.resultados().map((v) => v.clave)).toEqual(['perfume:1']);
     l.limpiar();
     l.cambiar({ disponibilidad: 'inmediata' });
-    expect(l.total()).toBe(19); // 18 de belleza y 1 perfume: Madeca se consulta
+    expect(l.total()).toBe(20); // 19 de belleza y 1 perfume
     l.cambiar({ disponibilidad: 'encargo' });
     expect(l.resultados().map((v) => v.clave)).toEqual(['perfume:2']);
     l.cambiar({ ...FILTROS_VACIOS, familias: ['floral'], estaciones: ['verano'] });

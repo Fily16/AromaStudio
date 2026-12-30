@@ -1,0 +1,95 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import ENVIOS from '../../../../public/contenido/envios.json';
+import { DISTRITOS_LIMA } from '../../data/distritos-lima';
+import { CartService } from '../../services/cart.service';
+import { DestinoComponent, EnvioCortoComponent } from '../ui/destino.component';
+import { PagoComponent } from '../ui/compromiso.component';
+import { EnvioGratisComponent } from '../ui/envio-gratis.component';
+import { BolsaBellezaService } from './bolsa-belleza.service';
+import { CondicionesService, envioGratis } from './condiciones.service';
+import { EnvioService, PROVINCIA, leerCostos } from './envio.service';
+import { PedidoStore } from './pedido.store';
+import { montar, perfume } from './pruebas.ayuda';
+
+const SOL = 'tocobo-cica-cooling-sun-stick', COTTON = 'tocobo-cotton-soft-sun-stick', RELIEF = 'beautyofjoseon-relief-sun', FOAM = 'skin1004-poremizing-deep-cleansing-foam', RETINAL = 'celimax-retinal-shot-booster';
+const LEJANOS = ['Ancón', 'Cieneguilla', 'Pucusana', 'Punta Hermosa', 'Punta Negra', 'San Bartolo', 'Santa María del Mar'];
+
+describe('envío gratis y pago al recibir', () => {
+  afterEach(() => TestBed.resetTestingModule());
+  const abrir = () => { montar({ productos: of([perfume(1)]), stock: { 1: 9 } }); return { e: TestBed.inject(EnvioService), b: TestBed.inject(BolsaBellezaService), c: TestBed.inject(CondicionesService) }; };
+
+  it('la regla: desde el monto exacto de su rango; provincia y los lejanos, nunca', () => {
+    const { distritos, provincia } = leerCostos({ ...ENVIOS, provincia: { ...ENVIOS.provincia, gratisDesde: 1 } });
+    const vale = (d: string, n: number) => envioGratis(distritos.get(d) ?? null, n);
+    expect([vale('Miraflores', 148), vale('Miraflores', 149), vale('Callao', 149), vale('Ventanilla', 198.99), vale('Ventanilla', 199)]).toEqual([false, true, true, false, true]);
+    expect([envioGratis(provincia, 5000), envioGratis(null, 5000), ...LEJANOS.map((d) => vale(d, 5000))]).toEqual(Array(9).fill(false));
+    // Un monto dañado no regala nada.
+    for (const gratisDesde of [0, -5, '149', null, Infinity]) expect(envioGratis(leerCostos({ rangos: [{ desde: 1, hasta: 2, gratisDesde, distritos: ['Lince'] }] }).distritos.get('Lince')!, 9999)).toBe(false);
+  });
+  it('pago al recibir solo donde hay tarifa y el archivo lo permite', () => {
+    const { e } = abrir();
+    expect(DISTRITOS_LIMA.filter((d) => !e.alRecibir(d))).toEqual(LEJANOS);
+    expect([e.alRecibir(PROVINCIA), e.alRecibir(''), leerCostos({}).pagoAlRecibir, leerCostos({ pagoAlRecibir: 'si' }).pagoAlRecibir]).toEqual([false, false, false, false]);
+  });
+  it('cuánto falta, el total y lo que se sugiere: con uno solo de ellos ya es gratis', () => {
+    const { e, b, c } = abrir();
+    e.elegir('Miraflores');
+    expect([c.faltan(), c.gratis(), c.sugeridos().productos.length]).toEqual([0, false, 0]);
+    b.fijar(SOL, 1); b.fijar(COTTON, 1); // 130
+    expect([c.faltan(), c.avancePct()]).toEqual([19, 87]);
+    const { productos, completan } = c.sugeridos();
+    expect([completan, productos.length, productos.some((v) => [SOL, COTTON, RETINAL].includes(v.belleza!.slug)), productos.every((v) => v.belleza!.paso !== 'proteger')]).toEqual([true, 3, false, true]);
+    for (const v of productos) { b.agregar(v.belleza!.slug); expect([v.nombreCorto, c.gratis()]).toEqual([v.nombreCorto, true]); b.quitar(v.belleza!.slug); }
+    b.agregar(productos[0].belleza!.slug);
+    expect([c.faltan(), c.sugeridos().productos.length]).toEqual([0, 0]);
+    e.elegir('Ventanilla'); b.fijar(SOL, 1); b.quitar(COTTON); b.quitar(productos[0].belleza!.slug);
+    expect([c.faltan(), c.sugeridos().completan, c.sugeridos().productos.length]).toEqual([135, false, 3]);
+    e.elegir(PROVINCIA); expect([c.faltan(), c.gratis()]).toEqual([0, false]);
+  });
+  it('los perfumes no suman para el envío gratis', () => {
+    const { e, b, c } = abrir();
+    e.elegir('Lince'); b.fijar(SOL, 1); TestBed.inject(CartService).addItem(perfume(1), 5, 'STOCK', 105);
+    expect([c.gratis(), c.faltan()]).toEqual([false, 85]);
+  });
+  it('la bolsa lo dice con el destino elegido, y nada donde el envío se paga siempre', () => {
+    const { e, b } = abrir();
+    const f = TestBed.createComponent(EnvioGratisComponent), dice = () => { f.detectChanges(); return f.nativeElement.textContent.replace(/[\s\u00a0]+/g, ' ').trim(); };
+    b.fijar(SOL, 1); b.fijar(COTTON, 1);
+    expect(dice()).toBe('');
+    e.elegir('Miraflores'); expect(dice()).toMatch(/^Te faltan S\/ 19 para el envío gratis a Miraflores\. ?Con uno de estos lo completas:/);
+    expect(f.nativeElement.querySelectorAll('li n-comprar button').length).toBe(3);
+    b.fijar(RELIEF, 1); expect(dice()).toBe('');
+    for (const d of ['Ancón', PROVINCIA]) { e.elegir(d); expect(dice()).toBe(''); }
+  });
+  it('la ficha: desde cuánto, cuánto falta y el total; en la barra, corto', () => {
+    const { e, b } = abrir();
+    const f = TestBed.createComponent(DestinoComponent), corto = TestBed.createComponent(EnvioCortoComponent);
+    f.componentRef.setInput('precio', 64); f.componentRef.setInput('belleza', true); corto.componentRef.setInput('belleza', true);
+    const limpio = (x: { detectChanges(): void; nativeElement: HTMLElement }, q = '') => { x.detectChanges(); return (q ? x.nativeElement.querySelector(q)! : x.nativeElement).textContent!.replace(/[\s\u00a0]+/g, ' ').trim(); };
+    const dice = () => limpio(f, '[role=status]');
+    expect([dice() === 'Lima: aprox. S/ 10 a S/ 30, gratis desde S/ 149 según distrito. Provincia: aprox. S/ 20.', !dice().includes('Llega'), limpio(corto)]).toEqual([true, true, 'envío desde S/ 10']);
+    e.elegir('Lince');
+    for (const x of ['Gratis desde S/ 149 en productos de belleza.', 'desde que lo confirmamos por WhatsApp.', 'aprox. S/ 74 a S/ 79']) expect(dice()).toContain(x);
+    expect(limpio(corto)).toBe('envío S/ 10 a S/ 15');
+    b.fijar(SOL, 2); expect(dice()).toContain('Te faltan S/ 21 para el envío gratis a Lince.');
+    b.fijar(FOAM, 1); expect([dice().includes('Tu envío a Lince es gratis.'), dice().includes('Total de tu bolsa con envío: S/ 211.'), dice().includes('monto exacto'), limpio(corto)]).toEqual([true, true, false, 'envío gratis']);
+    e.elegir('Ancón'); expect([dice().includes('ratis'), dice().includes('desde que confirmas el pago.')]).toEqual([false, true]);
+  });
+  it('cómo se paga: con perfumes en la bolsa se dice antes de confirmar que esos se pagan antes', () => {
+    const { e } = abrir(), f = TestBed.createComponent(PagoComponent);
+    const dice = (belleza: boolean, perfumes: boolean, d: string) => { e.elegir(d); f.componentRef.setInput('belleza', belleza); f.componentRef.setInput('perfumes', perfumes); f.detectChanges(); return f.nativeElement.textContent.trim().split(/: (?:Yape|Yape o)/)[0]; };
+    expect([dice(true, false, 'Lince'), dice(true, true, 'Lince'), dice(true, true, ''), dice(true, true, PROVINCIA), dice(false, true, 'Lince'), dice(true, false, 'Ancón')]).toEqual([
+      'Pago: Al recibir. O antes, si prefieres', 'Pago: La belleza y su envío, al recibir. Los perfumes, antes', 'Pago: En Lima, la belleza y su envío al recibir. Los perfumes y todo lo de provincia, antes', ...Array(3).fill('Pago: Antes del envío')]);
+  });
+  it('el pedido: paga al recibir salvo que diga otra cosa, y solo donde se puede', () => {
+    montar({ productos: of([perfume(1)]), stock: { 1: 9 }, providers: [PedidoStore] });
+    const b = TestBed.inject(BolsaBellezaService), s = TestBed.inject(PedidoStore); b.fijar(SOL, 3); TestBed.tick();
+    const va = (d: string) => { TestBed.inject(EnvioService).elegir(d); TestBed.tick(); return [s.puedePagarAlRecibir(), s.cuerpo().payOnDelivery, s.envioGratis()]; };
+    expect([va('Lince'), va('Ventanilla'), va('Ancón'), va(PROVINCIA), va('')]).toEqual([[true, true, true], [true, true, false], [false, undefined, false], [false, undefined, false], [false, undefined, false]]);
+    s.pagoElegido.set('antes'); expect(va('Lince')).toEqual([true, false, true]);
+    // Solo perfumes: ni pago al recibir ni envío gratis.
+    b.vaciar(); TestBed.inject(CartService).addItem(perfume(1), 5, 'STOCK', 105);
+    expect(va('Lince')).toEqual([false, undefined, false]);
+  });
+});

@@ -10,6 +10,7 @@ import { waLink } from '../../shared/whatsapp.util';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { BolsaService } from './bolsa.service';
 import { CatalogoService } from './catalogo.service';
+import { envioGratis } from './condiciones.service';
 import { ContenidoService } from './contenido.service';
 import { EnvioService, PROVINCIA, valido } from './envio.service';
 import { MemoriaPedidoService } from './memoria-pedido.service';
@@ -107,6 +108,13 @@ export class PedidoStore {
   readonly codigoExistente = signal('');
   readonly departamento = signal('');
   readonly agencia = signal<ShalomAgency | null>(null);
+  /** Elegido en «¿Cómo quieres pagar?». En Lima lo primero es pagar al recibir: no cuesta más ni compromete a nada. */
+  readonly pagoElegido = signal<'recibir' | 'antes'>('recibir');
+  /** Va a un distrito con tarifa y lleva belleza: es lo mismo que comprueba el servidor. */
+  readonly puedePagarAlRecibir = computed(() => this.entrega() === 'LIMA' && !this.belleza.vacia() && this.envio.alRecibir(valido(this.distrito())));
+  readonly pagaAlRecibir = computed(() => this.puedePagarAlRecibir() && this.pagoElegido() === 'recibir');
+  /** El envío de esta belleza lo paga la tienda. */
+  readonly envioGratis = computed(() => this.entrega() === 'LIMA' && envioGratis(this.envio.costoDe(valido(this.distrito())), this.ahora().belleza));
   readonly agencias = computed(() => (this.departamento() ? SHALOM_AGENCIES.filter((a) => a.departamento === this.departamento()) : []));
 
   readonly enviando = signal(false);
@@ -259,6 +267,8 @@ export class PedidoStore {
       items: conPerfumes ? this.cart.getOrderItems() : [], promotions: conPerfumes ? this.cart.getPromoLines() : [],
     };
     if (!this.belleza.vacia()) r.beautyItems = this.belleza.renglones().map((x) => ({ slug: x.producto.slug, quantity: x.cantidad }));
+    // Solo se dice cuando hubo de dónde elegir: a provincia siempre es antes.
+    if (this.puedePagarAlRecibir()) r.payOnDelivery = this.pagaAlRecibir();
     if (this.sumarAPedido() && this.codigoExistente().trim()) r.existingOrderCode = this.codigoExistente().trim().toUpperCase();
     return r;
   }
@@ -289,7 +299,7 @@ export class PedidoStore {
       cliente: { nombre: this.nombre().trim(), celular: this.celular().trim() },
       entrega: { tipo: this.entrega() || 'LIMA', nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
         destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : distritoEscrito(this.distrito()) },
-      cambioPrecio: false, cambioDatos: false, intentoPrevio: false,
+      cambioPrecio: false, cambioDatos: false, intentoPrevio: false, alRecibir: this.pagaAlRecibir(), envioGratis: this.envioGratis(),
     };
   }
 
@@ -331,7 +341,9 @@ export class PedidoStore {
       ...foto, belleza, codigo: o.orderCode, totalPedido: o.totalPen, totalEnviado: distinto ? cobrado : foto.totalEnviado,
       resto: foto.canal === 'CONSOLIDADO' ? o.remainingPen + (belleza?.total ?? 0) - bellezaCobrada : 0,
       cambioPrecio: distinto || (!foto.sumado && !!belleza && Math.abs(belleza.total - foto.belleza!.total) > 0.005),
-      cambioDatos: intento.dudoso && !!o.detailsChanged,
+      // Un intento anterior sin respuesta pudo quedar con la otra forma de pago: el mensaje lleva la de ahora.
+      cambioDatos: intento.dudoso && (!!o.detailsChanged || (o.payOnDelivery !== undefined && o.payOnDelivery !== foto.alRecibir)),
+      envioGratis: o.freeShipping ?? foto.envioGratis,
       intentoPrevio: intento.previo,
     };
     this.vaciarPedido(p);

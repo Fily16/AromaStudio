@@ -32,6 +32,10 @@ export interface PedidoGuardado {
   cambioDatos: boolean;
   /** Antes hubo otro intento sin respuesta, con otra bolsa, que pudo quedar registrado. */
   intentoPrevio: boolean;
+  /** La belleza y su envío se pagan al recibir. */
+  alRecibir: boolean;
+  /** El envío de la belleza lo paga la tienda. */
+  envioGratis: boolean;
 }
 
 /* ── Mensaje ── */
@@ -58,14 +62,18 @@ export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo 
   if (dos) out.push(`*Total perfumes:* ${s(p.totalEnviado)}`, '');
   if (b) out.push(dos ? '*Belleza:*' : '*Mi pedido:*', ...lineasBolsa(b, s), '');
   if (dos) out.push(`*Total belleza:* ${s(b!.total)} (${resumenBolsa(b!)})`, '');
-  out.push(`*Total${b ? ' sin envío' : ''}:* ${s(p.totalEnviado + (b?.total ?? 0))}${b && !dos ? ` (${resumenBolsa(b)})` : ''}`);
+  out.push(`*Total${b && !p.envioGratis ? ' sin envío' : ''}:* ${s(p.totalEnviado + (b?.total ?? 0))}${b && !dos ? ` (${resumenBolsa(b)})` : ''}`);
   if (p.separacion > 0) out.push(`*Separación (adelanto):* ${s(p.separacion)}`);
-  if (p.resto > 0) out.push(`*Resto por pagar:* ${s(p.resto)}`);
+  // Al recibir, la belleza no es parte del resto de los perfumes.
+  const resto = p.alRecibir ? p.resto - (b?.total ?? 0) : p.resto;
+  if (p.resto > 0 && resto > 0) out.push(`*Resto ${p.alRecibir ? 'de los perfumes' : 'por pagar'}:* ${s(resto)}`);
   out.push('');
   if (e.tipo === 'SHALOM') {
     out.push('*Entrega:* Provincia (Shalom)', ...(dni ? [`DNI: ${limpio(dni)}`] : []), `Nombre: ${limpio(e.nombre)}`, `Destino: ${e.destino}`, `Teléfono: ${limpio(e.telefono)}`);
   } else out.push('*Entrega:* Lima (coordinar)', ...(e.destino ? [`Distrito: ${limpio(e.destino)}`] : []));
-  return [...out, '', 'Quiero coordinar el pago. Gracias.'].join('\n');
+  if (p.envioGratis) out.push('*Envío:* gratis');
+  if (b) out.push(`*Pago:* ${p.alRecibir ? (p.lineas.length ? 'belleza y su envío al recibir; perfumes, antes' : 'al recibir') : 'antes del envío'}`);
+  return [...out, '', p.alRecibir && !p.lineas.length ? 'Quiero coordinar la entrega. Gracias.' : 'Quiero coordinar el pago. Gracias.'].join('\n');
 }
 
 /* ── Datos del cliente, para la próxima compra ── */
@@ -127,7 +135,7 @@ export function pedidoGuardado(quedan: number, producto: (slug: string) => Produ
     && !!p.cliente && typeof p.cliente.nombre === 'string' && typeof p.cliente.celular === 'string' && typeof p.entrega?.destino === 'string'
     && (p.belleza === null || (Array.isArray(p.belleza?.renglones) && n(p.belleza.total) && p.belleza.renglones.every((r) => r && n(r.cantidad) && n(r.subtotal) && n(r.precioUnidad) && typeof r.producto?.slug === 'string')));
   if (!sano) { olvidarPedido(); return null; }
-  return { ...p, belleza: p.belleza && { ...p.belleza, renglones: p.belleza.renglones.map((r) => ({ ...r, producto: { ...producto(r.producto.slug), ...r.producto } as ProductoBelleza })) } };
+  return { ...p, alRecibir: p.alRecibir === true, envioGratis: p.envioGratis === true, belleza: p.belleza && { ...p.belleza, renglones: p.belleza.renglones.map((r) => ({ ...r, producto: { ...producto(r.producto.slug), ...r.producto } as ProductoBelleza })) } };
 }
 
 /* ── Belleza con los precios del servidor ── */

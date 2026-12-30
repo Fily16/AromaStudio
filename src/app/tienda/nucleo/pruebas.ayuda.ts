@@ -7,6 +7,7 @@ import { Observable, of } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { ConsolidadoStateService } from '../../services/consolidado-state.service';
 import { Product, Promotion } from '../../models/api.models';
+import { ContenidoService } from './contenido.service';
 
 /** Montaje común de las pruebas del núcleo (solo lo usan los *.spec.ts). */
 export function perfume(id: number, extra: Partial<Product> = {}): Product {
@@ -20,6 +21,11 @@ export function pack(id: number, productIds: number[], stockQty = 2): Promotion 
     id, name: `Pack ${id}`, imageUrl: null, pricePen: 200, profitPen: 0, stockQty, validUntil: null, active: true,
     items: productIds.map((productId) => ({ productId, name: 'x', imageUrl: null })),
   };
+}
+
+/** Hoy todo tiene precio: así se prueba uno que se consulta. Llamar después de `montar()`. */
+export function enConsulta(slug: string): void {
+  TestBed.inject(ContenidoService)['todos'].update((l) => l.map((p) => (p.slug === slug ? { ...p, venta: 'consultar' as const, precios: { ...p.precios, unidad: null } } : p)));
 }
 
 export interface Montaje { productos?: Observable<Product[]>; stock?: Record<number, number>; promos?: Promotion[]; api?: Partial<ApiService>; abierto?: boolean; consolidado?: Partial<ConsolidadoStateService>; providers?: (Provider | EnvironmentProviders)[] }

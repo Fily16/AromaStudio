@@ -2,7 +2,7 @@
 .codigo { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; }
 .codigo strong { font-size: 1.5rem; font-weight: 650; letter-spacing: -.01em; }
 .envio { display: grid; gap: 12px; } .gracias { font-weight: 600; }
-.sub { margin-top: 32px; } dl + .nota { margin-top: 8px; }
+.sub { margin-top: 32px; } dl + .nota { margin-top: 8px; } .entregados { display: block; margin-top: 24px; }
 .recibo { margin-top: 8px; font-size: var(--n-t-chico); line-height: 1.4; }
 .recibo li { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-top: 1px solid var(--n-linea); font-variant-numeric: tabular-nums; } .recibo b { font-weight: 500; white-space: nowrap; }
 .salidas { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--n-linea); }

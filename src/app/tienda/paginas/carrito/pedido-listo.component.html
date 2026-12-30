@@ -7,7 +7,7 @@
 
     <div class="recuadro envio">
       @if (p.cambioDatos) { <p>{{ tl['cambio_datos'] }}</p> }
-      <p role="status">{{ abierto() ? tl['gracias'] : tl['whatsapp_nota'] }}</p>
+      <p role="status">{{ soloAlRecibir(p) ? (abierto() ? tl['recibir_gracias'] : tl['recibir_nota']) : abierto() ? tl['gracias'] : tl['whatsapp_nota'] }}</p>
       <button [nBoton]="abierto() ? 'linea' : 'tinta'" ancho type="button" (click)="enviar()">{{ abierto() ? tl['reabrir'] : tl['whatsapp'] }}</button>
     </div>
 
@@ -21,14 +21,18 @@
     }
     @if (p.cambioPrecio) { <p class="alerta" role="alert">{{ tl['cambio_precio'] }}</p> }
     <dl>
-      <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(p.totalEnviado + (p.belleza?.total ?? 0)) }}</dd></div>
+      <div class="total"><dt>{{ p.envioGratis ? 'Total' : cierre()['total'] }}</dt><dd>{{ soles(p.totalEnviado + (p.belleza?.total ?? 0)) }}</dd></div>
       @if (p.sumado) { <div class="fila"><dt>Con lo que ya tenías en {{ p.codigo }}</dt><dd>{{ soles(p.totalPedido) }}</dd></div> }
       @if (p.separacion) { <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(p.separacion) }}</dd></div> }
-      @if (p.resto > 0) { <div class="fila"><dt>{{ p.belleza ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(p.resto) }}</dd></div> }
+      @if (p.resto > 0) { <div class="fila"><dt>{{ p.alRecibir ? 'Resto de los perfumes' : p.belleza ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(p.resto - (p.alRecibir ? p.belleza?.total ?? 0 : 0)) }}</dd></div> }
     </dl>
 
-    <p class="nota">{{ costoEnvio(p.entrega) }}</p>
-    <n-como-pagar />
+    <p class="nota">{{ costoEnvio(p) }}</p>
+    @if (p.alRecibir) {
+      <h2 class="n-t3 sub">{{ tl['recibir_titulo'] }}</h2>
+      <p class="apoyo">{{ (p.lineas.length ? tl['recibir_mixto'] : tl['recibir']).replace('{monto}', enLaPuerta(p)) }}</p>
+    }
+    @if (!soloAlRecibir(p)) { <n-como-pagar /> }
 
     <h2 class="n-t3 sub">Entrega</h2>
     <p class="apoyo">@if (p.entrega.tipo === 'SHALOM') { Por Shalom: {{ p.entrega.destino }}. Recibe {{ p.entrega.nombre }}. } @else { @if (p.entrega.destino) { Distrito: {{ p.entrega.destino }}. } {{ tl['entrega_lima'] }} }@if (llega(p); as x) { {{ x }} }</p>
@@ -42,6 +46,7 @@
       </div>
       <p class="nota" role="status">@if (s.generando(); as g) { Preparando {{ g.hechos }} de {{ g.total }} }</p>
     }
+    <n-respaldo pago class="nota entregados" />
     <p class="salidas"><a class="n-enlace" routerLink="/mi-pedido">{{ tl['editar'] }}</a><a class="n-enlace" routerLink="/catalogo" (click)="s.terminar()">{{ tl['seguir'] }}</a></p>
   </section>
 }

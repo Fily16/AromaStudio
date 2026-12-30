@@ -5,13 +5,13 @@ import { EnvioService, PROVINCIA } from '../../nucleo/envio.service';
 import { PedidoGuardado } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { soles } from '../../nucleo/texto';
-import { AvisosService, BotonComponent } from '../../ui';
+import { AvisosService, BotonComponent, RespaldoComponent } from '../../ui';
 import { ComoPagarComponent } from './como-pagar.component';
 
 /** Pedido ya registrado, de belleza, perfumes o los dos: código, WhatsApp para coordinar, recibo y cómo pagar. Aquí ya no se puede volver a pedir. */
 @Component({
   selector: 'n-pedido-listo',
-  imports: [RouterLink, BotonComponent, ComoPagarComponent],
+  imports: [RouterLink, BotonComponent, ComoPagarComponent, RespaldoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pedido-listo.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './pedido-listo.component.css'],
@@ -31,14 +31,23 @@ export class PedidoListoComponent {
   protected readonly abierto = signal(false);
 
   /** El del destino de este pedido, no el que se elija después en otra página. */
-  protected costoEnvio(e: PedidoGuardado['entrega']): string {
-    const c = this.envio.costoDe(e.tipo === 'SHALOM' ? PROVINCIA : e.destino);
-    return c ? `Envío aparte: aprox. ${this.envio.sumadoA(0, c)}. ${this.contenido.t('envio_exacto')}` : 'Envío: ' + this.cierre()['costo_envio'].replace('Se paga', 'se paga');
+  private costo(e: PedidoGuardado['entrega']) { return this.envio.costoDe(e.tipo === 'SHALOM' ? PROVINCIA : e.destino); }
+  protected costoEnvio(p: PedidoGuardado): string {
+    const c = this.costo(p.entrega);
+    if (p.envioGratis) return `Envío a ${p.entrega.destino}: gratis.`;
+    return c ? `Envío aparte: aprox. ${this.envio.sumadoA(0, c)}. ${this.contenido.t('envio_exacto')}` : 'Envío: ' + this.cierre()['costo_envio'].replace('Se confirma', 'se confirma');
+  }
+  /** No hay nada que pagar antes. */
+  protected soloAlRecibir(p: PedidoGuardado): boolean { return p.alRecibir && !p.lineas.length; }
+  /** Belleza y envío: «S/ 194 (envío gratis)» o «aprox. S/ 74 a S/ 79 (con envío)». Si se sumó a otro pedido, lo de ahora. */
+  protected enLaPuerta(p: PedidoGuardado): string {
+    const b = p.belleza?.total ?? 0;
+    return p.envioGratis ? `${soles(b)} (envío gratis)` : `aprox. ${this.envio.sumadoA(b, this.costo(p.entrega))} (con envío)`;
   }
 
   /** Los perfumes por encargo tienen su propio plazo. */
   protected llega(p: PedidoGuardado): string {
-    return p.canal === 'CONSOLIDADO' ? '' : this.envio.llega(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino || 'Lima');
+    return p.canal === 'CONSOLIDADO' ? '' : this.envio.llega(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino || 'Lima', this.soloAlRecibir(p));
   }
 
   protected enviar() { this.s.enviarWhatsApp(); this.abierto.set(true); }

@@ -5,6 +5,8 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
 .campo span small { margin-left: 4px; } .destino .nota { margin-top: 6px; }
 .opcion { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: var(--n-t-chico); line-height: 1.4; }
 .opcion input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--n-tinta); }
+fieldset.pagos { grid-template-columns: 1fr; gap: 0; border-bottom: 1px solid var(--n-linea); } .pagos .opcion { align-items: start; padding-block: 12px; border-top: 1px solid var(--n-linea); } .pagos b, .medios b { font-weight: 600; } .pagos b { display: block; font-size: 1rem; }
+.medios { font-size: var(--n-t-chico); line-height: 1.45; }
 .previo { display: grid; gap: 12px; }
 @media (min-width: 560px) { fieldset { grid-template-columns: 1fr 1fr; } }
 

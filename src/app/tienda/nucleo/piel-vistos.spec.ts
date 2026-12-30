@@ -4,7 +4,7 @@ import { ListadoCatalogo, CatalogoService } from './catalogo.service';
 import { filtrosAUrl, filtrosDesdeUrl } from './filtros';
 import { PielService, frasePiel, rangoPiel } from './piel.service';
 import { VistosService } from './vistos.service';
-import { montar, perfume } from './pruebas.ayuda';
+import { montar, perfume, enConsulta } from './pruebas.ayuda';
 
 const TOCOBO = 'belleza:tocobo-cica-cooling-sun-stick', ANUA = 'belleza:anua-niacinamide-txa-serum';
 afterEach(() => TestBed.resetTestingModule());
@@ -70,7 +70,7 @@ describe('PielService', () => {
     expect(l.efectoPiel()).toBeNull();
     expect(dice('', 'seca')).toBe('14 de 19 sirven para piel seca y van primero.');
     expect(dice('proteccion-solar', 'seca')).toBe('Los 6 sirven para piel seca: por eso la lista no cambia.');
-    expect(dice('cremas', 'sensible')).toBe('3 de 5 sirven para piel sensible y ya iban primero: por eso la lista no cambia.');
+    expect(dice('cremas', 'sensible')).toBe('3 de 5 sirven para piel sensible y van primero.');
     expect(dice('limpieza', 'mixta')).toBe('Los 2 sirven para piel mixta: por eso la lista no cambia.');
     expect(dice('limpieza', 'seca')).toBe('1 de 2 sirve para piel seca y va primero.');
     expect(dice('limpieza', 'sensible')).toBe('Ninguna de estas 2 fichas indica piel sensible.');
@@ -91,7 +91,7 @@ describe('PielService', () => {
     l.etiquetas()[0].quitar(); expect(l.activos()).toBe(0);
   });
   it('lo que no tiene precio va al final en cualquier orden y no se recomienda', () => {
-    montar({ providers: [ListadoCatalogo] });
+    montar({ providers: [ListadoCatalogo] }); enConsulta('centellian24-madeca-cream-time-reverse');
     const l = TestBed.inject(ListadoCatalogo), p = TestBed.inject(PielService), c = TestBed.inject(CatalogoService), MADECA = 'belleza:centellian24-madeca-cream-time-reverse';
     for (const orden of ['relevancia', 'precio-asc', 'precio-desc', 'nuevos', 'nombre'] as const) for (const piel of ['sensible', 'seca']) {
       p.elegir(piel); l.cambiar({ orden });

@@ -5,7 +5,7 @@
 .avance { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; }
 .avance p { flex: 1 1 240px; max-width: 52ch; }
 .falta { font-size: var(--n-t-chico); font-weight: 600; line-height: 1.4; } .falta:not(:empty) { margin-top: 14px; }
-n-destino { margin-top: 16px; } .pago { margin-top: 10px; font-size: var(--n-t-chico); line-height: 1.45; } .pago b { font-weight: 600; }
+n-destino { margin-top: 16px; } n-envio-gratis:not(:empty) { margin-top: 14px; } .pago { margin-top: 12px; } n-respaldo { margin-block: 10px 6px; }
 .dudas { margin-top: 16px; font-size: var(--n-t-chico); }
 .solo { display: block; text-align: left; margin-top: 12px; font-weight: 600; }
 .envio { display: grid; gap: 10px; margin-top: 16px; padding: 18px 16px; } .envio .n-enlace { justify-self: center; } .envio p { margin-bottom: 4px; }

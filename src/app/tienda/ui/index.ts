@@ -21,6 +21,7 @@ export * from './tono.directive';
 export * from './seo';
 export * from './iconos';
 export * from './envio.component';
+export * from './envio-gratis.component';
 export * from './destino.component';
 export * from './compromiso.component';
 export * from './redes.component';

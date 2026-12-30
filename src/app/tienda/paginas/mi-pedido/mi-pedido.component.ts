@@ -37,6 +37,7 @@ export class MiPedidoComponent {
   });
   /** Puede faltar en pedidos viejos. */
   protected readonly deBelleza = computed(() => this.s.pedido()?.beautyItems ?? []);
+  protected readonly alRecibir = computed(() => !!this.s.pedido()?.payOnDelivery);
   protected readonly totalBelleza = computed(() => this.deBelleza().reduce((t, b) => t + b.subtotalPen, 0));
   protected readonly llevaPerfumes = computed(() => !!(this.s.pedido()?.items.length || this.s.packs().length));
   protected readonly cambiarBelleza = computed(() => waLink(this.belleza().textos['cambiar_mensaje'].replace('{codigo}', this.s.pedido()?.orderCode ?? '')));

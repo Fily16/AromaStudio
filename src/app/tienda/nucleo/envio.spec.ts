@@ -24,23 +24,48 @@ describe('costo de envío', () => {
       ['La Punta', 14], ['Lurigancho', 16], ['Santa Rosa', 16], ['Chaclacayo', 18], ['Mi Perú', 18], ['Pachacámac', 16], ['Lurín', 16], ['Lurín', 30]];
     for (const [d, n] of publicado) { const c = distritos.get(d)!; expect([d, c.desde <= n && n <= c.hasta]).toEqual([d, true]); }
   });
-  it('los textos dicen los mismos montos que envios.json, siempre aproximados, y nada de contra entrega', () => {
+  it('los textos dicen los mismos montos que envios.json, siempre aproximados', () => {
     const todos = textos(TIENDA), min = Math.min(...ENVIOS.rangos.map((r) => r.desde)), max = Math.max(...ENVIOS.rangos.map((r) => r.hasta));
     const deEnvio = todos.filter((x) => /inDrive|Shalom|env[ií]o/i.test(x) && /S\/ \d/.test(x));
     expect(deEnvio.length).toBeGreaterThan(6);
     for (const x of deEnvio) {
       expect(x).not.toMatch(/S\/ 15(?!\d)|unos S\//);
-      if (/Lima/.test(x)) expect(x).toContain(`aprox. S/ ${min} a S/ ${max}`);
-      if (/[Pp]rovincia/.test(x)) expect(x).toContain(`aprox. S/ ${ENVIOS.provincia.desde}`);
+      // Quien dice cuánto cuesta lo dice igual; quien solo habla del envío gratis, con sus dos montos reales.
+      if (/aprox\./.test(x) && /Lima/.test(x)) expect(x).toContain(`aprox. S/ ${min} a S/ ${max}`);
+      if (/aprox\./.test(x) && /[Pp]rovincia/.test(x)) expect(x).toContain(`aprox. S/ ${ENVIOS.provincia.desde}`);
+      if (/gratis/.test(x)) for (const [, n] of x.matchAll(/(?:gratis )?desde S\/ (\d+)/gi)) expect([149, 199]).toContain(+n);
     }
-    expect([...todos, ...textos(BELLEZA)].filter((x) => /contra ?entrega|contraentrega/i.test(x))).toEqual([]);
+    expect(TIENDA.textos.envio_corto).toBe(`envío desde S/ ${min}`);
   });
   it('el pago dice lo mismo en la ficha, la bolsa y la ayuda', () => {
     const { pago, sin_cobro } = TIENDA.textos, { paginas } = leerTienda(TIENDA).tienda;
-    expect([pago, sin_cobro]).toEqual(['Yape, Plin, transferencia, tarjeta y los demás medios de pago.', 'Confirmar no te cobra. Primero te decimos el total con envío.']);
-    expect(textos(TIENDA).filter((x) => /medios de pago/i.test(x) && x.length > 40 && !x.startsWith(pago))).toEqual([]);
-    expect(paginas.ayuda.secciones.find((s) => s.id === 'pago')!.texto).toContain(`${pago} ${sin_cobro}`);
+    expect([pago, sin_cobro]).toEqual(['Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago por WhatsApp.', 'Confirmar no te cobra. Primero te decimos el total con envío.']);
+    // Nada de «los demás medios»: se nombran los que hay, siempre con quién aparece en el Yape. El número nunca va aquí.
+    const todos = textos(TIENDA);
+    expect(todos.filter((x) => /medios de pago/i.test(x) && x.length > 20)).toEqual([]);
+    for (const x of [TIENDA.textos.pago_lima, TIENDA.textos.pago_general, paginas.ayuda.secciones.find((s) => s.id === 'pago')!.texto]) expect(x).toContain('Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago');
+    expect(todos.filter((x) => /\b9\d{2} ?\d{3} ?\d{3}\b/.test(x))).toEqual([]);
     expect(paginas.bolsa.secciones.find((s) => s.id === 'cierre')!.textos['nota']).toBe(sin_cobro);
+  });
+  it('pago al recibir y envío gratis: las frases autorizadas, y los distritos que dice la ayuda son los de envios.json', () => {
+    const { textos: t, preguntasFrecuentes: pf } = TIENDA, ayuda = TIENDA.paginas.ayuda.secciones as { id: string; texto?: string; items?: { id: string; texto: string }[] }[];
+    expect([t.franja, t.sin_cobro_general, t.sin_cobro_lima]).toEqual(['En Lima: pagas al recibir y envío gratis desde S/ 149.', 'En Lima pagas al recibir. A provincia, antes del envío.', 'Pagas al recibir en {destino}.']);
+    expect(ENVIOS.pagoAlRecibir).toBe(true);
+    expect(ENVIOS.rangos.map((r) => r.gratisDesde)).toEqual([149, 149, 199]);
+    const costo = ayuda.find((s) => s.id === 'costo-envio')!.items!, dice = (id: string) => costo.find((i) => i.id === id)!.texto;
+    for (const d of ENVIOS.rangos[2].distritos) expect(dice('gratis')).toContain(d);
+    for (const d of DISTRITOS_LIMA.filter((x) => !leerCostos(ENVIOS).distritos.has(x))) expect(dice('lejanos')).toContain(d);
+    expect(pf.find((p) => p.id === 'al-recibir')!.respuesta).toMatch(/^Sí, en Lima y Callao, si pides productos de belleza.*A provincia.*se paga antes, igual que los perfumes\.$/);
+    // Los perfumes no se pagan al recibir: ningún texto de sus páginas lo dice.
+    expect(textos([t.franja_perfumes, TIENDA.paginas.perfume, TIENDA.paginas.promocion]).filter((x) => /al recibir|envío gratis/i.test(x))).toEqual([]);
+  });
+  it('originales y pedidos entregados: la frase exacta, sin adornos', () => {
+    const { textos: t } = TIENDA, todos = [...textos(TIENDA), ...textos(BELLEZA)];
+    expect([t.originales, t.entregados]).toEqual(['Productos originales. Si no lo es, te devolvemos tu dinero.', '90 pedidos entregados en Lima y 13 departamentos del Perú.']);
+    expect(todos.filter((x) => /100 ?%|garantizad|certificad|aut[ée]ntic|clientes felices|m[aá]s vendid/i.test(x))).toEqual([]);
+    for (const x of todos.filter((y) => /\b90\b/.test(y))) expect(x).toContain('90 pedidos entregados en Lima y 13 departamentos del Perú');
+    // Fueron sobre todo perfumes: donde se explica, se dice.
+    expect(todos.filter((x) => /pedidos.*belleza entregad|90 .*belleza/i.test(x))).toEqual([]);
   });
   it('un archivo dañado no rompe nada y un distrito desconocido queda por confirmar', () => {
     for (const x of [null, 5, {}, { rangos: 'x' }, { rangos: [null, { desde: 20, hasta: 10, distritos: ['Lince'] }, { desde: 1, hasta: 2 }] }]) expect(leerCostos(x).distritos.size).toBe(0);
@@ -80,10 +105,10 @@ describe('costo de envío', () => {
     f.componentRef.setInput('precio', 64);
     expect([ver().includes('Provincia: aprox. S/ 20'), el.querySelectorAll('select').length, el.querySelectorAll('option').length]).toEqual([true, 1, 52]);
     const elegir = (v: string) => { const s = el.querySelector('select')!; s.value = v; s.dispatchEvent(new Event('change')); return ver(); };
-    expect(elegir('Lince')).toBe('Envío a Lince, por inDrive: aprox. S/ 10 a S/ 15. Total de 1 unidad con envío: aprox. S/ 74 a S/ 79. Llega en 1 a 2 días desde que confirmas el pago. Te confirmamos el monto exacto antes de pagar.');
+    expect(elegir('Lince')).toBe('Envío a Lince, por inDrive: aprox. S/ 10 a S/ 15. Total de 1 unidad con envío: aprox. S/ 74 a S/ 79. Llega en 1 a 2 días desde que confirmas el pago.');
     expect(elegir('Ancón')).toContain('Envío a Ancón: se confirma por WhatsApp.');
     TestBed.inject(BolsaBellezaService).fijar(SOL, 2);
-    expect(elegir(PROVINCIA)).toBe('Envío por Shalom: aprox. S/ 20. Sube si llevas más cantidad. Total de tu bolsa con envío: aprox. S/ 148. Llega en 2 a 5 días desde que confirmas el pago. Te confirmamos el monto exacto antes de pagar.');
+    expect(elegir(PROVINCIA)).toBe('Envío por Shalom: aprox. S/ 20. Sube si llevas más cantidad. Total de tu bolsa con envío: aprox. S/ 148. Llega en 2 a 5 días desde que confirmas el pago.');
     f.componentRef.setInput('encargo', true); expect(ver()).not.toContain('días');
   });
   it('la primera opción es provincia y nombra ciudades', () => {
@@ -94,7 +119,7 @@ describe('costo de envío', () => {
   });
   it('arriba de la lista, una sola línea corta: cuándo llega y qué pasa si llega dañado', () => {
     montar();
-    const resto = ' Si llega dañado, cambio o devolución.';
+    const resto = ' Productos originales. Si llega dañado, cambio o devolución.';
     const f = TestBed.createComponent(ConfianzaComponent), e = TestBed.inject(EnvioService), ver = () => { f.detectChanges(); return f.nativeElement.textContent.trim().replace(/\u00a0/g, ' '); };
     expect(ver()).toBe('Envío: Lima 1 a 2 días, provincia 2 a 5.' + resto);
     e.elegir('Lince'); expect(ver()).toBe('Lince: envío aprox. S/ 10 a S/ 15, 1 a 2 días.' + resto);
@@ -119,7 +144,7 @@ describe('costo de envío', () => {
     expect(mal.visible).toBe(true);
     for (const x of ['dañado, equivocado o no llega', 'te lo cambiamos o te devolvemos el dinero', 'el envío de ese cambio lo pagamos nosotros', '7 días', 'Esto no reduce los derechos que te da la ley.']) expect(mal.texto).toContain(x);
     expect(tienda.paginas.legales.secciones.find((s) => s.id === 'empresa')).toMatchObject({ visible: true, texto: 'Nurevia es de Yan Fily Baca Torres, RUC 10778522107.' });
-    expect(todos.filter((x) => /\bDNI\b.*\d{8}|r[ée]gimen|\bRUS\b|factura|@gmail|100 ?% original|\boriginales\b/i.test(x))).toEqual([]);
+    expect(todos.filter((x) => /\bDNI\b.*\d{8}|r[ée]gimen|\bRUS\b|factura|@gmail|100 ?% original/i.test(x))).toEqual([]);
     const sinTexto = structuredClone(TIENDA); for (const s of sinTexto.paginas.ayuda.secciones) if (s.id === 'si-algo-sale-mal') s.texto = '';
     expect(leerTienda(sinTexto).tienda.paginas.ayuda.secciones.find((s) => s.id === 'si-algo-sale-mal')!.visible).toBe(false);
     expect(leerCostos({ plazo: { lima: ' dato ', provincia: 5 } }).plazo).toEqual({ lima: 'dato', provincia: '' });

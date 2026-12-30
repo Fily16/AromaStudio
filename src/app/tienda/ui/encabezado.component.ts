@@ -7,6 +7,7 @@ import { BuscadorService } from '../nucleo/buscador.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { FavoritosService } from '../nucleo/favoritos.service';
 import { Enlace } from '../nucleo/modelos';
+import { montosEnteros } from '../nucleo/texto';
 import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../shared/whatsapp.util';
 import { HojaDirective } from './hoja.directive';
 import { LogoComponent } from './estrella.component';
@@ -37,8 +38,10 @@ export class EncabezadoComponent {
 
   private readonly url = signal('/');
   /** En perfumes rige otra cosa: ni la rebaja por cantidad ni el encargo valen igual. */
-  protected readonly franja = computed(() => (/^\/(producto|promocion|categoria\/perfumes)(\/|\?|$)/.test(this.url())
-    ? this.contenido.t('franja_perfumes') || this.contenido.t('franja') : this.contenido.t('franja')));
+  private readonly enPerfumes = computed(() => /^\/(producto|promocion|categoria\/perfumes)(\/|\?|$)/.test(this.url()));
+  protected readonly franja = computed(() => montosEnteros((this.enPerfumes() && this.contenido.t('franja_perfumes')) || this.contenido.t('franja')));
+  /** Computadora: a qué se aplica lo de la franja. */
+  protected readonly franjaMas = computed(() => (this.enPerfumes() ? '' : this.contenido.t('franja_mas')));
   /** En celular, Inicio ya trae las categorías con foto, y la ficha y la bolsa van directo a lo suyo. */
   protected readonly conCategorias = computed(() => !/^\/($|[?#]|belleza\/|producto\/|promocion\/|cart)/.test(this.url()));
 

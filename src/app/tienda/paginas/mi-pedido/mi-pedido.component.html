@@ -65,12 +65,14 @@
         </div>
         <div class="resumen">
           <dl>
-            <div class="total"><dt>Total sin envío @if (s.lineas().length && !s.packs().length && !deBelleza().length) { <span class="unidades">{{ s.unidades() }} {{ s.unidades() === 1 ? 'unidad' : 'unidades' }}</span> }</dt><dd>{{ soles(s.total()) }}</dd></div>
+            @if (s.pedido()?.freeShipping) { <div class="fila"><dt>Envío de la belleza</dt><dd>Gratis</dd></div> }
+            <div class="total"><dt>{{ s.pedido()?.freeShipping && !llevaPerfumes() ? 'Total' : 'Total sin envío' }} @if (s.lineas().length && !s.packs().length && !deBelleza().length) { <span class="unidades">{{ s.unidades() }} {{ s.unidades() === 1 ? 'unidad' : 'unidades' }}</span> }</dt><dd>{{ soles(s.total()) }}</dd></div>
             @if (!s.esStock() && llevaPerfumes()) {
               <div class="fila"><dt>{{ te['separacion'] }} <span class="nota">(S/ 20 por unidad de perfume)</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
               @if (s.separacionExtra()) { <div class="fila fuerte"><dt>{{ te['extra'] }}, por {{ s.unidadesNuevas() }} {{ s.unidadesNuevas() === 1 ? 'unidad nueva' : 'unidades nuevas' }}</dt><dd>{{ soles(s.separacionExtra()) }}</dd></div> }
-              <div class="fila"><dt>{{ deBelleza().length ? te['resto_junto'] : te['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>
+              <div class="fila"><dt>{{ alRecibir() ? 'Resto de los perfumes' : deBelleza().length ? te['resto_junto'] : te['resto'] }}</dt><dd>{{ soles(s.resto() - (alRecibir() ? totalBelleza() : 0)) }}</dd></div>
             }
+            @if (alRecibir()) { <div class="fila"><dt>{{ llevaPerfumes() ? 'Al recibir: belleza y su envío' : 'Pago' }}</dt><dd>{{ llevaPerfumes() ? soles(totalBelleza()) + (s.pedido()?.freeShipping ? '' : ' + envío') : 'Al recibir' }}</dd></div> }
           </dl>
           <div role="alert">@if (s.error(); as e) { <p class="alerta">{{ e }}</p> }</div>
           @if (!s.bloqueado() && llevaPerfumes()) {

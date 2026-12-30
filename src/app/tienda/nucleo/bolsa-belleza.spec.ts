@@ -4,7 +4,7 @@ import { NEVER } from 'rxjs';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { MAX_UNIDADES, renglonesDeCajas, sanearRenglones, tramoDe } from './cuenta-bolsa';
 import { ContenidoService } from './contenido.service';
-import { montar } from './pruebas.ayuda';
+import { montar, enConsulta } from './pruebas.ayuda';
 
 const TOCOBO = 'tocobo-cica-cooling-sun-stick'; // 64 / 59 / 54
 const COTTON = 'tocobo-cotton-soft-sun-stick'; // 66 / 61 / 56
@@ -15,6 +15,7 @@ const BOLSA = 'nurevia_bolsa_v1', CAJAS = 'nurevia_cajas_v1', ENVIO = 'nurevia_u
 const abrir = (guardado: Record<string, unknown> = {}, leido = true) => {
   TestBed.resetTestingModule();
   montar({ productos: NEVER });
+  enConsulta(MADECA);
   for (const [k, v] of Object.entries(guardado)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
   const b = TestBed.inject(BolsaBellezaService);
   if (leido) TestBed.inject(ContenidoService).estado.set('listo');

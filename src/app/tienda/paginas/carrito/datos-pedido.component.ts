@@ -5,14 +5,14 @@ import { EnvioService } from '../../nucleo/envio.service';
 import { datosRecordados } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { montosEnteros, soles } from '../../nucleo/texto';
-import { BarraCompraComponent, BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent } from '../../ui';
+import { BarraCompraComponent, BotonComponent, DestinoComponent, RespaldoComponent, SiAlgoComponent, VendeComponent } from '../../ui';
 import { aLaVista } from '../a-la-vista';
 import { AgenciaShalomComponent } from './agencia-shalom.component';
 
 /** Segundo paso, para belleza y perfumes: nombre, celular y entrega. El estado vive en PedidoStore, que da la página. */
 @Component({
   selector: 'n-datos-pedido',
-  imports: [NgTemplateOutlet, AgenciaShalomComponent, BarraCompraComponent, BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent],
+  imports: [NgTemplateOutlet, AgenciaShalomComponent, BarraCompraComponent, BotonComponent, DestinoComponent, RespaldoComponent, SiAlgoComponent, VendeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datos-pedido.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './datos-pedido.component.css'],
@@ -36,8 +36,12 @@ export class DatosPedidoComponent {
   /** Una línea bajo el destino: sin elegir, cuánto cuesta; después, cómo llega y si hace falta DNI. */
   protected readonly nota = computed(() => {
     const t = this.datos().textos, e = this.s.entrega();
-    return montosEnteros(e === 'SHALOM' ? t['provincia_nota'] : e ? t['lima_nota'] : this.contenido.t('envio'));
+    return montosEnteros(e === 'SHALOM' ? t['provincia_nota'] : e ? t['lima_nota'] : this.contenido.t(this.ahora().belleza ? 'envio_belleza' : 'envio'));
   });
+  /** Con qué se paga por adelantado. */
+  protected readonly medios = computed(() => this.contenido.t('pago'));
+  /** Pedido mixto: lo que se paga en la puerta, con el envío. */
+  protected readonly alRecibir = computed(() => { const b = this.ahora().belleza; return (!this.s.envioGratis() && this.envio.sumadoA(b)) || soles(b); });
   /** Venían de una compra anterior en este dispositivo. */
   protected readonly recordados = signal(!!datosRecordados()?.nombre);
   /** El pedido salió por WhatsApp sin código. */

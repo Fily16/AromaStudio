@@ -5,12 +5,14 @@ import { NavigationSkipped, Router, RouterLink } from '@angular/router';
 import { CartItem, PromoCartItem } from '../../../models/api.models';
 import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
+import { CondicionesService } from '../../nucleo/condiciones.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { precioEn } from '../../nucleo/cuenta-bolsa';
+import { EnvioService } from '../../nucleo/envio.service';
 import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, RedesComponent, TarjetaProductoComponent, VendeComponent, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioGratisComponent, PagoComponent, RedesComponent, RespaldoComponent, TarjetaProductoComponent, VendeComponent, usarSeo } from '../../ui';
 import { DatosPedidoComponent } from './datos-pedido.component';
 import { PedidoListoComponent } from './pedido-listo.component';
 import { RenglonComponent } from './renglon.component';
@@ -22,7 +24,7 @@ interface Quitado { grupo: Grupo; indice: number; nombre: string; devolver: () =
 /** /cart: lo que lleva, cuánto cuesta y UN solo botón (`bolsa.cierre()`). Después vienen los datos y el pedido registrado. */
 @Component({
   selector: 'n-carrito',
-  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, DatosPedidoComponent, DestinoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent, VendeComponent],
+  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, DatosPedidoComponent, DestinoComponent, EnvioGratisComponent, PagoComponent, PedidoListoComponent, RedesComponent, RespaldoComponent, RenglonComponent, TarjetaProductoComponent, VendeComponent],
   providers: [PedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carrito.component.html',
@@ -57,10 +59,11 @@ export class CarritoComponent {
     if (!this.encargo()) return '';
     return this.dos() ? `${t['entrega']} ${t['entrega_encargo']}` : t['entrega_solo_encargo'];
   });
-  protected readonly pago = computed(() => this.contenido.t('pago'));
+  protected readonly condiciones = inject(CondicionesService);
+  protected readonly envio = inject(EnvioService);
   protected readonly dudas = computed(() => this.contenido.t('dudas'));
   /** El envío y el pago van antes del botón. Lo que el dueño todavía no confirmó: sin texto no se pinta. */
-  protected readonly condiciones = computed(() => {
+  protected readonly masDatos = computed(() => {
     const t = this.sec('cierre').textos;
     return [['Entrega', this.entrega()], ['Medios de pago', t['medios_pago']], ['Cambios', t['cambios']], ['Comprobante', t['comprobante']]]
       .filter(([, x]) => x).map(([titulo, texto]) => ({ titulo, texto }));
