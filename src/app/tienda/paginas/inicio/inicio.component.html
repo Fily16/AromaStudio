@@ -29,13 +29,11 @@
     @case ('productos') {
       <section class="productos">
         <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
-        <div class="n-estante">@for (v of productos().slice(0, 4); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
-        <n-elige-rutina class="n-bloque" />
-        <n-opiniones tienda corto class="n-marco" />
-        <h2 class="n-t2 n-marco otros">{{ t('mas_productos', 'Más productos') }}</h2>
-        <div class="n-estante">@for (v of productos().slice(4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
+        <div class="n-estante">@for (v of productos(); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
         <n-envio class="n-nota n-marco" />
         <div class="n-marco mas">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }</div>
+        <n-opiniones tienda corto class="n-marco" />
+        <n-elige-rutina class="n-bloque" />
       </section>
       @if (recientes().length) {
         <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">{{ t('vistos', 'Vistos recientemente') }}</h2></div><div class="n-estante">@for (v of recientes(); track v.clave) { <n-tarjeta [producto]="v" /> }</div></section>

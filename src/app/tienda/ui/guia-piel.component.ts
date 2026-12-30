@@ -1,27 +1,46 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ContenidoService } from '../nucleo/contenido.service';
+import { ProductoBelleza } from '../nucleo/modelos';
+import { NO_SE, PielService, rangoPiel } from '../nucleo/piel.service';
+import { DosPreguntasComponent } from './piel.component';
 
 /**
- * «¿No sabes qué piel tienes?» plegado en la ficha: los mismos pasos del filtro «Tu piel» (tienda.json → catalogo/piel,
- * `guia_titulo`, `guia_1`, `guia_2`, `guia_3` y `guia_nota`). Sin esos textos no ocupa espacio.
+ * «¿No sabes qué piel tienes?» plegado en la ficha: las 2 preguntas; al responder dice si este producto le sirve y lleva a los
+ * que sí. Quien ya eligió su piel no lo ve. Textos: tienda.json → textos.guia_piel y guia_piel_*; preguntas en catalogo/piel.
  */
 @Component({
   selector: 'n-guia-piel',
+  imports: [DosPreguntasComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (pasos().length) {
-      <details><summary>{{ titulo() }}</summary><ol>@for (p of pasos(); track p) { <li>{{ p }}</li> }</ol>@if (s().textos['guia_nota']; as n) { <p>{{ n }}</p> }</details>
+    @if (dice(); as x) {
+      <p tabindex="-1">{{ x }} <a routerLink="/catalogo">{{ t('guia_piel_ver', { piel: nombre() }) }}</a></p>
+    } @else if (!piel.piel() || piel.piel() === noSe) {
+      <details><summary>{{ t('guia_piel') }}</summary><n-dos-preguntas (listo)="responder()" />
+        <a routerLink="/catalogo" (click)="piel.elegir(noSe)">{{ t('guia_piel_todo') }}</a></details>
     }
   `,
   styles: `
     :host { display: block; font-size: var(--n-t-chico); line-height: 1.45; }
-    summary { width: fit-content; padding-block: 12px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; }
-    ol { padding-left: 1.2em; } li + li { margin-top: 6px; } p { margin-top: 8px; color: var(--n-gris); } details[open] { padding-bottom: 10px; }
+    summary { width: fit-content; padding-block: 12px; } summary, a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; }
+    a { display: inline-block; padding-block: 11px; color: inherit; } p { padding-block: 6px; text-wrap: pretty; } p:focus { outline: none; }
   `,
 })
 export class GuiaPielComponent {
+  readonly producto = input.required<ProductoBelleza>();
+  protected readonly piel = inject(PielService);
+  protected readonly noSe = NO_SE;
   private contenido = inject(ContenidoService);
-  protected readonly s = computed(() => this.contenido.seccion('catalogo', 'piel'));
-  protected readonly titulo = computed(() => this.contenido.t('guia_piel'));
-  protected readonly pasos = computed(() => { const t = this.s().textos; return t['guia_titulo'] ? ['guia_1', 'guia_2', 'guia_3'].map((k) => t[k]).filter(Boolean) : []; });
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private injector = inject(Injector);
+  private readonly respondio = signal(false);
+  protected readonly nombre = computed(() => this.piel.nombre().toLowerCase());
+  protected readonly dice = computed(() => {
+    if (!this.respondio() || !this.piel.piel()) return '';
+    const r = rangoPiel(this.producto(), this.piel.piel());
+    return this.t(r < 2 ? 'guia_piel_si' : r === 4 ? 'guia_piel_aviso' : 'guia_piel_no', { piel: this.nombre() });
+  });
+  protected t(clave: string, valores: Record<string, string> = {}) { return this.contenido.t(clave, '', valores); }
+  protected responder() { this.respondio.set(true); afterNextRender(() => this.el.querySelector<HTMLElement>('p')?.focus({ preventScroll: true }), { injector: this.injector }); }
 }

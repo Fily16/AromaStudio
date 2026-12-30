@@ -12,7 +12,7 @@ import { AcordeonComponent } from './menudencias.component';
  * Junto a «Agregar» y en la bolsa: las tres dudas de quien no conoce la tienda, en tres renglones. Cada una se dice una sola
  * vez por pantalla; a provincia, primero qué pasa si no llega y después que se paga antes; el detalle va plegado en `n-envio-y-pago`. (tienda.json → textos.sello_*)
  *   <n-compromisos />   <n-compromisos pago="encargo" />
- *   <n-compromisos sinCobro />   sin «Confirmar no te cobra», donde ya lo dice el botón
+ *   <n-compromisos sinCobro />   en la bolsa: cuándo se paga y que confirmar no cobra ya lo dice el botón, y nada saca de ahí
  */
 @Component({
   selector: 'n-compromisos',
@@ -21,11 +21,11 @@ import { AcordeonComponent } from './menudencias.component';
   template: `
     <ul>
       @if (aProvincia()) { <ng-container [ngTemplateOutlet]="garantia" /> }
-      <li><n-icono [nombre]="aProvincia() ? 'agencia' : 'pago'" /><p><b>{{ cuando() }}</b>@if (nota(); as x) { <span>{{ x }}</span> }</p></li>
+      @if (!sinCobro() || aProvincia()) { <li><n-icono [nombre]="aProvincia() ? 'agencia' : 'pago'" /><p><b>{{ cuando() }}</b>@if (nota(); as x) { <span>{{ x }}</span> }</p></li> }
       <li><n-icono nombre="original" /><p><b>{{ t('sello_original') }}</b><span>{{ t('entregados') }}</span></p></li>
       @if (!aProvincia()) { <ng-container [ngTemplateOutlet]="garantia" /> }
     </ul>
-    <ng-template #garantia>@if (mal().visible) { <li><n-icono nombre="devolver" /><p><a routerLink="/ayuda" [fragment]="mal().id">{{ t(aProvincia() ? 'sello_mal_provincia' : 'sello_mal') }}</a></p></li> }</ng-template>
+    <ng-template #garantia>@if (mal().visible) { <li><n-icono nombre="devolver" /><p>@if (sinCobro()) { <b>{{ siMal() }}</b> } @else { <a routerLink="/ayuda" [fragment]="mal().id">{{ siMal() }}</a> }</p></li> }</ng-template>
   `,
   styles: `
     :host { display: block; }
@@ -50,12 +50,13 @@ export class CompromisosComponent {
     return this.t(que === 'mixto' ? 'sello_mixto' : d ? 'sello_recibir' : 'sello_recibir_lima');
   });
   protected readonly aProvincia = computed(() => this.envio.aProvincia());
+  protected readonly siMal = computed(() => this.t(this.aProvincia() ? 'sello_mal_provincia' : 'sello_mal'));
   /** A provincia se paga antes, y se dice; sin destino, que también llega. */
   protected readonly nota = computed(() => {
+    if (this.sinCobro()) return '';
     const suya = this.pago() === 'encargo' ? '' : this.aProvincia() ? this.t('sello_provincia_nota') : this.envio.destino() ? '' : this.contenido.t('sello_todos_nota', '', { dias: this.envio.dias(PROVINCIA) });
-    // En la bolsa los medios ya están bajo «Continuar».
-    const medios = !this.sinCobro() && this.pago() === 'stock' && !this.aProvincia() && (!this.envio.destino() || this.envio.alRecibir(this.envio.destino())) ? this.t('sello_medios') : '';
-    return [medios, suya, this.sinCobro() ? '' : this.t('sello_cobro')].filter(Boolean).join(' ');
+    const medios = this.pago() === 'stock' && !this.aProvincia() && (!this.envio.destino() || this.envio.alRecibir(this.envio.destino())) ? this.t('sello_medios') : '';
+    return [medios, suya, this.t('sello_cobro')].filter(Boolean).join(' ');
   });
   protected t(clave: string) { return this.contenido.t(clave); }
 }

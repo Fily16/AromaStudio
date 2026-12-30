@@ -1,7 +1,7 @@
 import { parseNotes, noteLabel } from '../../components/shared/note-catalog';
 import { Consulta, Idea, contiene, cumpleTexto as esta, interpretar } from './consulta';
 import { PasoRutina, TipoProducto, VistaProducto, ProductoBelleza } from './modelos';
-import { NO_SE, rangoPiel } from './piel.service';
+import { rangoPiel } from './piel.service';
 import { aSlug, alternar, leerPrecio, normalizar } from './texto';
 import { PASOS } from './validar-contenido';
 
@@ -105,7 +105,7 @@ function cumple(v: VistaIndexada, f: FiltrosCatalogo): boolean {
 
 /**
  * `consulta`: el texto ya entendido con los sinónimos editables (`CatalogoService.interpretar`).
- * `piel`: solo ordena, y solo en «Destacados» (`PielService`). No esconde nada.
+ * `piel`: solo ordena, y solo en «Destacados» (`PielService`): primero los que le sirven, del más barato al más caro. No esconde nada.
  */
 export function filtrar(
   lista: VistaIndexada[], f: FiltrosCatalogo, consulta: Consulta = interpretar(f.texto), piel: string | null = null,
@@ -116,6 +116,9 @@ export function filtrar(
   /** Belleza que se consulta: al final de lo suyo, en cualquier orden, hasta que tenga precio. */
   const sin = (v: VistaProducto) => Number(!!v.belleza && v.precio.valor === null);
   const precio = (v: VistaProducto, vacio: number) => v.precio.valor ?? vacio;
+  /** Lo que sirve a esa piel va junto, lo nombre su ficha o sea «para todo tipo»; el resto, después. */
+  const grupo = (v: VistaProducto) => { const r = rangoPiel(v.belleza, piel); return r < 2 ? 0 : r; };
+  const porPrecio = (v: VistaProducto) => (piel && v.belleza && !f.todaPiel ? v.precio.valor ?? 0 : 0);
   hallados.sort((a, b) => {
     switch (f.orden) {
       case 'precio-asc': return precio(a.v, Infinity) - precio(b.v, Infinity) || a.i - b.i;
@@ -123,14 +126,14 @@ export function filtrar(
       case 'nuevos': return sin(a.v) - sin(b.v) || Number(b.v.esNuevo) - Number(a.v.esNuevo) || a.i - b.i;
       case 'nombre': return sin(a.v) - sin(b.v) || a.v.nombreCorto.localeCompare(b.v.nombreCorto, 'es') || a.i - b.i;
       // La belleza va antes que los perfumes, así que la piel nunca los mezcla.
-      default: return b.nota - a.nota || Number(!a.v.belleza) - Number(!b.v.belleza) || sin(a.v) - sin(b.v) || rangoPiel(a.v.belleza, piel) - rangoPiel(b.v.belleza, piel) || a.i - b.i;
+      default: return b.nota - a.nota || Number(!a.v.belleza) - Number(!b.v.belleza) || sin(a.v) - sin(b.v) || grupo(a.v) - grupo(b.v) || porPrecio(a.v) - porPrecio(b.v) || a.i - b.i;
     }
   });
   const vistas = hallados.map((x) => x.v);
-  if (f.orden !== 'relevancia' || f.texto.trim() || !(f.todaPiel || piel === NO_SE)) return vistas;
-  // Para regalar o sin saber la piel: uno de cada cosa primero, no cuatro protectores seguidos.
-  const grupo = (v: VistaProducto) => (v.belleza ? sin(v) * 9 + (f.todaPiel ? 0 : rangoPiel(v.belleza, piel)) : 99);
-  return alternar(vistas, (v) => v.belleza?.categoria).sort((a, b) => grupo(a) - grupo(b));
+  if (f.orden !== 'relevancia' || f.texto.trim() || !f.todaPiel) return vistas;
+  // Para regalar: uno de cada cosa primero, no cuatro protectores seguidos.
+  const fin = (v: VistaProducto) => (v.belleza ? sin(v) : 2);
+  return alternar(vistas, (v) => v.belleza?.categoria).sort((a, b) => fin(a) - fin(b));
 }
 
 export function contarActivos(f: FiltrosCatalogo): number {

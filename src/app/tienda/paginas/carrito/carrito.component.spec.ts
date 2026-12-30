@@ -167,7 +167,7 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
   it('por encargo y belleza: al recibir, solo la belleza; los perfumes se separan', async () => {
     const crear = vi.fn((_: unknown): Observable<Order> => of({ ...orden, channel: 'CONSOLIDADO', totalPen: 334, depositAmountPen: 60, remainingPen: 274, payOnDelivery: true, beautyItems: [{ id: 1, slug: SOL, productName: 'x', unitPricePen: 64, quantity: 1, subtotalPen: 64 }] } as unknown as Order));
     await montarPagina(CarritoComponent, (b, c) => { b.fijar(SOL, 1); c.addItem(perfume(1), 3, 'CONSOLIDADO', 90); }, { api: { createOrder: crear } });
-    expect(texto()).toContain('Belleza al recibir; el encargo, antes');
+    expect(texto()).toContain('En Lima, la belleza y su envío al recibir. Los perfumes por encargo y todo lo de provincia, antes');
     await aDatos(); expect(texto()).toContain('Los perfumes por encargo se separan antes.');
     await enviarForm();
     for (const t of ['La belleza y su envío se pagan al recibir: S/ 79 (con envío).', 'Cómo pagar']) expect(texto()).toContain(t);

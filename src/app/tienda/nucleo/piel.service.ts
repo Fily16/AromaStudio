@@ -51,14 +51,13 @@ export function rangoPiel(p: ProductoBelleza | null, piel: string | null): numbe
   return p.piel.length ? 3 : 2;
 }
 
-export interface EfectoPiel { sirven: number; total: number; primero: boolean; cambia: boolean; propio: boolean }
-/** Qué hizo la piel con la lista: cuántos sirven y, si nada se movió, por qué. `piel`: «piel seca». */
-export function frasePiel({ sirven: n, total, primero, cambia, propio }: EfectoPiel, piel: string): string {
+export interface EfectoPiel { sirven: number; total: number; primero: boolean; barato: boolean; propio: boolean }
+/** Qué hizo la piel con la lista: cuántos sirven y en qué orden van. `piel`: «piel seca». */
+export function frasePiel({ sirven: n, total, primero, barato, propio }: EfectoPiel, piel: string): string {
   if (!total) return '';
   if (total === 1) return n ? `Sirve para ${piel}.` : `Su ficha no indica ${piel}.`;
   if (!n) return `Ninguna de estas ${total} fichas indica ${piel}.`;
   const todos = n === total, cuantos = todos ? `Los ${total} sirven para ${piel}` : `${n} de ${total} ${n === 1 ? 'sirve' : 'sirven'} para ${piel}`;
   if (propio) return `${cuantos}. La lista sigue en el orden que elegiste.`;
-  if (cambia) return cuantos + (todos ? '; primero, los que la nombran en su ficha.' : primero ? n === 1 ? ' y va primero.' : ' y van primero.' : '.');
-  return cuantos + (todos ? ': por eso la lista no cambia.' : primero ? ` y ya ${n === 1 ? 'iba' : 'iban'} primero: por eso la lista no cambia.` : '.');
+  return `${cuantos}${todos || !primero ? '' : n === 1 ? ' y va primero' : ' y van primero'}${primero && barato && n > 1 ? ', del más barato al más caro' : ''}.`;
 }

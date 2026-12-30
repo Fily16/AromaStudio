@@ -35,12 +35,16 @@ describe('ficha de belleza: «¿me sirve?» antes del precio', () => {
     vi.setSystemTime(new Date('2027-03-01T12:00:00-05:00')); expect(dice('tocobo-cica-cooling-sun-stick')).toBe('');
     vi.useRealTimers();
   });
-  it('«¿No sabes qué piel tienes?» aparece solo cuando están escritos los pasos del filtro «Tu piel»', () => {
-    const { el, f } = ficha('tocobo-cotton-soft-sun-stick'), c = TestBed.inject(ContenidoService);
-    const con = (textos: Record<string, string>) => { c['cruda'].update((t) => ({ ...t, paginas: { ...t.paginas, catalogo: { ...t.paginas.catalogo, secciones: t.paginas.catalogo.secciones.map((x) => (x.id === 'piel' ? { ...x, textos } : x)) } } })); f.detectChanges(); return el.querySelector('n-guia-piel')!.textContent!.trim(); };
-    expect(con({})).toBe('');
-    expect(con({ guia_titulo: 'x', guia_1: 'Lávate.', guia_2: 'Espera.', guia_3: 'Mira.', guia_nota: 'Nota.' })).toBe('¿No sabes qué piel tienes?Lávate.Espera.Mira.Nota.');
-    expect(el.querySelector<HTMLDetailsElement>('n-guia-piel details')!.open).toBe(false);
+  it('«¿No sabes qué piel tienes?»: 2 preguntas, y al responder dice si le sirve', () => {
+    const responde = (slug: string, ...que: string[]) => {
+      TestBed.resetTestingModule(); localStorage.clear(); const { el, f } = ficha(slug), g = () => el.querySelector<HTMLElement>('n-guia-piel')!;
+      expect([g().querySelector('details')!.open, /30 minutos/.test(el.textContent!)]).toEqual([false, false]);
+      for (const t of que) { [...g().querySelectorAll('button')].find((b) => b.textContent!.trim() === t)!.click(); f.detectChanges(); }
+      return g().textContent!.trim();
+    };
+    expect(responde('tocobo-cotton-soft-sun-stick', 'No', 'Brilla en casi todo')).toBe('Tienes piel grasa: este producto te sirve. Ver los que sirven para piel grasa');
+    expect(responde('skin1004-poremizing-clay-stick-mask', 'No', 'Se siente tirante')).toContain('la ficha de este producto no la indica');
+    localStorage.clear();
   });
   it('computadora: debajo de la foto grande van las dos que siguen, y cambian con ella', () => {
     const { el, f } = ficha('tocobo-cotton-soft-sun-stick'), van = () => [...el.querySelectorAll('.pista li')].map((l) => l.className);

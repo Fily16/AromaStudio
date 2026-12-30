@@ -41,16 +41,14 @@ describe('PielService', () => {
       p.elegir(slug);
       expect([...claves()].sort(), slug).toEqual([...antes].sort());
       // La que no tiene precio va al final, sea cual sea la piel.
-      const rangos = l.resultados().filter((v) => v.belleza && v.comprable).map((v) => rangoPiel(v.belleza, slug));
+      const rangos = l.resultados().filter((v) => v.belleza && v.comprable).map((v) => { const r = rangoPiel(v.belleza, slug); return r < 2 ? 0 : r; });
       expect(rangos, slug).toEqual([...rangos].sort((a, b) => a - b));
       expect(rangos[0], slug).toBeLessThanOrEqual(1);
       expect(claves().at(-1)).toBe('perfume:1');
     }
     expect([l.activos(), filtrosAUrl(l.filtros())]).toEqual([0, {}]);
-    // Con las fichas completas: primero la que nombra esa piel, luego «todo tipo», al final las que nombran otras.
+    // Las que sirven, juntas; al final, las que nombran otras.
     p.elegir('sensible');
-    const slugs = l.resultados().flatMap((v) => v.belleza?.slug ?? []);
-    expect(slugs[0]).toBe('skin1004-centella-soothing-cream');
     const rangos = l.resultados().filter((v) => v.belleza).map((v) => rangoPiel(v.belleza, 'sensible'));
     expect(TestBed.inject(CatalogoService).buscar('piel sensible').at(-1)!.belleza!.slug).toBe('celimax-retinal-shot-booster');
     expect([0, 1, 2, 3, 4].map((r) => rangos.filter((x) => x === r).length)).toEqual([1, 10, 2, 5, 1]);
@@ -63,21 +61,29 @@ describe('PielService', () => {
     p.quitar();
     expect(claves()).toEqual(antes);
   });
-  it('dice cuántos sirven y, si la lista no cambió, por qué', () => {
+  it('dice cuántos sirven y en qué orden van', () => {
     montar({ productos: of([perfume(1)]), providers: [ListadoCatalogo] });
     const l = TestBed.inject(ListadoCatalogo), p = TestBed.inject(PielService);
     const dice = (cat: string, slug: string) => { l.base.set(cat ? { categorias: [cat] } : {}); p.elegir(slug); const x = l.efectoPiel(); return x && frasePiel(x, p.nombre().toLowerCase()); };
     expect(l.efectoPiel()).toBeNull();
-    expect(dice('', 'seca')).toBe('14 de 19 sirven para piel seca y van primero.');
-    expect(dice('proteccion-solar', 'seca')).toBe('Los 6 sirven para piel seca: por eso la lista no cambia.');
-    expect(dice('cremas', 'sensible')).toBe('3 de 5 sirven para piel sensible y van primero.');
-    expect(dice('limpieza', 'mixta')).toBe('Los 2 sirven para piel mixta: por eso la lista no cambia.');
+    expect(dice('', 'seca')).toBe('14 de 19 sirven para piel seca y van primero, del más barato al más caro.');
+    expect(dice('proteccion-solar', 'seca')).toBe('Los 6 sirven para piel seca, del más barato al más caro.');
+    expect(dice('cremas', 'sensible')).toBe('3 de 5 sirven para piel sensible y van primero, del más barato al más caro.');
+    expect(dice('limpieza', 'mixta')).toBe('Los 2 sirven para piel mixta, del más barato al más caro.');
     expect(dice('limpieza', 'seca')).toBe('1 de 2 sirve para piel seca y va primero.');
     expect(dice('limpieza', 'sensible')).toBe('Ninguna de estas 2 fichas indica piel sensible.');
     expect(dice('tonicos', 'grasa')).toBe('Sirve para piel grasa.');
     l.cambiar({ orden: 'precio-asc' });
     expect(dice('', 'seca')).toBe('14 de 19 sirven para piel seca. La lista sigue en el orden que elegiste.');
     expect(dice('perfumes', 'seca')).toBe('');
+  });
+  it('con piel elegida, los que le sirven van del más barato al más caro', () => {
+    montar({ providers: [ListadoCatalogo] });
+    const l = TestBed.inject(ListadoCatalogo), p = TestBed.inject(PielService);
+    for (const cat of ['', 'serums', 'cremas', 'proteccion-solar']) for (const slug of [NO_SE, 'grasa', 'mixta', 'normal', 'seca', 'sensible']) {
+      l.base.set(cat ? { categorias: [cat] } : {}); p.elegir(slug);
+      const x = l.efectoPiel()!; expect([cat, slug, x.primero, x.barato]).toEqual([cat, slug, true, true]);
+    }
   });
   it('«No lo sé»: primero lo de todo tipo de piel, sin el que pide probarse antes, y se recuerda', () => {
     montar({ providers: [ListadoCatalogo] });
@@ -86,7 +92,6 @@ describe('PielService', () => {
     expect([p.piel(), p.nombre(), l.total()]).toEqual([NO_SE, 'Todo tipo de piel', 19]);
     const bien = l.resultados().map((v) => v.belleza!.piel.includes('todo tipo') && !v.belleza!.avisoSensible), n = bien.filter(Boolean).length;
     expect(bien.slice(0, n).every(Boolean)).toBe(true);
-    expect(new Set(l.resultados().slice(0, 4).map((v) => v.belleza!.categoria)).size).toBe(4);
     expect(frasePiel(l.efectoPiel()!, p.nombre().toLowerCase())).toMatch(new RegExp(`^${n} de 19 sirven para todo tipo de piel`));
   });
   it('regalo: solo lo marcado para todo tipo de piel, y se puede quitar', () => {

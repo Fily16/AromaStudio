@@ -48,8 +48,10 @@ export class CategoriaComponent {
   private piel = inject(PielService);
   /** Después de la lista, con qué se usa. Con una piel puesta ya salió la suya dentro de la lista larga. */
   protected readonly rutina = computed(() => (this.dePerfumes() ? null : this.rutinas.deCategoria(this.slug(), this.piel.piel())));
-  /** Con la piel elegida, esa misma rutina ya va resumida arriba de la lista. */
-  protected readonly rutinaArriba = computed(() => !this.lista.activos() && !!this.rutina() && this.rutinas.sobreLista(this.piel.piel(), this.slug())?.slug === this.rutina()!.slug);
+  /** Quien eligió su piel busca productos sueltos: la rutina va resumida. */
+  protected readonly conPiel = computed(() => !!this.piel.piel());
+  /** Con la piel elegida, esa misma rutina ya va resumida dentro de la lista. */
+  protected readonly rutinaEnLista = computed(() => !this.lista.activos() && !!this.rutina() && this.rutinas.enLista(this.piel.piel(), this.slug())?.slug === this.rutina()!.slug);
   protected readonly tituloRutina = computed(() => this.rutinas.t('en_categoria'));
 
   /** Categoría corta (menos de 6): cuatro más, uno de cada otra categoría, que sirvan a esa piel. Rotulados aparte; no cuentan en «4 productos». */

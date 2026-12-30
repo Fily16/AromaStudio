@@ -31,7 +31,7 @@
     "falta_destino": "Te faltan {falta} para el envío gratis a {destino}.",
     "envio_aparte": "Envío aparte, {rango}.",
     "envio_general": "Envío aparte.",
-    "sueltos": "Ver sueltos",
+    "sueltos": "Ver qué trae",
     "empieza": "Empieza con uno: {que}, {precio}"
   },
   "rutinas": [

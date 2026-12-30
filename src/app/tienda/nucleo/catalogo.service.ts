@@ -356,9 +356,9 @@ export class ListadoCatalogo {
   readonly efectoPiel = computed<EfectoPiel | null>(() => {
     const piel = this.piel.piel();
     if (!piel) return null;
-    const de = (l: VistaIndexada[]) => l.filter((v) => v.belleza), sirve = (v: VistaIndexada) => rangoPiel(v.belleza, piel) < 2;
-    const con = de(this.resultados()), sin = de(filtrar(this.catalogo.productos(), this.efectivos(), this.consulta())), sirven = con.filter(sirve).length;
-    return { sirven, total: con.length, primero: con.slice(0, sirven).every(sirve), cambia: con.some((v, i) => v !== sin[i]), propio: this.efectivos().orden !== 'relevancia' };
+    const lista = this.resultados().filter((v) => v.belleza), sirve = (v: VistaIndexada) => rangoPiel(v.belleza, piel) < 2;
+    const sirven = lista.filter(sirve).length, antes = lista.slice(0, sirven), precio = (v: VistaIndexada) => v.precio.valor ?? 0;
+    return { sirven, total: lista.length, primero: antes.every(sirve), barato: antes.every((v, i) => !i || precio(antes[i - 1]) <= precio(v)), propio: this.efectivos().orden !== 'relevancia' };
   });
   readonly total = computed(() => this.resultados().length);
   readonly mostrados = computed(() => this.resultados().slice(0, this.visibles()));

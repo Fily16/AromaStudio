@@ -66,7 +66,7 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
   `,
   styles: `
     :host { display: block; } h3:focus { outline: none; }
-    /* Arriba de una lista: en un vistazo, sin alejar los productos. */
+    /* Dentro de una lista: en un vistazo, sin alejar los productos. */
     .chica { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; align-items: center; } .chica > :not(.fotos, .que) { grid-column: 1 / -1; }
     .fotos { display: flex; gap: 4px; } .tres { flex-wrap: wrap; width: 92px; } .fotos.tres n-imagen { width: 44px; height: 50px; } .fotos n-imagen { width: 52px; height: 60px; background: var(--n-foto); border-radius: var(--n-radio); overflow: hidden; }
     .que h3 { font-size: 1rem; font-weight: 600; line-height: 1.3; } .que p { margin-top: 2px; font-size: .875rem; line-height: 1.35; text-wrap: pretty; }
@@ -102,7 +102,7 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
 export class RutinaComponent {
   readonly rutina = input.required<RutinaVista>();
   readonly titulo = input('');
-  /** Resumida: fotos chicas, total y un botón; «Ver sueltos» la abre completa ahí mismo. */
+  /** Resumida: fotos chicas, total y un botón; «Ver qué trae» la abre completa ahí mismo. */
   readonly chica = input(false, { transform: booleanAttribute });
   readonly nivel = input<2 | 3>(3);
   /** En la ficha de uno de ellos: no se ofrece «empezar con uno», ya lo está mirando. */

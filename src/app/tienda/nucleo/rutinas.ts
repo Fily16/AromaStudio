@@ -102,11 +102,12 @@ export class RutinasService {
     return this.todas().filter((r) => r.para !== 'regalo' && r.pieles.includes(piel) && (piel !== 'sensible' || r.para === 'sensible'))
       .sort((a, b) => +(b.para === piel) - +(a.para === piel) || a.total - b.total)[0] ?? null;
   }
-  /** La que va resumida sobre una lista: la más barata para esa piel; en una categoría, la que trae algo de ahí, salvo que lleve retinol o retinal. */
-  sobreLista(piel: string | null, categoria = ''): RutinaVista | null {
+  /** La que va resumida dentro de una lista: la más barata para esa piel; en una categoría, solo si trae algo de ahí y sin retinol ni retinal. */
+  enLista(piel: string | null, categoria = ''): RutinaVista | null {
     if (!piel || piel === NO_SE) return null;
-    const suya = categoria ? this.deCategoria(categoria, piel) : null;
-    return suya && !suya.piezas.some((x) => conRetinoide(x.v.belleza!)) ? suya : this.paraPiel(piel);
+    if (!categoria) return this.paraPiel(piel);
+    const suya = this.deCategoria(categoria, piel);
+    return suya?.piezas.some((x) => conRetinoide(x.v.belleza!)) ? null : suya;
   }
   /** La que lleva ese producto, para su ficha. Un regalo, no: quien mira la ficha ya eligió para quién. */
   deProducto(slug: string, elegida: string | null): RutinaVista | null {

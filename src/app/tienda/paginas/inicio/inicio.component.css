@@ -26,7 +26,7 @@ h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.
 .productos { padding-top: 12px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
 .mas n-accion { display: block; } .mas n-accion ::ng-deep a { width: 100%; }
 
-.otros { margin-block: 36px 16px; } .productos n-opiniones:has(section) { margin-top: 36px; } .productos n-envio { margin-bottom: 14px; text-align: center; }
+.productos n-opiniones:has(section) { margin-top: 36px; } .productos n-envio { margin-bottom: 14px; text-align: center; }
 
 /* Cuatro categorías con el producto en uso: una pausa entre la lista y los datos. */
 .vitrina { display: grid; grid-template-columns: 1fr 1fr; gap: 18px var(--n-hueco); margin-top: var(--n-aire); }
@@ -70,7 +70,6 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
   .motivos { --icono: 28px; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; margin-top: 36px; padding-block: 24px; } .motivos p { font-size: .9375rem; line-height: 1.4; } .motivos b { font-size: 1.0625rem; line-height: 1.4; } .motivos li { gap: 12px; }
   /* Con uno o dos en stock, el título ocupa el sitio que quedaría vacío. */
   .pocos { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } .pocos .n-titulo { display: block; margin: 0; } .pocos .n-titulo .n-enlace { margin-top: 12px; } .pocos .n-estante { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: calc(var(--n-hueco) / 2); }
-  .otros { margin-block: 72px 20px; }
   ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--n-hueco); margin-top: 24px; } ol li, ol li:last-child { border-bottom: 0; padding-block: 18px 0; }
   .negocio { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; } .negocio n-imagen { grid-column: 1 / 5; } .dice { grid-column: 5 / 8; padding-left: 24px; } .dice p { margin: 12px 0 24px; } table { grid-column: 8 / 13; margin-left: 32px; width: auto; }
   td { width: 84px; } td { padding-block: 12px; }

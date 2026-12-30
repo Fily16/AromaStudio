@@ -56,7 +56,7 @@ export class FranjaPerfumesComponent {
     const total = this.catalogo.perfumes().length, n = this.enStock(), promos = this.catalogo.promociones().length;
     const out: { valor: Disponibilidad; texto: string; total: number }[] = [];
     if (n) out.push({ valor: 'inmediata', texto: 'En stock', total: n });
-    if (total - n > 0) out.push({ valor: 'encargo', texto: 'Por encargo', total: total - n });
+    if (total - n > 0) out.push({ valor: 'encargo', texto: this.catalogo.encargoAbierto() ? 'Por encargo' : 'Por encargo, cerrado', total: total - n });
     if (promos) out.push({ valor: 'promos', texto: 'Promociones', total: promos });
     return out;
   });

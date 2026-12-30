@@ -37,7 +37,7 @@
     <section class="n-bloque"><div class="n-titulo"><h2 class="n-t3">{{ textos()['de_otras'] || 'De otras categorías' }}</h2></div><div class="n-estante">@for (v of deOtras(); track v.clave) { <n-tarjeta [producto]="v" /> }</div></section>
   }
 
-  @if (!rutinaArriba() && rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [rutina]="r" [titulo]="tituloRutina() + r.nombre.toLowerCase()" /></section> }
+  @if (!rutinaEnLista() && rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [chica]="conPiel()" [rutina]="r" [titulo]="tituloRutina() + r.nombre.toLowerCase()" /></section> }
 
   @if (otrasSeccion().visible) {
     <nav class="otras n-bloque n-marco" [attr.aria-label]="otrasSeccion().titulo">
