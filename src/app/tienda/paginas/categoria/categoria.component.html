@@ -17,6 +17,7 @@
   @if (!dePerfumes()) { <n-piel-puesta class="n-marco puestos-piel" /> }
   @if (lista.etiquetas().length && !soloEntrega()) { <div class="n-marco puestos"><n-filtros-activos /></div> }
   @if (!dePerfumes() || catalogo.estadoPerfumes() !== 'error') { <n-confianza class="n-marco" [stock]="dePerfumes()" /> }
+  @if (regaloPrimero(); as x) { <p class="n-marco primero">{{ x }}</p> }
   @if (dePerfumes() && regalo.precio()) {
     <div class="n-marco quien">
       @if (generos().length > 1) { <div role="group" aria-label="Para quién">@for (o of generos(); track o.valor) { <button type="button" class="n-filtro" [attr.aria-pressed]="lista.filtros().genero === o.valor" (click)="lista.cambiar({ genero: lista.filtros().genero === o.valor ? null : o.valor })">{{ o.texto }}</button> }</div> }

@@ -16,8 +16,9 @@ import {
 } from './modelos';
 import { POCAS_UNIDADES, ahorroPerfume, generoTexto, imagenPromo, marcaVisible, marcasDePerfume, nombreVisible, opcionesCanal, perfumesDestacados } from './perfumes';
 import {
-  FILTROS_VACIOS, FiltroLista, FiltrosCatalogo, VistaIndexada, contarActivos, filtrar, filtrosAUrl, filtrosDesdeUrl,
+  FILTROS_VACIOS, FiltroLista, FiltrosCatalogo, VistaIndexada, contarActivos, filtrar, filtrosAUrl, filtrosDesdeUrl, rangoRegalo,
 } from './filtros';
+import { RegaloService } from './regalo.service';
 import { aSlug, normalizar, soles } from './texto';
 import { ventaja } from './tiendas';
 import { imagenRespaldo } from './validar-contenido';
@@ -340,6 +341,7 @@ export class ListadoCatalogo {
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
   private piel = inject(PielService);
+  private regalo = inject(RegaloService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private destruir = inject(DestroyRef);
@@ -354,7 +356,12 @@ export class ListadoCatalogo {
 
   private readonly texto = computed(() => this.efectivos().texto);
   private readonly consulta = computed(() => this.catalogo.interpretar(this.texto()));
-  readonly resultados = computed(() => filtrar(this.catalogo.productos(), this.efectivos(), this.consulta(), this.piel.piel()));
+  readonly resultados = computed(() => {
+    const f = this.efectivos(), l = filtrar(this.catalogo.productos(), f, this.consulta(), this.piel.piel());
+    return this.regaloPrimero() ? [...l].sort((a, b) => (a.belleza ? rangoRegalo(a.belleza) : 3) - (b.belleza ? rangoRegalo(b.belleza) : 3)) : l;
+  });
+  /** Para un regalo sin saber la piel, primero lo que sirve a todas. Si eligió otro orden o buscó algo, manda eso. */
+  readonly regaloPrimero = computed(() => { const f = this.efectivos(); return this.regalo.sinSaberPiel() && f.orden === 'relevancia' && !f.texto.trim() && !f.todaPiel; });
   /** Qué cambia «Tu piel» en la belleza de esta lista. null sin piel elegida. */
   readonly efectoPiel = computed<EfectoPiel | null>(() => {
     const piel = this.piel.piel();

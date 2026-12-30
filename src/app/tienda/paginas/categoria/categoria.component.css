@@ -6,3 +6,4 @@ n-franja-perfumes { margin-top: 12px; }
 /* Comparación abierta: la flecha apunta arriba. */
 .cuantos svg { width: 14px; height: 14px; margin-left: 6px; fill: none; stroke: currentColor; stroke-width: 1.5; } [aria-expanded='true'] svg { transform: rotate(180deg); }
 .quien { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; padding-bottom: 16px; font-size: var(--n-t-chico); } .quien div { display: flex; gap: 8px; }
+.primero { padding-bottom: 12px; font-size: var(--n-t-chico); line-height: 1.45; }

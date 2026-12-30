@@ -42,5 +42,5 @@ export class GuiaPielComponent {
     return this.t(r < 2 ? 'guia_piel_si' : r === 4 ? 'guia_piel_aviso' : 'guia_piel_no', { piel: this.nombre() });
   });
   protected t(clave: string, valores: Record<string, string> = {}) { return this.contenido.t(clave, '', valores); }
-  protected responder() { this.respondio.set(true); afterNextRender(() => this.el.querySelector<HTMLElement>('p')?.focus({ preventScroll: true }), { injector: this.injector }); }
+  protected responder() { this.respondio.set(true); afterNextRender(() => { const p = this.el.querySelector<HTMLElement>('p'); p?.focus({ preventScroll: true }); if (this.contenido.palanca('vuelta3')) p?.scrollIntoView?.({ block: 'center' }); }, { injector: this.injector }); }
 }

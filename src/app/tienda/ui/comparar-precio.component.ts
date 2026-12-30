@@ -9,7 +9,7 @@ import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
 import { compararTiendas } from '../nucleo/mercado';
 import { porMedida } from '../nucleo/medida';
 import { montosEnteros, soles } from '../nucleo/texto';
-import { conclusion, tiendas } from '../nucleo/tiendas';
+import { conclusion, nosConviene, tiendas } from '../nucleo/tiendas';
 
 /**
  * Para quien compara antes de pagar. A la vista, lo justo: la conclusión, el total puesto en su casa y qué incluye. Donde afuera suele costar
@@ -23,12 +23,12 @@ import { conclusion, tiendas } from '../nucleo/tiendas';
   template: `
     @if (prendida()) {
       <section id="comparar" aria-labelledby="t-comparar">
-        <h2 class="n-t3" id="t-comparar">{{ t('comparar_titulo') }}</h2>
+        <h2 class="n-t3" id="t-comparar">{{ t(otras() || !v3() ? 'comparar_titulo' : 'comparar_titulo_incluye') }}</h2>
         @if (dice() && otras()!.clase !== 'rango') { <p class="dice destaca">{{ dice() }}</p> }
         @if (casa(); as x) { <p>{{ x }}</p> }
         <p>{{ incluye() }}</p>
         @if (otras()?.clase === 'rango') { <p class="dice">{{ dice() }}</p> }
-        @if (otras() || mas().length) {
+        @if (otras() || (mas().length && !v3())) {
           <details [open]="abierto()" (toggle)="abierto.set($any($event.target).open)">
             <summary>{{ otras() ? t(otras()!.avisos === 1 ? 'comparar_ver_uno' : 'comparar_ver', { n: otras()!.avisos }) : t('comparar_ver_mas') }}</summary>
             @if (otras(); as r) {
@@ -73,7 +73,8 @@ export class CompararPrecioComponent {
   protected readonly abierto = linkedSignal(() => { this.clave(); return this.ancla() === 'comparar'; });
 
   protected readonly prendida = computed(() => this.contenido.palanca('compararPrecio') && !!this.precio());
-  protected readonly otras = computed(() => compararTiendas(tiendas, this.clave(), this.precio(), new Date()));
+  protected readonly v3 = computed(() => this.contenido.palanca('vuelta3'));
+  protected readonly otras = computed(() => { const r = compararTiendas(tiendas, this.clave(), this.precio(), new Date()); return r && this.v3() && nosConviene(r, this.precio()!) ? null : r; });
   protected readonly dice = computed(() => { const r = this.otras(); return r ? this.t(...conclusion(r, this.precio()!)) : ''; });
   /** Sin destino elegido, el total en Lima y a provincia. Con destino, la cuenta la hace `n-destino`, justo arriba. */
   protected readonly casa = computed(() => {

@@ -22,6 +22,7 @@
         <p class="marca"><a [routerLink]="['/marca', p.marcaSlug]">{{ p.marca }}</a><n-opiniones-corto [slug]="b.slug" /></p>
         <h1>{{ b.tipoProducto }}<span>{{ p.nombreCorto }}@if (p.tamano) {, {{ p.tamano }}}</span></h1>
         @if (meSirve().length) { <dl class="me-sirve">@for (x of meSirve(); track x.que) { <div><dt>{{ x.que }}</dt><dd>{{ x.dice }}</dd></div> }</dl> }
+        @if (paraOtraPiel()) { <p class="regala">{{ t('regalo_mejor') }} <a routerLink="/catalogo" [queryParams]="{ piel: 'todo-tipo' }">{{ t('regalo_mejor_ver') }}</a></p> }
         @if (b.piel.length) { <n-guia-piel [producto]="b" /> }
 
         @if (p.estado === 'consultar') {

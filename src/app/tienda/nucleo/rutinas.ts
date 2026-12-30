@@ -8,7 +8,8 @@ import { envioGratis } from './condiciones.service';
 import { EnvioService, PROVINCIA } from './envio.service';
 import { Enlace, ProductoBelleza, VistaProducto } from './modelos';
 import { NO_SE } from './piel.service';
-import { montosEnteros, normalizar, rellenar, soles } from './texto';
+import { conRetinoide } from './filtros';
+import { montosEnteros, rellenar, soles } from './texto';
 
 /** Una rutina como está escrita en `contenido/rutinas.json`. `para`: exige que sirva a piel sensible o a cualquiera (regalo). */
 export interface Rutina {
@@ -52,7 +53,7 @@ export function leerRutinas(json: unknown): ContenidoRutinas {
 
 const PIELES = ['grasa', 'mixta', 'normal', 'seca', 'sensible'];
 const cubre = (p: ProductoBelleza, piel: string) => p.piel.includes('todo tipo') || p.piel.includes(piel);
-export const conRetinoide = (p: ProductoBelleza) => /\bretin(al|ol|oate|yl)/.test(normalizar(`${p.ingredientes.join(' ')} ${p.ingredientesCompletos}`));
+export { conRetinoide };
 
 /** Por qué esos productos NO pueden ir juntos, según sus fichas; '' si pueden. */
 export function motivoIncompatible(productos: ProductoBelleza[], para: Rutina['para']): string {

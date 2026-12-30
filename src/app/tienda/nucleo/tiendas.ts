@@ -13,6 +13,9 @@ export function enOtrasTiendas(v: VistaProducto, hoy = new Date()): ComparacionT
   return v.belleza ? compararTiendas(tiendas, v.belleza.slug, v.belleza.precios.unidad, hoy) : v.estado === 'inmediata' ? compararTiendas(tiendas, claveTiendas(v), v.precio.valor, hoy) : null;
 }
 
+/** Con `vuelta3`, donde afuera cobran menos no se compara: la regla se dice en Ayuda (comparar_ayuda). */
+export const nosConviene = (r: ComparacionTiendas, precio: number) => r.clase === 'rango' || (r.clase === 'pocos' && precio > r.medio);
+
 /** Cuánto menos cobramos que el precio del medio, de 0 a 1. 0 si no se puede decir. */
 export function ventaja(v: VistaProducto): number {
   const r = enOtrasTiendas(v); return r?.clase === 'menos' ? 1 - v.precio.valor! / r.medio : 0;

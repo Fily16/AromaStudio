@@ -6,10 +6,19 @@
     "compararPrecio": false,
     "ayudaElegir": false,
     "sinSalir": false,
-    "fechaLlegada": false
+    "fechaLlegada": false,
+    "vuelta3": false
   },
   "empaqueRegalo": 10,
   "siPalanca": {
+    "vuelta3": {
+      "textos": {
+        "comparar_nota": "{n} avisos del mismo producto, vistos el {fecha}. No contamos tiendas que solo venden al por mayor. Solo comparamos donde nuestro precio es parecido o menor.",
+        "comparar_nota_uno": "Visto el {fecha}. Solo comparamos donde nuestro precio es parecido o menor.",
+        "comparar_ayuda": "Solo mostramos la comparación en los productos donde nuestro precio es parecido o menor que el de otras tiendas de Perú. Si un producto no la tiene, puede haber tiendas más baratas, o no encontramos avisos para comparar. Y donde sí la mostramos también puede haber algún aviso más barato: el más bajo está en el detalle. Leímos en sus páginas los avisos de 1 unidad del mismo producto, tamaño y versión; cada vendedor cuenta una vez y no contamos los que solo venden al por mayor, que cobran menos. Decimos «suele costar» solo con 5 avisos o más: es el precio del medio, la mitad cobra eso o más y la otra mitad, eso o menos. Es el precio con cualquier medio de pago, no el de la tarjeta de la tienda, y sin envío, salvo donde decimos lo contrario. Los perfumes se comparan solo si están en stock. Todo se quita a los 45 días."
+      },
+      "frases": {}
+    },
     "provinciaAdelanto": {
       "textos": {
         "pagas_general": "En Lima pagas al recibir. A provincia te decimos cómo se paga al elegir tu destino."
@@ -272,6 +281,11 @@
     "comparar_lista_elige": "Elige destino",
     "comparar_tarjeta": "{total} con envío",
     "comparar_tarjeta_gratis": "Envío gratis",
+    "comparar_titulo_incluye": "Qué incluye comprar aquí",
+    "lleva_retinol": "Lleva retinol",
+    "lleva_retinal": "Lleva retinal",
+    "regalo_perfumes_belleza": "¿Es para regalar? También hay belleza para todo tipo de piel, desde {precio}.",
+    "regalo_primero": "Primero van los que sirven para todo tipo de piel.",
     "comparar_titulo": "Compara aquí mismo",
     "comparar_dice_menos": "En otras tiendas suele costar {monto} sin envío; aquí, {aqui}.",
     "comparar_dice_parecido": "Está al precio de otras tiendas: suele costar {monto} sin envío.",
@@ -694,6 +708,11 @@
             "abrir_mas": "Te decimos uno, aunque no sepas tu piel",
             "titulo": "Empieza con este",
             "metas": "¿Qué quieres hacer?",
+            "metas_buscas": "¿Qué buscas?",
+            "busca_proteccion-solar": "Protector solar",
+            "busca_limpieza": "Limpiador",
+            "busca_cremas": "Crema",
+            "busca_serums": "Sérum",
             "sirve_todas": "Sirve para todo tipo de piel: no hace falta saber la tuya.",
             "sirve": "Sirve para {piel}.",
             "menor": "Es el de menor precio en belleza.",
@@ -815,6 +834,8 @@
           "fila_para": "Para qué",
           "fila_siente": "Se siente",
           "fila_precaucion": "Precaución",
+          "regalo_mejor": "¿Es para regalar? Si no sabes cómo es su piel, mejor uno para todo tipo de piel.",
+          "regalo_mejor_ver": "Ver cuáles",
           "embarazo": "Lleva retinol o retinal: si estás embarazada, consulta antes con tu médico.",
             "rutina": "Agregar todos"
           }

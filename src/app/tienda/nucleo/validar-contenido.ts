@@ -209,7 +209,7 @@ function pagina(v: unknown, d: PaginaEditable): PaginaEditable {
   };
 }
 
-const PALANCAS: readonly Palanca[] = ['provinciaAdelanto', 'clientesReales', 'regalo', 'compararPrecio', 'ayudaElegir', 'sinSalir', 'fechaLlegada'];
+const PALANCAS: readonly Palanca[] = ['provinciaAdelanto', 'clientesReales', 'regalo', 'compararPrecio', 'ayudaElegir', 'sinSalir', 'fechaLlegada', 'vuelta3'];
 
 /** Lo mínimo para que la tienda se vea aunque los dos JSON fallen por completo. */
 export function tiendaMinima(): ContenidoTienda {

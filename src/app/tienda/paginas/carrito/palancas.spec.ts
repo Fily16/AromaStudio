@@ -45,7 +45,7 @@ describe('palancas', () => {
 
   it('en el archivo van todas apagadas, y apagadas no cambian ni un texto', () => {
     const { tienda } = leerTienda(TIENDA);
-    expect(tienda.palancas).toEqual({ provinciaAdelanto: false, clientesReales: false, regalo: false, compararPrecio: false, ayudaElegir: false, sinSalir: false, fechaLlegada: false });
+    expect(tienda.palancas).toEqual({ provinciaAdelanto: false, clientesReales: false, regalo: false, compararPrecio: false, ayudaElegir: false, sinSalir: false, fechaLlegada: false, vuelta3: false });
     expect(conPalancas(tienda)).toBe(tienda);
   });
   it('cada frase que se cambia existe en la tienda, y prendida no queda la de antes', () => {

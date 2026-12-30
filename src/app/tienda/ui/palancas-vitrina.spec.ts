@@ -6,6 +6,8 @@ import CLIENTES from '../../../../public/contenido/clientes.json';
 import TIENDA from '../../../../public/contenido/tienda.json';
 import TIENDAS from '../../../../public/contenido/precios-tiendas.json';
 import { cercanas, deLima, leerClientes } from '../nucleo/clientes.service';
+import { ListadoCatalogo } from '../nucleo/catalogo.service';
+import { rangoRegalo } from '../nucleo/filtros';
 import { BolsaBellezaService } from '../nucleo/bolsa-belleza.service';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
@@ -120,5 +122,28 @@ describe('interruptores clientesReales y compararPrecio', () => {
     montar(); prender('ayudaElegir'); const f = TestBed.createComponent(InicioComponent), r = TestBed.inject(RegaloService);
     expect(hay()).toBe(true); r.busca.set(true); expect(hay()).toBe(false);
     TestBed.inject(PielService).elegir('grasa'); expect(hay()).toBe(true); r.es.set(true); expect(hay()).toBe(false); r.terminar(); expect(hay()).toBe(true);
+  });
+
+  it('vuelta3: donde afuera cobran menos no se compara; queda el total y qué incluye, sin hablar de precio', () => {
+    const v = (slug: string, ...p: Palanca[]) => { TestBed.resetTestingModule(); const { el } = ver(slug, ['compararPrecio', ...p]); return [limpio(el.querySelector('n-otras-tiendas')), limpio(el.querySelector('n-comparar-precio'))]; };
+    for (const slug of ['centellian24-madeca-cream-time-reverse', 'beautyofjoseon-rice-milk', 'dralthea-345-relief-cream', 'skin1004-light-cleansing-oil', 'anua-niacinamide-txa-serum', 'skin1004-tone-brightening-ampoule', 'beautyofjoseon-dynasty-cream', 'medicube-pdrn-collagen-capsule-cream']) {
+      const [junto, bloque] = v(slug, 'vuelta3');
+      expect([slug, junto]).toEqual([slug, '']); expect(bloque).toMatch(/^Qué incluye comprar aquí ?Aquí, con envío: de S\/ \d+ a S\/ \d+ en Lima, S\/ \d+ a provincia\. ?Original/); expect(bloque).not.toMatch(/tienda|aviso|precio|barat/i);
+    }
+    for (const slug of ['tocobo-cotton-soft-sun-stick', 'beautyofjoseon-relief-sun', 'skin1004-hyalu-cica-sun-serum']) { const con = v(slug, 'vuelta3'), sin = v(slug); expect([con[0], con[1].replace(' Solo comparamos donde nuestro precio es parecido o menor.', '')]).toEqual(sin); }
+    prender('vuelta3'); expect(TestBed.inject(ContenidoService).t('comparar_ayuda')).toContain('puede haber tiendas más baratas');
+  });
+  it('vuelta3: para un regalo sin saber la piel, primero lo que sirve a todas y al final lo que lleva retinol', () => {
+    montar(); const r = TestBed.inject(RegaloService), l = TestBed.runInInjectionContext(() => new ListadoCatalogo()), orden = () => l.resultados().map((x) => rangoRegalo(x.belleza!));
+    l.base.set({ categorias: ['cremas'] }); const antes = l.resultados().map((x) => x.clave);
+    r.vioPerfumes.set(true); expect(l.resultados().map((x) => x.clave)).toEqual(antes);
+    prender('vuelta3'); expect(orden()).toEqual([...orden()].sort()); expect([orden()[0], l.resultados().at(-1)!.belleza!.slug]).toEqual([0, 'centellian24-madeca-cream-time-reverse']);
+    l.filtros.update((f) => ({ ...f, orden: 'precio-asc' })); expect(l.regaloPrimero()).toBe(false);
+    l.filtros.update((f) => ({ ...f, orden: 'relevancia' })); TestBed.inject(PielService).elegir('seca'); expect(l.regaloPrimero()).toBe(false);
+  });
+  it('vuelta3: la ficha con retinol lo dice a quien regala, y no a los demás', () => {
+    const { el } = ver('centellian24-madeca-cream-time-reverse', ['vuelta3']); expect(el.querySelector('.regala')).toBeNull();
+    TestBed.resetTestingModule(); montar({ providers: [{ provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ slug: 'centellian24-madeca-cream-time-reverse' })), snapshot: {} } }] }); prender('vuelta3'); TestBed.inject(RegaloService).es.set(true);
+    const f = TestBed.createComponent(ProductoBellezaComponent); f.detectChanges(); expect(limpio((f.nativeElement as HTMLElement).querySelector('.regala'))).toContain('mejor uno para todo tipo de piel');
   });
 });

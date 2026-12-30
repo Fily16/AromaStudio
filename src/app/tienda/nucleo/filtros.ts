@@ -75,9 +75,14 @@ function notasTexto(v: VistaProducto): string {
   return normalizar(s.map((n) => `${n.replace(/_/g, ' ')} ${noteLabel(n)}`).join(' '));
 }
 
-/** Se regala sin saber la piel de quien recibe: para todo tipo, sin aviso, y que no sea «para manchas» o «para arrugas». */
-export const regalable = (b: ProductoBelleza): boolean => b.piel.includes('todo tipo') && !b.avisoSensible
+export const conRetinoide = (p: ProductoBelleza) => /\bretin(al|ol|oate|yl)/.test(normalizar(`${p.ingredientes.join(' ')} ${p.ingredientesCompletos}`));
+
+/** Se regala sin saber la piel de quien recibe: para todo tipo, sin aviso, sin retinol ni retinal, y que no sea «para manchas» o «para arrugas». */
+export const regalable = (b: ProductoBelleza): boolean => b.piel.includes('todo tipo') && !b.avisoSensible && !conRetinoide(b)
   && !/\bpara (el |la |los |las )?(poros|manchas|arrugas|lineas|sebo|tono)\b|\bcontrola\b/.test(normalizar(b.paraQueCorto));
+
+/** 0: sirve a cualquier piel. 1: es para algunas, o su ficha no lo dice. 2: lleva retinol, retinal o un aviso de la marca. */
+export const rangoRegalo = (b: ProductoBelleza): number => (b.avisoSensible || conRetinoide(b) ? 2 : b.piel.includes('todo tipo') ? 0 : 1);
 
 function cumple(v: VistaIndexada, f: FiltrosCatalogo): boolean {
   if (f.tipo !== 'todo' && v.tipo !== f.tipo) return false;

@@ -7,8 +7,10 @@ import { CatalogoService } from '../../nucleo/catalogo.service';
 import { CondicionesService } from '../../nucleo/condiciones.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerProducto } from '../../nucleo/eventos';
+import { rangoRegalo } from '../../nucleo/filtros';
 import { VistaProducto } from '../../nucleo/modelos';
 import { PielService } from '../../nucleo/piel.service';
+import { RegaloService } from '../../nucleo/regalo.service';
 import { RutinasService, conRetinoide } from '../../nucleo/rutinas';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
@@ -93,6 +95,9 @@ export class ProductoBellezaComponent {
       [this.t('fila_precaucion', 'Precaución'), conRetinoide(b) ? this.t('embarazo') : '']]
       .filter(([, dice]) => dice).map(([que, dice]) => ({ que, dice }));
   });
+  /** Quizá es un regalo y esto no es para cualquier piel: se dice aquí, no en «Tus datos». (interruptor `vuelta3`) */
+  private regalo = inject(RegaloService);
+  protected readonly paraOtraPiel = computed(() => { const b = this.b(); return !!b && this.regalo.sinSaberPiel() && rangoRegalo(b) > 0; });
   /** Lo que más se pregunta antes de comprar, en una línea y solo con lo que dice la ficha. Aquí va el uso, el contenido y cuánto dura: no se repiten arriba ni abajo. */
   protected readonly rapidas = computed(() => {
     const v = this.v(), b = this.b();

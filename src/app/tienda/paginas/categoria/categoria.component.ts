@@ -5,7 +5,7 @@ import { map } from 'rxjs';
 import { CatalogoService, ListadoCatalogo } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
-import { Disponibilidad } from '../../nucleo/filtros';
+import { Disponibilidad, rangoRegalo } from '../../nucleo/filtros';
 import { NO_SE, PielService, rangoPiel } from '../../nucleo/piel.service';
 import { RegaloService } from '../../nucleo/regalo.service';
 import { RutinasService } from '../../nucleo/rutinas';
@@ -83,6 +83,11 @@ export class CategoriaComponent {
   /** El único filtro es el de entrega, que ya se ve marcado en su botón: no se repite como etiqueta. */
   protected readonly soloEntrega = computed(() => this.dePerfumes() && this.lista.activos() === 1 && this.lista.filtros().disponibilidad !== 'todas');
 
+  /** Se dice que van primero los que sirven a cualquier piel, solo si hay de los dos. */
+  protected readonly regaloPrimero = computed(() => {
+    const l = this.lista.regaloPrimero() ? this.lista.resultados() : [], r = l.map((v) => (v.belleza ? rangoRegalo(v.belleza) : 0));
+    return r[0] === 0 && r.at(-1)! > 0 ? this.contenido.t('regalo_primero') : '';
+  });
   protected readonly filtrosAbiertos = signal(false);
   /** «¿Cuál elegir?»: cerrado al llegar a cada categoría. Solo belleza: sus fichas dicen piel y en qué se diferencian. */
   protected readonly comparando = linkedSignal(() => { this.slug(); return false; });
@@ -97,6 +102,7 @@ export class CategoriaComponent {
         this.lista.base.set(s === 'perfumes' ? { tipo: 'perfume', categorias: [] } : { categorias: [s] });
         const n = this.actual()?.nombre;
         if (n) eventoVerPagina(n);
+        if (s === 'perfumes') this.regalo.vioPerfumes.set(true);
       });
     });
   }

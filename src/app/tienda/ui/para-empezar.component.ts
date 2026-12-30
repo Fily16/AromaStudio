@@ -35,7 +35,8 @@ import { DosPreguntasComponent } from './piel.component';
         </button>
         @if (abierta()) {
           @if (metas().length > 1) {
-            <div class="metas" role="group" [attr.aria-label]="t('metas')">@for (m of metas(); track m.slug) { <button type="button" class="n-filtro" [attr.aria-pressed]="m.slug === cual()" (click)="meta.set(m.slug)">{{ m.dice }}</button> }</div>
+            @if (v3()) { <p class="busca" aria-hidden="true">{{ t('metas_buscas') }}</p> }
+            <div class="metas" role="group" [attr.aria-label]="t(v3() ? 'metas_buscas' : 'metas')">@for (m of metas(); track m.slug) { <button type="button" class="n-filtro" [attr.aria-pressed]="m.slug === cual()" (click)="meta.set(m.slug)">{{ m.dice }}</button> }</div>
           }
           <div class="uno">
             <a class="foto" [routerLink]="e.v.ruta" tabindex="-1" aria-hidden="true"><n-imagen [imagen]="e.v.foto ?? e.v.imagen" alt="" encaje="cubrir" apoyo="50% 66%" tamanos="(max-width: 719px) 104px, 180px" /></a>
@@ -57,7 +58,7 @@ import { DosPreguntasComponent } from './piel.component';
               <n-comprar [producto]="o.v" discreto />
             </div>
           }
-          @if (!piel.piel()) { <details><summary>{{ t('tu_piel') }}</summary><n-dos-preguntas /></details> }
+          @if (!piel.piel()) { <details><summary>{{ t('tu_piel') }}</summary><n-dos-preguntas (listo)="respondio()" /></details> }
         }
       </section>
     }
@@ -68,7 +69,7 @@ import { DosPreguntasComponent } from './piel.component';
     .abre { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; background: none; color: inherit; font: 400 var(--n-t-chico)/1.3 var(--n-letra); text-align: left; cursor: pointer; }
     .abre b { font-weight: 600; } .abierta .abre b { font-size: var(--n-t-3); } .abre:hover b { text-decoration: underline; text-underline-offset: .2em; }
     svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; } .abierta svg { rotate: 180deg; }
-    .metas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .busca { margin-bottom: 8px; font-size: var(--n-t-chico); font-weight: 600; } .metas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .uno { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; } .foto { aspect-ratio: 4 / 5; align-self: start; background: var(--n-foto); border-radius: var(--n-radio); overflow: hidden; } .foto n-imagen { height: 100%; }
     .que a { display: block; color: inherit; text-decoration: none; } .que a:hover b { text-decoration: underline; text-underline-offset: .2em; } .que b { display: block; font-weight: 600; line-height: 1.3; } small { display: block; margin-top: 2px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); }
     .que p { margin-top: 6px; font-size: .875rem; line-height: 1.4; text-wrap: pretty; } .cuanto strong { display: block; font-size: 1.375rem; } .cuanto span { font-weight: 600; }
@@ -96,13 +97,16 @@ export class ParaEmpezarComponent {
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private injector = inject(Injector);
   protected alternar() { this.abierta.set(!this.abierta()); if (this.abierta()) this.subir(); }
+  protected readonly v3 = computed(() => this.contenido.palanca('vuelta3'));
+  /** Al responder, las preguntas se van y la pantalla quedaba en otros productos: se vuelve a lo recomendado. */
+  protected respondio() { if (!this.v3()) return; this.subir(); afterNextRender(() => this.el.querySelector<HTMLElement>('.abre')?.focus({ preventScroll: true }), { injector: this.injector }); }
   /** Lo deja al inicio de la pantalla: abierto al pie, el precio y el botón quedarían debajo. */
   subir() { afterNextRender(() => this.el.scrollIntoView?.({ block: 'start', behavior: matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }), { injector: this.injector }); }
   private readonly s = computed(() => this.contenido.seccion('catalogo', 'elegir'));
   protected t(clave: string) { return this.s().textos[clave] ?? ''; }
 
   /** «Protegerme del sol», «Hidratar»…: solo lo que tiene algo para esa piel. En una categoría no se elige: es esa. */
-  protected readonly metas = computed(() => (this.categoria() ? [] : this.s().items.map((i) => ({ slug: i.id, dice: i.titulo })).filter((m) => elegir(this.catalogo.belleza(), this.piel.piel(), m.slug))));
+  protected readonly metas = computed(() => (this.categoria() ? [] : this.s().items.map((i) => ({ slug: i.id, dice: (this.v3() && this.t(`busca_${i.id}`)) || i.titulo })).filter((m) => elegir(this.catalogo.belleza(), this.piel.piel(), m.slug))));
   protected readonly meta = signal('');
   protected readonly cual = computed(() => this.categoria() || (this.metas().find((m) => m.slug === this.meta()) ?? this.metas()[0])?.slug || '');
   protected readonly eleccion = computed(() => elegir(this.catalogo.belleza(), this.piel.piel(), this.cual(), !!this.categoria()));

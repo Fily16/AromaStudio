@@ -4,7 +4,7 @@ import { ContenidoService } from '../nucleo/contenido.service';
 import { compararTiendas, leerMercado, referenciaMercado } from '../nucleo/mercado';
 import { montosEnteros, soles } from '../nucleo/texto';
 import { VistaProducto } from '../nucleo/modelos';
-import { conclusion, enOtrasTiendas, tiendas } from '../nucleo/tiendas';
+import { conclusion, enOtrasTiendas, nosConviene, tiendas } from '../nucleo/tiendas';
 import MERCADO from '../../../../public/contenido/precios-mercado.json';
 
 const mercado = leerMercado(MERCADO);
@@ -26,6 +26,7 @@ export class OtrasTiendasComponent {
   protected readonly ref = computed(() => {
     if (this.contenido.palanca('compararPrecio')) {
       const c = compararTiendas(tiendas, this.slug(), this.precio(), new Date());
+      if (c && this.contenido.palanca('vuelta3') && nosConviene(c, this.precio()!)) return null;
       // Donde afuera suele costar menos, sin titular: solo el enlace a los avisos.
       return c && { dice: c.clase === 'rango' ? '' : montosEnteros(this.contenido.t(...conDatos(conclusion(c, this.precio()!)))), vistos: this.contenido.t(c.clase === 'rango' ? 'comparar_ver_otras' : c.avisos === 1 ? 'comparar_ver_uno' : 'comparar_ver', '', { n: c.avisos }), aqui: true };
     }

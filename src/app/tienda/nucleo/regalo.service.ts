@@ -12,6 +12,10 @@ export class RegaloService {
   readonly busca = signal(false);
   /** Está comprando para otra persona: no se le ayuda a elegir para su propia piel. Si después elige una piel, vuelve a ser para él. */
   readonly paraOtro = computed(() => this.es() || (this.busca() && !this.piel.piel()));
+  /** Pasó por Perfumes: casi todos los que buscan un regalo empiezan ahí y, si no les alcanza, siguen a otra categoría. */
+  readonly vioPerfumes = signal(false);
+  /** Quizá compra para alguien cuya piel no conoce: primero lo que sirve a todas. (interruptor `vuelta3`) */
+  readonly sinSaberPiel = computed(() => this.contenido.palanca('vuelta3') && (this.paraOtro() || (this.vioPerfumes() && !this.piel.piel())));
   /** Pidió el empaque con tarjeta. Se cobra aparte: nunca viene marcado. */
   readonly empaque = signal(false);
   readonly tarjeta = signal('');
@@ -21,5 +25,5 @@ export class RegaloService {
   readonly precio = computed(() => (this.contenido.palanca('regalo') ? this.contenido.tienda().empaqueRegalo : 0));
   /** Lo que suma a este pedido. */
   readonly monto = computed(() => (this.es() && this.empaque() ? this.precio() : 0));
-  terminar(): void { this.es.set(false); this.busca.set(false); this.empaque.set(false); this.tarjeta.set(''); }
+  terminar(): void { this.es.set(false); this.busca.set(false); this.vioPerfumes.set(false); this.empaque.set(false); this.tarjeta.set(''); }
 }
