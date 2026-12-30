@@ -12,7 +12,7 @@ import { PrecioComponent } from './precio.component';
  * Producto en una lista (belleza o perfume). Va dentro de `.n-estante`, que comparte sus filas para que el precio y el
  * botón queden alineados entre tarjetas.
  *   <div class="n-estante">@for (v of lista; track v.clave) { <n-tarjeta [producto]="v" /> }</div>
- * En belleza manda qué es, en español; el nombre del envase va debajo.
+ * En belleza manda qué es y para qué sirve, en español; el nombre del envase va debajo, en gris.
  */
 @Component({
   selector: 'n-tarjeta',
@@ -32,7 +32,7 @@ import { PrecioComponent } from './precio.component';
       </div>
       <div class="datos">
         <h3><a [routerLink]="v.ruta" nViaja>
-          @if (v.belleza) { <span class="tipo">{{ v.tipoProducto }}</span> <span class="nombre">{{ v.nombreCorto }}</span> }
+          @if (v.belleza) { <span class="tipo">{{ v.tipoProducto }}</span> @if (v.paraQueCorto) { <span class="sirve">{{ v.paraQueCorto }}</span> } <span class="nombre">{{ v.nombreCorto }}</span> }
           @else { <span class="tipo">{{ v.nombreCorto }}</span> }
         </a></h3>
         <p>{{ v.marca }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}</p>
@@ -54,11 +54,11 @@ import { PrecioComponent } from './precio.component';
     .datos { padding-top: 10px; }
     h3 { font-size: 1rem; line-height: 1.3; font-weight: 400; } h3 a { display: block; color: inherit; text-decoration: none; }
     .tipo { display: block; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
-    .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; }
+    .sirve, .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve + .nombre { margin-top: 1px; color: var(--n-gris); }
     p { margin-top: 3px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); } .tam { white-space: nowrap; }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
     n-precio { padding-top: 10px; align-self: end; } n-comprar { padding-top: 12px; }
-    @media (min-width: 1000px) { .datos { padding-top: 16px; } h3 { font-size: 1.0625rem; } .nombre { font-size: .9375rem; } p { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
+    @media (min-width: 1000px) { .datos { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .nombre { font-size: .9375rem; } p { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
   `,
 })
 export class TarjetaProductoComponent {

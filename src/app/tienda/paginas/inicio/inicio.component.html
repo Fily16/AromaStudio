@@ -6,7 +6,7 @@
         <div class="n-marco">
           <h1>{{ junto(s.titulo) }}</h1>
           @if (desde(); as d) { <p class="desde">{{ d.antes }}<b class="n-cifra">{{ d.precio }}</b>{{ d.despues }}</p> }
-          <p>{{ s.texto }}</p>
+          <p class="mas-ancho">{{ s.texto }}</p>
           @if (s.acciones[0]; as a) { <n-accion [enlace]="a" /> }
         </div>
       </section>
@@ -18,9 +18,9 @@
       <nav class="categorias" [attr.aria-label]="t('elige_categoria', 'Elige por categoría')">
         <ul>
           @for (c of categorias(); track c.slug) {
-            <li><a [routerLink]="['/categoria', c.slug]"><n-imagen [imagen]="c.imagen" alt="" encaje="cubrir" tamanos="(max-width: 999px) 80px, 170px" prioridad /><span>{{ corto(c.slug, c.nombre) }}</span></a></li>
+            <li><a [routerLink]="['/categoria', c.slug]"><n-imagen [imagen]="c.imagen" alt="" encaje="cubrir" apoyo="50% 58%" tamanos="(max-width: 999px) 80px, 170px" prioridad /><span>{{ corto(c.slug, c.nombre) }}</span></a></li>
           }
-          @if (negocio(); as x) { <li><a [routerLink]="x.destino"><n-imagen [imagen]="x.imagen" alt="" encaje="cubrir" tamanos="(max-width: 999px) 80px, 170px" /><span>{{ x.texto }}</span></a></li> }
+          @if (negocio(); as x) { <li><a [routerLink]="x.destino"><n-imagen [imagen]="x.imagen" alt="" encaje="cubrir" apoyo="50% 58%" tamanos="(max-width: 999px) 80px, 170px" /><span>{{ t('negocios_corto', x.texto) }}</span></a></li> }
         </ul>
       </nav>
     }

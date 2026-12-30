@@ -63,7 +63,7 @@
           @if (bolsa.cantidadDe(v); as n) { <p class="ya">Tienes {{ n }} en tu bolsa. <a class="n-enlace" routerLink="/cart">Ver bolsa</a></p> }
           <ul class="sabe">
             <li><n-envio /></li>
-            <li>{{ titulos().compra['pago'] || 'El monto exacto y el pago se coordinan por WhatsApp antes de pagar.' }}</li>
+            <li>{{ titulos().compra['pago'] || 'Pides sin pagar: por WhatsApp te decimos el total con envío y recién ahí pagas. Aceptamos todos los medios de pago.' }}</li>
           </ul>
           @if (s.puedeComprar()) { <button type="button" class="n-enlace preguntar" (click)="preguntar(v)">Preguntar por WhatsApp</button> }
 

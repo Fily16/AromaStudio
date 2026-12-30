@@ -66,9 +66,13 @@ describe('belleza.json', () => {
     for (const p of productos) {
       expect(p.tipoProducto, p.slug).toMatch(/^\p{Lu}/u);
       const ficha = normalizar([p.nombre, p.modoUso, ...p.datos, ...p.ingredientes, p.categoria.replace('-', ' '), p.textura, p.paso].join(' '));
-      const ajenas = normalizar(`${p.tipoProducto} ${p.paraQue}`).split(/[^a-z0-9+]+/).filter((w) => w.length > 3 && !libres.has(w) && !ficha.includes(raiz(w)));
+      const ajenas = normalizar(`${p.tipoProducto} ${p.paraQue} ${p.paraQueCorto}`).split(/[^a-z0-9+]+/).filter((w) => w.length > 3 && !libres.has(w) && !ficha.includes(raiz(w)));
       expect(ajenas, p.slug).toEqual([]);
       expect(p.paraQue.length, p.slug).toBeLessThanOrEqual(110);
+      // La de la tarjeta entra en una línea o dos, y no promete más que la larga.
+      expect(p.paraQueCorto.length, p.slug).toBeLessThanOrEqual(28);
+      expect(!!p.paraQueCorto, p.slug).toBe(!!p.paraQue);
+      expect(p.paraQueCorto, p.slug).not.toMatch(/cura|elimina|trata|borra/i);
     }
     expect(productos.filter((p) => !p.paraQue).map((p) => p.slug)).toEqual(['medicube-pdrn-collagen-capsule-cream']);
   });

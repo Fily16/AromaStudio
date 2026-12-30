@@ -1,22 +1,24 @@
 :host { display: block; }
 
 /* Celular: el texto va sobre la pared lisa de la foto, que ya viene hecha para eso. */
-.portada { position: relative; height: max(344px, 88.2vw); background: #e9e4d8; overflow: hidden; }
+.portada { position: relative; height: max(260px, 67vw); background: #e9e4d8; overflow: hidden; }
 .portada n-imagen { position: absolute; inset: 0; }
 .portada div { position: relative; padding-top: 14px; }
+@media (max-width: 700px) { .portada .n-marco { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; } h1 { grid-column: 1 / -1; } .portada .n-marco n-accion { margin: 0; } .portada n-accion ::ng-deep a { padding-inline: 14px; }
+  /* La franja es baja: se recorta la pared, no la base de los envases. */
+  .portada n-imagen ::ng-deep img { object-position: 50% 82% !important; } }
 h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.022em; }
 .portada p { line-height: 1.4; } .portada .desde { margin-top: 4px; } .desde b { font-size: 1.25em; margin-inline: .08em; }
 .portada n-accion { display: block; margin-top: 10px; } .portada n-accion ::ng-deep a { min-height: 46px; }
 .sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; background: var(--n-papel); }
 
-.categorias ul { display: flex; gap: 10px; list-style: none; padding: 12px var(--n-margen) 0; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: var(--n-margen); }
-.categorias ul::-webkit-scrollbar { display: none; }
-.categorias li { flex: none; width: 76px; }
+/* Celular: las ocho a la vista en dos filas, sin nada escondido al costado. */
+.categorias ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 10px var(--n-margen) 0; }
 .categorias a { display: block; color: inherit; text-decoration: none; font-size: var(--n-t-minimo); line-height: 1.25; text-align: center; }
-.categorias n-imagen { aspect-ratio: 1; margin-bottom: 5px; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
+.categorias n-imagen { aspect-ratio: 8 / 5; margin-bottom: 4px; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
 .categorias a:hover span { text-decoration: underline; text-underline-offset: .25em; }
 
-.productos { padding-top: 14px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
+.productos { padding-top: 12px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
 .mas n-accion { display: block; } .mas n-accion ::ng-deep a { width: 100%; }
 
 /* Tres categorías con foto grande: una pausa entre la lista y los datos. */
@@ -41,8 +43,9 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
 .dudas { display: grid; gap: 16px var(--n-hueco); } .dudas .n-cuerpo { margin-top: 6px; } .todas { margin-top: 8px; }
 
 /* Celular: los productos se presentan solos; el título queda para el lector de pantalla. */
-@media (max-width: 700px) { .productos h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 700px) { .mas-ancho { display: none; } .productos h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 701px) {
+  .categorias ul { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .vitrina { grid-template-columns: 2fr 1fr 1fr; } .vitrina a:first-child { grid-column: auto; } .vitrina n-imagen, .vitrina a:first-child n-imagen { aspect-ratio: auto; height: clamp(260px, 31vw, 500px); }
   .portada { height: clamp(264px, 30vw, 480px); }
   .portada div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: 100%; padding-top: 0; width: 42%; max-width: 640px; }
@@ -50,7 +53,7 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
 }
 @media (min-width: 1000px) {
   .portada p { font-size: 1.125rem; } .portada .desde { margin-top: 14px; } .portada n-accion { margin-top: 22px; }
-  .categorias ul { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--n-hueco); padding-top: 28px; } .categorias li { width: auto; } .categorias a { font-size: var(--n-t-chico); } .categorias n-imagen { margin-bottom: 10px; }
+  .categorias ul { gap: var(--n-hueco); padding-top: 28px; } .categorias a { font-size: var(--n-t-chico); } .categorias n-imagen { aspect-ratio: 1; margin-bottom: 10px; }
   .productos { padding-top: 44px; } .productos .n-titulo { margin-bottom: 20px; } .pc { display: inline-flex; }
   .mas { display: flex; justify-content: center; }
   .como { grid-template-columns: 1fr 1fr; } .como > div { max-width: 580px; width: 100%; } .baja { margin-left: auto; }

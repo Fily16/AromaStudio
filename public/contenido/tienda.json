@@ -183,6 +183,7 @@
     "cargando": "Cargando…",
     "sigue_aqui": "Tu pedido sigue aquí",
     "elige_categoria": "Elige por categoría",
+    "negocios_corto": "Negocios",
     "vistos": "Vistos recientemente"
   },
   "paginas": {
@@ -445,7 +446,8 @@
             "filtros": "Filtros",
             "limpiar": "Quitar filtros",
             "ver_mas": "Ver más",
-            "ordenar": "Ordenar"
+            "ordenar": "Ordenar por precio",
+            "ordenar_corto": "Precio"
           }
         },
         {
@@ -574,7 +576,7 @@
             "cuenta": "Cuenta el total de productos de belleza de tu bolsa, aunque sean distintos.",
             "mezcla": "Puedes combinarlo con cualquier otro producto de belleza.",
             "entrega": "Está en Lima, listo para enviar por inDrive o, a provincia, por Shalom.",
-            "pago": "Aceptamos todos los medios de pago. El pago y el monto exacto del envío se coordinan por WhatsApp.",
+            "pago": "Pides sin pagar: por WhatsApp te decimos el total con envío y recién ahí pagas. Aceptamos todos los medios de pago.",
             "consultar": "Consultar precio por WhatsApp",
             "consultar_nota": "El precio de este producto se da por WhatsApp.",
             "duda": "Preguntar por WhatsApp",

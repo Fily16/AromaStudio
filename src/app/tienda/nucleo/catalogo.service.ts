@@ -212,7 +212,7 @@ export class CatalogoService {
     const comun = {
       clave: `belleza:${b.slug}`, tipo: 'belleza' as const, ruta: ['/belleza', b.slug],
       marca: b.marca, marcaSlug: aSlug(b.marca), nombre: b.nombre, nombreCorto: b.nombreCorto, tamano: b.tamano,
-      tipoProducto: b.tipoProducto, paraQue: b.paraQue,
+      tipoProducto: b.tipoProducto, paraQue: b.paraQue, paraQueCorto: b.paraQueCorto,
       imagen: b.recorte, foto: b.foto ?? null, categoria: b.categoria, categoriaNombre: cat.nombre, tono: b.tono, belleza: b,
       busca: {
         nombre: normalizar(`${b.marca} ${b.nombre} ${b.nombreCorto}`),
@@ -260,7 +260,7 @@ export class CatalogoService {
     const notas = [...parseNotes(p.notesTop), ...parseNotes(p.notesMiddle), ...parseNotes(p.notesBase)];
     return {
       clave: `perfume:${p.id}`, tipo: 'perfume', ruta: ['/producto', p.id], marca, marcaSlug: aSlug(marca),
-      tipoProducto: 'Perfume', paraQue: '',
+      tipoProducto: 'Perfume', paraQue: '', paraQueCorto: '',
       nombre, nombreCorto: nombre, tamano: p.ml ? `${p.ml} ml` : '', imagen, foto: null,
       categoria: 'perfumes', categoriaNombre: cat.nombre || 'Perfumes', tono: '#EAE3DB',
       ...this.ventaPerfume(p), esNuevo: !!p.isNew, belleza: null, perfume: p,

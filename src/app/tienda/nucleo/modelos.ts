@@ -36,6 +36,8 @@ export interface ProductoBelleza {
   tipoProducto: string;
   /** Para qué sirve, en una línea y solo si la ficha lo dice; '' = no se pinta. */
   paraQue: string;
+  /** Lo mismo en 2 a 5 palabras, para la tarjeta; '' = no se pinta. */
+  paraQueCorto: string;
   /** '' cuando el tamaño no está confirmado: en ese caso no se muestra nada. */
   tamano: string;
   /** «SPF50+ PA++++»; '' si no es protector solar. */
@@ -285,6 +287,8 @@ export interface VistaProducto {
   tipoProducto: string;
   /** Para qué sirve en una línea; '' = no se pinta. */
   paraQue: string;
+  /** Lo mismo en 2 a 5 palabras, para la tarjeta; '' = no se pinta. */
+  paraQueCorto: string;
   /** '50 ml', '18 g' o '' si no se sabe. */
   tamano: string;
   /** Recorte sin fondo (belleza y algunos perfumes) o la foto del panel. Para miniaturas y la ficha. */
