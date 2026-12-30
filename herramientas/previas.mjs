@@ -71,7 +71,7 @@ async function todas(raiz) {
     const carpeta = join(raiz, ...ruta.split('/').filter(Boolean));
     if (existsSync(join(carpeta, 'index.html'))) paginas.push([ruta || '/', join(carpeta, 'index.html')]);
   };
-  for (const r of ['', '/catalogo', '/cart', '/mi-pedido', '/mayorista', '/nosotros', '/ayuda', '/contacto']) buscar(r);
+  for (const r of ['', '/catalogo', '/cart', '/mi-pedido', '/mayorista', '/nosotros', '/ayuda', '/contacto', '/libro-de-reclamaciones']) buscar(r);
   for (const grupo of ['categoria', 'marca', 'belleza', 'producto']) {
     const c = join(raiz, grupo);
     if (existsSync(c)) for (const d of readdirSync(c, { withFileTypes: true })) if (d.isDirectory()) buscar(`/${grupo}/${d.name}`);

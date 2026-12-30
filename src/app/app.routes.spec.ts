@@ -23,7 +23,7 @@ describe('direcciones que ya no existen', () => {
   it('las que siguen se quedan donde están', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(sinPaginas)] });
     const h = await RouterTestingHarness.create();
-    for (const u of ['/', '/catalogo', '/categoria/serums', '/marca/anua', '/belleza/x', '/producto/1', '/promocion/1', '/cart', '/mayorista', '/favoritos', '/ayuda', '/mi-pedido', '/contacto', '/nosotros']) {
+    for (const u of ['/', '/catalogo', '/categoria/serums', '/marca/anua', '/belleza/x', '/producto/1', '/promocion/1', '/cart', '/mayorista', '/favoritos', '/ayuda', '/mi-pedido', '/contacto', '/nosotros', '/libro-de-reclamaciones']) {
       await h.navigateByUrl(u);
       expect(TestBed.inject(Router).url).toBe(u);
     }

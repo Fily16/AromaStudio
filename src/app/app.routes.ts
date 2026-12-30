@@ -39,6 +39,7 @@ export const routes: Routes = [
   { path: 'ayuda', loadComponent: () => import('./tienda/paginas/ayuda/ayuda.component').then(m => m.AyudaComponent) },
   { path: 'mi-pedido', loadComponent: () => import('./tienda/paginas/mi-pedido/mi-pedido.component').then(m => m.MiPedidoComponent) },
   { path: 'contacto', loadComponent: () => import('./tienda/paginas/contacto/contacto.component').then(m => m.ContactoComponent) },
+  { path: 'libro-de-reclamaciones', loadComponent: () => import('./tienda/paginas/libro-reclamaciones/libro-reclamaciones.component').then(m => m.LibroReclamacionesComponent) },
   /* Páginas que ya no existen: los enlaces viejos llevan a la lista de productos. */
   ...['arma-tu-caja', 'rutina', 'texturas', 'ingredientes', 'marcas', 'comparar']
     .map((path) => ({ path, redirectTo: '/catalogo', pathMatch: 'full' as const })),

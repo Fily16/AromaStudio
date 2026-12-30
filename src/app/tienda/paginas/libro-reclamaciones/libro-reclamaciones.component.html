@@ -1,0 +1,104 @@
+@if (lista(); as l) {
+  @let h = l.hoja;
+  <section class="hoja registrada">
+    <h1 class="n-t1" tabindex="-1">Hoja de Reclamación <span class="numero">N° {{ l.codigo }}</span></h1>
+    <p class="apoyo">Registramos tu {{ h.type === 'QUEJA' ? 'queja' : 'reclamo' }} ({{ l.fecha }}). Te responderemos por {{ h.responseChannel === 'CARTA' ? 'carta a tu domicilio' : 'correo' }} en 15 días hábiles como máximo.</p>
+    <p class="apoyo no-imprimir">Guarda o imprime esta hoja.@if (h.email || h.guardianEmail) { También enviaremos una copia a {{ h.email || h.guardianEmail }}. }</p>
+    <div class="acciones no-imprimir">
+      <button nBoton type="button" (click)="imprimir()">Imprimir o guardar en PDF</button>
+      <a nBoton="linea" routerLink="/">Volver a la tienda</a>
+    </div>
+    <h2 class="n-t3">Proveedor</h2>
+    <dl class="info">
+      <div><dt>Nombre</dt><dd>{{ proveedor.nombre }} (Nurevia)</dd></div>
+      <div><dt>RUC</dt><dd>{{ proveedor.ruc }}</dd></div>
+      @if (proveedor.domicilio) { <div><dt>Domicilio</dt><dd>{{ proveedor.domicilio }}</dd></div> }
+    </dl>
+    <h2 class="n-t3">Consumidor</h2>
+    <dl class="info">
+      <div><dt>Nombre</dt><dd>{{ h.consumerName }}</dd></div>
+      <div><dt>Documento</dt><dd>{{ h.documentType === 'PASAPORTE' ? 'Pasaporte' : h.documentType }} {{ h.documentNumber }}</dd></div>
+      @if (h.address) { <div><dt>Domicilio</dt><dd>{{ h.address }}</dd></div> }
+      @if (h.phone) { <div><dt>Teléfono</dt><dd>{{ h.phone }}</dd></div> }
+      @if (h.email) { <div><dt>Correo</dt><dd>{{ h.email }}</dd></div> }
+      @if (h.minor) { <div><dt>Padre, madre o representante</dt><dd>{{ h.guardianName }}<br>{{ [h.guardianAddress, h.guardianPhone, h.guardianEmail].filter(noVacio).join(' · ') }}</dd></div> }
+    </dl>
+    <h2 class="n-t3">{{ h.itemType === 'SERVICIO' ? 'Servicio' : 'Producto' }}</h2>
+    <dl class="info">
+      <div><dt>Descripción</dt><dd>{{ h.itemDescription || 'Sin indicar' }}</dd></div>
+      @if (h.orderCode) { <div><dt>Pedido</dt><dd>{{ h.orderCode }}</dd></div> }
+      <div><dt>Monto</dt><dd>{{ h.amountPen === null ? 'Sin indicar' : soles(h.amountPen) }}</dd></div>
+    </dl>
+    <h2 class="n-t3">{{ h.type === 'QUEJA' ? 'Queja' : 'Reclamo' }}</h2>
+    <dl class="info">
+      <div><dt>Detalle</dt><dd class="escrito">{{ h.detail }}</dd></div>
+      <div><dt>Solución que pides</dt><dd class="escrito">{{ h.request || 'Sin indicar' }}</dd></div>
+      <div><dt>Conformidad</dt><dd>Declaraste estar conforme con lo escrito.</dd></div>
+      <div class="solo-imprimir"><dt>Observaciones y acciones del proveedor</dt><dd class="vacio"></dd></div>
+    </dl>
+    <p class="nota legal">La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI. El proveedor debe dar respuesta en un plazo no mayor a quince (15) días hábiles.</p>
+  </section>
+} @else {
+  <section class="hoja">
+    <h1 class="n-t1" tabindex="-1">Libro de Reclamaciones</h1>
+    <p class="apoyo">Llena esta Hoja de Reclamación y te respondemos por escrito en 15 días hábiles como máximo.</p>
+    <p class="nota quien">Proveedor: {{ proveedor.nombre }} (Nurevia), RUC {{ proveedor.ruc }}.@if (proveedor.domicilio) { {{ proveedor.domicilio }}. }</p>
+    <form novalidate (submit)="enviar($event)" (input)="limpiar()">
+      <fieldset class="campos">
+        <legend class="n-t3">¿Qué quieres registrar?</legend>
+        <div>
+          <label class="opcion"><input type="radio" name="type" value="RECLAMO" checked><span><b>Reclamo</b>No estás conforme con el producto o el servicio.</span></label>
+          <label class="opcion"><input type="radio" name="type" value="QUEJA"><span><b>Queja</b>No estás conforme con la atención o con algo ajeno al producto o servicio.</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="campos">
+        <legend class="n-t3">Tus datos</legend>
+        <label class="campo"><span>Nombre completo</span><input type="text" name="consumerName" autocomplete="name" maxlength="150" required><small class="mal">{{ mal('consumerName') }}</small></label>
+        <div class="par">
+          <label class="campo"><span>Documento</span>
+            <select name="documentType" (change)="documento.set($any($event.target).value)"><option value="DNI">DNI</option><option value="CE">Carné de extranjería</option><option value="PASAPORTE">Pasaporte</option></select></label>
+          <label class="campo"><span>Número</span><input type="text" name="documentNumber" autocomplete="off" maxlength="20" required [attr.inputmode]="documento() === 'DNI' ? 'numeric' : 'text'" [attr.pattern]="documento() === 'DNI' ? '(\\s*[0-9]){8}\\s*' : '(\\s*[0-9A-Za-z]){5,15}\\s*'"><small class="mal">{{ mal('documentNumber') }}</small></label>
+        </div>
+        <div role="radiogroup" aria-labelledby="n-respuesta">
+          <span class="rotulo" id="n-respuesta">¿Por dónde te respondemos?</span>
+          <label class="opcion"><input type="radio" name="responseChannel" value="CORREO" checked (change)="porCarta.set(false)"><span>Por correo electrónico</span></label>
+          <label class="opcion"><input type="radio" name="responseChannel" value="CARTA" (change)="porCarta.set(true)"><span>Por carta a mi domicilio</span></label>
+        </div>
+        <label class="campo"><span>Correo{{ porCarta() ? ' (opcional)' : '' }}</span><input type="email" name="email" autocomplete="email" maxlength="150" pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" [required]="!porCarta()"><small class="mal">{{ mal('email') }}</small></label>
+        <label class="campo"><span>Domicilio{{ porCarta() ? '' : ' (opcional)' }}</span><input type="text" name="address" autocomplete="street-address" maxlength="250" [required]="porCarta()"><small class="mal">{{ mal('address') }}</small></label>
+        <label class="campo"><span>Teléfono (opcional)</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" maxlength="20" pattern="[+]?[0-9 \(\)\-]{6,20}"><small class="mal">{{ mal('phone') }}</small></label>
+        <label class="opcion suelta"><input type="checkbox" name="minor" (change)="menor.set($any($event.target).checked)"><span>Soy menor de edad</span></label>
+        @if (menor()) {
+          <label class="campo"><span>Nombre del padre, madre o representante</span><input type="text" name="guardianName" autocomplete="off" maxlength="150" required><small class="mal">{{ mal('guardianName') }}</small></label>
+          <div class="par">
+            <label class="campo"><span>Su teléfono</span><input type="tel" name="guardianPhone" inputmode="tel" autocomplete="off" maxlength="20" pattern="[+]?[0-9 \(\)\-]{6,20}"><small class="mal">{{ mal('guardianPhone') }}</small></label>
+            <label class="campo"><span>Su correo</span><input type="email" name="guardianEmail" autocomplete="off" maxlength="150" pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}"><small class="mal">{{ mal('guardianEmail') }}</small></label>
+          </div>
+          <label class="campo"><span>Su domicilio (opcional)</span><input type="text" name="guardianAddress" autocomplete="off" maxlength="250"></label>
+        }
+      </fieldset>
+
+      <fieldset class="campos">
+        <legend class="n-t3">Tu compra</legend>
+        <div class="par">
+          <label class="campo"><span>Es sobre un</span><select name="itemType"><option value="PRODUCTO">Producto</option><option value="SERVICIO">Servicio</option></select></label>
+          <label class="campo"><span>Monto (opcional)</span><input type="text" name="amountPen" inputmode="decimal" autocomplete="off" maxlength="10" placeholder="S/" pattern="\s*[0-9]{1,6}([.,][0-9]{1,2})?\s*"><small class="mal">{{ mal('amountPen') }}</small></label>
+        </div>
+        <label class="campo"><span>¿Cuál? (opcional)</span><input type="text" name="itemDescription" autocomplete="off" maxlength="300"><small class="mal">{{ mal('itemDescription') }}</small></label>
+        <label class="campo"><span>Código de tu pedido (opcional)</span><input type="text" name="orderCode" autocapitalize="characters" autocomplete="off" maxlength="30" placeholder="AS-0012"><small class="mal">{{ mal('orderCode') }}</small></label>
+      </fieldset>
+
+      <fieldset class="campos">
+        <legend class="n-t3">Qué pasó</legend>
+        <label class="campo"><span>Detalle</span><textarea name="detail" rows="6" maxlength="3000" required></textarea><small class="mal">{{ mal('detail') }}</small></label>
+        <label class="campo"><span>¿Qué solución pides? (opcional)</span><textarea name="request" rows="4" maxlength="1500"></textarea><small class="mal">{{ mal('request') }}</small></label>
+        <label class="opcion suelta"><input type="checkbox" name="conformity" required><span>Estoy conforme con lo que escribí en esta hoja.<small class="mal">{{ mal('conformity') }}</small></span></label>
+      </fieldset>
+
+      <div role="alert">@if (error(); as e) { @if (!e.campo) { <p class="alerta">{{ e.texto }}@if (caido()) { También puedes escribirnos <a class="n-enlace" [href]="wa" target="_blank" rel="noopener">por WhatsApp</a>. }</p> } }</div>
+      <button nBoton ancho type="submit" [disabled]="enviando()">{{ enviando() ? 'Enviando…' : 'Enviar hoja' }}</button>
+      <p class="nota legal">Al enviarla te damos su número y puedes imprimirla. Usamos tus datos para atenderla y la conservamos al menos 2 años, como pide la norma. Registrar un reclamo no impide acudir a otras vías ni es requisito para denunciar ante el INDECOPI.</p>
+    </form>
+  </section>
+}

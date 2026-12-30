@@ -22,6 +22,7 @@ let esc = { ...inicial };
 const pedidos = new Map();
 const porClave = new Map(); // requestKey -> código
 let n = 9000;
+const hojas = new Map(); // Libro de Reclamaciones: requestKey -> { code, createdAt }. No guarda lo que se escribe.
 const HORA = 3600e3;
 
 const stock = () => esc.stock === 'mucho'
@@ -142,6 +143,15 @@ createServer(async (req, res) => {
   if (req.method === 'POST' && r === '/orders') {
     let o; try { o = registrar(b); } catch (e) { if (typeof e !== 'string') throw e; return enviar(400, { message: e }); }
     return esc.pedido === 'mudo' ? req.socket.destroy() : enviar(200, publico(o));
+  }
+  if (req.method === 'POST' && r === '/claims') {
+    const mal = !b.consumerName ? ['consumerName', 'Escribe tu nombre completo.'] : !b.documentNumber ? ['documentNumber', 'Revisa el número de documento.']
+      : b.responseChannel === 'CARTA' ? !b.address && ['address', 'Escribe tu domicilio para enviarte la carta.'] : !b.email && ['email', 'Escribe tu correo para responderte.'];
+    const falta = mal || (!b.detail ? ['detail', 'Cuéntanos qué pasó.'] : !b.conformity && ['conformity', 'Marca que estás conforme con lo que escribiste.']);
+    if (falta) return enviar(400, { field: falta[0], message: falta[1] });
+    const clave = b.requestKey ?? `sin-clave-${hojas.size}`;
+    if (!hojas.has(clave)) hojas.set(clave, { code: `${String(hojas.size + 1).padStart(9, '0')}-${new Date().getFullYear()}`, createdAt: new Date().toISOString() });
+    return esc.pedido === 'mudo' ? req.socket.destroy() : enviar(200, hojas.get(clave));
   }
   if (req.method === 'PUT' && r === '/orders/edit-by-client') { const previo = pedidos.get(b.existingOrderCode);
     if (!previo) return enviar(404, { message: 'Pedido no encontrado' });
