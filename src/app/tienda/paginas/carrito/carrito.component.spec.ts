@@ -99,14 +99,15 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });
     const s = await aDatos(); s.entrega.set('SHALOM'); s.recibeDni.set('12345678'); await pintar();
     const busca = async (t: string) => { const i = el.querySelector<HTMLInputElement>('input[name=agencia]')!; i.value = t; i.dispatchEvent(new Event('input')); await pintar(); };
-    await busca('Pucallpa'); expect([texto().includes('5 agencias. Toca la tuya.'), texto().includes('Calleria Av Saenz Peña')]).toEqual([true, true]);
-    await busca('Tarapoto'); expect(texto()).toContain('En Tarapoto no vemos agencia en nuestra lista. Estas son de San Martín:');
-    await busca('Huanta'); expect(texto()).toContain('No vemos agencia en Huanta en nuestra lista. Igual puedes pedir');
-    await tocar('No veo mi agencia'); expect(el.querySelector<HTMLInputElement>('input[name=agencia-libre]')!.value).toBe('Huanta');
-    await tocar('Usar'); expect(texto()).toContain('Huanta (agencia por coordinar)');
+    await busca('Pucallpa'); expect([texto().includes('7 agencias. Toca la tuya.'), texto().includes('Callería Av. Saenz Peña')]).toEqual([true, true]);
+    await busca('Miraflores'); expect(texto()).toMatch(/Larcomar\s*Lima\. /);
+    await busca('Xyzw'); expect(texto()).toContain('No vemos agencia en Xyzw en nuestra lista. Igual puedes pedir');
+    await busca('Puquio'); expect(texto()).toContain('En Puquio no vemos agencia en nuestra lista. Estas son de Ayacucho:');
+    await tocar('No veo mi agencia'); expect(el.querySelector<HTMLInputElement>('input[name=agencia-libre]')!.value).toBe('Puquio');
+    await tocar('Usar'); expect(texto()).toContain('Puquio (agencia por coordinar)');
     await enviarForm(); await tocar('Enviar por WhatsApp');
-    expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingDepartment: 'Ayacucho', shippingAgency: 'Huanta (agencia por coordinar)', shippingAddress: 'Shalom Huanta (agencia por coordinar)' });
-    expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('Destino: Ayacucho - Huanta (agencia por coordinar)');
+    expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingDepartment: 'Ayacucho', shippingAgency: 'Puquio (agencia por coordinar)', shippingAddress: 'Shalom Puquio (agencia por coordinar)' });
+    expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('Destino: Ayacucho - Puquio (agencia por coordinar)');
   });
   it('es un regalo: se paga antes salvo que lo cambie, y el mensaje lo dice', async () => {
     const crear = vi.fn((_: unknown): Observable<Order> => of({ ...orden, totalPen: 64, beautyItems: [{ id: 1, slug: SOL, productName: 'x', unitPricePen: 64, quantity: 1, subtotalPen: 64 }] } as unknown as Order));
@@ -187,7 +188,7 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     busca.value = 'huaraz'; busca.dispatchEvent(new Event('input')); await pintar();
     el.querySelector<HTMLButtonElement>('.agencias button')!.click(); await pintar();
     await enviarForm();
-    expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingAgency: 'Huaraz', shippingDepartment: 'Ancash', shippingName: 'Ana', shippingPhone: '987654321', shippingDni: '12345678' });
+    expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingAgency: 'Av. 27 de Noviembre CO', shippingDepartment: 'Ancash', shippingName: 'Ana', shippingPhone: '987654321', shippingDni: '12345678' });
   });
   it('cambiar quién recibe vacía su DNI, nombre y celular, en los dos sentidos y aunque se vuelva a la bolsa', async () => {
     const crear = vi.fn((_: unknown) => new Subject<Order>());

@@ -300,6 +300,16 @@ describe('un solo pedido registrado', () => {
     w.olvidarDatos();
     expect([recargar().nombre(), w.agencia()]).toEqual(['', null]);
   });
+  it('un pedido hecho con la lista vieja de agencias se sigue viendo igual; para el próximo, si su agencia ya no está, se vuelve a elegir', () => {
+    const { s } = armar(() => of(orden({ totalPen: 459, beautyItems: [renglon(6, 59)] })));
+    s.entrega.set('SHALOM'); s.recibeDni.set('45678912'); s.agencia.set({ nombre: 'Huaraz', direccion: 'Una dirección de antes', departamento: 'Ancash' }); s.departamento.set('Ancash');
+    s.confirmar();
+    const v = recargar();
+    expect([v.fase(), v.mensajeWhatsApp().includes('Destino: Ancash - Huaraz'), v.agencia(), v.departamento()]).toEqual(['listo', true, null, 'Ancash']);
+    TestBed.inject(BolsaBellezaService).fijar(TOCOBO, 1);
+    const w = recargar(); w.recibeDni.set('45678912');
+    expect([w.entrega(), w.revisar()]).toEqual(['SHALOM', 'Elige tu agencia Shalom, o toca «No veo mi agencia».']);
+  });
   it('lo guardado dañado no rompe la página', () => {
     localStorage.setItem('nurevia_pedido_v1', '{"quedan":0,"pedido":{"codigo":"AS-1","lineas":3}}');
     localStorage.setItem('nurevia_datos_v1', '[1]'); localStorage.setItem('nurevia_intento_v1', '"x"');
