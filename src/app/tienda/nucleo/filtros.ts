@@ -67,6 +67,11 @@ export function coincidencia(v: VistaIndexada, texto: string, consulta: Consulta
   if (otras.every((i) => esta(v.busca.nombre, i))) return 3 + propia;
   return (otras.every((i) => esta(`${v.busca.nombre} ${v.busca.tipo}`, i)) ? 2.5 : 2) + propia;
 }
+/** Entre los que coinciden igual: primero el que lleva ese ingrediente o es de esa categoría, no el que solo lo tiene en el nombre. */
+const deVerdad = (v: VistaIndexada, c: Consulta): number =>
+  Number(!!v.belleza && c.ideas.some((i) => !i.piel && esta(normalizar(`${v.belleza!.ingredientes.join(' ')} ${v.belleza!.ingredientesSlugs.join(' ')} ${v.categoriaNombre}`), { ...i, exacta: false })));
+/** Perfume que hoy no se puede pedir: después de los que sí, salvo que se haya escrito su nombre. */
+const cerrado = (v: VistaIndexada, nota: number): number => (!v.belleza && !v.comprable && nota < 3 ? nota - 2 : nota);
 
 function notasTexto(v: VistaProducto): string {
   const p = v.perfume;
@@ -117,7 +122,8 @@ export function filtrar(
 ): VistaIndexada[] {
   const hallados = lista
     .map((v, i) => ({ v, i, nota: cumple(v, f) ? coincidencia(v, f.texto, consulta) : 0 }))
-    .filter((x) => x.nota > 0);
+    .filter((x) => x.nota > 0)
+    .map((x) => (consulta.texto ? { ...x, nota: cerrado(x.v, x.nota) + deVerdad(x.v, consulta) / 10 } : x));
   /** Belleza que se consulta: al final de lo suyo, en cualquier orden, hasta que tenga precio. */
   const sin = (v: VistaProducto) => Number(!!v.belleza && v.precio.valor === null);
   const precio = (v: VistaProducto, vacio: number) => v.precio.valor ?? vacio;

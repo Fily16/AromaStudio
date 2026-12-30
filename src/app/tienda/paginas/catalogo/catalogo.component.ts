@@ -67,10 +67,13 @@ export class CatalogoComponent {
     return buscado ? `Resultados para «${buscado}»` : this.enPerfumes() ? 'Perfumes' : this.f().todaPiel ? this.contenido.seccion('catalogo', 'piel').textos['regalo_titulo'] || 'Regalos' : this.cabecera().titulo || 'Todos los productos';
   });
   protected readonly cuantos = computed(() => {
+    const aviso = this.catalogo.avisoParecido(this.f().texto);
     if (this.lista.verPromociones()) return plural(this.catalogo.promociones().length, 'promoción', 'promociones');
     const b = this.todaBelleza().length, p = this.verPerfumes() ? this.todosPerfumes().length : 0;
     if (this.enPerfumes()) return p ? plural(p, 'perfume', 'perfumes') : '';
-    return [b ? `${b} de belleza` : '', p ? plural(p, 'perfume', 'perfumes') : ''].filter(Boolean).join(' y ');
+    const total = [b ? `${b} de belleza` : '', p ? plural(p, 'perfume', 'perfumes') : ''].filter(Boolean).join(' y ');
+    // Si nada era exactamente lo buscado, se dice antes de contar.
+    return aviso && total ? `${aviso} ${total}.` : total;
   });
 
   /** «¿Es un regalo?», solo en la lista sin filtrar: lleva a lo que sirve para todo tipo de piel. */

@@ -29,29 +29,36 @@ export class BuscadorService {
   private readonly consulta = computed(() => this.catalogo.interpretar(this.texto()));
   /** Qué se buscó de verdad cuando no es lo mismo que se escribió («Buscamos «mascarilla».»); '' si no hace falta. */
   readonly aclaracion = computed(() => {
-    const terminos = this.activo() && this.total() ? this.consulta().entendido : '';
+    const terminos = this.activo() && this.total() && !this.aviso() ? this.consulta().entendido : '';
     return terminos ? rellenar(this.seccion().textos['aclaracion'] ?? 'Buscamos {terminos}.', { terminos }) : '';
   });
   private readonly seccion = computed(() => this.contenido.seccion('buscador', 'buscador'));
 
-  /** Páginas de la tienda y categorías, marcas, ingredientes, pasos y texturas que coinciden. */
-  private readonly propios = computed<AtajoBusqueda[]>(() => {
+  /** Páginas cuya palabra se escribió entera («devoluciones»): van arriba de los productos. */
+  readonly paginas = computed(() => (this.activo() ? this.consulta().paginas.map((p) => atajoDe('pagina', p.titulo, p.enlace)) : []));
+  /** Páginas que quizá se están escribiendo («pro» → «Promociones»): van después de los productos. */
+  readonly otrasPaginas = computed(() => (this.activo() ? this.consulta().porEscribir.map((p) => atajoDe('pagina', p.titulo, p.enlace)) : []));
+  /** Categorías, marcas, ingredientes, pasos y texturas que coinciden: hasta 3, para que los productos sigan a la vista. */
+  readonly sugerencias = computed<AtajoBusqueda[]>(() => {
     if (!this.activo()) return [];
-    const { texto: q, paginas, ideas } = this.consulta();
-    const va = (nombre: string) => normalizar(nombre).split(' ').some((w) => w.startsWith(q)) || normalizar(nombre).includes(q);
+    const { texto: q, ideas } = this.consulta();
+    const va = (nombre: string) => normalizar(nombre).split(' ').some((w) => w.startsWith(q)) || (q.length > 3 && normalizar(nombre).includes(q));
     const n = (t: number) => `${t} ${t === 1 ? 'producto' : 'productos'}`;
     const c = this.catalogo;
     // «bloqueador» también ofrece la categoría de los protectores solares.
     const esCategoria = (singular: string) => ideas.length === 1 && ideas[0].alternativas.some((a) => normalizar(singular).endsWith(a.join(' ')));
     return [
-      ...paginas.map((p) => atajoDe('pagina', p.titulo, p.enlace)),
       ...c.categorias().filter((x) => va(x.nombre) || esCategoria(x.singular)).map((x) => ({ tipo: 'categoria' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/categoria', x.slug], parametros: {} })),
       ...c.marcas().filter((x) => va(x.nombre)).map((x) => ({ tipo: 'marca' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/marca', x.slug], parametros: {} })),
       ...c.ingredientes().filter((x) => va(x.nombre) || x.terminos.some(va)).map((x) => ({ tipo: 'ingrediente' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/catalogo'], parametros: { ingrediente: x.slug } })),
       ...c.pasos().filter((x) => va(x.nombre)).map((x) => ({ tipo: 'paso' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/catalogo'], parametros: { paso: x.slug } })),
       ...c.texturas().filter((x) => va(x.nombre)).map((x) => ({ tipo: 'textura' as const, nombre: x.nombre, detalle: n(x.total), ruta: ['/catalogo'], parametros: { textura: x.slug } })),
-    ].slice(0, 6);
+    ].slice(0, 3);
   });
+  /** Todo lo que no es un producto, en el orden en que se ve. */
+  private readonly propios = computed(() => [...this.paginas(), ...this.sugerencias(), ...this.otrasPaginas()]);
+  /** «No encontramos «perfume dior» tal cual…»: lo que se muestra es lo más cercano, y se dice. */
+  readonly aviso = computed(() => (this.activo() && this.total() ? this.catalogo.avisoParecido(this.texto()) : ''));
   readonly sinResultados = computed(() =>
     this.activo() && !this.total() && !this.propios().length && this.catalogo.estadoPerfumes() !== 'cargando');
   /** Lo que coincide; sin resultados, a dónde seguir (catálogo y WhatsApp: `acciones` de la sección «buscador»). */
