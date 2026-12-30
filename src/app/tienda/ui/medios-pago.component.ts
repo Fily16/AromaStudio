@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { QueSePaga } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
+import { EnvioService } from '../nucleo/envio.service';
 
-/** Con qué se paga, a la vista y en un renglón (tienda.json → textos.medios_pago, separados por «·»). Solo nombres: sin logos. */
+/** Con qué se paga, a la vista y en un renglón (tienda.json → textos.medios_pago, separados por «·»). Solo nombres: sin logos.
+ * Donde se paga al recibir, la tarjeta dice que es solo pagando antes (textos.medios_pago_recibir). */
 @Component({
   selector: 'n-medios-pago',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -14,5 +17,8 @@ import { ContenidoService } from '../nucleo/contenido.service';
 })
 export class MediosPagoComponent {
   private contenido = inject(ContenidoService);
-  protected readonly medios = computed(() => this.contenido.t('medios_pago', 'Yape · Plin · Transferencia · Tarjeta con enlace').split('·').map((x) => x.trim()).filter(Boolean));
+  private envio = inject(EnvioService);
+  readonly pago = input<QueSePaga>('stock');
+  private readonly alRecibir = computed(() => { const d = this.envio.destino(); return this.pago() !== 'encargo' && (!d || this.envio.alRecibir(d)); });
+  protected readonly medios = computed(() => this.contenido.t(this.alRecibir() ? 'medios_pago_recibir' : 'medios_pago').split('·').map((x) => x.trim()).filter(Boolean));
 }

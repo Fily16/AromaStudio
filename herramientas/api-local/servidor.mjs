@@ -30,6 +30,8 @@ const hojas = new Map(); // Libro de Reclamaciones: requestKey -> { code, create
 const camino = new Map(); // Contador del camino a la compra: solo fecha, paso y equipo.
 const opiniones = []; // Arranca vacía a propósito: nunca poner opiniones de ejemplo.
 const HORA = 3600e3;
+const MAX_NUEVOS = +(process.env.ORDERS_MAX_PER_HOUR ?? Infinity); // el servidor corta en 10 por hora y conexión; aquí, solo si se pide
+let nuevos = 0;
 const nueve = (t) => String(t ?? '').replace(/\D/g, '').slice(-9);
 const mayus = (w) => w[0].toUpperCase() + w.slice(1).toLowerCase();
 /** Igual que ReviewService del servidor: «Ana María Pérez Soto» -> «Ana P.». */
@@ -52,7 +54,7 @@ function opinar(b) {
   if (!nueve(b.phone)) return mal('phone', 'Escribe el celular con el que compraste.');
   const o = pedidos.get(b.orderCode.trim().toUpperCase());
   if (!o || nueve(o.clientPhone) !== nueve(b.phone)) return [404, { message: 'No encontramos un pedido con esos datos.' }];
-  if (!['PAGADO', 'VERIFICADO'].includes(estado(o))) return [409, { code: 'NO_ENTREGADO', message: 'Podrás dejar tu opinión cuando tu pedido esté entregado y pagado.' }];
+  if (estado(o) !== 'PAGADO' && (estado(o) !== 'VERIFICADO' || o.channel === 'STOCK' || o.payOnDelivery)) return [409, { code: 'NO_ENTREGADO', message: 'Podrás dejar tu opinión cuando tu pedido esté entregado y pagado.' }];
   const linea = b.productSlug ? o.beautyItems.find((x) => x.slug === b.productSlug) : b.productId ? o.items.find((x) => x.product?.id === b.productId) : null;
   if ((b.productSlug || b.productId) && !linea) return mal(b.productSlug ? 'productSlug' : 'productId', 'Ese producto no está en tu pedido.');
   const de = (x) => x.productName ?? x.promoName ?? `${x.product.brand} ${x.product.name}`;
@@ -65,7 +67,7 @@ function opinar(b) {
     bought: linea ? de(linea) : todo[0] + (todo.length > 1 ? ` y ${todo.length - 1} más` : ''), createdAt: new Date().toISOString() });
   return [200, { status: 'PENDIENTE' }];
 }
-const estado = (o) => (esc.entregado === 'si' ? 'VERIFICADO' : o.paymentStatus);
+const estado = (o) => (esc.entregado === 'si' ? 'PAGADO' : o.paymentStatus);
 
 const stock = () => esc.stock === 'mucho'
   ? Object.fromEntries(productos.filter((p) => p.stockPricePen).map((p, i) => [p.id, (i % 7) + 1])) : stockReal;
@@ -124,6 +126,15 @@ function reparto({ channel, beautyItems, deliveryMethod, shippingAddress }, pide
 const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'payOnDelivery', 'freeShipping', 'createdAt', 'clientName', 'detailsChanged'];
 const publico = (o) => Object.fromEntries(PUBLICO.filter((k) => k in o).map((k) => [k, k === 'paymentStatus' ? estado(o) : o[k]]));
 
+/** Igual que OrderRequestCheck del servidor. */
+function revisar(items, promotions) {
+  for (const x of [...(items ?? []).map((i) => [i?.productId, i?.quantity, 'cada perfume']), ...(promotions ?? []).map((p) => [p?.promotionId, p?.quantity, 'cada promoción'])]) {
+    if (x[0] == null) throw 'No pudimos leer el pedido. Actualiza la página e inténtalo otra vez.';
+    if (!Number.isInteger(x[1]) || x[1] < 1) throw `La cantidad de ${x[2]} debe ser 1 o más.`;
+    if (x[1] > 1000) throw 'Un pedido lleva hasta 1000 unidades del mismo producto. Para más, escríbenos por WhatsApp.';
+  }
+}
+
 /** POST /orders: pedido nuevo o «sumar a mi pedido». Los perfumes se suman línea por línea, como el servidor. */
 function registrar(b) {
   if (b.requestKey && porClave.has(b.requestKey)) {
@@ -134,8 +145,10 @@ function registrar(b) {
   const soloBelleza = !!b.beautyItems?.length && !b.items?.length && !b.promotions?.length;
   const previo = b.existingOrderCode ? pedidos.get(b.existingOrderCode) : null;
   if (b.existingOrderCode && !previo) throw 'El código de pedido ingresado no existe.';
-  const limpio = (t) => (t ?? '').replace(/\s+/g, '');
-  if (previo && limpio(previo.clientPhone) !== limpio(b.clientPhone)) throw 'El celular debe coincidir con el pedido original.';
+  if (!b.items?.length && !b.promotions?.length && !b.beautyItems?.length) throw 'Tu bolsa está vacía. Agrega un producto para hacer tu pedido.';
+  revisar(b.items, b.promotions);
+  if (!previo && !/^(\+?51)?9\d{8}$/.test((b.clientPhone ?? '').replace(/[\s().-]/g, ''))) throw 'Revisa tu celular: son 9 números y empieza con 9.';
+  if (previo && nueve(previo.clientPhone) !== nueve(b.clientPhone)) throw 'El celular debe coincidir con el pedido original.';
   if (previo && !soloBelleza && previo.channel !== b.channel) throw `Este pedido es de ${previo.channel === 'STOCK' ? 'entrega inmediata' : 'encargo'}. Haz un pedido aparte para el otro tipo de compra.`;
   const channel = soloBelleza ? previo?.channel ?? 'STOCK' : b.promotions?.length ? 'STOCK' : b.channel;
   if (!soloBelleza && channel === 'CONSOLIDADO' && !consolidado().open) throw 'El consolidado está cerrado. Espera la apertura del próximo.';
@@ -145,6 +158,7 @@ function registrar(b) {
   const { requestKey, existingOrderCode, payOnDelivery, ...datos } = b;
   const o = armarPedido({ ...datos, channel, items, promotions: [...(previo?.promos ?? []), ...(b.promotions ?? [])] }, previo, beautyItems);
   Object.assign(o, reparto(o, payOnDelivery, previo?.payOnDelivery));
+  if (!previo && ++nuevos > MAX_NUEVOS) { nuevos--; throw 429; }
   pedidos.set(o.orderCode, o);
   if (requestKey) porClave.set(requestKey, o.orderCode);
   return o;
@@ -199,7 +213,7 @@ createServer(async (req, res) => {
     if (r === '/consolidados/current') return enviar(200, consolidado());
     if (r === '/promotions/active') return enviar(200, promos());
     if ((m = r.match(/^\/promotions\/(\d+)$/))) { const p = promos().find((x) => x.id === +m[1]); return p ? enviar(200, p) : enviar(404, { message: 'No existe' }); }
-    if ((m = r.match(/^\/orders\/code\/(.+)$/))) { const o = pedidos.get(decodeURIComponent(m[1])), cel = (t) => (t ?? '').replace(/\D/g, '');
+    if ((m = r.match(/^\/orders\/code\/(.+)$/))) { const o = pedidos.get(decodeURIComponent(m[1])), cel = nueve;
       // Como el servidor en su segunda etapa: el celular es obligatorio. Aquí no hay límite de intentos.
       if (!cel(req.headers['x-order-phone'])) return enviar(400, { message: 'Se requiere el celular del pedido.' });
       return o && cel(o.clientPhone) === cel(req.headers['x-order-phone']) ? enviar(200, publico(o)) : enviar(404, { message: 'No encontramos un pedido con esos datos.' }); }
@@ -221,7 +235,9 @@ createServer(async (req, res) => {
     return enviar(204, null);
   }
   if (req.method === 'POST' && r === '/orders') {
-    let o; try { o = registrar(b); } catch (e) { if (typeof e !== 'string') throw e; return enviar(400, { message: e }); }
+    let o; try { o = registrar(b); } catch (e) {
+      if (e === 429) return enviar(429, { message: 'Se hicieron muchos pedidos desde esta conexión. Espera una hora o escríbenos por WhatsApp y lo registramos.' });
+      if (typeof e !== 'string') throw e; return enviar(400, { message: e }); }
     return esc.pedido === 'mudo' ? req.socket.destroy() : enviar(200, publico(o));
   }
   if (req.method === 'POST' && r === '/claims') {
@@ -235,6 +251,8 @@ createServer(async (req, res) => {
   }
   if (req.method === 'PUT' && r === '/orders/edit-by-client') { const previo = pedidos.get(b.existingOrderCode);
     if (!previo) return enviar(404, { message: 'Pedido no encontrado' });
+    try { revisar(b.items); } catch (e) { return enviar(400, { message: e }); }
+    if (!b.items?.length && !previo.promos.length && !previo.beautyItems.length) return enviar(400, { message: 'El pedido debe tener al menos un producto.' });
     const { requestKey, beautyItems, payOnDelivery, ...datos } = b; // la belleza no se edita por aquí
     const o = armarPedido({ ...datos, channel: previo.channel, promotions: previo.promos }, previo); pedidos.set(o.orderCode, o); return enviar(200, publico(o)); }
   enviar(404, { message: `La API local no tiene ${req.method} ${r}` });

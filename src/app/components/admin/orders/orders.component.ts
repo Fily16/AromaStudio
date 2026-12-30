@@ -228,8 +228,10 @@ Lamentamos los inconvenientes y agradecemos mucho su comprensión. 🙏`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
-  /** Pedido terminado (pagado o aceptado) de un cliente con celular: recién ahí se le pide su opinión. */
-  canAskReview = (o: Order) => (o.paymentStatus === 'PAGADO' || o.paymentStatus === 'VERIFICADO') && (o.clientPhone || '').replace(/\D/g, '').length >= 9;
+  /** De tienda o con pago al recibir, «aceptado» todavía no es cobrado: falta marcar que lo recibió y pagó. */
+  canMarkDelivered = (o: Order) => o.paymentStatus === 'VERIFICADO' && (o.channel === 'STOCK' || !!o.payOnDelivery);
+  /** Pedido terminado de un cliente con celular: recién ahí se le pide su opinión (misma regla del servidor). */
+  canAskReview = (o: Order) => (o.paymentStatus === 'PAGADO' || (o.paymentStatus === 'VERIFICADO' && !this.canMarkDelivered(o))) && (o.clientPhone || '').replace(/\D/g, '').length >= 9;
   /** Abre el WhatsApp del cliente con el mensaje escrito; lo envía la persona del panel. */
   askReview(o: Order) {
     this.openClientWhatsapp(o.clientPhone,
@@ -718,6 +720,14 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
     this.api.verifyDeposit(orderId, '').subscribe({
       next: () => { this.refresh(); this.showMessage('Pedido aceptado (separado)'); },
       error: () => this.showMessage('Error al aceptar el pedido')
+    });
+  }
+
+  markDelivered(o: Order) {
+    if (!confirm(`¿${o.clientName} ya recibió su pedido y lo pagó completo?`)) return;
+    this.api.verifyRestPayment(o.id, '').subscribe({
+      next: () => { this.refresh(); this.showMessage('Pedido entregado y cobrado'); },
+      error: () => this.showMessage('No se pudo marcar como entregado')
     });
   }
 

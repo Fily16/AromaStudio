@@ -35,7 +35,7 @@
           <label class="opcion"><input type="radio" name="pago" value="recibir" [checked]="s.pagoElegido() === 'recibir'" (change)="s.pagoElegido.set('recibir')"><span><b>{{ td['pago_recibir'] }}</b>{{ mixto() ? td['pago_recibir_mixto'] : td['pago_recibir_nota'] }}</span></label>
           <label class="opcion"><input type="radio" name="pago" value="antes" [checked]="s.pagoElegido() === 'antes'" (change)="s.pagoElegido.set('antes')"><span><b>{{ td['pago_antes'] }}</b>{{ medios() }}</span></label>
         </fieldset>
-      } @else if (s.entrega()) { <p class="medios"><b>{{ s.entrega() === 'SHALOM' ? td['pago_provincia'] : s.quePaga() === 'encargo' ? td['pago_perfumes'] : td['pago_lejos'] }}</b> {{ medios() }}</p> }
+      } @else if (s.entrega()) { <p class="medios">@if (s.entrega() === 'SHALOM') { <b>{{ garantia() }}</b> {{ td['pago_provincia'] }} } @else { <b>{{ s.quePaga() === 'encargo' ? td['pago_perfumes'] : td['pago_lejos'] }}</b> }{{ ' ' + medios() }}</p> }
       <div class="previo">
         <label class="opcion"><input type="checkbox" [checked]="s.sumarAPedido()" (change)="s.sumarAPedido.set($any($event.target).checked)"><span>{{ td['sumar'] }}</span></label>
         @if (s.sumarAPedido()) {

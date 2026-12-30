@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, forwardRef, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { QueSePaga } from '../nucleo/condiciones.service';
@@ -9,20 +10,22 @@ import { AcordeonComponent } from './menudencias.component';
 
 /**
  * Junto a «Agregar» y en la bolsa: las tres dudas de quien no conoce la tienda, en tres renglones. Cada una se dice una sola
- * vez por pantalla; el detalle va plegado en `n-envio-y-pago`. (tienda.json → textos.sello_*)
+ * vez por pantalla; a provincia, primero qué pasa si no llega y después que se paga antes; el detalle va plegado en `n-envio-y-pago`. (tienda.json → textos.sello_*)
  *   <n-compromisos />   <n-compromisos pago="encargo" />
  *   <n-compromisos sinCobro />   sin «Confirmar no te cobra», donde ya lo dice el botón
  */
 @Component({
   selector: 'n-compromisos',
-  imports: [IconoComponent, RouterLink],
+  imports: [IconoComponent, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul>
+      @if (aProvincia()) { <ng-container [ngTemplateOutlet]="garantia" /> }
       <li><n-icono [nombre]="aProvincia() ? 'agencia' : 'pago'" /><p><b>{{ cuando() }}</b>@if (nota(); as x) { <span>{{ x }}</span> }</p></li>
       <li><n-icono nombre="original" /><p><b>{{ t('sello_original') }}</b><span>{{ t('entregados') }}</span></p></li>
-      @if (mal().visible) { <li><n-icono nombre="devolver" /><p><a routerLink="/ayuda" [fragment]="mal().id">{{ t(aProvincia() ? 'sello_mal_provincia' : 'sello_mal') }}</a></p></li> }
+      @if (!aProvincia()) { <ng-container [ngTemplateOutlet]="garantia" /> }
     </ul>
+    <ng-template #garantia>@if (mal().visible) { <li><n-icono nombre="devolver" /><p><a routerLink="/ayuda" [fragment]="mal().id">{{ t(aProvincia() ? 'sello_mal_provincia' : 'sello_mal') }}</a></p></li> }</ng-template>
   `,
   styles: `
     :host { display: block; }

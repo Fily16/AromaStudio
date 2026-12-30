@@ -41,6 +41,8 @@ export class DatosPedidoComponent {
     return montosEnteros(e === 'SHALOM' ? t['provincia_nota'] : e ? t['lima_nota'] : this.contenido.t(this.ahora().belleza ? 'envio_belleza' : 'envio'));
   });
   /** Con qué se paga por adelantado. */
+  /** A provincia, antes de decir que se paga antes. */
+  protected readonly garantia = computed(() => `${this.contenido.t('sello_mal_provincia')}.`);
   protected readonly medios = computed(() => this.contenido.t('pago'));
   /** Pedido mixto: lo que se paga en la puerta, con el envío. */
   protected readonly alRecibir = computed(() => { const b = this.ahora().belleza; return (!this.s.envioGratis() && this.envio.sumadoA(b)) || soles(b); });

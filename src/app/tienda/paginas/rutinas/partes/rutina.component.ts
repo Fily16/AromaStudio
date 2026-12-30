@@ -105,6 +105,8 @@ export class RutinaComponent {
   /** Resumida: fotos chicas, total y un botón; «Ver sueltos» la abre completa ahí mismo. */
   readonly chica = input(false, { transform: booleanAttribute });
   readonly nivel = input<2 | 3>(3);
+  /** En la ficha de uno de ellos: no se ofrece «empezar con uno», ya lo está mirando. */
+  readonly enFicha = input(false, { transform: booleanAttribute });
   /** Solo la que se ve al entrar: sus fotos se piden primero. */
   readonly prioridad = input(false);
   private rutinas = inject(RutinasService);
@@ -143,7 +145,7 @@ export class RutinaComponent {
   protected t(clave: string, valores?: Record<string, string | number>) { return this.rutinas.t(clave, valores); }
   protected alternar(clave: string) { this.fuera.update((s) => { const n = new Set(s); if (!n.delete(clave)) n.add(clave); return n; }); }
   /** «Empieza con uno»: el de menor precio, mientras no haya nada de la rutina en la bolsa. Nunca el retinal solo. */
-  protected readonly primero = computed(() => (this.van().length > 1 && this.faltan().length === this.van().length
+  protected readonly primero = computed(() => (!this.enFicha() && this.van().length > 1 && this.faltan().length === this.van().length
     ? this.van().filter((v) => !conRetinoide(v.belleza!)).sort((a, b) => a.precio.valor! - b.precio.valor!)[0] ?? null : null));
   protected agregar(van = this.faltan()) {
     const malo = van.map((v) => this.bolsa.agregar(v)).find((r) => !r.ok);

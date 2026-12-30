@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
@@ -20,7 +20,7 @@ import { ImagenComponent } from './imagen.component';
     @if (c.faltan()) {
       <p role="status"><b>{{ titulo() }}</b></p>
       <div class="barra" aria-hidden="true"><i [style.width.%]="c.avancePct()"></i></div>
-      @if (c.sugeridos().productos.length) {
+      @if (!sinProductos() && c.sugeridos().productos.length) {
         <p class="n-nota">{{ t(c.sugeridos().completan ? 'envio_gratis_uno' : 'envio_gratis_suma') }}</p>
         <ul>
           @for (v of c.sugeridos().productos; track v.clave) {
@@ -48,6 +48,8 @@ export class EnvioGratisComponent {
   protected readonly c = inject(CondicionesService);
   private envio = inject(EnvioService);
   private contenido = inject(ContenidoService);
+  /** Solo cuánto falta: a quien ya dijo que no a un producto no se le ofrecen más. */
+  readonly sinProductos = input(false);
   protected readonly titulo = computed(() => montosEnteros(this.t('envio_gratis_falta', { falta: soles(this.c.faltan()), destino: this.envio.destino() })));
   protected t(clave: string, valores: Record<string, string> = {}) { return this.contenido.t(clave, '', valores); }
 }

@@ -58,7 +58,7 @@
     </section>
 
     <n-opiniones class="n-bloque n-marco" [slug]="b.slug" [nombre]="p.marca + ' ' + p.nombreCorto" />
-    @if (rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [rutina]="r" [titulo]="tituloRutina()" [nivel]="2" /></section> }
+    @if (rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [rutina]="r" [titulo]="tituloRutina()" [nivel]="2" enFicha /></section> }
     @for (g of grupos(); track g.id) {
       <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">{{ g.titulo }}</h2></div><div class="n-estante">@for (o of g.productos; track o.clave) { <n-tarjeta [producto]="o" /> }</div></section>
     }

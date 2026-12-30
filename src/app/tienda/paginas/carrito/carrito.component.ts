@@ -12,9 +12,10 @@ import { EnvioService } from '../../nucleo/envio.service';
 import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, MediosPagoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DestinoComponent, EnvioYPagoComponent, MediosPagoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { DatosPedidoComponent } from './datos-pedido.component';
 import { PedidoListoComponent } from './pedido-listo.component';
+import { CompaneroComponent } from './companero.component';
 import { RenglonComponent } from './renglon.component';
 
 type Grupo = 'belleza' | 'perfumes' | 'packs';
@@ -24,7 +25,7 @@ interface Quitado { grupo: Grupo; indice: number; nombre: string; devolver: () =
 /** /cart: lo que lleva, cuánto cuesta y UN solo botón (`bolsa.cierre()`). Después vienen los datos y el pedido registrado. */
 @Component({
   selector: 'n-carrito',
-  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DatosPedidoComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, MediosPagoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
+  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, CompaneroComponent, CompromisosComponent, DatosPedidoComponent, DestinoComponent, EnvioYPagoComponent, MediosPagoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
   providers: [PedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carrito.component.html',
@@ -62,6 +63,8 @@ export class CarritoComponent {
   });
   protected readonly condiciones = inject(CondicionesService);
   protected readonly envio = inject(EnvioService);
+  /** Barra de abajo: el total ya con el envío, solo si se sabe el monto exacto. */
+  protected conEnvio(total: number) { const c = this.envio.costo(); return !this.condiciones.gratis() && !!c?.clase && c.clase !== 'desde' ? this.envio.sumadoA(total) : ''; }
   protected readonly dudas = computed(() => this.contenido.t('dudas'));
   /** El envío y el pago van antes del botón. Lo que el dueño todavía no confirmó: sin texto no se pinta. */
   protected readonly masDatos = computed(() => {

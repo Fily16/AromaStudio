@@ -117,4 +117,4 @@ export const agenciaPorCoordinar = (lugar: string, departamento = ''): ShalomAge
 export const estaPorCoordinar = (a: { nombre: string } | null | undefined): boolean => !!a?.nombre.endsWith(PENDIENTE);
 /** La que quedó guardada en este navegador, aunque la lista nueva le haya puesto tildes, puntos o la ciudad delante. null: ya no está y se vuelve a elegir. */
 export const recordarAgencia = (lista: readonly ShalomAgency[], nombre: string, departamento: string): ShalomAgency | null =>
-  lista.find((a) => a.departamento === departamento && [a.nombre, a.nombre.replace(/^[^:]+: /, '')].some((n) => llano(n) === llano(nombre))) ?? (nombre.length > PENDIENTE.length && nombre.endsWith(PENDIENTE) ? { nombre, direccion: '', departamento } : null);
+  lista.find((a) => a.departamento === departamento && [a.nombre, a.nombre.replace(/^[^:]+: /, '')].some((n) => llano(n) === llano(nombre.replace(/ CO\b/, '')))) ?? (nombre.length > PENDIENTE.length && nombre.endsWith(PENDIENTE) ? { nombre, direccion: '', departamento } : null);

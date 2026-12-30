@@ -176,6 +176,21 @@ describe('OrdersComponent: productos de belleza', () => {
     abrir.mockRestore();
   });
 
+  it('un pedido de tienda aceptado se marca «Entregado y cobrado» antes de pedir la opinión', () => {
+    const aceptado = { ...order(1, 'AS-0001', 'Ana Pérez', [[YARA, 1]]), channel: 'STOCK', paymentStatus: 'VERIFICADO', clientPhone: '955444333' } as Order;
+    const { fixture, cmp, el } = setup([aceptado, { ...aceptado, id: 2, orderCode: 'AS-0002', paymentStatus: 'PAGADO' }]);
+    cmp.channelTab.set('STOCK');
+    fixture.detectChanges();
+    const botones = (code: string) => [...fila(el, code).querySelectorAll('button')].map((b) => b.textContent!.trim());
+    expect(botones('AS-0001')).toContain('Entregado y cobrado');
+    expect(botones('AS-0001')).not.toContain('Pedir opinión');
+    expect(botones('AS-0002')).toContain('Pedir opinión');
+    expect(botones('AS-0002')).not.toContain('Entregado y cobrado');
+    // Por encargo, «verificado» ya es pago completo, salvo la belleza que se paga al recibir.
+    const encargo = { ...aceptado, channel: 'CONSOLIDADO' } as Order;
+    expect([cmp.canAskReview(encargo), cmp.canAskReview({ ...encargo, payOnDelivery: true })]).toEqual([true, false]);
+  });
+
   it('un pedido sin belleza se ve igual que siempre', () => {
     const { fixture, cmp, el } = setup([{ ...ANA, deliveryMethod: 'LIMA', shippingAddress: null } as Order]);
     cmp.toggleOrderDetail(ANA.id);

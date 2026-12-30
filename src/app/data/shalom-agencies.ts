@@ -19,7 +19,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Jazán","Jazán: Pedro Ruíz","Av. Sacsahuaman N° 513 - Pedro Ruiz, Ref. A media cuadra de la UGEL"],
   ]],
   ["Amazonas","Chachapoyas", [
-    ["Chachapoyas","Chachapoyas CO Dos de Mayo","Jr. Dos de Mayo cdra. 15 S/N Chachapoyas, Ref. Junto a Terminal de Combis Etsa"],
+    ["Chachapoyas","Chachapoyas: Dos de Mayo","Jr. Dos de Mayo cdra. 15 S/N Chachapoyas, Ref. Junto a Terminal de Combis Etsa"],
     ["Chachapoyas","Chachapoyas Jr. Grau","Jr. Grau 270, Ref. Junto a la Agencia de Viajes Monteverde"],
   ]],
   ["Amazonas","Luya", [
@@ -35,7 +35,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Casma","Casma","Av. Miguel Grau Mz. D 4 Lt. 1 Casma - Ancash, Ref. Frente al Jardín de Infancia"],
   ]],
   ["Ancash","Huaraz", [
-    ["Huaraz","Huaraz: Av. 27 de Noviembre CO","Av. 27 de Noviembre cdra. 20 S/N - Villon Bajo, Ref. Al costado del Grifo Primax"],
+    ["Huaraz","Huaraz: Av. 27 de Noviembre","Av. 27 de Noviembre cdra. 20 S/N - Villon Bajo, Ref. Al costado del Grifo Primax"],
     ["Independencia","Huaraz Independencia","Jr. Candelaria Villar N. 631, Ref. Esquina con con Jr. Huaylas Casa de 4 Pisos Amarillo"],
     ["Independencia","Independencia: Palmira","Av. Centenario N°2371 - Barrio Palmira, Ref. Al costado de Venta de Comidas Plaza Norte"],
   ]],
@@ -49,7 +49,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Caraz","Caraz","Av. 9 de Octubre N° 259 - Huaylas, Ref. Al costado de la Empresa Móvil Tours"],
   ]],
   ["Ancash","Santa", [
-    ["Chimbote","Chimbote: Av. Los Pescadores CO","Par. Parcela N° 16757 - E Sector la Perla Tres Cabezas - Ancash, Ref. Frente al Estadio Centenario"],
+    ["Chimbote","Chimbote: Av. Los Pescadores","Par. Parcela N° 16757 - E Sector la Perla Tres Cabezas - Ancash, Ref. Frente al Estadio Centenario"],
     ["Chimbote","Chimbote: Av. Enrique Meiggs","Av. Enrique Meiggs N° 2457."],
     ["Chimbote","Chimbote: Av. José Gálvez","Av. José Gálvez 791, Chimbote - Santa - Ancash, Ref. A 1 cdra. Antes de Llegar al Puente Gálvez"],
     ["Nuevo Chimbote","Nuevo Chimbote: Av. Pacífico Belén","AA.HH. Belen Mz O Lt 28 - Nuevo Chimbote - Santa - Ancash, Ref. Frente al Grifo Doxa"],
@@ -62,7 +62,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Yungay","Yungay","Jr. Industrial, Lte. 14 - Yungay, Ref. Al costado del Terminal Terrestre y la Tapiceria Fredy"],
   ]],
   ["Apurímac","Abancay", [
-    ["Abancay","Abancay CO","Av. Panamericana S/N - Abancay - Apurímac, Ref. A 100 Metros de la Comisaría de Bellavista, Al costado de Maderera Vega"],
+    ["Abancay","Abancay: Av. Panamericana","Av. Panamericana S/N - Abancay - Apurímac, Ref. A 100 Metros de la Comisaría de Bellavista, Al costado de Maderera Vega"],
     ["Curahuasi","Curahuasi","Av. Panamericana S/N, Ref. Al costado de la Coopertiva San Pedro."],
   ]],
   ["Apurímac","Andahuaylas", [
@@ -73,7 +73,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
   ]],
   ["Arequipa","Arequipa", [
     ["Arequipa","Arequipa: Av. Parra 379","Av. Parra 379 - Arequipa"],
-    ["Sachaca","Sachaca: Variante Uchumayo CO","Variante de Uchumayo Km 4.5 Valle Chili Sector Alto Cural, Parcela 662, Sachaca - Arequipa - Arequipa, Ref. A 50 Mts. Del Óvalo Volvo Variante Uchumayo"],
+    ["Sachaca","Sachaca: Variante Uchumayo","Variante de Uchumayo Km 4.5 Valle Chili Sector Alto Cural, Parcela 662, Sachaca - Arequipa - Arequipa, Ref. A 50 Mts. Del Óvalo Volvo Variante Uchumayo"],
     ["Alto Selva Alegre","Alto Selva Alegre: Av. Augusto Salazar Bondy","Augusto Salazar Bondy Mz J Lt 4 Alto Selva Alegre - Arequipa, Ref. A media cdra. de la Iglesia Guadalupe"],
     ["Alto Selva Alegre","Alto Selva Alegre: Av. Lima","Av. Lima N° 406 - Alto Selva Alegre - Arequipa, Ref. Esquina con Av. Obrera cuadra 20"],
     ["Arequipa","Arequipa: Mall Lambramani","Av. Lambramani 325, Arequipa - Arequipa- Arequipa, Ref. Dentro del Mall Lambramani (Sotano Piso -4)"],
@@ -107,16 +107,16 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Aplao","Aplao","Ubica en la Manzana X1, Lote 07, De la Calle 8 de Setiembre, Aplao - Castilla - Arequipa, Ref. A una cdra. de Ministerial Público Fiscalía"],
   ]],
   ["Arequipa","Caylloma", [
-    ["Majes","Majes: Av. Colonizadores CO","Av. Lote Colonizadores. 4 Parcela 180, Majes - Caylloma - Arequipa, Ref. A media cdra. del Grifo el Eje"],
+    ["Majes","Majes: Av. Colonizadores","Av. Lote Colonizadores. 4 Parcela 180, Majes - Caylloma - Arequipa, Ref. A media cdra. del Grifo el Eje"],
     ["Majes","Majes: Calle Yarabamba","Calle Yarabamba, Mz. Y Lt 7. Villa el Pedregal, Majes - Caylloma - Arequipa, Ref. A media cdra. de la Notaria Terán Bejar"],
   ]],
   ["Arequipa","Islay", [
     ["Cocachacra","Cocachacra","Centro Poblado Cocachacra Mz. N5 Sub-Lote 5b Calle Dean Valdivia, Cocachacra - Islay - Arequipa, Ref. Del Parque San Francisco una cdra. Hacia Abajo"],
     ["Islay","Islay: Matarani","Asentamiento Humano. Puerto Nuevo Mz. I Lt. 18 Av. Bello Horizonte, Islay - Islay - Arequipa, Ref. Frente al Parque Ecológico"],
-    ["Mollendo","Mollendo CO","Mariscal Castilla 472 -A, Arequipa - Islay - Mollendo, Ref. Al costado de Cei “Mi Carrusel”"],
+    ["Mollendo","Mollendo: Mariscal Castilla","Mariscal Castilla 472 -A, Arequipa - Islay - Mollendo, Ref. Al costado de Cei “Mi Carrusel”"],
   ]],
   ["Ayacucho","Huamanga", [
-    ["Ayacucho","Ayacucho CO","AA.HH Complejo Artesanal T1 Lt1 - Ayacucho, Ref. A una cuadra de la puerta 2 del terminal terrestre libertadores de AMÉRICA"],
+    ["Ayacucho","Ayacucho: Complejo Artesanal","AA.HH Complejo Artesanal T1 Lt1 - Ayacucho, Ref. A una cuadra de la puerta 2 del terminal terrestre libertadores de AMÉRICA"],
     ["Carmen Alto","Carmen Alto","Asentamiento Humano Carmen Alto Mz B1 Lote 9 Zona II Acuchimay Carmen Alto - Huamanga- Ayacucho, Ref. A 1 cuadra de la Municipalidad de Carmen Alto"],
     ["Jesús Nazareno","Jesús Nazareno","Jr. José María Eguren 451 - Jesus Nazareno - Huamanga - Ayacucho, Ref. Cruce con Jr. Mariano Melgar"],
     ["San Juan Bautista","San Juan Bautista","Av. Venezuela N° 431 - Urb. Aprovisa, San Juan Bautista - Huamanga - Ayacucho, Ref. Altura del Hostal la Oriental, Cerca al Seguro de Essalud"],
@@ -128,7 +128,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Cajabamba","Cajabamba","Jr. Lara N° 100,Cajabamba - Cajabamba - Cajamarca, Ref. A una cdra. del Complejo Deportivo “Santa Ana”"],
   ]],
   ["Cajamarca","Cajamarca", [
-    ["Cajamarca","Cajamarca CO","Av. Independencia N° 787 Barrio Santa Elena"],
+    ["Cajamarca","Cajamarca: Av. Independencia","Av. Independencia N° 787 Barrio Santa Elena"],
     ["Cajamarca","Cajamarca: Barrio San José","Jr. Chanchamayo N° 1162 - Barrio San José Cajamarca, Ref. Paralela Con Jr. Huancavelica y Jr. Sara Macdougall."],
     ["Cajamarca","Cajamarca: Barrio San Martín","Jirón los Gladiolos N° 336 Barrio San Martín, Cajamarca - Cajamarca - Cajamarca, Ref. A la Altura de la cdra. 13 de la Vía de Evitamiento Sur /A una cdra. de la Universidad Nacional de Cajamarca"],
     ["Cajamarca","Cajamarca Horacio Zevallos","Jr. Emilio Barrantes Mz X Lote 3 Urb. Horacio Zevallos - Cajamarca, Ref. A una cuadra de la Universidad Privada del Norte (Upn) y Vía de Evitamiento Norte cuadra 13."],
@@ -153,7 +153,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Bambamarca","Bambamarca","Av. Tupac Amaru 1105, Ref. Al costado del Paradero al Cumbe"],
   ]],
   ["Cajamarca","Jaén", [
-    ["Jaén","Jaén CO","Av. Pakammuros cuadra 6 S/N, Ref. Esquina con Calle Libertad N° 490"],
+    ["Jaén","Jaén: Av. Pakammuros","Av. Pakammuros cuadra 6 S/N, Ref. Esquina con Calle Libertad N° 490"],
   ]],
   ["Cajamarca","San Ignacio", [
     ["San Ignacio","San Ignacio","Pasaje Tres N° 113 Urb Santa Rosa, Cajamarca - San Ignacio, Ref. Frente al Estado Municipal"],
@@ -189,7 +189,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Pisac","Pisac","Av Vilcanota S/N, Pisac - Calca - Cusco, Ref. A media cdra. del Puente de Pisac / Carretera a Taray"],
   ]],
   ["Cusco","Canchis", [
-    ["Sicuani","Sicuani Av. Confederación CO","Av. Confederacion N° 659, Ref. Al frente del Ovalo Entrada de Sicuani / Al frente de la Comisaria de Torcoma"],
+    ["Sicuani","Sicuani Av. Confederación","Av. Confederacion N° 659, Ref. Al frente del Ovalo Entrada de Sicuani / Al frente de la Comisaria de Torcoma"],
     ["Combapata","Combapata","Av. Señor de Huanca S/N - Combapata - Canchis - Cusco, Ref. Al costado del Grifo Señor de Qoylluriti - A Orillas de la Misma Carretera a Sicuani"],
     ["Sicuani","Sicuani Av. Manuel Callo","Jr. Inambari Nro. 208, Sicuani - Canchis - Cusco, Ref. Al frente del BCP y de Caja Piura"],
   ]],
@@ -197,7 +197,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Santo Tomás","Santo Tomás","Calle Bolognesi Mz. 02 Lt. 25, Santo Tomas - Chumbivilcas - Cusco, Ref. A espaldas de la Polleria Pico Dorado y a media cdra. de la Av Santa Barbara"],
   ]],
   ["Cusco","Cusco", [
-    ["San Sebastián","Cusco CO Via Evitamiento","Av. Evitamiento S/N Ups Chacahuayco, San Sebastian - Cusco - Cusco, Ref. Vía Evitamiento en el Paradero Horacio"],
+    ["San Sebastián","Cusco: Via Evitamiento","Av. Evitamiento S/N Ups Chacahuayco, San Sebastian - Cusco - Cusco, Ref. Vía Evitamiento en el Paradero Horacio"],
     ["Wanchaq","Cusco Parque Industrial","Av. Las Americas Mz. E Lt. 20, 2da Etapa, Urb. Parque Industrial, Wanchaq - Cusco, Ref. Al frente de Talleres Pfuro, Al frente de Mederera Urpi, Paralela a la Av Via Expresa."],
     ["Cusco","Cusco: Collasuyo","Fracción a, Mz. O - Lt. 12. Urb. Ucchullo, Ref. Ingresa por la Av. Universitaria y Avanza una cdra. Desde la Puerta N.° 6 de la Unsaac, En Dirección a la Av. Collasuyo."],
     ["Cusco","Cusco: Tica Tica","Arco Ticatica Pustipata, Lt. N° a - 11 - 2, Cusco, Ref. En la Av. Principal a 3 cdras. del Mercado Tica Tica"],
@@ -228,30 +228,30 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Urubamba","Cusco Urubamba","Lt. E-3 Fracción -1, Sector Patahuasi, Urubamba - Urubamba - Cusco, Ref. A una cdra. de la Carretera a Ollantaytambo / A media cdra. del Parque Teresita"],
   ]],
   ["Huancavelica","Huancavelica", [
-    ["Huancavelica","Huancavelica: Barrio Sta Ana CO","Av. Universitaria 1003 - Huancavelica, Ref. A 1 cdra. de la Escuela Santa Ana y a 3 cdras. del Puente del Ejército (Barrio Santa Ana)"],
+    ["Huancavelica","Huancavelica: Barrio Sta Ana","Av. Universitaria 1003 - Huancavelica, Ref. A 1 cdra. de la Escuela Santa Ana y a 3 cdras. del Puente del Ejército (Barrio Santa Ana)"],
     ["Huancavelica","Huancavelica: Barrio Yananaco","Av. Andrés A. Cáceres N° 198, Huancavelica - Huancavelica - Huancavelica, Ref. A media cdra. de la Plazoleta \"Tupac Amaru\" y en la Esquina con Calle Oropeza (Barrio Yananaco)"],
   ]],
   ["Huánuco","Ambo", [
     ["Ambo","Ambo","Av. Las Americas 501, Ref. Al frente del Colegio Juan José Crespo y Castillo"],
   ]],
   ["Huánuco","Huánuco", [
-    ["Amarilis","Amarilis CO","Jr. Los Pinos Lote 3 -D2 Urb los Pinos - Amarilis - Huánuco, Ref. A la Espalda de Toyota Huánuco"],
+    ["Amarilis","Amarilis: Jr. Los Pinos","Jr. Los Pinos Lote 3 -D2 Urb los Pinos - Amarilis - Huánuco, Ref. A la Espalda de Toyota Huánuco"],
     ["Huánuco","Huánuco: Jr. Mayro","Jr. Mayro N° 344, Ref. A una cdra. del Parque San Pedro"],
     ["Pillco Marca","Pillco Marca: Cayhuayna","Av. Pilcomarca N.° 133 - Cayhuayna - Huánuco, Ref. Frente al Grifo Delta."],
   ]],
   ["Huánuco","Leoncio Prado", [
-    ["Rupa Rupa","Rupa Rupa: Tingo María CO Buenos Aires","Calle Rosario Central, Ref. Segunda Entrada de Buenos Aires, En la Misma Esquina"],
+    ["Rupa Rupa","Rupa Rupa: Tingo María, Buenos Aires","Calle Rosario Central, Ref. Segunda Entrada de Buenos Aires, En la Misma Esquina"],
     ["José Crespo y Castillo","José Crespo y Castillo: Aucayacu","Jr. Chiclayo 247 0c-02 Cent Aucayu, Leoncio Prado, Huánuco, Ref. Atrás del Estadio Municipal"],
     ["Rupa Rupa","Tingo María - Leoncio Prado","Av. Tito Jaime 914, Rupa Rupa- Leoncio Prado - Huanuco, Ref. A Dos cdras. de la Plaza de Armas Leoncio Pardo"],
   ]],
   ["Ica","Chincha", [
-    ["Sunampe","Sunampe CO","Carr. Panamericana Sur Nro. 198 -B, Sin Barrio Cercado Sunampe, Sunampe - Chincha - Ica, Ref. Antigua Panamericana Sur frente a la Entrada de Grocio Prado."],
+    ["Sunampe","Sunampe: Panamericana Sur","Carr. Panamericana Sur Nro. 198 -B, Sin Barrio Cercado Sunampe, Sunampe - Chincha - Ica, Ref. Antigua Panamericana Sur frente a la Entrada de Grocio Prado."],
     ["Chincha Alta","Chincha Alta: Calle los Ángeles","Calle los Ángeles N° Casa 217 01 - A Sin Barriio Cercado, Chincha Alta - Chincha - Ica, Ref. A 2 cdras. de la Plaza de Armas de Chncha Pasando Electrodunas"],
     ["Chincha Alta","Chincha Alta: Prolong Luis Massaro","Prolongacion Luis Massaro N°247 - Chincha Alta"],
     ["Pueblo Nuevo","Chincha Pueblo Nuevo","AA. HH. Los Alamos, Calle los Laureles Mz. 17 Lt. 11- A, Ref. A 2 cdras. de la Posta los Álamos"],
   ]],
   ["Ica","Ica", [
-    ["Subtanjalla","Ica Subtanjalla CO","C.P - Sector Macacona /Predio Parcela 214 Lote 2, Subtanjalla - Ica - Ica, Ref. Panamericana Sur frente a la Entrada del Arrabal"],
+    ["Subtanjalla","Ica Subtanjalla: Panamericana Sur","C.P - Sector Macacona /Predio Parcela 214 Lote 2, Subtanjalla - Ica - Ica, Ref. Panamericana Sur frente a la Entrada del Arrabal"],
     ["Ica","Ica Av. JJ Elías","Manzana B, Sub-Lote 02 del Fundo la Palma Ica, Ref. Cruce de Av. Cutervo con Av. J.J Elias"],
     ["Ica","Ica San Joaquín","Pasaje Grau N° 101 San Joaquin - ICA, Ref. A 1 cdra de Petro Peru"],
     ["Ica","Ica Urb. Manzanilla","Av. Manuel Santana Chiri N°359 A1 - Ica, Ref. Cruce con Calle Baltazar Caravedo"],
@@ -261,12 +261,12 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Santiago","Ica Santiago","Centro Poblado Santiago Mz. E, Lt. 01 Sector II Santiago - Ica - Ica, Ref. Frente a la Comisaria de Santiago"],
   ]],
   ["Ica","Nazca", [
-    ["Vista Alegre","Vista Alegre CO","Carretera Panamericana Sur N° 906, Vista Alegre - Nazca - Ica, Ref. Frente al Aeropuerto de Vista Alegre"],
+    ["Vista Alegre","Vista Alegre: Panamericana Sur","Carretera Panamericana Sur N° 906, Vista Alegre - Nazca - Ica, Ref. Frente al Aeropuerto de Vista Alegre"],
     ["Marcona","San Juan de Marcona","A. H. San Martín de Porres e-28 San Juan de Marcona - Nazca - Ica, Ref. Entre el Hotel San Martin y el Minimarket Lana"],
     ["Nazca","Av. Circunvalación Nazca","En la Esquina de la Av. Circunvalación con Calle S/N, Hoy Calle las Mercedes S/N Nasca, Ref. Al Lado de la IEP Jean Piaget"],
   ]],
   ["Ica","Pisco", [
-    ["Pisco","Pisco: Av. Abraham Valdelomar CO","Av. Abraham Valdelomar Nro. Puerta 965 Pisco - Pisco - Ica, Ref. A una cdra. por la Posta San Martin"],
+    ["Pisco","Pisco: Av. Abraham Valdelomar","Av. Abraham Valdelomar Nro. Puerta 965 Pisco - Pisco - Ica, Ref. A una cdra. por la Posta San Martin"],
     ["Pisco","La Villa Cruce Pisco","C. P. Oblacion Villa los Angeles Mz.A Lt 13 B la Villa Pisco-Pisco-Ica, Ref. A 100 Metros con Dirección al Sur Dedl Cruce Panamericana Antigua C/N Av. Fermín Tangüis"],
     ["San Clemente","San Clemente","Av. Los Libertadores Grupo Número 1 Mz,91 Lote 7ª San Clemente - Pisco - Ica, Ref. Libertadores Sexta cuadra,Frente del Grifo Santa Rosa"],
   ]],
@@ -284,7 +284,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
   ]],
   ["Junín","Huancayo", [
     ["El Tambo","El Tambo: Av. Mariscal Castilla Parq Industrial","Av Mariscal Castilla 2769, Ref. Frente al colegio Andres bello"],
-    ["Chilca","Chilca CO Leoncio Prado","Jr. Leonico Prado 656, Chilca - Huancayo - Junín, Ref. Esquina con Jiron Jose Olaya"],
+    ["Chilca","Chilca: Leoncio Prado","Jr. Leonico Prado 656, Chilca - Huancayo - Junín, Ref. Esquina con Jiron Jose Olaya"],
     ["Chilca","Chilca Huancayo","Jr. 28 de Julio N° 935, Ref. Esquina 28 de Julio y Santos Chocano"],
     ["El Tambo","El Tambo: Av. Circunvalación Cruce con Mariátegui","Av. Circunvalación 480 T-1, El Tambo - Huancayo - Junin, Ref. Esquina con Prolongación Mariategui"],
     ["El Tambo","El Tambo: Ciudad Universitaria","Jr Tarma Nro. 37 - 24, El Tambo - Huancayo - Junín, Ref. Al costado de la Facultad de Ingeniería Metalúrgica Uncp"],
@@ -334,7 +334,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Huamachuco","Huamachuco","Jr. Simon Bolivar 763, Huamachuco Sanchez Carrion - La Libertad, Ref. Entre Jr. Independecia y Jr. Alfonso Ugarte"],
   ]],
   ["La Libertad","Trujillo", [
-    ["Huanchaco","Óvalo Huanchaco CO","Carretera Via de Evitamiento 576.2 Huanchaquito Alto - Trujillo - La Libertad, Ref. A 1 cdra. de Ovalo Huanchaco / Al costado de Condominio las Brisas"],
+    ["Huanchaco","Óvalo Huanchaco","Carretera Via de Evitamiento 576.2 Huanchaquito Alto - Trujillo - La Libertad, Ref. A 1 cdra. de Ovalo Huanchaco / Al costado de Condominio las Brisas"],
     ["El Porvenir","Alto Trujillo","Av. Prolongación 12 de Noviembre, Mz. Q, Lt. 25, Ref. A media cdra. de la Comisaría Alto Trujillo"],
     ["El Porvenir","El Porvenir: Av. 12 de Noviembre","Av. 12 de Noviembre M. W Lote 19 Mz. 3a, El Porvenir - Trujillo - La Libertad, Ref. Al frente del Completo Deportivo José Caipo"],
     ["El Porvenir","El Porvenir: Av. Hermanos Angulo","Av. Hermanos Angulo 628, Trujillo, Ref. A espaldas de la Municipalidad el Porvenir"],
@@ -360,7 +360,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Virú","Virú Centro","Calle Puno N° 125 - Mz. 32 Lt. 7a - Virú - La Libertad, Ref. A media cdra. del Cruce de la Av. Viru con la Calle Jorge Chavez / A media cdra. de la Plazuela Maria Parado de Bellido"],
   ]],
   ["Lambayeque","Chiclayo", [
-    ["La Victoria","La Victoria: Chosica del Norte CO","Mz. 1 Lote 1c-2 Urb. Lotizacion Chosica del Norte, Ref. A media cdra. de la Intersección con Calle San Martin / A Unos Mts. De Alborada Eventos y Recepciones"],
+    ["La Victoria","La Victoria: Chosica del Norte","Mz. 1 Lote 1c-2 Urb. Lotizacion Chosica del Norte, Ref. A media cdra. de la Intersección con Calle San Martin / A Unos Mts. De Alborada Eventos y Recepciones"],
     ["Chiclayo","Chiclayo: Av. Las Américas","Av. Las Américas Lt. 42 Mz. D, Urb. Monterrico - I Etapa, Chiclayo - Chiclayo - Lambayeque, Ref. A media cdra. entre la Av. Colectora y Av. Las Americas y a media cdra. del Grifo Sr. De Sipán"],
     ["Chiclayo","Chiclayo: Calle Tacna","Calle. Tacna N° 1095 -Chiclayo- Chiclayo - Lambayeque, Ref. Intersección con Av. Jose Quiñones / A espaldas del Supermercado Makro Chiclayo"],
     ["Chiclayo","Miraflores Chiclayo","Av. Panamericana 975 PP JJ Luis Alberto Sanchez, Chiclayo - Chiclayo - Lambayeque, Ref. A media cdra. del Ovalo Señor de Sipan / Al frente de Derco Center"],
@@ -394,7 +394,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Supe","Supe","Av. Francisco Vidal 1120, Supe - Barranca - Lima, Ref. Al costado de Lubricentro Ciriaco y media cdra. de la Cruz Misionera"],
   ]],
   ["Lima","Cañete", [
-    ["Nuevo Imperial","Nuevo Imperial CO","Fundo Santa Adela, Mz. A, Lotes 8 y 9 - Carretera Cañete a Yauyos Nuevo Imperial - Cañete - Lima, Ref. Al costado del Restaurant la Ruta Brava"],
+    ["Nuevo Imperial","Nuevo Imperial: Fundo Santa Adela","Fundo Santa Adela, Mz. A, Lotes 8 y 9 - Carretera Cañete a Yauyos Nuevo Imperial - Cañete - Lima, Ref. Al costado del Restaurant la Ruta Brava"],
     ["Chilca","Chilca: Ant Panam Sur cdra 11","Antigua Panamericana Sur cdra. 11 Mz. 46, Lt. 08. Chilca - Cañete - Lima, Ref. A media cdra. del Hotel el Pacífico"],
     ["Imperial","Cañete Imperial","Jr. Augusto B. Leguía N.º 457, Mz e, Centro Poblado Imperial, Imperial - Cañete - Lima, Ref. Cevichería Brisas del Mar"],
     ["Mala","Mala","Av. Marchand # 250, distrito de Mala, Ref. A unas casas frente a la distribuidora primax gas"],
@@ -408,13 +408,13 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["San Antonio","San Antonio: Jicamarca","Av. Sinchi Roca Mz. P Lt. 16a P Lote 16a, Aahh las Praderas de Jicamarca - Sector el Cercado - Anexo 22 Jicamarca - Huarochiri, Ref. Cerca al Arco Porton de Jicamarca"],
   ]],
   ["Lima","Huaura", [
-    ["Huacho","San Martín Huacho CO","Prolongación San Martín N.° 1087, Ref. Al frente de la Pazuela Víctor Raúl Haya de la Torre."],
+    ["Huacho","San Martín Huacho: Prolongación San Martín","Prolongación San Martín N.° 1087, Ref. Al frente de la Pazuela Víctor Raúl Haya de la Torre."],
     ["Huacho","Huacho Av. Indacochea","Av. Mercedes Indacochea 1276 Huacho - Huaura - Lima, Ref. Intersección con Pedro Ruiz Gallo, A 2 cdras. de la Universidad Nacional José Faustino Sánchez Carrión"],
     ["Huaura","Huaura","Av. Las Malvinas Mz. C Lote 16 Urb. El Rosario Sur Huaura, Ref. A espaldas de la Plaza de Armas, A 1 cdra. de la Calle los Alamos"],
     ["Sayán","Sayán","Calle Naranjo N° 211.Sayan - Huaura - Lima, Ref. A media cdra. de la Plaza de Armas y de la Municipalidad"],
   ]],
   ["Lima","Lima", [
-    ["La Victoria","La Victoria: Av. México CO","Av. Mexico 1125, La Victoria - Lima"],
+    ["La Victoria","La Victoria: Av. México","Av. Mexico 1125, La Victoria - Lima"],
     ["Ancón","Ancón","Carretera Serpentín de Pasamayo Mz. G Lt. 3 Sublt. B - Asoc. De Prop. Casa Huerta Ind. Pecuarias San Pedro Zona 4, Ancón - Lima-Lima, Ref. A 1 cdra. del Ovalo de Ancón"],
     ["Ate","Ate: Av. El Sol","Av. El Sol Mz. S Lt. 2 Zona 03 - Asoc. Parque Industrial el Asesor, Sector 010 Zona 03 - Ate, Ref. A una cuadra y media de la Carretera Central"],
     ["Ate","Ate: Av. Esperanza","Av. Esperanza Mz. K Lt. 06 las Americas - Ate Vitarte - Lima, Ref. Pasando Mercado Raucana"],
@@ -441,7 +441,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Cercado de Lima","Lima Av. Tingo María","Av. Tingo María N°1252-A - Cercado de Lima - Lima, Ref. A media cdra. del Cruce con Jr. Gral. Orbegoso"],
     ["Cercado de Lima","Cercado de Lima: Malvinas - Jr. García Villón","Jr. Presbítero García Villon Nro. 560 Cercado Lima - Lima, Ref. A la Altura de la cdra. 5 de Av. Oscar R. Benavides (Ex Av. Colonial), En Medio de las Av. Guillermo Dansey y Av. Oscar R. Benavides"],
     ["Cercado de Lima","Cercado de Lima: Malvinas - Jr. Ricardo Treneman","Jr. Ricardo Treneman N° 920, Ref. Dentro del Local Farenet"],
-    ["Chorrillos","Chorrillos CO","Av. Santa Anita N.° 580, Chorrillos - Lima, Ref. Al costado del Mercado Santa Anita, Cruce con San Genaro"],
+    ["Chorrillos","Chorrillos: Av. Santa Anita","Av. Santa Anita N.° 580, Chorrillos - Lima, Ref. Al costado del Mercado Santa Anita, Cruce con San Genaro"],
     ["Chorrillos","Chorrillos los Faisanes","Av. Los Faisanes 420, Ref. Al costado de la Tienda John Holden"],
     ["Chorrillos","Chorrillos: Las Delicias de Villa","Av. 12 de Octubre Mz. A - 03, Lt. 02, Urb. Aria - Las Delicias de Villa, Ref. A Dos cuadras de la Av. Defensores del Morro (Ex Av. Huaylas)"],
     ["Chorrillos","Megaplaza Chorrillos","Av. Alameda Sur 5, Chorrillos 15067, Ref. Cruce de Av. Alameda Sur Conav. Alameda San Marcos"],
@@ -568,7 +568,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Yurimaguas","Yurimaguas","Calle Jorge Chávez N° 300, Ref. Esquina con Progreso, Al costado de Enapu"],
   ]],
   ["Loreto","Maynas", [
-    ["Iquitos","Iquitos CO Jr. Bolognesi","Jr. Francisco Bolognesi #941 con Jr. Bermúdez, Iquitos - Maynas - Loreto, Ref. Frente a la Universidad Nacional de la Amazonia Peruana"],
+    ["Iquitos","Iquitos: Jr. Bolognesi","Jr. Francisco Bolognesi #941 con Jr. Bermúdez, Iquitos - Maynas - Loreto, Ref. Frente a la Universidad Nacional de la Amazonia Peruana"],
     ["Iquitos","Iquitos Av. Túpac Amaru","Av. Tupac Amaru con - Calle Lourdes de León #479 Iquitos Maynas - Loreto, Ref. Frente a la Botica Thiagofama"],
     ["Iquitos","Iquitos Jr. Pablo Rossel","Jr Pablo Rossel 590 con Nanay, Ref. Frente al Cetpro American Computer"],
     ["Punchana","Punchana","Calle Borja N°648 Punchana - Maynas - Loreto, Ref. Al costado de la Farmacia San Carlos Centro Médico"],
@@ -580,19 +580,19 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Iberia","Iberia","Av. Jorge Chavez Mz. H1 Sub Lote 11-B, Iberia - Tahuamanu - Madre de Dios, Ref. A una cdra. de la Empresa Real Dorado / A una cdra. y media de la Av Jose Aldamiz"],
   ]],
   ["Madre de Dios","Tambopata", [
-    ["Tambopata","Tambopata Av. Ucayali CO","Av. Ucayali N° 473 - Tambopata - Tambopata - Madre de Dios, Ref. Al costado de Motos Ssenda. Al frente del Colegio Santa Fe"],
+    ["Tambopata","Tambopata Av. Ucayali","Av. Ucayali N° 473 - Tambopata - Tambopata - Madre de Dios, Ref. Al costado de Motos Ssenda. Al frente del Colegio Santa Fe"],
     ["Inambari","Inambari: Mazuko","Av. Los Pioneros, Lt. 2 y 3, Inambari - Tambopata - Madre de Dios, Ref. Al costado del Terminal Terrestre de Mazuko / Al Pie de la Carretera al Rio Inambari"],
     ["Las Piedras","Las Piedras: El Triunfo","Av. Interoceanica Km. 1, Las Piedras - Tambopata - Madre de Dios, Ref. Al costado del Grifo Virgen Natividad"],
     ["Tambopata","Tambopata: Av. 15 de Agosto","Av. 15 de Agosto N° 529, Tambopata - Tambopata - Madre de Dios, Ref. A espaldas del Colegio Carlos Fermin Fitzcarrald / Cruce con Jr. Ica"],
     ["Tambopata","Tambopata Av. Circunvalación","Av. Circunvalacion Mz. C Lt. 01, Tambopata - Tambopata - Madre de Dios, Ref. A Dos cdras. de la Carretera Interoceanica Sur / Cruce con Jr. Las Mercedes Cabello"],
   ]],
   ["Moquegua","Ilo", [
-    ["Ilo","Ilo CO Pampa Inalámbrica","Urb. Ciudad del Pescador, Mz. J Lt. 18-19, Ref. A Dos cuadras del Poder Judicial"],
+    ["Ilo","Ilo: Pampa Inalámbrica","Urb. Ciudad del Pescador, Mz. J Lt. 18-19, Ref. A Dos cuadras del Poder Judicial"],
     ["Ilo","Ilo Puerto","Jr. Callao Prolongación Mz. N, Lt. 19 - A, Ref. A media cdra. de la Cooperativa Cuajone"],
     ["Pacocha","Ilo Pacocha","Agrupación de Familias Pueblo Nuevo M.Z E2 Lt. Com2a Sect. II - Ilo - Moquegua, Ref. Al costado del Banco BCP"],
   ]],
   ["Moquegua","Mariscal Nieto", [
-    ["Moquegua","Moquegua: Quebrada las Lechuzas CO","Sector Quebrada las Lechuzas Moquegua Calle N°1 Mz H Lt. 04, Moquegua - Mariscal Nieto - Moquegua, Ref. Quebrada de Lechuzas"],
+    ["Moquegua","Moquegua: Quebrada las Lechuzas","Sector Quebrada las Lechuzas Moquegua Calle N°1 Mz H Lt. 04, Moquegua - Mariscal Nieto - Moquegua, Ref. Quebrada de Lechuzas"],
     ["Moquegua","Moquegua: Calle Lima","Calle Lima 190 - Mariscal Nieto - Moquegua, Ref. A Dos cuadras del Parque los Héroes/Alameda"],
     ["Moquegua","Moquegua: Chen Chen","Mz. C Lt. 24 - Asociación César Vizcarra - Centro Poblado Chen Chen, Moquegua -Mariscal Nieto - Moquegua, Ref. Al costado del Ovalo Chen Chen"],
     ["Moquegua","Moquegua: San Antonio","Av. Santa Fortunata Mz. N5 Lt. 10 Asoc. Villa Moquegua San Antonio, Ref. A una cuadra de la Casa de la Mujer"],
@@ -620,7 +620,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Paita","Paita","Mz. H Lt. 14 Urb. Sol y Mar - Paita, Ref. Al costado de la Empresa San Miguel"],
   ]],
   ["Piura","Piura", [
-    ["26 de Octubre","Parque Industrial CO Piura Futura","Urb. Parque Industrial Piura Futura Mz. G, Lt. 1a. 26 de Octubre - Piura, Ref. Al frente del Grifo Petro Perú"],
+    ["26 de Octubre","Parque Industrial: Piura Futura","Urb. Parque Industrial Piura Futura Mz. G, Lt. 1a. 26 de Octubre - Piura, Ref. Al frente del Grifo Petro Perú"],
     ["26 de Octubre","Aahh Santa Rosa Piura","Urb. Santa Rosa Mz. D Lt. 7, Sect. 7, 26 de Octubre - Piura, Ref. Av. Raul Mata la Cruz con Circunvalación al frente de Repuestos Frank|"],
     ["26 de Octubre","26 de Octubre: Av. Gullman","A.A.H.H. Consuelo de Velasco 1 Etapa Sector B Mz Lt.18 26 de Octubre - Piura, Ref. Cruce Av. Circunvalación con Av. Gullman al costado de la Ferreteria los Reyes"],
     ["26 de Octubre","26 de Octubre: Calle Emaús","Calle Tres N° 102, Sublote N° 1d Mz. Y - Zona Industrial II, Distrito 26 de Octubre, Ref. Al costado de SENATI"],
@@ -638,13 +638,13 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Sechura","Sechura","Mz. B Lt. 23 A. H. Los Jardines Sur Este, Sechura - Sechura - Piura, Ref. Al costado de la Empresa Fundicion Coronado Srl"],
   ]],
   ["Piura","Sullana", [
-    ["Sullana","Sullana CO Zona Industrial","Ctra. Sullana Nº S/N Mz. K, Lt. 06 - Zona Industrial Municipal, Ref. Al costado del Hotel Coco Suite"],
+    ["Sullana","Sullana: Zona Industrial","Ctra. Sullana Nº S/N Mz. K, Lt. 06 - Zona Industrial Municipal, Ref. Al costado del Hotel Coco Suite"],
     ["Bellavista","Sullana Bellavista","Calle Moquegua 381, Bellavista, Ref. Rest. Parrilladas Chavelos"],
     ["Ignacio Escudero","Ignacio Escudero","Av. Panamericana Calle 26 Lote 3, Ignacio Escudero - Sullana - Piura, Ref. Frente a la Institución Educativa Ignacio Escudero"],
     ["Sullana","Sullana Santa Rosa","Carretera Panamericana Norte Nº 790 SULLANA, Ref. Frente al Colegio Chiquititos"],
   ]],
   ["Piura","Talara", [
-    ["Pariñas","Talara CO Asoc California","Asociación California C - 03 frente a Carretera Negritos, Talara - Pariñas, Ref. Al costado del Restaurante Mi Torete"],
+    ["Pariñas","Talara: Asoc California","Asociación California C - 03 frente a Carretera Negritos, Talara - Pariñas, Ref. Al costado del Restaurante Mi Torete"],
     ["El Alto","El Alto","Av. Bolognesi O-37 Centro el Alto, Ref. A espaldas de la Municipalidad de el Alto"],
     ["Los Órganos","Los Órganos","Av. Panamericana Norte P-29 - URB. Cercado zona URBANA, Ref. Al frente de grifo de troncos o grifo San Pedro"],
     ["Máncora","Máncora","Av. Grau Nro. 432 Máncora - Talara - Piura, Ref. Frente al Paradero de Autos de los Órganos en Toda la Panamericana Norte."],
@@ -664,13 +664,13 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Ayaviri","Ayaviri","Jr. Santa Rosa Prolongación S/N Magisterial - Puno - Melgar - Ayaviri, Ref. A 50 Metros del Óvalo, Salida a Juliaca"],
   ]],
   ["Puno","Puno", [
-    ["Puno","Puno: Av. 4 de Noviembre CO","Av. 4 de Noviembre N° 474-B y 486-B Barrio Santa Rosa, Puno - Puno - Puno, Ref. A una cdra. de SUNAFIL"],
+    ["Puno","Puno: Av. 4 de Noviembre","Av. 4 de Noviembre N° 474-B y 486-B Barrio Santa Rosa, Puno - Puno - Puno, Ref. A una cdra. de SUNAFIL"],
     ["Puno","Alto Puno","Urb. San Pedro-Alto Puno, Av la Cultura N° 160, Puno - Puno - Puno, Ref. A Tres cdras. de la Av. Que Va a Juliaca / A Dos cdras. del Grifo Bronco"],
     ["Puno","Puno: Av. Costanera","Av. Costanera N° 211 con Jr. Los Incas - Puno"],
     ["Puno","Puno: Salcedo","Urb. Aziruni Tepro I Etapa Mz. 18 Lt. 52 Jr los Rosales - Salcedo Puno, Ref. A una cdra. de la Av. Estudiante / A Dos cdras. de SENATI Puno"],
   ]],
   ["Puno","San Román", [
-    ["Juliaca","Juliaca: Av. Héroes del Pacífico CO","Av. Héroes de la Guerra del Pacifico Km 3.5, Juliaca - San Román - Puno, Ref. Al frente del Grifo Leon Service"],
+    ["Juliaca","Juliaca: Av. Héroes del Pacífico","Av. Héroes de la Guerra del Pacifico Km 3.5, Juliaca - San Román - Puno, Ref. Al frente del Grifo Leon Service"],
     ["Juliaca","Juliaca: Jr. Mama Ocllo","Jr. Mama Ocllo 915 - B ( Cruce con Jr Azángaro )"],
     ["Juliaca","Juliaca: Av. Huancane cdra. 9","Jr. Sillustani N° 202, San Roman - Juliaca, Ref. A 3 cdras. del Hospital Carlos Monge Medrano"],
     ["Juliaca","Juliaca: Av. Independencia","Av. Independencia Nro. 1538 Mz. A1 Lt. 04 Urb. Horacio Zeballos Gamez, Juliaca - San Román - Puno, Al frente del Grifo San Carlos / Cruce con Jr 21 de Eneroref."],
@@ -693,10 +693,10 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
   ]],
   ["San Martín","Mariscal Cáceres", [
     ["Juanjuí","Juanjuí Centro","Jr. Sargento Lorez N° 568, Juanjui - Mariscal Cáceres - San Martin, Ref. A una cdra. de del Jr. Huallaga cdra. 11 y a una cdra. de Importaciones Patricia"],
-    ["Juanjuí","Juanjuí Fernando Belaúnde Terry CO","Carretera Fernando Terry Km. 1 S/N, Ref. Al costado de Paradero de Autos Huallaga Express"],
+    ["Juanjuí","Juanjuí Fernando Belaúnde Terry","Carretera Fernando Terry Km. 1 S/N, Ref. Al costado de Paradero de Autos Huallaga Express"],
   ]],
   ["San Martín","Moyobamba", [
-    ["Moyobamba","Moyobamba CO","Jr. 20 de Abril 2138, Ref. Altura de la pampa del hambre"],
+    ["Moyobamba","Moyobamba: Jr. 20 de Abril","Jr. 20 de Abril 2138, Ref. Altura de la pampa del hambre"],
     ["Moyobamba","Moyobamba Centro","Jr. Serafín Filomeno N°279, Moyobamba - Moyobamba - San Martín, Ref. A una cuadra Imedia del Cumo (Centro Cultural de Moyobamba)"],
     ["Soritor","Soritor","Jr. Miguel Grau cdra 7 N°741 Mz.05 Lte.16b, Soritor - Moyobamba - San Martín, Ref. A media cdra. de la Iglesia Asambleas de Dios"],
   ]],
@@ -710,7 +710,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Rioja","Rioja","Ctra. Fernando Belaúnde Terry N° 415, Ref. Al costado de la Clínica Chilcon Hope"],
   ]],
   ["San Martín","San Martín", [
-    ["Tarapoto","Tarapoto CO Jr. Alfonso Ugarte","Jr. Alfonso Ugarte N°2283 - Tarapoto - San Martin - San Martin, Ref. Frente a la Cancha Sintético el Golazo"],
+    ["Tarapoto","Tarapoto: Jr. Alfonso Ugarte","Jr. Alfonso Ugarte N°2283 - Tarapoto - San Martin - San Martin, Ref. Frente a la Cancha Sintético el Golazo"],
     ["La Banda de Shilcayo","Tarapoto la Banda de Shilcayo","Jr. Perú N°186, Ref. A 2 Cdrs. De la Plaza de la Banda de Shilcayo"],
     ["Morales","Morales: Tarapoto Jr. Sargento Lorez","Jr. Sargento Lorez N° 264, Morales - San Martin, Ref. A una cdra. y media de la Plaza de Morales, Frente a Vulcano Gas"],
     ["Tarapoto","Tarapoto: Jr. Leoncio Prado","Jr. Leoncio Prado N° 1175, Ref. A una cuadra del Instituto María Parado de Bellido"],
@@ -718,12 +718,12 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Tarapoto","Tarapoto: Jr. Tahuantinsuyo","Jr. Tahuantinsuyo N° 158 - Tarapoto - San Martín, Ref. Al costado del Grifo San Martín"],
   ]],
   ["San Martín","Tocache", [
-    ["Tocache","Tocache: Jr. Fredy Aliaga CO","Jr. Fredy Aliaga N°3046 -Tocache - Tocache - San Martin, Ref. Al costado del Recreo Campestre Estragos"],
+    ["Tocache","Tocache: Jr. Fredy Aliaga","Jr. Fredy Aliaga N°3046 -Tocache - Tocache - San Martin, Ref. Al costado del Recreo Campestre Estragos"],
     ["Tocache","Tocache: Av. Fernando Belaúnde","Av. Fernando Belaunde C-09 Mz H6 (21), Lt. 04, Cercado de Tocache, Ref. Frente al Mercadillo de Tocache"],
     ["Uchiza","Uchiza","Av. Leoncio Prado N°524 - Uchiza - Tocache - San Martin, Ref. A media cdra. de la Plaza Central / Frente a Coopact"],
   ]],
   ["Tacna","Tacna", [
-    ["Tacna","Tacna CO Av. Jorge Basadre","Av. Jorge Basadre Grohmann Oeste n° 366 - tACNA"],
+    ["Tacna","Tacna: Av. Jorge Basadre","Av. Jorge Basadre Grohmann Oeste n° 366 - tACNA"],
     ["Ciudad Nueva","Tacna Ciudad Nueva","Ciudad Nueva Mz 46 Lt 12 Comité 10 Ciudad Nueva - Tacna, Ref. A una cdra. de la Plaza José Olaya de Ciudad Nueva"],
     ["Coronel Gregorio Albarracín Lanchipa","Coronel Gregorio Albarracín Lanchipa: Av. Municipal","Asociación las Vilcas Mz. E Lt. 16, Gregorio Albarracín Lanchipa - Tacna, Ref. Frente al Mercado Héroes del Cenepa"],
     ["Coronel Gregorio Albarracín Lanchipa","Coronel Gregorio Albarracín Lanchipa: Villa San Francisco","Asoc. Villa San Francisco Mz. 94 Lt. 22, Ref. Cerca a Caja Cusco"],
@@ -737,7 +737,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Zorritos","Zorritos","Av. 28 de Julio N° 205 Mz. 14 Lt. 04 los Pinos Tumbes, Contralmiraante Villar - Zorritos - Tumbes"],
   ]],
   ["Tumbes","Tumbes", [
-    ["Tumbes","Tumbes CO - Panamericana Norte Km 2360","Av. Panamericana Norte S/N Villa Primavera - Tumbes, Ref. Pasando SENATI frente a Agripac"],
+    ["Tumbes","Tumbes: Panamericana Norte Km 2360","Av. Panamericana Norte S/N Villa Primavera - Tumbes, Ref. Pasando SENATI frente a Agripac"],
     ["Corrales","Corrales","Av. Huáscar Nº 311 Int. 01 Centro, Corrales - Tumbes, Ref. A espaldas de la Plaza de Armas"],
     ["Tumbes","Pampa Grande Tumbes","Mz. 0u Lt. 00a AA.HH. Pampa Grande, Tumbes, Ref. Frente a la Av. Universitaria, Y al frente a la Iglesia Mormones y al Lado de Un Lavadero de Autos."],
     ["Tumbes","Tumbes - Av. Arica","Av. Arica N° 227 - Tumbes."],
@@ -748,7 +748,7 @@ const LISTA: [departamento: string, provincia: string, agencias: [string, string
     ["Zarumilla","Zarumilla","Jiron Independencia 309 Zarumilla, Ref. Atrás de la Plaza de Armas y frente al Dorado Pasando 5 Casas"],
   ]],
   ["Ucayali","Coronel Portillo", [
-    ["Yarinacocha","Pucallpa CO Federico Basadre","Carretera Federico Basadre Km 6.800 Yarinacocha - Coronel Portillo - Ucayali, Ref. Entrada del Asentamiento Humano Alan Sisley/Al costado de la empresa JVJ Service Oriente SAC"],
+    ["Yarinacocha","Pucallpa: Federico Basadre","Carretera Federico Basadre Km 6.800 Yarinacocha - Coronel Portillo - Ucayali, Ref. Entrada del Asentamiento Humano Alan Sisley/Al costado de la empresa JVJ Service Oriente SAC"],
     ["Callería","Callería Av. Saenz Peña","Av. Saenz Peña 229, Calleria - Coronel Portillo - Ucayali, Ref. A Dos cuadras del Ovalo de Federico Basadre y Saenz Peña"],
     ["Callería","Callería Jr. José Gálvez","Jr. Jose Galvez 147 calleria - CORONEL PORTILLO - Ucayali, Ref. A media cuadra de la Av. Centenario"],
     ["Manantay","Manantay Av. Aguaytía","Av. Aguaytia Mz., 26 Lt. 20 Manantay - Coronel Portillo - Ucayali, Ref. A media cdra. del Nuevo Mercado de San Fernando"],
