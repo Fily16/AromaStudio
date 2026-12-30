@@ -2,16 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { ContenidoService } from '../../../nucleo/contenido.service';
 import { elegir } from '../../../nucleo/elegir';
+import { porMedida as medida } from '../../../nucleo/medida';
 import { VistaProducto } from '../../../nucleo/modelos';
 import { PielService } from '../../../nucleo/piel.service';
 import { paraPiel } from '../../frase';
 
-/** «S/ 148.00 por 100 ml» o «S/ 35.56 por 10 g», para comparar envases distintos; '' si el tamaño no se entiende. */
-export function porMedida({ precio, tamano }: Pick<VistaProducto, 'precio' | 'tamano'>): string {
-  const m = /^(\d+(?:[.,]\d+)?)\s*(ml|g)$/i.exec(tamano.trim()), n = m ? parseFloat(m[1].replace(',', '.')) : 0;
-  const de = m?.[2].toLowerCase() === 'g' ? 10 : 100;
-  return n && precio.valor ? `S/\u00a0${((precio.valor / n) * de).toFixed(2)} por ${de}\u00a0${m![2].toLowerCase()}` : '';
-}
+export const porMedida = ({ precio, tamano }: Pick<VistaProducto, 'precio' | 'tamano'>) => medida(precio.valor, tamano);
 
 /** «¿Cuál elegir?»: los de una categoría, uno por renglón, con lo que los separa. Todo sale de sus fichas (belleza.json → distinto). */
 @Component({

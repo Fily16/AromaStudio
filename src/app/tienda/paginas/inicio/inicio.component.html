@@ -30,8 +30,10 @@
       <section class="productos">
         <n-para-empezar plegado class="n-marco" />
         <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
+        <n-confianza solo class="n-marco" />
         <div class="n-estante">@for (v of productos().slice(0, 4); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
         <ng-container [ngTemplateOutlet]="entrega" />
+        <n-clientes class="n-marco" />
         <div class="n-estante">@for (v of productos().slice(4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
         <div class="n-marco mas">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }</div>
         <n-opiniones tienda corto class="n-marco" />
