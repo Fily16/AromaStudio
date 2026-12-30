@@ -7,7 +7,7 @@ import {
   DashboardStats, AppConfig, PublicConfig, OrderRequest, LoginResponse, AgentToken, AgentTokenStatus,
   StockPurchaseRequest, BreakdownSection, FullBreakdownResponse,
   Supplier, ImportSummary, AllocationResponse, SuggestResult, OperationsSummary, MissingItem, MissingStatus,
-  Promotion, FunnelCount, ProfitReport, SupplierRequest, ColumnMapping, ImportPreview, PublishRequest,
+  Promotion, FunnelCount, BuyerReview, ProfitReport, SupplierRequest, ColumnMapping, ImportPreview, PublishRequest,
   MatchCandidate, SupplierConstraint, PurchasePlan, MarginReportRow, ProductOffersView,
   ConsolidadoPublic, MediaSummary, PhotoCandidate, PhotoRow, FillExcelResponse, SingleSupplierPlan,
   OfferIndexRow, NsoSummary, NsoIndexRow, NsoReviewItem, NsoBrandGroup, NsoProductRow,
@@ -585,6 +585,17 @@ export class ApiService {
   // --- Ganancia por periodo (admin) ---
   getFunnel(dias: number): Observable<FunnelCount[]> {
     return this.http.get<FunnelCount[]>(`${this.url}/admin/funnel`, { params: { dias }, headers: this.authHeaders() });
+  }
+
+  // --- Opiniones de compradores (panel) ---
+  getBuyerReviews(): Observable<BuyerReview[]> {
+    return this.http.get<BuyerReview[]>(`${this.url}/admin/reviews`, { headers: this.authHeaders() });
+  }
+  getPendingBuyerReviews(): Observable<{ pending: number }> {
+    return this.http.get<{ pending: number }>(`${this.url}/admin/reviews/pending-count`, { headers: this.authHeaders() });
+  }
+  moderateBuyerReview(id: number, action: 'publish' | 'hide' | 'reply', body: { reason?: string; text?: string } = {}): Observable<BuyerReview> {
+    return this.http.post<BuyerReview>(`${this.url}/admin/reviews/${id}/${action}`, body, { headers: this.authHeaders() });
   }
 
   getProfitReport(granularity: 'month' | 'week' | 'year'): Observable<ProfitReport> {

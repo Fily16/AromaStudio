@@ -605,6 +605,9 @@
                 @if (o.paymentStatus === 'PENDIENTE_RESTO') {
                   <button class="adm-btn ok sm" (click)="startAction(o.id, 'rest')">Verificar pago final</button>
                 }
+                @if (canAskReview(o)) {
+                  <button class="adm-btn sm wa" title="Pídela cuando ya lo haya recibido" (click)="askReview(o)">Pedir opinión</button>
+                }
                 <button class="adm-btn sm" (click)="startEdit(o)">Editar</button>
                 @if (o.paymentStatus !== 'RECHAZADO') {
                   <button class="adm-btn ghost sm" (click)="reject(o.id)">Rechazar</button>
