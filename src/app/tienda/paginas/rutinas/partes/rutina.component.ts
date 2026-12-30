@@ -28,7 +28,7 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
       <ul>
         @for (x of r.piezas; track x.v.clave) {
           <li [class.fuera]="fuera().has(x.v.clave)">
-            <a class="foto" [routerLink]="x.v.ruta" tabindex="-1" aria-hidden="true"><n-imagen [imagen]="x.v.foto ?? x.v.imagen" alt="" encaje="cubrir" tamanos="(max-width: 719px) 104px, (max-width: 999px) 30vw, 320px" /></a>
+            <a class="foto" [routerLink]="x.v.ruta" tabindex="-1" aria-hidden="true"><n-imagen [imagen]="x.v.foto ?? x.v.imagen" alt="" encaje="cubrir" [prioridad]="prioridad()" tamanos="(max-width: 719px) 88px, (max-width: 999px) 30vw, 320px" /></a>
             <div class="datos">
               <a [routerLink]="x.v.ruta"><b>{{ x.v.tipoProducto }}</b><small>{{ x.v.marca }} {{ x.v.nombreCorto }}</small></a>
               <p>{{ x.uso }}</p>
@@ -51,7 +51,7 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
     :host { display: block; }
     .cabeza p { margin-top: 4px; max-width: 42em; text-wrap: pretty; line-height: 1.45; } .cabeza .n-enlace { display: inline; padding-block: 12px; }
     ul { list-style: none; padding: 0; margin-top: 14px; }
-    li { display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 0 14px; padding-block: 12px; border-top: 1px solid var(--n-linea); }
+    li { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 0 14px; padding-block: 12px; border-top: 1px solid var(--n-linea); }
     .foto { grid-row: 1 / 3; aspect-ratio: 4 / 5; background: var(--n-foto); border-radius: var(--n-radio); overflow: hidden; } .foto n-imagen { height: 100%; }
     .datos { grid-column: 2 / 4; } .datos a { display: block; color: inherit; text-decoration: none; } .datos p { margin-top: 5px; font-size: .875rem; line-height: 1.4; text-wrap: pretty; }
     b { display: block; font-weight: 600; line-height: 1.3; } small { display: block; margin-top: 2px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); }
@@ -79,6 +79,8 @@ export class RutinaComponent {
   readonly rutina = input.required<RutinaVista>();
   readonly titulo = input('');
   readonly nivel = input<2 | 3>(3);
+  /** Solo la que se ve al entrar: sus fotos se piden primero. */
+  readonly prioridad = input(false);
   private rutinas = inject(RutinasService);
   private contenido = inject(ContenidoService);
   private bolsa = inject(BolsaService);

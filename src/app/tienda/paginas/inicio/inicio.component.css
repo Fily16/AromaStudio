@@ -1,9 +1,9 @@
 :host { display: block; }
 
 /* Celular: el texto va sobre la pared lisa de la foto, que ya viene hecha para eso. */
-.portada { position: relative; height: max(296px, 78vw); background: #e9e4d8; overflow: hidden; }
+.portada { position: relative; height: max(272px, 72vw); background: #e9e4d8; overflow: hidden; }
 .portada n-imagen { position: absolute; inset: 0; }
-.portada div { position: relative; padding-top: 14px; }
+.portada div { position: relative; padding-top: 10px; }
 @media (max-width: 700px) { .portada .n-marco { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; } h1 { grid-column: 1 / -1; } .portada .n-marco n-accion { margin: 0; } .portada n-accion ::ng-deep a { padding-inline: 14px; }
   /* La franja es baja: se recorta la pared, no la base de los envases. */
   .portada n-imagen ::ng-deep img { object-position: 50% 82% !important; } }
@@ -11,7 +11,7 @@ h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.
 .portada p { line-height: 1.4; } .portada .desde { margin-top: 4px; } .desde b { font-size: 1.25em; margin-inline: .08em; }
 .portada n-accion { display: block; margin-top: 10px; } .portada n-accion ::ng-deep a { min-height: 46px; }
 /* Los cuatro motivos, con icono de línea: dos por fila en celular, una fila en computadora. */
-.motivos { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px 14px; padding: 14px var(--n-margen); background: var(--n-papel); }
+.motivos { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 14px; padding: 10px var(--n-margen); background: var(--n-papel); }
 .motivos li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; } .motivos svg { width: 24px; height: 24px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .motivos p { font-size: var(--n-t-minimo); line-height: 1.35; } .motivos b { display: block; font-weight: 600; font-size: .875rem; }
 .sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; background: var(--n-papel); }
@@ -48,7 +48,7 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
 .dudas { display: grid; gap: 16px var(--n-hueco); } .dudas .n-cuerpo { margin-top: 6px; } .todas { margin-top: 8px; }
 
 /* Celular: los productos se presentan solos; el título queda para el lector de pantalla. */
-@media (max-width: 700px) { .mas-ancho { display: none; } .productos > .n-titulo h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 700px) { .mas-ancho { display: none; } h1 { font-size: 1.625rem; } .portada n-accion { margin-top: 4px; } .negocio > n-imagen { display: none; } /* su foto ya está arriba, en Categorías */ .productos > .n-titulo h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 701px) {
   .categorias ul { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .vitrina { grid-template-columns: repeat(4, 1fr); }

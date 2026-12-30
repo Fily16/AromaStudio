@@ -18,7 +18,7 @@ import { RutinaComponent } from './partes/rutina.component';
       <p class="n-cuerpo">{{ r.t('texto') }}</p>
       <div class="indice" role="group" [attr.aria-label]="r.t('elige')">@for (x of r.todas(); track x.slug) { <button type="button" class="n-filtro" (click)="ir(x.slug)">{{ x.nombre }}</button> }</div>
     </div>
-    @for (x of r.todas(); track x.slug) { <section class="n-marco" [id]="x.slug" [attr.aria-label]="x.nombre"><n-rutina [rutina]="x" [nivel]="2" /></section> }
+    @for (x of r.todas(); track x.slug; let primera = $first) { <section class="n-marco" [id]="x.slug" [attr.aria-label]="x.nombre"><n-rutina [rutina]="x" [nivel]="2" [prioridad]="primera" /></section> }
   `,
   styles: `
     :host { display: block; } .cabeza { padding-top: clamp(14px, 2.4vw, 32px); } .cabeza p { margin-top: 8px; }
