@@ -12,7 +12,7 @@ import { EnvioService } from '../../nucleo/envio.service';
 import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, RedesComponent, TarjetaProductoComponent, VendeComponent, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { DatosPedidoComponent } from './datos-pedido.component';
 import { PedidoListoComponent } from './pedido-listo.component';
 import { RenglonComponent } from './renglon.component';
@@ -24,7 +24,7 @@ interface Quitado { grupo: Grupo; indice: number; nombre: string; devolver: () =
 /** /cart: lo que lleva, cuánto cuesta y UN solo botón (`bolsa.cierre()`). Después vienen los datos y el pedido registrado. */
 @Component({
   selector: 'n-carrito',
-  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DatosPedidoComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent, VendeComponent],
+  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DatosPedidoComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
   providers: [PedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carrito.component.html',

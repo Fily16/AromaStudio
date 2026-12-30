@@ -64,8 +64,9 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     sel.value = 'Lince'; sel.dispatchEvent(new Event('change')); await pintar();
     expect(texto()).toContain('Total con envíoaprox. S/ 138 a S/ 143');
     // El envío y el total van antes del botón; justo después, cuándo se paga, que es original y qué pasa si llega mal.
-    const orden = [...el.querySelectorAll('n-destino, [data-principal], n-compromisos, n-envio-y-pago, n-vende, n-redes')].map((x) => x.tagName);
-    expect(orden).toEqual(['N-DESTINO', 'BUTTON', 'N-COMPROMISOS', 'N-ENVIO-Y-PAGO', 'N-VENDE', 'N-REDES']);
+    const orden = [...el.querySelectorAll('n-destino, [data-principal], n-compromisos, n-envio-y-pago, n-redes')].map((x) => x.tagName);
+    expect(orden).toEqual(['N-DESTINO', 'BUTTON', 'N-COMPROMISOS', 'N-ENVIO-Y-PAGO', 'N-REDES']);
+    expect(texto()).not.toContain('Yan Fily'); // En la bolsa asustaba: va en «Tus datos» y en el pie, siempre junto al RUC.
     expect([...el.querySelectorAll<HTMLAnchorElement>('n-redes a')].map((a) => new URL(a.href).host)).toEqual(['wa.me', 'www.instagram.com', 'www.tiktok.com']);
     await tocar('Continuar');
     // Pegado al botón: el total con envío y, una sola vez, que confirmar no cobra y cómo se paga después.
