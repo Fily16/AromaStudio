@@ -17,9 +17,9 @@ describe('ficha de belleza: «¿me sirve?» antes del precio', () => {
     const el: HTMLElement = f.nativeElement;
     return { el, f, filas: [...el.querySelectorAll('.me-sirve div')].map((d) => [d.querySelector('dt')!.textContent, d.querySelector('dd')!.textContent]) };
   };
-  it('piel, para qué, qué se siente y cómo se usa, antes de los precios y de Agregar', () => {
+  it('piel, para qué y qué se siente, antes de los precios y de Agregar', () => {
     const { el, filas } = ficha('tocobo-cotton-soft-sun-stick', 'seca');
-    expect(filas).toEqual([['Piel', 'Todo tipo, también seca'], ['Para qué', 'Protección solar SPF50+ PA++++.'], ['Se siente', 'Acabado mate suave, sin sensación pegajosa.'], ['Se usa', 'Último paso: deslízala por el rostro.']]);
+    expect(filas).toEqual([['Piel', 'Todo tipo, también seca'], ['Para qué', 'Protección solar SPF50+ PA++++.'], ['Se siente', 'Acabado mate suave, sin sensación pegajosa.']]);
     expect([...el.querySelectorAll('.me-sirve, n-tramos, .comprar')].map((x) => x.className || x.tagName)).toEqual(['me-sirve', 'N-TRAMOS', 'comprar']);
   });
   it('el precio de 1 manda; «Llevar 6» completa el pedido de un toque', () => {
@@ -52,7 +52,16 @@ describe('ficha de belleza: «¿me sirve?» antes del precio', () => {
       expect([x, BELLEZA.productos.find((p) => p.slug === x)!.galeria[0].alt]).toEqual([x, expect.stringMatching(/, en uso$/)]);
   });
   it('lo que la ficha no dice no tiene renglón', () => {
-    expect(ficha('anua-niacinamide-txa-serum').filas.map(([q]) => q)).toEqual(['Para qué', 'Se usa']);
+    expect(ficha('anua-niacinamide-txa-serum').filas.map(([q]) => q)).toEqual(['Para qué']);
+  });
+  it('preguntas rápidas: una línea cada una, solo de la ficha, y nada de eso se repite en la página', () => {
+    const dice = (x: string) => { const { el } = ficha(x); return { el, r: [...el.querySelectorAll('.rapidas dl div')].map((d) => [...d.children].map((y) => y.textContent)) }; };
+    const { el, r } = dice('tocobo-cotton-soft-sun-stick');
+    expect(r.map(([q]) => q)).toEqual(['¿Sirve para piel sensible?', '¿Cuándo se usa?', '¿Con qué se combina?', '¿Cuánto trae?']);
+    expect([r[0][1], r[1][1], r[3][1]]).toEqual(['La marca lo indica para todo tipo de piel.', 'Último paso: deslízala por el rostro.', '19 g. Una vez abierto, dura 12 meses.']);
+    expect([el.textContent!.split('Último paso: deslízala').length, el.textContent!.split('dura 12 meses').length, el.querySelectorAll('.preguntar').length]).toEqual([2, 2, 1]);
+    for (const [x, sensible] of [['skin1004-centella-soothing-cream', 'Sí: la marca lo indica para piel sensible.'], ['skin1004-light-cleansing-oil', 'La marca lo indica para piel normal, seca y mixta; no menciona la sensible.'],
+      ['anua-niacinamide-txa-serum', 'La marca no indica para qué tipo de piel es.'], ['celimax-retinal-shot-booster', 'Con piel sensible, la marca pide probarlo antes en una zona pequeña.']]) { TestBed.resetTestingModule(); expect(dice(x).r[0][1]).toBe(sensible); }
   });
   it('el aviso de la marca para piel sensible se lee siempre', () => {
     expect(ficha('celimax-retinal-shot-booster').filas[0]).toEqual(['Piel', 'Todo tipo. Con piel sensible, la marca pide probarlo antes en una zona pequeña.']);

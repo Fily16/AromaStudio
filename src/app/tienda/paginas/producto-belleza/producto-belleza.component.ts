@@ -12,19 +12,19 @@ import { PielService } from '../../nucleo/piel.service';
 import { RutinasService, conRetinoide } from '../../nucleo/rutinas';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
-  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
   TarjetaProductoComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
-import { pielCorta } from '../frase';
+import { enFrase, pielCorta } from '../frase';
 import { RutinaComponent } from '../rutinas/partes/rutina.component';
 import { enlazarIngredientes } from './ingredientes';
 
-/** Ficha de belleza: foto, qué es, si me sirve (piel, para qué, qué se siente, cómo se usa), los tres precios, agregar y el envío. Debajo, plegado, lo que dice la marca. */
+/** Ficha de belleza: foto, qué es, si me sirve (piel, para qué, qué se siente), los tres precios, agregar y el envío. Debajo, plegado, lo que dice la marca. */
 @Component({
   selector: 'n-producto-belleza',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
     RouterLink, RutinaComponent, TarjetaProductoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -84,18 +84,35 @@ export class ProductoBellezaComponent {
   protected readonly compraALaVista = aLaVista(this.compraEl);
 
   protected readonly ingredientes = computed(() => { const b = this.b(); return b ? enlazarIngredientes(b, this.catalogo.ingredientes()) : []; });
-  /** «¿Me sirve?», antes del precio: piel, para qué, qué se siente y cómo se usa. Lo que la ficha no dice no tiene renglón. */
+  /** «¿Me sirve?», antes del precio: piel, para qué y qué se siente. Lo que la ficha no dice no tiene renglón. */
   protected readonly meSirve = computed(() => {
     const b = this.b();
     if (!b) return [];
     const piel = !this.s('piel').visible ? '' : b.avisoSensible ? `${pielCorta(b.piel)}. ${b.avisoSensible}` : pielCorta(b.piel, this.pielElegida.nombre());
-    return [[this.t('fila_piel', 'Piel'), piel], [this.t('fila_para', 'Para qué'), b.paraQue], [this.t('fila_siente', 'Se siente'), b.seSiente], [this.t('fila_uso', 'Se usa'), b.usoCorto],
+    return [[this.t('fila_piel', 'Piel'), piel], [this.t('fila_para', 'Para qué'), b.paraQue], [this.t('fila_siente', 'Se siente'), b.seSiente],
       [this.t('fila_precaucion', 'Precaución'), conRetinoide(b) ? this.t('embarazo') : '']]
       .filter(([, dice]) => dice).map(([que, dice]) => ({ que, dice }));
   });
-  protected readonly contenido = computed(() => {
+  /** Lo que más se pregunta antes de comprar, en una línea y solo con lo que dice la ficha. Aquí va el uso, el contenido y cuánto dura: no se repiten arriba ni abajo. */
+  protected readonly rapidas = computed(() => {
     const v = this.v(), b = this.b();
-    return v && b ? [v.tamano ? `Contenido: ${v.tamano}` : '', b.duracionAbierto ? `Una vez abierto, dura ${b.duracionAbierto}` : ''].filter(Boolean) : [];
+    if (!v || !b) return [];
+    const con = this.combina(), todo = b.piel.includes('todo tipo');
+    const sensible = !this.s('piel').visible ? '' : b.avisoSensible || (b.piel.includes('sensible') ? 'Sí: la marca lo indica para piel sensible.' : todo ? 'La marca lo indica para todo tipo de piel.'
+      : b.piel.length ? `La marca lo indica para piel ${enFrase(b.piel)}; no menciona la sensible.` : 'La marca no indica para qué tipo de piel es.');
+    return [
+      ['¿Sirve para piel sensible?', sensible],
+      [b.paso === 'limpiar' ? '¿Cómo se usa?' : '¿Cuándo se usa?', b.usoCorto],
+      ['¿Con qué se combina?', con.length ? `Con ${enFrase(con)}.` : ''],
+      ['¿Cuánto trae?', v.tamano ? `${v.tamano}.${b.duracionAbierto ? ` Una vez abierto, dura ${b.duracionAbierto}.` : ''}` : ''],
+    ].filter(([, dice]) => dice).map(([que, dice]) => ({ que, dice }));
+  });
+  /** Lo que lo acompaña más abajo (su rutina o los sueltos), por lo que es: «crema hidratante». Los que piden precaución no se recomiendan en una línea. */
+  private readonly combina = computed(() => {
+    const v = this.v(), r = this.rutina();
+    if (!v || (!r && !this.s('rutina').visible)) return [];
+    const otros = r ? r.piezas.map((x) => x.v) : this.grupos().find((g) => g.id === 'rutina')?.productos ?? [];
+    return [...new Set(otros.filter((x) => x.clave !== v.clave && !(x.belleza && conRetinoide(x.belleza))).map((x) => x.tipoProducto.toLowerCase()))].slice(0, 2);
   });
   protected readonly precioAhora = computed(() => this.escala().find((f) => f.vigente)?.texto ?? this.v()?.precio.texto ?? '');
 

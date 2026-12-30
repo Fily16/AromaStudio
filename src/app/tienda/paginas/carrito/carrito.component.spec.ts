@@ -64,8 +64,8 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     sel.value = 'Lince'; sel.dispatchEvent(new Event('change')); await pintar();
     expect(texto()).toContain('Total con envíoS/ 143');
     // El envío y el total van antes del botón; justo después, cuándo se paga, que es original y qué pasa si llega mal.
-    const orden = [...el.querySelectorAll('n-destino, [data-principal], n-compromisos, n-envio-y-pago, n-redes')].map((x) => x.tagName);
-    expect(orden).toEqual(['N-DESTINO', 'BUTTON', 'N-COMPROMISOS', 'N-ENVIO-Y-PAGO', 'N-REDES']);
+    const orden = [...el.querySelectorAll('n-destino, [data-principal], n-medios-pago, n-compromisos, n-envio-y-pago, n-redes')].map((x) => x.tagName);
+    expect(orden).toEqual(['N-DESTINO', 'BUTTON', 'N-MEDIOS-PAGO', 'N-COMPROMISOS', 'N-ENVIO-Y-PAGO', 'N-REDES']);
     expect(texto()).not.toContain('Yan Fily'); // En la bolsa asustaba: va en «Tus datos» y en el pie, siempre junto al RUC.
     expect([...el.querySelectorAll<HTMLAnchorElement>('n-redes a')].map((a) => new URL(a.href).host)).toEqual(['wa.me', 'www.instagram.com', 'www.tiktok.com']);
     await tocar('Continuar');

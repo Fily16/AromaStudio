@@ -1,0 +1,52 @@
+<div class="hoja">
+  @if (!pedido()) {
+    <h1 class="n-t1" tabindex="-1">Deja tu opinión</h1>
+    <p class="apoyo">Solo opina quien compró: por eso te pedimos el código de tu pedido y tu celular. No se publican.</p>
+    <form novalidate (submit)="buscar($event)">
+      <label class="campo"><span>Código de tu pedido</span><input name="orderCode" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="20" placeholder="AS-0012" [value]="codigo()" (input)="codigo.set(valor($event))" [attr.aria-invalid]="mal('orderCode') ? true : null" [attr.aria-describedby]="mal('orderCode') ? 'mal-codigo' : null">@if (mal('orderCode'); as m) { <span class="mal" id="mal-codigo">{{ m }}</span> }</label>
+      <label class="campo"><span>Celular con el que compraste</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="987 654 321" [value]="celular()" (input)="celular.set(valor($event))" [attr.aria-invalid]="mal('phone') ? true : null" [attr.aria-describedby]="mal('phone') ? 'mal-celular' : null">@if (mal('phone'); as m) { <span class="mal" id="mal-celular">{{ m }}</span> }</label>
+      <div role="alert">@if (error(); as e) { @if (!e.campo) { <p class="alerta">{{ e.texto }} <a class="n-enlace" [href]="preguntar()" target="_blank" rel="noopener">Escribir por WhatsApp</a></p> } }</div>
+      <button nBoton ancho type="submit" [disabled]="ocupado()">{{ ocupado() ? 'Buscando' : 'Continuar' }}</button>
+    </form>
+  } @else if (!entregado()) {
+    <h1 class="n-t1" tabindex="-1">Todavía no</h1>
+    <p class="apoyo">Podrás dejar tu opinión cuando tu pedido {{ pedido()!.orderCode }} esté entregado y pagado. El mismo enlace te servirá.</p>
+    <div class="acciones"><a nBoton routerLink="/mi-pedido">Ver mi pedido</a><button nBoton="linea" type="button" (click)="otroPedido()">Buscar otro</button></div>
+  } @else if (gracias()) {
+    <h1 class="n-t1" tabindex="-1">Gracias por tu opinión</h1>
+    <p class="apoyo" role="status">La revisamos y la publicamos, sea buena o mala.</p>
+    @if (opciones().length) {
+      <h2 class="n-t3">¿Quieres opinar de algo más?</h2>
+      <ul class="otras">@for (o of opciones(); track o.id) { <li><button type="button" class="n-enlace" (click)="otra(o.id)">{{ o.texto }}</button></li> }</ul>
+    }
+    <div class="acciones"><a [nBoton]="opciones().length ? 'linea' : 'tinta'" routerLink="/catalogo">Ver productos</a></div>
+  } @else if (!opciones().length) {
+    <h1 class="n-t1" tabindex="-1">Ya tenemos tus opiniones</h1>
+    <p class="apoyo">Gracias. Ya opinaste de todo lo de este pedido.</p>
+    <div class="acciones"><a nBoton routerLink="/catalogo">Ver productos</a></div>
+  } @else {
+    <h1 class="n-t1" tabindex="-1">¿Cómo te fue?</h1>
+    <p class="apoyo">Pedido {{ pedido()!.orderCode }}. Buena o mala, tu opinión ayuda a quien va a comprar.</p>
+    <form novalidate (submit)="enviar($event)">
+      <fieldset>
+        <legend>¿De qué opinas?</legend>
+        @for (o of opciones(); track o.id) { <label class="opcion"><input type="radio" name="productSlug" [value]="o.id" [checked]="elegida() === o.id" (change)="elegida.set(o.id)"><span>{{ o.texto }}</span></label> }
+        @if (mal('productSlug'); as m) { <p class="mal" role="alert">{{ m }}</p> }
+      </fieldset>
+      <fieldset>
+        <legend>¿Cuántas estrellas le das?</legend>
+        <div class="estrellas">
+          @for (n of notas; track n; let i = $index) {
+            <label><input class="n-solo-lector" type="radio" name="rating" [value]="i + 1" [checked]="estrellas() === i + 1" (change)="estrellas.set(i + 1)" [attr.aria-label]="(i + 1) + ' de 5: ' + n.toLowerCase()"><n-estrellas aria-hidden="true" [cuantas]="1" [valor]="estrellas() > i ? 1 : 0" /></label>
+          }
+          <span aria-hidden="true">{{ notas[estrellas() - 1] }}</span>
+        </div>
+        @if (mal('rating'); as m) { <p class="mal" role="alert">{{ m }}</p> }
+      </fieldset>
+      <label class="campo"><span>Tu opinión</span><textarea name="text" rows="4" maxlength="600" aria-describedby="ayuda-texto" [value]="texto()" (input)="texto.set(valor($event))" [attr.aria-invalid]="mal('text') ? true : null"></textarea><small id="ayuda-texto">Qué te gustó, qué no y cómo te llegó. {{ texto().length }} de 600.</small>@if (mal('text'); as m) { <span class="mal" role="alert">{{ m }}</span> }</label>
+      <label class="campo"><span>Tu nombre (opcional)</span><input name="displayName" type="text" autocomplete="name" maxlength="60" aria-describedby="ayuda-nombre" [value]="nombre()" (input)="nombre.set(valor($event))"><small id="ayuda-nombre">Se publica como «Ana P.», con tu ciudad. Si lo dejas vacío, usamos el nombre de tu pedido de la misma forma.</small></label>
+      <div role="alert">@if (error(); as e) { @if (!e.campo) { <p class="alerta">{{ e.texto }}</p> } }</div>
+      <button nBoton ancho type="submit" [disabled]="ocupado()">{{ ocupado() ? 'Enviando' : 'Enviar opinión' }}</button>
+    </form>
+  }
+</div>

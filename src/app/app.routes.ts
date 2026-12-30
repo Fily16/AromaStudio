@@ -40,6 +40,7 @@ export const routes: Routes = [
   { path: 'nosotros', loadComponent: () => import('./tienda/paginas/nosotros/nosotros.component').then(m => m.NosotrosComponent) },
   { path: 'ayuda', loadComponent: () => import('./tienda/paginas/ayuda/ayuda.component').then(m => m.AyudaComponent) },
   { path: 'mi-pedido', loadComponent: () => import('./tienda/paginas/mi-pedido/mi-pedido.component').then(m => m.MiPedidoComponent) },
+  { path: 'opinar', loadComponent: () => import('./tienda/paginas/opinar/opinar.component').then(m => m.OpinarComponent) },
   { path: 'contacto', loadComponent: () => import('./tienda/paginas/contacto/contacto.component').then(m => m.ContactoComponent) },
   { path: 'libro-de-reclamaciones', loadComponent: () => import('./tienda/paginas/libro-reclamaciones/libro-reclamaciones.component').then(m => m.LibroReclamacionesComponent) },
   /* Páginas que ya no existen: los enlaces viejos llevan a la lista de productos. */

@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
-import { ImagenComponent, RedesComponent, usarSeo } from '../../ui';
+import { ImagenComponent, OpinionesComponent, RedesComponent, usarSeo } from '../../ui';
 import { AccionComponent } from '../servicio-comun/accion.component';
 
 /** Nosotros: solo hechos. Las cifras salen del catálogo y lo que falta (historia, equipo, RUC) se muestra cuando esté escrito. */
 @Component({
   selector: 'n-nosotros',
-  imports: [AccionComponent, ImagenComponent, RedesComponent, RouterLink],
+  imports: [AccionComponent, ImagenComponent, OpinionesComponent, RedesComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="hoja">
@@ -34,6 +34,7 @@ import { AccionComponent } from '../servicio-comun/accion.component';
             </div>
           </section>
         }
+        @if (s.id === 'como-trabajamos') { <n-opiniones tienda /> }
       }
     </div>
   `,
@@ -41,6 +42,7 @@ import { AccionComponent } from '../servicio-comun/accion.component';
   styles: `
     .foto { margin-top: 24px; aspect-ratio: 4 / 3; overflow: hidden; }
     section { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--n-linea); } section > div { margin-top: 10px; max-width: 62ch; line-height: 1.5; }
+    n-opiniones { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--n-linea); }
     h3 + p { margin-top: 2px; } p + h3 { margin-top: 18px; }
     .marcas { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; } .marcas a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
     @media (min-width: 900px) { .foto { aspect-ratio: 24 / 9; margin-top: 32px; } section { display: grid; grid-template-columns: 4fr 8fr; gap: 24px; } section > div, .marcas { margin-top: 0; } }

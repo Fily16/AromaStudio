@@ -20,7 +20,7 @@ import { montosEnteros, soles } from '../nucleo/texto';
     <label><span>{{ t('envio_pregunta', '¿A dónde te lo enviamos?') }}</span>
       <select name="destino" [required]="campo()" [attr.aria-describedby]="campo() ? 'n-destino-nota' : null" (change)="e.elegir($any($event.target).value)">
         <option value="" [selected]="!e.destino() && !escrito()">{{ t('envio_elige', 'Provincia o tu distrito de Lima') }}</option>
-        <option [value]="provincia" [selected]="e.aProvincia()">{{ t('envio_provincia', 'Provincia (Arequipa, Ica, Cusco…), por Shalom') }}</option>
+        <option [value]="provincia" [selected]="e.aProvincia()">{{ t('envio_provincia', 'Provincia (Arequipa, Cusco…)') }}</option>
         @if (escrito() && !e.destino()) { <option [value]="escrito()" selected>{{ escrito() }}</option> }
         @for (g of grupos; track g.nombre) {
           <optgroup [label]="g.nombre">@for (d of g.distritos; track d) { <option [value]="d" [selected]="d === e.destino()">{{ d }}</option> }</optgroup>

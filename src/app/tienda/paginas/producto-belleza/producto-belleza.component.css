@@ -2,8 +2,12 @@
 .me-sirve { margin-top: 12px; display: grid; gap: 4px; line-height: 1.4; }
 .me-sirve div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 8px; } .me-sirve dt { color: var(--n-gris); } .me-sirve dd { text-wrap: pretty; }
 @media (max-width: 719px) { .me-sirve { font-size: var(--n-t-chico); } .fotos .grande { aspect-ratio: 1; } n-migas { display: none; } .ficha { padding-top: 12px; } } /* ceden ese alto: lo de arriba no crece */
-.completa { font-size: var(--n-t-chico); line-height: 1.55; overflow-wrap: anywhere; } .completa + .n-nota, .detalles ul + .n-nota { margin-top: 10px; }
+.todos { font-weight: 600; margin: 10px 0 4px; } .todos:first-child { margin-top: 0; } .completa { font-size: var(--n-t-chico); line-height: 1.55; overflow-wrap: anywhere; } .completa + .n-nota, .detalles ul + .n-nota { margin-top: 10px; }
 .consultar { margin-top: 18px; display: grid; gap: 12px; }
+/* Preguntas rápidas: pregunta y respuesta en una línea; en celular, una debajo de otra. */
+.rapidas { margin-top: 20px; } .rapidas dl { margin-top: 6px; } .rapidas dl div { padding-block: 7px; border-top: 1px solid var(--n-linea); line-height: 1.35; font-size: var(--n-t-chico); }
+.rapidas dt { font-weight: 600; } .rapidas dd { text-wrap: pretty; } .rapidas p { padding-top: 7px; border-top: 1px solid var(--n-linea); font-size: var(--n-t-chico); } .rapidas .preguntar { margin: 0; }
+.marca { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 /* Celular, dos columnas: con 3 productos el último dejaba un hueco. */
 @media (max-width: 719px) { .n-estante > :last-child:nth-child(odd) { display: none; } }
 

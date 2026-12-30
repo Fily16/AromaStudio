@@ -18,7 +18,7 @@
       <section class="ficha n-marco">
         <div class="fotos sola"><div class="grande"><n-imagen style="view-transition-name: n-producto" [imagen]="v.imagen" apoyo="50% 100%" prioridad tamanos="(max-width: 719px) 90vw, 50vw" />@if (v.esNuevo) { <span class="nuevo">Nuevo</span> }</div></div>
         <div class="datos">
-          <p class="marca"><a [routerLink]="['/marca', v.marcaSlug]">{{ v.marca }}</a></p>
+          <p class="marca"><a [routerLink]="['/marca', v.marcaSlug]">{{ v.marca }}</a><n-opiniones-corto [productId]="s.producto()?.id" /></p>
           <h1>{{ v.nombreCorto }}<span>Perfume{{ genero() ? ' ' + genero().toLowerCase() : '' }}@if (v.tamano) {, {{ v.tamano }}}</span></h1>
           @if (olor(); as o) { <p class="sirve">{{ o }}</p> }
           @if (perfilFrase().familia; as f) { <p [class]="olor() ? 'familia' : 'sirve'">Familia olfativa: {{ f.nombre.toLowerCase() }}.</p> }
@@ -85,6 +85,7 @@
         </div>
       </section>
 
+      <n-opiniones class="n-bloque n-marco" [productId]="s.producto()?.id" [nombre]="v.marca + ' ' + v.nombreCorto" />
       @for (g of grupos(); track g.id) {
         <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">{{ g.titulo }}</h2></div><div class="n-estante">@for (x of g.productos; track x.clave) { <n-tarjeta [producto]="x" /> }</div></section>
       }

@@ -135,7 +135,7 @@ expect(paginas.ayuda.secciones.find((s) => s.id === 'pago')!.texto).toContain('p
     montar();
     const f = TestBed.createComponent(DestinoComponent); f.detectChanges();
     const o = [...(f.nativeElement as HTMLElement).querySelectorAll('option')].slice(0, 2).map((x) => [x.value, x.textContent]);
-    expect(o).toEqual([['', 'Provincia o tu distrito de Lima'], [PROVINCIA, 'Provincia (Arequipa, Ica, Cusco…), por Shalom']]);
+    expect(o).toEqual([['', 'Provincia o tu distrito de Lima'], [PROVINCIA, 'Provincia (Arequipa, Cusco…)']]);
   });
   it('arriba de la lista, una sola línea corta: cuándo llega y qué pasa si llega dañado', () => {
     montar();

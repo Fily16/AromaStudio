@@ -30,3 +30,5 @@ export * from './regalo.component';
 export * from './despejar';
 export * from './otras-tiendas.component';
 export * from './guia-piel.component';
+export * from './medios-pago.component';
+export * from './opiniones.component';
