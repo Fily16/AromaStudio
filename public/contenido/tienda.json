@@ -1,14 +1,14 @@
 {
   "palancas": {
-    "provinciaAdelanto": false,
+    "provinciaAdelanto": true,
     "clientesReales": false,
     "regalo": false,
-    "compararPrecio": false,
-    "ayudaElegir": false,
+    "compararPrecio": true,
+    "ayudaElegir": true,
     "sinSalir": false,
-    "fechaLlegada": false,
-    "vuelta3": false,
-    "destinoSimple": false
+    "fechaLlegada": true,
+    "vuelta3": true,
+    "destinoSimple": true
   },
   "empaqueRegalo": 10,
   "siPalanca": {

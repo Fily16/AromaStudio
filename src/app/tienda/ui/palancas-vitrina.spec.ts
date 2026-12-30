@@ -38,8 +38,8 @@ const ver = (slug: string, palancas: Palanca[], destino = '', de: typeof Product
 describe('interruptores clientesReales y compararPrecio', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('en lo publicable: apagados y sin fotos ni opiniones', () => {
-    expect([TIENDA.palancas.clientesReales, TIENDA.palancas.compararPrecio, CLIENTES]).toEqual([false, false, { fotos: [], opiniones: [] }]);
+  it('en lo publicable: clientesReales apagado y sin fotos ni opiniones simuladas', () => {
+    expect([TIENDA.palancas.clientesReales, TIENDA.palancas.compararPrecio, CLIENTES]).toEqual([false, true, { fotos: [], opiniones: [] }]);
   });
   it('apagados: no se pinta ni se pide nada, y el renglón de otras tiendas sigue como estaba', () => {
     const { el, pide } = ver('tocobo-cotton-soft-sun-stick', [], 'Miraflores');

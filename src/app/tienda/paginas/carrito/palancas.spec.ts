@@ -43,10 +43,11 @@ describe('palancas', () => {
   };
   const confirmar = async () => { el.querySelector('form')!.dispatchEvent(new Event('submit')); await pintar(); };
 
-  it('en el archivo van todas apagadas, y apagadas no cambian ni un texto', () => {
+  it('en el archivo van prendidas las que ganaron en las pruebas; apagadas no cambian ni un texto', () => {
     const { tienda } = leerTienda(TIENDA);
-    expect(tienda.palancas).toEqual({ provinciaAdelanto: false, clientesReales: false, regalo: false, compararPrecio: false, ayudaElegir: false, sinSalir: false, fechaLlegada: false, vuelta3: false, destinoSimple: false });
-    expect(conPalancas(tienda)).toBe(tienda);
+    expect(tienda.palancas).toEqual({ provinciaAdelanto: true, clientesReales: false, regalo: false, compararPrecio: true, ayudaElegir: true, sinSalir: false, fechaLlegada: true, vuelta3: true, destinoSimple: true });
+    const apagada = { ...tienda, palancas: Object.fromEntries(Object.keys(tienda.palancas).map((k) => [k, false])) as typeof tienda.palancas };
+    expect(conPalancas(apagada)).toBe(apagada);
   });
   it('cada frase que se cambia existe en la tienda, y prendida no queda la de antes', () => {
     const { tienda } = leerTienda(TIENDA), { siPalanca, ...resto } = tienda, todo = JSON.stringify(resto);

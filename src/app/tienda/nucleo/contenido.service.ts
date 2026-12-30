@@ -1,4 +1,4 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, forkJoin, map, of, retry, timeout } from 'rxjs';
 import { waLink } from '../../shared/whatsapp.util';
@@ -22,6 +22,9 @@ export interface DestinoEnlace {
   href: string;
 }
 
+/** Con qué arranca la tienda antes de leer la publicada. Las pruebas ponen aquí la suya, con los interruptores apagados. */
+export const TIENDA_INICIAL = new InjectionToken<ContenidoTienda>('tienda inicial', { providedIn: 'root', factory: () => compilada });
+
 /**
  * Textos, imágenes y productos de belleza editables sin tocar código (`public/contenido/*.json`).
  * Arranca con la copia compilada y la reemplaza por la publicada si es distinta y válida.
@@ -30,7 +33,7 @@ export interface DestinoEnlace {
 export class ContenidoService {
   private http = inject(HttpClient);
 
-  private readonly cruda = signal(compilada);
+  private readonly cruda = signal(inject(TIENDA_INICIAL));
   private costos = inject(CostosEnvioService).costos;
   /** Con los montos de `envios.json` en su lugar: «{envio_lima}» en los textos. */
   readonly tienda = computed(() => this.conMontos(conPalancas(this.cruda())));

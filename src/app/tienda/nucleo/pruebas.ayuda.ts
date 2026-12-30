@@ -8,7 +8,9 @@ import { ApiService } from '../../services/api.service';
 import { ConsolidadoStateService } from '../../services/consolidado-state.service';
 import { Product, Promotion } from '../../models/api.models';
 import ENVIOS from '../../../../public/contenido/envios.json';
-import { ContenidoService } from './contenido.service';
+import TIENDA from '../../../../public/contenido/tienda.json';
+import { ContenidoService, TIENDA_INICIAL } from './contenido.service';
+import { leerTienda } from './validar-contenido';
 import { CostosEnvioService, leerCostos } from './costos-envio';
 
 /** Montaje común de las pruebas del núcleo (solo lo usan los *.spec.ts). */
@@ -35,6 +37,9 @@ export function precioFijo(si: boolean): void { TestBed.inject(CostosEnvioServic
 
 export interface Montaje { productos?: Observable<Product[]>; stock?: Record<number, number>; promos?: Promotion[]; api?: Partial<ApiService>; abierto?: boolean; consolidado?: Partial<ConsolidadoStateService>; providers?: (Provider | EnvironmentProviders)[] }
 
+/** La tienda con todos los interruptores apagados: cada prueba prende el suyo. */
+const tiendaApagada = () => { const t = leerTienda(TIENDA).tienda; return { ...t, palancas: Object.fromEntries(Object.keys(t.palancas).map((k) => [k, false])) as typeof t.palancas }; };
+
 export function montar(m: Montaje = {}) {
   try { localStorage.clear(); sessionStorage.clear(); } catch { /* jsdom */ }
   const abierto = signal(m.abierto ?? true);
@@ -52,6 +57,7 @@ export function montar(m: Montaje = {}) {
       provideHttpClient(), provideHttpClientTesting(), provideRouter([]),
       { provide: ApiService, useValue: api },
       { provide: ConsolidadoStateService, useValue: { open: abierto, modalClaimed: signal(false), ...m.consolidado } },
+      { provide: TIENDA_INICIAL, useFactory: tiendaApagada },
       ...(m.providers ?? []),
     ],
   });
