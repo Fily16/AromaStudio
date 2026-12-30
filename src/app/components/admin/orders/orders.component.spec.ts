@@ -157,6 +157,10 @@ describe('OrdersComponent: productos de belleza', () => {
     };
     expect(cobro('STOCK', 6)).toBe('Cobrar al recibirS/ 292.00 + envío');
     expect(cobro('CONSOLIDADO', 7)).toBe('Cobrar al recibir (solo la belleza)S/ 192.00 + envío');
+    // Con el envío calculado por el servidor, el monto es el que se cobra en la puerta.
+    cmp.orders.set([stock, encargo].map((o) => ({ ...o, shippingPen: 15 }) as Order));
+    expect(cobro('STOCK', 6)).toBe('Cobrar al recibirS/ 307.00 (envío S/ 15 incluido)');
+    expect(cobro('CONSOLIDADO', 7)).toBe('Cobrar al recibir (solo la belleza)S/ 207.00 (envío S/ 15 incluido)');
   });
 
   it('«Pedir opinión» sale solo en pedidos terminados y abre el WhatsApp del cliente con su enlace', () => {
@@ -189,6 +193,9 @@ describe('OrdersComponent: productos de belleza', () => {
     // Por encargo, «verificado» ya es pago completo, salvo la belleza que se paga al recibir.
     const encargo = { ...aceptado, channel: 'CONSOLIDADO' } as Order;
     expect([cmp.canAskReview(encargo), cmp.canAskReview({ ...encargo, payOnDelivery: true })]).toEqual([true, false]);
+    cmp.orders.set([{ ...encargo, payOnDelivery: true }]); cmp.channelTab.set('CONSOLIDADO'); fixture.detectChanges();
+    expect(fila(el, 'AS-0001').textContent).toContain('Falta cobrar la belleza');
+    expect(botones('AS-0001')).toContain('Entregado y cobrado');
   });
 
   it('un pedido sin belleza se ve igual que siempre', () => {

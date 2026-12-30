@@ -1,6 +1,6 @@
 /**
  * Lo que el servidor cobra sale de la web, con una sola fuente: los precios de `public/contenido/belleza.json` y el reparto
- * en Lima (pago al recibir y envío gratis) de `public/contenido/envios.json`. El servidor usa sus propias copias
+ * (pago al recibir, envío gratis y precio del envío) de `public/contenido/envios.json`. El servidor usa sus propias copias
  * (`belleza-precios.json` y `envios-lima.json`), que se GENERAN con este guion y nunca se editan a mano.
  *
  *   node herramientas/precios-servidor.mjs              comprueba; termina con error si difieren
@@ -17,7 +17,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const recursos = join(resolve(RAIZ, process.env.NUREVIA_BACKEND ?? '../backend'), 'src/main/resources');
 const leer = (r) => JSON.parse(readFileSync(r, 'utf8'));
 const web = (n) => leer(join(RAIZ, 'public/contenido', n));
-const { rangos, pagoAlRecibir = false } = web('envios.json');
+const { rangos, provincia, pagoAlRecibir = false, precioFijo = false } = web('envios.json');
 
 /** Cada copia: qué lleva, y cómo se nombra cada fila para decir cuál difiere. */
 const copias = [
@@ -32,7 +32,8 @@ const copias = [
   },
   {
     archivo: 'envios-lima.json', origen: 'envios.json', lista: 'rangos', clave: (r) => r.distritos[0],
-    datos: { pagoAlRecibir, rangos: rangos.map(({ gratisDesde, distritos }) => ({ gratisDesde, distritos })) },
+    datos: { pagoAlRecibir, precioFijo, provincia: { precio: provincia.precio, hastaUnidades: provincia.hastaUnidades },
+      rangos: rangos.map(({ precio, gratisDesde, distritos }) => ({ precio, gratisDesde, distritos })) },
   },
 ];
 
@@ -50,7 +51,8 @@ if (!existsSync(recursos)) {
   const fallas = copias.flatMap(({ archivo, lista, clave, datos }) => {
     const ruta = join(recursos, archivo), suyo = existsSync(ruta) ? leer(ruta) : {};
     const filas = (d) => new Map((d[lista] ?? []).map((x) => [clave(x), JSON.stringify(x)])), a = filas(datos), b = filas(suyo);
-    const general = datos.pagoAlRecibir === suyo.pagoAlRecibir ? [] : [`pagoAlRecibir\n  web:      ${datos.pagoAlRecibir}\n  servidor: ${suyo.pagoAlRecibir}`];
+    const general = ['pagoAlRecibir', 'precioFijo', 'provincia'].map((k) => [k, JSON.stringify(datos[k]), JSON.stringify(suyo[k])])
+      .filter(([, a, b]) => a !== b).map(([k, a, b]) => `${k}\n  web:      ${a ?? 'no está'}\n  servidor: ${b ?? 'no está'}`);
     return [...general, ...[...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k))
       .map((k) => `${k}\n  web:      ${a.get(k) ?? 'no está'}\n  servidor: ${b.get(k) ?? 'no está'}`)];
   });

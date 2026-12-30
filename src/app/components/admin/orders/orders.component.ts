@@ -705,11 +705,12 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
     const type = this.activeActionType();
     const ref = this.yapeRefInput();
     if (!orderId || !type) return;
+    this.cancelAction(); // antes de enviar: un doble clic no puede confirmar dos veces
     const obs = type === 'deposit'
       ? this.api.verifyDeposit(orderId, ref)
       : this.api.verifyRestPayment(orderId, ref);
     obs.subscribe({
-      next: () => { this.cancelAction(); this.refresh(); this.showMessage(type === 'deposit' ? 'Separación verificada' : 'Pago final verificado'); },
+      next: () => { this.refresh(); this.showMessage(type === 'deposit' ? 'Separación verificada' : 'Pago final verificado'); },
       error: () => this.showMessage('Error al verificar pago')
     });
   }
@@ -724,7 +725,7 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
   }
 
   markDelivered(o: Order) {
-    if (!confirm(`¿${o.clientName} ya recibió su pedido y lo pagó completo?`)) return;
+    if (!confirm(`¿${o.clientName} ya recibió su pedido y lo pagó completo${this.beautyDue(o) ? ', también la belleza' : ''}?`)) return;
     this.api.verifyRestPayment(o.id, '').subscribe({
       next: () => { this.refresh(); this.showMessage('Pedido entregado y cobrado'); },
       error: () => this.showMessage('No se pudo marcar como entregado')
@@ -1014,6 +1015,10 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
   orderUnits(o: Order): number { return [...o.items, ...(o.beautyItems ?? [])].reduce((a, i) => a + (i.quantity || 0), 0); }
   /** Con perfumes en stock se cobra todo al recibir; por encargo, solo la belleza. */
   onDeliveryTotal(o: Order): number { return o.channel === 'STOCK' ? o.totalPen || 0 : this.beautyTotal(o); }
+  /** Envío en soles que calculó el servidor; null si se confirma por WhatsApp o el pedido es de antes. */
+  shippingPen(o: Order & { shippingPen?: number | null }): number | null { return o.shippingPen ?? null; }
+  /** Por encargo, con los perfumes ya pagados y la belleza por cobrar. */
+  beautyDue = (o: Order) => o.channel !== 'STOCK' && this.canMarkDelivered(o);
   beautyTotal(o: Order): number { return (o.beautyItems ?? []).reduce((s, b) => s + (b.subtotalPen || 0), 0); }
 
   // --- Picking ---
