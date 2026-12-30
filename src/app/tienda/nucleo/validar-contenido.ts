@@ -1,6 +1,6 @@
 import {
   CategoriaEditable, ContenidoTienda, Enlace, ImagenEditable, IngredienteEditable, ItemSeccion, MarcaEditable,
-  PaginaEditable, PaginaId, PasoEditable, PasoRutina, PreguntaFrecuente, ProductoBelleza,
+  PaginaEditable, PaginaId, Palanca, PasoEditable, PasoRutina, PreguntaFrecuente, ProductoBelleza,
   PielEditable, RedSocial, Seccion, TexturaEditable,
 } from './modelos';
 
@@ -209,12 +209,15 @@ function pagina(v: unknown, d: PaginaEditable): PaginaEditable {
   };
 }
 
+const PALANCAS: readonly Palanca[] = ['provinciaAdelanto', 'clientesReales', 'regalo', 'compararPrecio'];
+
 /** Lo mínimo para que la tienda se vea aunque los dos JSON fallen por completo. */
 export function tiendaMinima(): ContenidoTienda {
   const paginas = Object.fromEntries(
     PAGINAS.map((id) => [id, { seo: { titulo: 'Nurevia', descripcion: '' }, secciones: [] }]),
   ) as unknown as Record<PaginaId, PaginaEditable>;
   return {
+    palancas: Object.fromEntries(PALANCAS.map((k) => [k, false])) as ContenidoTienda['palancas'],
     marca: { nombre: 'Nurevia', lema: '', descripcion: '' },
     contacto: { ciudad: '', mensajeWhatsApp: 'Hola, Nurevia. Tengo una consulta.' },
     redes: [], menu: [{ texto: 'Ver todo', destino: '/catalogo' }, { texto: 'Perfumes', destino: '/catalogo?tipo=perfume' }],
@@ -254,7 +257,9 @@ export function leerTienda(json: unknown, def: ContenidoTienda = tiendaMinima())
       o['imagen'], d?.imagen,
     );
 
+  const pal = esObj(json['palancas']) ? json['palancas'] : {};
   const tienda: ContenidoTienda = {
+    palancas: Object.fromEntries(PALANCAS.map((k) => [k, bool(pal[k], def.palancas[k])])) as ContenidoTienda['palancas'],
     marca: {
       nombre: texto(m['nombre'], def.marca.nombre), lema: texto(m['lema'], def.marca.lema),
       descripcion: texto(m['descripcion'], def.marca.descripcion),

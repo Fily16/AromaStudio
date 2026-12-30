@@ -1,4 +1,10 @@
 {
+  "palancas": {
+    "provinciaAdelanto": false,
+    "clientesReales": false,
+    "regalo": false,
+    "compararPrecio": false
+  },
   "marca": {
     "nombre": "Nurevia",
     "lema": "Wear your essence",

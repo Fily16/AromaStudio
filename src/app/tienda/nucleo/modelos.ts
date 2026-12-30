@@ -199,7 +199,11 @@ export interface RedSocial {
   visible: boolean;
 }
 
+/** Cambios que se prenden y apagan en tienda.json. Apagado, la tienda queda como antes de tenerlo. */
+export type Palanca = 'provinciaAdelanto' | 'clientesReales' | 'regalo' | 'compararPrecio';
+
 export interface ContenidoTienda {
+  palancas: Record<Palanca, boolean>;
   marca: { nombre: string; lema: string; descripcion: string };
   contacto: { ciudad: string; mensajeWhatsApp: string };
   redes: RedSocial[];

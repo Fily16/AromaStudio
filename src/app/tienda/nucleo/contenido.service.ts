@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, forkJoin, map, of, retry, timeout } from 'rxjs';
 import { waLink } from '../../shared/whatsapp.util';
-import { Enlace, PaginaId, ProductoBelleza, Seccion, ContenidoTienda } from './modelos';
+import { Enlace, PaginaId, Palanca, ProductoBelleza, Seccion, ContenidoTienda } from './modelos';
 import { leerBelleza, leerTienda, seccionVacia } from './validar-contenido';
 import { CostosEnvioService, montosDeEnvio } from './costos-envio';
 import { rellenar } from './texto';
@@ -108,6 +108,9 @@ export class ContenidoService {
     if (!nombre.trim() && s.titulo.includes('{nombre}')) return this.tienda().paginas['no-encontrada'].seo;
     return { titulo: rellenar(s.titulo, { nombre }), descripcion: rellenar(s.descripcion, { nombre }) };
   }
+
+  /** Si ese cambio está prendido. (tienda.json → palancas) */
+  palanca(id: Palanca): boolean { return this.tienda().palancas[id]; }
 
   destino(enlace: Enlace): DestinoEnlace {
     return resolverEnlace(enlace);
