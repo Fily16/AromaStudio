@@ -112,6 +112,7 @@
           @if (c.listo) { <p class="nota">{{ c.nota }}</p> }
           <n-companero />
           <n-compromisos sinCobro [pago]="quePaga()" />
+          <n-clientes linea />
           <n-envio-y-pago [pago]="quePaga()" [belleza]="!b.vacia()" />
         }
         <dl class="info">@for (x of masDatos(); track x.titulo) { <div><dt>{{ x.titulo }}</dt><dd>{{ x.texto }}</dd></div> }</dl>

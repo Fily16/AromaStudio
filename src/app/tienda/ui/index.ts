@@ -32,3 +32,5 @@ export * from './otras-tiendas.component';
 export * from './guia-piel.component';
 export * from './medios-pago.component';
 export * from './opiniones.component';
+export * from './clientes.component';
+export * from './comparar-precio.component';

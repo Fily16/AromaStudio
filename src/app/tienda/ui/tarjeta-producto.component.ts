@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CondicionesService } from '../nucleo/condiciones.service';
 import { VistaProducto } from '../nucleo/modelos';
 import { PielService } from '../nucleo/piel.service';
 import { ViajaDirective } from '../movimiento/transicion';
@@ -46,7 +47,7 @@ export function pielEnTarjeta(piel: string[]): string {
           @if (piel(); as x) { <span class="piel">{{ x }}</span> }
           <span class="nombre">@if (v.tamano) {<span class="tam primero">{{ v.tamano }} · </span>}{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam ultimo"> · {{ v.tamano }}</span>}</span>
         </a></h3>
-      <div class="hoy"><n-precio [precio]="precio()" />@if (v.belleza; as b) { <n-otras-tiendas-corto [slug]="b.slug" [precio]="b.precios.unidad" /> }@if (conEnvio(); as x) { <p>{{ x }}</p> }</div>
+      <div class="hoy"><n-precio [precio]="precio()" />@if (v.belleza; as b) { <n-otras-tiendas-corto [slug]="b.slug" [precio]="b.precios.unidad" /> }@if (conEnvio() || sumado(); as x) { <p>{{ x }}</p> }</div>
       <n-comprar [producto]="v" />
     </article>
   `,
@@ -90,9 +91,11 @@ export class TarjetaProductoComponent {
   readonly prioridad = input(false);
   /** «S/ 76 a S/ 82 con envío», bajo el precio. Vacío, no ocupa espacio. */
   readonly conEnvio = input('');
+  protected readonly sumado = computed(() => this.condiciones.puesto(this.producto(), this.precio().valor));
   /** Textura o uso. No se pide hasta pasar el cursor o empezar a deslizar. */
   protected readonly segunda = computed(() => { const v = this.producto(); return (v.foto && v.belleza?.galeria[0]) || null; });
   private tuPiel = inject(PielService);
+  private condiciones = inject(CondicionesService);
   /** Para qué piel, si su ficha lo dice y «para qué sirve» no lo dijo ya. A quien tiene piel sensible, antes el aviso de la marca. */
   protected readonly piel = computed(() => {
     const v = this.producto(), b = v.belleza;

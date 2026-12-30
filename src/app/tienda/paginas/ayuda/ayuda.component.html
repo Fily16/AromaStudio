@@ -22,7 +22,7 @@
     <section class="bloque" [id]="s.id">
       <h2 class="n-t2">{{ s.titulo }}</h2>
       <div>
-        @if (s.texto) { <p>{{ s.texto }}</p> }
+        @if (dice(s); as x) { <p>{{ x }}</p> }
         @switch (s.id) {
           @case ('como-comprar') {
             <ol>

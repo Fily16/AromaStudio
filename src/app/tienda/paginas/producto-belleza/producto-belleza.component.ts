@@ -12,7 +12,7 @@ import { PielService } from '../../nucleo/piel.service';
 import { RutinasService, conRetinoide } from '../../nucleo/rutinas';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
-  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ClientesComponent, CompararPrecioComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
   TarjetaProductoComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -24,7 +24,7 @@ import { enlazarIngredientes } from './ingredientes';
 @Component({
   selector: 'n-producto-belleza',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, ClientesComponent, CompararPrecioComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
     RouterLink, RutinaComponent, TarjetaProductoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

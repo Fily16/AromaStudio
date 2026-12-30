@@ -30,6 +30,8 @@ export class AyudaComponent {
   protected readonly pedido = inject(BorradorPedidoService);
 
   protected readonly secciones = computed(() => this.contenido.secciones('ayuda'));
+  /** Con `compararPrecio` prendido, la regla de «otras tiendas» es otra. */
+  protected dice(s: { id: string; texto: string }) { return s.id === 'otras-tiendas' && this.contenido.palanca('compararPrecio') ? this.contenido.t('comparar_ayuda') : s.texto; }
   /** El pie enlaza a /ayuda#<id>. */
   protected readonly legales = computed(() => this.contenido.secciones('legales').filter((s) => s.id !== 'empresa'));
   protected readonly preguntasSec = computed(() => this.contenido.seccion('ayuda', 'preguntas'));

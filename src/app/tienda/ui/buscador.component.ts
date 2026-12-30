@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } 
 import { Router, RouterLink } from '@angular/router';
 import { BuscadorService } from '../nucleo/buscador.service';
 import { CatalogoService } from '../nucleo/catalogo.service';
+import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { trackContact } from '../../shared/whatsapp.util';
 import { HojaDirective } from './hoja.directive';
@@ -48,7 +49,7 @@ import { ImagenComponent } from './imagen.component';
               @for (v of b.productos(); track v.clave) {
                 <li><a [routerLink]="v.ruta" (click)="b.cerrar()">
                   <span class="foto">@if (v.foto; as f) { <n-imagen [imagen]="f" alt="" encaje="cubrir" tamanos="72px" /> } @else { <n-imagen class="fundir" [imagen]="v.imagen" alt="" apoyo="50% 100%" /> }</span>
-                  <span class="datos"><b>{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</b><small>{{ v.marca }}@if (v.belleza) { {{ v.nombreCorto }}}</small><span class="cuanto">{{ v.precio.texto }}</span></span>
+                  <span class="datos"><b>{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</b><small>{{ v.marca }}@if (v.belleza) { {{ v.nombreCorto }}}</small><span class="cuanto">{{ v.precio.texto }}@if (condiciones.puesto(v, v.precio.valor); as x) { <small>{{ x }}</small> }</span></span>
                 </a></li>
               }
             </ul>
@@ -91,6 +92,7 @@ import { ImagenComponent } from './imagen.component';
 export class BuscadorComponent {
   protected readonly b = inject(BuscadorService);
   protected readonly catalogo = inject(CatalogoService);
+  protected readonly condiciones = inject(CondicionesService);
   private contenido = inject(ContenidoService);
   private router = inject(Router);
   protected readonly s = computed(() => this.contenido.seccion('buscador', 'buscador'));

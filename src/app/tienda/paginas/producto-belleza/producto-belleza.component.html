@@ -32,7 +32,9 @@
           <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
         }
         <n-compromisos />
+        <n-clientes [slug]="b.slug" />
         <n-destino [precio]="p.precio.valor" belleza />
+        <n-comparar-precio [producto]="b" />
         <n-regalo />
 
         @if (rapidas().length) {
