@@ -69,7 +69,10 @@ export class ProductoBellezaComponent {
   protected readonly compraALaVista = aLaVista(this.compraEl);
 
   protected readonly ingredientes = computed(() => { const b = this.b(); return b ? enlazarIngredientes(b, this.catalogo.ingredientes()) : []; });
-  protected readonly piel = computed(() => paraPiel(this.b()?.piel ?? [], this.pielElegida.nombre()));
+  protected readonly piel = computed(() => {
+    const b = this.b(), aviso = this.pielElegida.piel() === 'sensible' && b?.avisoSensible;
+    return aviso ? `${paraPiel(b.piel)}. ${aviso}` : paraPiel(b?.piel ?? [], this.pielElegida.nombre());
+  });
   protected readonly contenido = computed(() => {
     const v = this.v(), b = this.b();
     return v && b ? [v.tamano ? `Contenido: ${v.tamano}` : '', b.duracionAbierto ? `Una vez abierto, dura ${b.duracionAbierto}` : ''].filter(Boolean) : [];

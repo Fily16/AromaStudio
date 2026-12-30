@@ -80,6 +80,14 @@ describe('belleza.json', () => {
     }
     expect(productos.filter((p) => !p.paraQue).map((p) => p.slug)).toEqual(['medicube-pdrn-collagen-capsule-cream']);
   });
+  it('con retinoide o ácido exfoliante en la ficha, «todo tipo de piel» va con el aviso de la marca', () => {
+    const fuerte = /retina|retino|\bAHA\b|\bBHA\b|\bPHA\b|glic[oó]lico|salic[ií]lico|l[aá]ctico|mand[eé]lico|exfolia/i;
+    const con = productos.filter((p) => fuerte.test([...p.datos, ...p.ingredientes, p.modoUso].join(' ')));
+    expect(con.map((p) => [p.slug, p.piel])).toEqual([['celimax-retinal-shot-booster', ['todo tipo']], ['centellian24-madeca-cream-time-reverse', []]]);
+    const avisan = productos.filter((p) => p.avisoSensible);
+    expect(avisan.map((p) => p.slug)).toEqual(['celimax-retinal-shot-booster']);
+    for (const p of avisan) expect(p.datos).toContain(p.avisoSensible);
+  });
   it('sus categorías, texturas e ingredientes existen en tienda.json', () => {
     const { tienda } = leerTienda(TIENDA);
     const de = (l: { slug: string }[]) => new Set(l.map((x) => x.slug));

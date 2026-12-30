@@ -33,5 +33,5 @@ export class ListaBellezaComponent {
   private contenido = inject(ContenidoService);
   protected readonly t = computed(() => this.contenido.seccion('catalogo', 'piel').textos);
   protected readonly corte = computed(() => cortePiel(this.productos(), this.piel.piel()));
-  protected readonly nota = computed(() => (this.t()['resto_nota'] || 'Su ficha no indica que sean para {piel}.').replace('{piel}', this.piel.nombre().toLowerCase()));
+  protected readonly nota = computed(() => (this.productos().some((v) => rangoPiel(v.belleza, this.piel.piel()) === 4) ? 'Su ficha no indica que sean para {piel} o pide probarlos antes.' : this.t()['resto_nota'] || 'Su ficha no indica que sean para {piel}.').replace('{piel}', this.piel.nombre().toLowerCase()));
 }

@@ -191,7 +191,7 @@ export class CatalogoService {
     return this.contenido.tienda().pasos.filter((p) => p.slug !== b.paso).flatMap((p) =>
       this.mejores((o) => {
         if (o.belleza?.paso !== p.slug) return 0;
-        const piel = b.piel.some((x) => o.belleza!.piel.includes(x)) || o.belleza.piel.includes('todo tipo') ? 2 : 0;
+        const piel = b.piel.includes('sensible') && o.belleza.avisoSensible ? 0 : b.piel.some((x) => o.belleza!.piel.includes(x)) || o.belleza.piel.includes('todo tipo') ? 2 : 0;
         return 1 + piel + (o.marcaSlug === v.marcaSlug ? 1 : 0);
       }, porPaso));
   }

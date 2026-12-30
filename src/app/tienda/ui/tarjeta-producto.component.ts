@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { VistaProducto } from '../nucleo/modelos';
+import { PielService } from '../nucleo/piel.service';
 import { ViajaDirective } from '../movimiento/transicion';
 import { ComprarComponent } from './comprar.component';
 import { FavoritoComponent } from './guardar.component';
@@ -36,6 +37,7 @@ import { PrecioComponent } from './precio.component';
           @else { <span class="tipo">{{ v.nombreCorto }}</span> }
         </a></h3>
         <p>{{ v.marca }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}</p>
+        @if (aviso(); as a) { <p class="aviso">{{ a }}</p> }
       </div>
       <n-precio [precio]="precio()" />
       <n-comprar [producto]="v" />
@@ -56,7 +58,7 @@ import { PrecioComponent } from './precio.component';
     h3 a { display: block; padding: 10px 0 14px; margin: -10px 0 -14px; color: inherit; text-decoration: none; }
     .tipo { display: block; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
     .sirve, .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve + .nombre { margin-top: 1px; color: var(--n-gris); }
-    p { margin-top: 3px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); } .tam { white-space: nowrap; }
+    p { margin-top: 3px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); } .tam { white-space: nowrap; } .aviso { color: inherit; }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
     n-precio { padding-top: 10px; align-self: end; } n-comprar { padding-top: 12px; }
     @media (min-width: 1000px) { .datos { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .nombre { font-size: .9375rem; } p { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
@@ -68,6 +70,9 @@ export class TarjetaProductoComponent {
   readonly prioridad = input(false);
   /** Textura o uso, al pasar el cursor. No se pide hasta entonces; en celular esas fotos están en la ficha. */
   protected readonly segunda = computed(() => { const v = this.producto(); return (v.foto && v.belleza?.galeria[0]) || null; });
+  private piel = inject(PielService);
+  /** Solo a quien dijo tener piel sensible. */
+  protected readonly aviso = computed(() => (this.piel.piel() === 'sensible' && this.producto().belleza?.avisoSensible) || '');
   protected readonly cerca = signal(false);
   protected mira(ev: PointerEvent) { if (ev.pointerType === 'mouse') this.cerca.set(true); }
   protected readonly precio = computed(() => precioDeHoy(this.producto()));

@@ -23,7 +23,7 @@ export interface FiltrosCatalogo {
   pasos: PasoRutina[];
   ingredientes: string[];
   texturas: string[];
-  /** Solo los que su ficha marca «todo tipo»: para regalar sin saber la piel. No es la piel de quien compra (`PielService`). */
+  /** Solo los que su ficha marca «todo tipo» y sin aviso para piel sensible: para regalar sin saber la piel. No es la piel de quien compra (`PielService`). */
   todaPiel: boolean;
   precioMin: number | null;
   precioMax: number | null;
@@ -58,6 +58,8 @@ export function coincidencia(v: VistaIndexada, texto: string, consulta: Consulta
   const cumpleIdea = (i: Idea) => (i.piel && v.belleza
     ? v.belleza.piel.includes(i.piel) || v.belleza.piel.includes('todo tipo') : esta(i.piel ? v.busca.nombre : v.busca.todo, i));
   if (!consulta.ideas.every(cumpleIdea)) return 0;
+  // «Para piel sensible»: lo que la marca pide probar antes, al final.
+  if (v.belleza?.avisoSensible && consulta.ideas.some((i) => i.piel === 'sensible')) return 0.5;
   const q = consulta.texto;
   if (normalizar(v.nombre).startsWith(q) || normalizar(v.marca).startsWith(q)) return 4;
   const otras = consulta.ideas.filter((i) => !i.piel);
@@ -81,7 +83,7 @@ function cumple(v: VistaIndexada, f: FiltrosCatalogo): boolean {
   if (f.pasos.length && !(b && f.pasos.includes(b.paso))) return false;
   if (f.ingredientes.length && !(b && f.ingredientes.some((i) => b.ingredientesSlugs.includes(i)))) return false;
   if (f.texturas.length && !(b && f.texturas.includes(b.textura))) return false;
-  if (f.todaPiel && !b?.piel.includes('todo tipo')) return false;
+  if (f.todaPiel && (!b?.piel.includes('todo tipo') || b.avisoSensible)) return false;
   // El precio que se ve en grande: en belleza, el de 1 unidad.
   const precio = v.precio.valor;
   if (f.precioMin != null && (precio == null || precio < f.precioMin)) return false;

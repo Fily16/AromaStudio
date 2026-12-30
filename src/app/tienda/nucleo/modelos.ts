@@ -40,6 +40,8 @@ export interface ProductoBelleza {
   paraQueCorto: string;
   /** Lo que lo separa de los demás de su categoría, para «¿Cuál elegir?». Solo con palabras de su ficha; '' si no hace falta. */
   distinto: string;
+  /** Lo que la marca pide con piel sensible, literal de `datos`. Con él no va en regalos y, para piel sensible, va al final y lo dice. */
+  avisoSensible: string;
   /** '' cuando el tamaño no está confirmado: en ese caso no se muestra nada. */
   tamano: string;
   /** «SPF50+ PA++++»; '' si no es protector solar. */

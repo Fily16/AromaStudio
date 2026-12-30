@@ -52,7 +52,10 @@ describe('PielService', () => {
     const slugs = l.resultados().flatMap((v) => v.belleza?.slug ?? []);
     expect(slugs[0]).toBe('skin1004-centella-soothing-cream');
     const rangos = l.resultados().filter((v) => v.belleza).map((v) => rangoPiel(v.belleza, 'sensible'));
-    expect([0, 1, 2, 3].map((r) => rangos.filter((x) => x === r).length)).toEqual([1, 11, 2, 5]);
+    expect(TestBed.inject(CatalogoService).buscar('piel sensible').at(-1)!.belleza!.slug).toBe('celimax-retinal-shot-booster');
+    expect([0, 1, 2, 3, 4].map((r) => rangos.filter((x) => x === r).length)).toEqual([1, 10, 2, 5, 1]);
+    // El que la marca pide probar antes, último de los que tienen precio.
+    expect(l.resultados().filter((v) => v.belleza && v.comprable).at(-1)!.belleza!.slug).toBe('celimax-retinal-shot-booster');
     l.cambiar({ orden: 'precio-asc' });
     const precios = l.resultados().map((v) => v.precio.valor ?? Infinity);
     expect(precios).toEqual([...precios].sort((a, b) => a - b));
@@ -80,7 +83,7 @@ describe('PielService', () => {
     montar({ productos: of([perfume(1)]), providers: [ListadoCatalogo] });
     const l = TestBed.inject(ListadoCatalogo);
     l.cambiar({ todaPiel: true });
-    expect([l.total(), l.resultados().every((v) => v.belleza?.piel.includes('todo tipo'))]).toEqual([11, true]);
+    expect([l.total(), l.resultados().every((v) => v.belleza?.piel.includes('todo tipo') && !v.belleza.avisoSensible)]).toEqual([10, true]);
     expect([filtrosAUrl(l.filtros()), filtrosDesdeUrl({ piel: 'todo-tipo' }).todaPiel, filtrosDesdeUrl({ piel: 'seca' }).todaPiel]).toEqual([{ piel: 'todo-tipo' }, true, false]);
     expect([l.activos(), l.etiquetas().map((e) => e.nombre)]).toEqual([1, ['Para todo tipo de piel']]);
     l.etiquetas()[0].quitar(); expect(l.activos()).toBe(0);

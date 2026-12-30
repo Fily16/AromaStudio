@@ -107,7 +107,7 @@ export function leerBelleza(json: unknown): { productos: ProductoBelleza[]; avis
       slug, nombre, marca, paso: paso ?? 'tratar',
       codigoBarras: texto(p['codigoBarras']).trim() || null,
       nombreCorto: texto(p['nombreCorto']).trim() || nombre,
-      tipoProducto: texto(p['tipoProducto']).trim(), paraQue: texto(p['paraQue']).trim(), paraQueCorto: texto(p['paraQueCorto']).trim(), distinto: texto(p['distinto']).trim(),
+      tipoProducto: texto(p['tipoProducto']).trim(), paraQue: texto(p['paraQue']).trim(), paraQueCorto: texto(p['paraQueCorto']).trim(), distinto: texto(p['distinto']).trim(), avisoSensible: texto(p['avisoSensible']).trim(),
       tamano: dato(p['tamano']), proteccion: dato(p['proteccion']),
       categoria: texto(p['categoria']), textura: texto(p['textura']),
       tono: /^#[0-9a-f]{6}$/i.test(tono) ? tono : '#EAE3DB',

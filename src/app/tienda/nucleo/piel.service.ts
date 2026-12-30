@@ -39,9 +39,10 @@ export class PielService {
   }
 }
 
-/** 0 = su ficha nombra esa piel · 1 = «todo tipo» · 2 = la ficha no lo indica · 3 = la ficha nombra otras. */
+/** 0 = su ficha nombra esa piel · 1 = «todo tipo» · 2 = la ficha no lo indica · 3 = la ficha nombra otras · 4 = piel sensible y la marca pide probarlo antes. */
 export function rangoPiel(p: ProductoBelleza | null, piel: string | null): number {
   if (!piel || !p) return 0;
+  if (piel === 'sensible' && p.avisoSensible) return 4;
   if (p.piel.includes(piel)) return 0;
   if (p.piel.includes('todo tipo')) return 1;
   return p.piel.length ? 3 : 2;
