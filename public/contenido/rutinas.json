@@ -9,6 +9,9 @@
     "elige": "¿Qué buscas?",
     "ver_todas": "Ver todas las rutinas",
     "en_lista": "Rutina armada para {piel}",
+    "en_ficha": "Se usa con {otros}",
+    "suelto": "Si buscas uno solo, estos sirven para todo tipo de piel.",
+    "embarazo": "Lleva retinol o retinal: si estás embarazada, consulta antes con tu médico.",
     "en_categoria": "Para usar juntos: ",
     "quitar": "Quitar",
     "poner": "Poner",
@@ -20,8 +23,8 @@
     "agregar_resto_uno": "Agregar el que falta",
     "en_bolsa": "Ya están en tu bolsa",
     "ver_bolsa": "Ver bolsa",
-    "pago": "En Lima pagas al recibir; a provincia, antes del envío.",
-    "pago_lima": "Pagas al recibir.",
+    "pago": "En Lima pagas al recibir, con Yape, Plin o transferencia. A provincia, antes del envío.",
+    "pago_lima": "Pagas al recibir, con Yape, Plin o transferencia.",
     "pago_antes": "Se paga antes del envío.",
     "gratis_lima": "Envío gratis a {n} distritos de Lima y Callao.",
     "gratis_destino": "Envío gratis a {destino}.",
@@ -83,9 +86,9 @@
     {
       "slug": "para-regalar",
       "nombre": "Para regalar",
-      "texto": "No hace falta saber su tipo de piel: los dos son para todo tipo de piel.",
+      "texto": "O dos para usar juntos. No hace falta saber su tipo de piel.",
       "para": "regalo",
-      "enlace": { "texto": "Ver regalos de un solo producto, hasta S/ 100", "destino": "/catalogo?piel=todo-tipo&max=100" },
+      "enlace": { "texto": "Ver regalos hasta S/ 100", "destino": "/catalogo?piel=todo-tipo&max=100" },
       "productos": [
         { "slug": "beautyofjoseon-rice-milk", "uso": "Tónico que hidrata. Se usa después de limpiar el rostro." },
         { "slug": "beautyofjoseon-relief-sun", "uso": "Protector solar en crema ligera, para cada mañana." }

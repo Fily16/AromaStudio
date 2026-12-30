@@ -3,8 +3,6 @@ import { VistaProducto } from '../nucleo/modelos';
 import { BolsaService } from '../nucleo/bolsa.service';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
-import { EnvioService } from '../nucleo/envio.service';
-import { montosEnteros, soles } from '../nucleo/texto';
 import { trackContact } from '../../shared/whatsapp.util';
 import { AvisosService } from './avisos.component';
 import { BotonComponent } from './boton.component';
@@ -44,23 +42,17 @@ export class ComprarComponent {
   private contenido = inject(ContenidoService);
   private avisos = inject(AvisosService);
   private condiciones = inject(CondicionesService);
-  private destino = inject(EnvioService);
   private injector = inject(Injector);
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private contador = viewChild(CantidadComponent);
   protected readonly dentro = computed(() => this.bolsa.cantidadDe(this.producto()));
 
-  protected t(clave: string, respaldo: string, valores?: Record<string, string>) { return montosEnteros(this.contenido.t(clave, respaldo, valores)); }
+  protected t(clave: string, respaldo: string) { return this.contenido.t(clave, respaldo); }
   protected agregar() {
     const r = this.bolsa.agregar(this.producto());
-    if (!r.ok || !this.discreto()) this.avisos.mostrar({ ...r, mensaje: r.mensaje + (r.ok ? this.envio() : '') }, { texto: 'Ver bolsa', ruta: '/cart' });
+    if (!r.ok || !this.discreto()) this.avisos.mostrar(r, { texto: 'Ver bolsa', ruta: '/cart' }, this.condiciones.detalleAviso(this.producto()));
     if (r.ok) this.tras(() => this.contador()?.enfocar());
     despejar(this.el);
-  }
-  /** En belleza, con destino: cuánto falta para el envío gratis o que ya lo es. */
-  private envio() {
-    const c = this.condiciones, v = { destino: this.destino.destino(), falta: soles(c.faltan()) };
-    return !this.producto().belleza ? '' : c.gratis() ? ` ${this.t('envio_gratis', '', v)}` : c.faltan() ? ` ${this.t('envio_gratis_falta', '', v)}` : '';
   }
   protected cambiar(d: 1 | -1) {
     const r = this.bolsa.cambiar(this.producto(), d);

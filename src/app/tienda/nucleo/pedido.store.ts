@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Injectable, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { timeout } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { CartService } from '../../services/cart.service';
@@ -10,11 +10,13 @@ import { waLink } from '../../shared/whatsapp.util';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { BolsaService } from './bolsa.service';
 import { CatalogoService } from './catalogo.service';
-import { envioGratis } from './condiciones.service';
+import { anotarPaso } from './camino';
+import { QueSePaga, envioGratis } from './condiciones.service';
 import { ContenidoService } from './contenido.service';
 import { EnvioService, PROVINCIA, valido } from './envio.service';
 import { MemoriaPedidoService } from './memoria-pedido.service';
 import { PerfumesService } from './perfumes.service';
+import { RegaloService } from './regalo.service';
 import { Resultado } from './modelos';
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, SUGERIDO_REVENTA, marcaVisible, nombreVisible } from './perfumes';
 import { eventoIniciarPedido, eventoPedidoCreado } from './eventos';
@@ -108,10 +110,17 @@ export class PedidoStore {
   readonly codigoExistente = signal('');
   readonly departamento = signal('');
   readonly agencia = signal<ShalomAgency | null>(null);
-  /** Elegido en «¿Cómo quieres pagar?». En Lima lo primero es pagar al recibir: no cuesta más ni compromete a nada. */
-  readonly pagoElegido = signal<'recibir' | 'antes'>('recibir');
-  /** Va a un distrito con tarifa y lleva belleza: es lo mismo que comprueba el servidor. */
-  readonly puedePagarAlRecibir = computed(() => this.entrega() === 'LIMA' && !this.belleza.vacia() && this.envio.alRecibir(valido(this.distrito())));
+  /** Lo recibe otra persona: viaja en el mensaje. */
+  private regalo = inject(RegaloService);
+  /** Lo que se registra ahora, según cómo se paga. */
+  readonly quePaga = computed<QueSePaga>(() => (!this.vanPerfumes() || this.esStock() ? 'stock' : this.belleza.vacia() ? 'encargo' : 'mixto'));
+  /**
+   * Elegido en «¿Cómo quieres pagar?». En Lima lo primero es pagar al recibir: no cuesta más ni compromete a nada. Si es un
+   * regalo, antes: a quien lo recibe no se le cobra.
+   */
+  readonly pagoElegido = linkedSignal<'recibir' | 'antes'>(() => (this.regalo.es() ? 'antes' : 'recibir'));
+  /** Va a un distrito con tarifa y no es solo por encargo: es lo mismo que comprueba el servidor. */
+  readonly puedePagarAlRecibir = computed(() => this.entrega() === 'LIMA' && this.quePaga() !== 'encargo' && this.envio.alRecibir(valido(this.distrito())));
   readonly pagaAlRecibir = computed(() => this.puedePagarAlRecibir() && this.pagoElegido() === 'recibir');
   /** El envío de esta belleza lo paga la tienda. */
   readonly envioGratis = computed(() => this.entrega() === 'LIMA' && envioGratis(this.envio.costoDe(valido(this.distrito())), this.ahora().belleza));
@@ -153,6 +162,8 @@ export class PedidoStore {
     rellenar();
     effect(() => { this.envio.destino(); untracked(rellenar); });
     effect(() => { const d = this.entrega() === 'SHALOM' ? PROVINCIA : valido(this.distrito()); untracked(() => this.envio.elegir(d)); });
+    // «Es un regalo» y va por Shalom: lo recoge esa persona, con su nombre y su DNI. Lo puede desmarcar.
+    effect(() => { if (this.regalo.es() && this.entrega() === 'SHALOM') untracked(() => this.cambiarQuienRecibe(true)); });
     const previo = pedidoGuardado(this.bolsa.unidades(), (slug) => this.contenido.producto(slug));
     if (previo) { this.pedido.set(previo); this.fase.set('listo'); }
     this.datos.cargar();
@@ -299,7 +310,7 @@ export class PedidoStore {
       cliente: { nombre: this.nombre().trim(), celular: this.celular().trim() },
       entrega: { tipo: this.entrega() || 'LIMA', nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
         destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : distritoEscrito(this.distrito()) },
-      cambioPrecio: false, cambioDatos: false, intentoPrevio: false, alRecibir: this.pagaAlRecibir(), envioGratis: this.envioGratis(),
+      cambioPrecio: false, cambioDatos: false, intentoPrevio: false, alRecibir: this.pagaAlRecibir(), envioGratis: this.envioGratis(), regalo: this.regalo.es(),
     };
   }
 
@@ -350,7 +361,7 @@ export class PedidoStore {
     guardarPedido(p, this.bolsa.unidades());
     this.pedido.set(p);
     eventoPedidoCreado(o.totalPen);
-    this.sumarAPedido.set(false); this.codigoExistente.set('');
+    this.sumarAPedido.set(false); this.codigoExistente.set(''); this.regalo.es.set(false);
     this.fase.set('listo');
   }
 
@@ -378,6 +389,7 @@ export class PedidoStore {
   /** WhatsApp con todo el pedido, sin código. No vacía nada: la persona puede volver sin haberlo enviado. */
   enviarSinCodigo(): void {
     if (this.enviando() || !this.sinRegistro()) return;
+    anotarPaso('whatsapp');
     window.open(waLink(mensajePedido(this.foto(), this.recibeDni().trim(), this.pudoRegistrarse() ? 'pudo-registrarse' : 'no-registrado')), '_blank');
     this.sinCodigoAbierto.set(true);
   }
@@ -413,7 +425,11 @@ export class PedidoStore {
     return p ? mensajePedido(p, this.recibeDni().trim()) : '';
   }
   /** Un solo mensaje, con el código. Se puede abrir las veces que haga falta. */
-  enviarWhatsApp(): void { if (this.pedido()) window.open(waLink(this.mensajeWhatsApp()), '_blank'); }
+  enviarWhatsApp(): void {
+    if (!this.pedido()) return;
+    anotarPaso('whatsapp');
+    window.open(waLink(this.mensajeWhatsApp()), '_blank');
+  }
 
   /**
    * Lista de reventa con fotos y precio + S/ 30 por perfume (como siempre). exceljs/jspdf se descargan recién aquí.

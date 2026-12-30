@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FilaEscala, PrecioVista } from '../nucleo/modelos';
 import { soles } from '../nucleo/texto';
 
@@ -77,4 +77,35 @@ export class PrecioComponent {
 export class EscalaComponent {
   readonly filas = input.required<Pick<FilaEscala, 'desde' | 'etiqueta' | 'texto' | 'vigente'>[]>();
   readonly ahora = input('');
+}
+
+/**
+ * Ficha: el precio de 1 manda y los de 6 y 12 van debajo, livianos y a un toque.
+ *   <n-tramos [filas]="escala()" (llevar)="llevar($event)" />
+ */
+@Component({
+  selector: 'n-tramos',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (vigente(); as v) { <p class="uno"><strong class="n-cifra">{{ v.texto }}</strong> <span>{{ v.desde === 1 ? 'cada uno' : 'cada uno, precio desde ' + v.desde }}</span></p> }
+    @if (mas().length) {
+      <p class="mas">@for (f of mas(); track f.desde) { <button type="button" (click)="llevar.emit(f.desde)">Llevar {{ f.desde }}: <b>{{ f.texto }}</b> c/u</button> }</p>
+      <p class="n-nota">{{ nota() }}</p>
+    }
+  `,
+  styles: `
+    :host { display: block; }
+    .uno { display: flex; align-items: baseline; gap: 10px; } strong { font-size: clamp(1.875rem, 1.6rem + 1vw, 2.25rem); line-height: 1.1; } .uno span { font-size: var(--n-t-chico); color: var(--n-gris); }
+    .mas { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 4px; }
+    button { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: var(--n-t-chico); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; cursor: pointer; } button:hover { text-decoration-thickness: 2px; } b { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .n-nota { margin-top: -4px; }
+  `,
+})
+export class TramosComponent {
+  readonly filas = input.required<Pick<FilaEscala, 'desde' | 'texto' | 'vigente'>[]>();
+  readonly nota = input('');
+  /** Tocó «Llevar 6»: la cantidad a la que debe llegar el pedido. */
+  readonly llevar = output<number>();
+  protected readonly vigente = computed(() => this.filas().find((f) => f.vigente) ?? null);
+  protected readonly mas = computed(() => this.filas().filter((f) => f.desde > (this.vigente()?.desde ?? 0)));
 }

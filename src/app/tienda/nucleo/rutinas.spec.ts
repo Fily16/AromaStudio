@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import TIENDA from '../../../../public/contenido/tienda.json';
 import RUTINAS from '../../../../public/contenido/rutinas.json';
 import { RutinaComponent } from '../paginas/rutinas/partes/rutina.component';
 import { porMedida } from '../paginas/catalogo/partes/comparar.component';
@@ -97,6 +98,31 @@ describe('n-rutina', () => {
     const v = ver();
     v.tocar(v.boton('Agregar los 2 que faltan')[0]);
     expect([b.belleza.unidades(), b.belleza.cantidadDe('skin1004-poremizing-clay-stick-mask')]).toEqual([4, 2]);
+  });
+});
+
+describe('portada, ficha y bolsa dicen lo mismo', () => {
+  it('los motivos de la portada usan las frases de «n-compromisos»', () => {
+    const t = TIENDA.textos, i = TIENDA.paginas.inicio.secciones.find((s) => s.id === 'portada')!.items!, de = (id: string) => i.find((x) => x.id === id)!;
+    expect([de('recibir').titulo, de('original').titulo, `${de('entregados').texto}.`]).toEqual([t.sello_recibir_lima, t.sello_original, t.entregados]);
+    expect(t.franja.startsWith(de('envios').titulo)).toBe(true);
+  });
+  it('el regalo ofrece primero los sueltos, y el retinal avisa del embarazo', () => {
+    montar();
+    const texto = (slug: string) => {
+      const f = TestBed.createComponent(RutinaComponent);
+      f.componentRef.setInput('rutina', TestBed.inject(RutinasService).todas().find((r) => r.slug === slug)!); f.detectChanges();
+      return (f.nativeElement as HTMLElement).textContent!.replace(/[\s\u00a0]+/g, ' ');
+    };
+    const regalo = texto('para-regalar');
+    expect(regalo.indexOf('Ver regalos hasta S/ 100')).toBeGreaterThan(0);
+    expect(regalo.indexOf('Ver regalos hasta S/ 100')).toBeLessThan(regalo.indexOf('O dos para usar juntos'));
+    expect([texto('lineas-finas').includes('si estás embarazada'), regalo.includes('embarazada')]).toEqual([true, false]);
+  });
+  it('la rutina de cada ficha: nunca la de regalo, y con una piel elegida, solo si le sirve', () => {
+    montar();
+    const s = TestBed.inject(RutinasService);
+    expect([s.deProducto(RETINAL, null)?.slug, s.deProducto(RETINAL, 'sensible'), s.deProducto(TONICO, null)]).toEqual(['lineas-finas', null, null]);
   });
 });
 

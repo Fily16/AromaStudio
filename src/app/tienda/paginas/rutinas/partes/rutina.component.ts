@@ -4,7 +4,7 @@ import { BolsaService } from '../../../nucleo/bolsa.service';
 import { ContenidoService } from '../../../nucleo/contenido.service';
 import { calcularBolsa, Renglon } from '../../../nucleo/cuenta-bolsa';
 import { EnvioService } from '../../../nucleo/envio.service';
-import { RutinaVista, RutinasService } from '../../../nucleo/rutinas';
+import { RutinaVista, RutinasService, conRetinoide } from '../../../nucleo/rutinas';
 import { plural, soles } from '../../../nucleo/texto';
 import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
 
@@ -22,7 +22,8 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
     @let r = rutina();
     <div class="cabeza">
       @if (nivel() === 2) { <h2 class="n-t2">{{ titulo() || r.nombre }}</h2> } @else { <h3 class="n-t3">{{ titulo() || r.nombre }}</h3> }
-      <p>{{ r.texto }}@if (enlace(); as e) { {{ ' ' }}<a class="n-enlace" [routerLink]="e.ruta" [queryParams]="e.parametros">{{ r.enlace!.texto }}</a> }</p>
+      @if (enlace(); as e) { <p>{{ t('suelto') }}</p><a nBoton="linea" [routerLink]="e.ruta" [queryParams]="e.parametros">{{ r.enlace!.texto }}</a> }
+      <p>{{ r.texto }}</p>
     </div>
     <div class="cuerpo" [class.dos]="r.piezas.length === 2">
       <ul>
@@ -44,12 +45,13 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
         @if (faltan().length) { <button nBoton ancho type="button" (click)="agregar()">{{ boton() }}</button> }
         @else { <p class="ya" role="status">{{ t('en_bolsa') }}</p><a nBoton="linea" ancho routerLink="/cart">{{ t('ver_bolsa') }}</a> }
         @if (r.nota) { <p class="n-nota">{{ r.nota }}</p> }
+        @if (retinoide()) { <p class="n-nota">{{ t('embarazo') }}</p> }
       </div>
     </div>
   `,
   styles: `
     :host { display: block; }
-    .cabeza p { margin-top: 4px; max-width: 42em; text-wrap: pretty; line-height: 1.45; } .cabeza .n-enlace { display: inline; padding-block: 12px; }
+    .cabeza p { margin-top: 4px; max-width: 42em; text-wrap: pretty; line-height: 1.45; } .cabeza a { margin: 10px 0 14px; }
     ul { list-style: none; padding: 0; margin-top: 14px; }
     li { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 0 14px; padding-block: 12px; border-top: 1px solid var(--n-linea); }
     .foto { grid-row: 1 / 3; aspect-ratio: 4 / 5; background: var(--n-foto); border-radius: var(--n-radio); overflow: hidden; } .foto n-imagen { height: 100%; }
@@ -92,6 +94,8 @@ export class RutinaComponent {
   protected readonly van = computed(() => this.rutina().piezas.filter((x) => !this.fuera().has(x.v.clave)).map((x) => x.v));
   protected readonly faltan = computed(() => this.van().filter((v) => !this.bolsa.cantidadDe(v)));
   protected readonly total = computed(() => soles(this.van().reduce((s, v) => s + v.precio.valor!, 0)));
+  /** Retinol o retinal: se avisa siempre, sin afirmar más de lo que se sabe. */
+  protected readonly retinoide = computed(() => this.rutina().piezas.some((x) => conRetinoide(x.v.belleza!)));
   protected readonly enlace = computed(() => { const e = this.rutina().enlace; return e ? this.contenido.destino(e) : null; });
   /** El envío se cuenta con lo que ya hay en la bolsa, a los precios que regirían. */
   protected readonly envio = computed(() => {

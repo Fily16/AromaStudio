@@ -49,7 +49,7 @@ export function leerRutinas(json: unknown): ContenidoRutinas {
 
 const PIELES = ['grasa', 'mixta', 'normal', 'seca', 'sensible'];
 const cubre = (p: ProductoBelleza, piel: string) => p.piel.includes('todo tipo') || p.piel.includes(piel);
-const conRetinoide = (p: ProductoBelleza) => /\bretin(al|ol|oate|yl)/.test(normalizar(`${p.ingredientes.join(' ')} ${p.ingredientesCompletos}`));
+export const conRetinoide = (p: ProductoBelleza) => /\bretin(al|ol|oate|yl)/.test(normalizar(`${p.ingredientes.join(' ')} ${p.ingredientesCompletos}`));
 
 /** Por qué esos productos NO pueden ir juntos, según sus fichas; '' si pueden. */
 export function motivoIncompatible(productos: ProductoBelleza[], para: Rutina['para']): string {
@@ -99,6 +99,10 @@ export class RutinasService {
     const nombra = (r: RutinaVista) => (r.para === piel ? 9 : 0) + r.piezas.filter((x) => x.v.belleza!.piel.includes(piel)).length / r.piezas.length;
     return this.todas().filter((r) => r.para !== 'regalo' && r.pieles.includes(piel) && (piel !== 'sensible' || r.para === 'sensible'))
       .sort((a, b) => nombra(b) - nombra(a))[0] ?? null;
+  }
+  /** La que lleva ese producto, para su ficha. Un regalo, no: quien mira la ficha ya eligió para quién. */
+  deProducto(slug: string, piel: string | null): RutinaVista | null {
+    return this.todas().find((r) => r.para !== 'regalo' && r.piezas.some((x) => x.v.belleza!.slug === slug) && (!piel || r.pieles.includes(piel))) ?? null;
   }
   /** La primera que lleva algo de esa categoría; con una piel elegida, que además le sirva. */
   deCategoria(slug: string, piel: string | null): RutinaVista | null {

@@ -24,6 +24,10 @@
   </div>
 </header>
 
+@if (sigue(); as n) {
+  <aside class="sigue" aria-label="Tu bolsa"><span>{{ n }} <a routerLink="/cart">Ver bolsa</a></span><button type="button" (click)="visto.set(true)" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></aside>
+}
+
 @if (conCategorias()) {
   <nav class="fila tira cel" aria-label="Categorías">
     <ng-container [ngTemplateOutlet]="enlaces" />

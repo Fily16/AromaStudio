@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { EnvioService, PROVINCIA } from '../../nucleo/envio.service';
-import { PedidoGuardado } from '../../nucleo/pedido-guardado';
+import { PedidoGuardado, conEncargo } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { soles } from '../../nucleo/texto';
-import { AvisosService, BotonComponent, RespaldoComponent } from '../../ui';
+import { AvisosService, BotonComponent, EntregadosComponent } from '../../ui';
 import { ComoPagarComponent } from './como-pagar.component';
 
 /** Pedido ya registrado, de belleza, perfumes o los dos: código, WhatsApp para coordinar, recibo y cómo pagar. Aquí ya no se puede volver a pedir. */
 @Component({
   selector: 'n-pedido-listo',
-  imports: [RouterLink, BotonComponent, ComoPagarComponent, RespaldoComponent],
+  imports: [RouterLink, BotonComponent, ComoPagarComponent, EntregadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './pedido-listo.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './pedido-listo.component.css'],
@@ -37,11 +37,13 @@ export class PedidoListoComponent {
     if (p.envioGratis) return `Envío a ${p.entrega.destino}: gratis.`;
     return c ? `Envío aparte: aprox. ${this.envio.sumadoA(0, c)}. ${this.contenido.t('envio_exacto')}` : 'Envío: ' + this.cierre()['costo_envio'].replace('Se confirma', 'se confirma');
   }
+  /** A nombre de quién sale el Yape: se dice al confirmar, junto al RUC. */
+  protected readonly titular = computed(() => this.contenido.t('titular'));
   /** No hay nada que pagar antes. */
-  protected soloAlRecibir(p: PedidoGuardado): boolean { return p.alRecibir && !p.lineas.length; }
-  /** Belleza y envío: «S/ 194 (envío gratis)» o «aprox. S/ 74 a S/ 79 (con envío)». Si se sumó a otro pedido, lo de ahora. */
+  protected soloAlRecibir(p: PedidoGuardado): boolean { return p.alRecibir && !conEncargo(p); }
+  /** Lo que paga en la puerta, con el envío: «S/ 194 (envío gratis)» o «aprox. S/ 74 a S/ 79 (con envío)». Si se sumó a otro pedido, lo de ahora. */
   protected enLaPuerta(p: PedidoGuardado): string {
-    const b = p.belleza?.total ?? 0;
+    const b = (p.belleza?.total ?? 0) + (conEncargo(p) ? 0 : p.totalEnviado);
     return p.envioGratis ? `${soles(b)} (envío gratis)` : `aprox. ${this.envio.sumadoA(b, this.costo(p.entrega))} (con envío)`;
   }
 

@@ -1,7 +1,7 @@
 :host { display: block; }
 
 /* Celular: el texto va sobre la pared lisa de la foto, que ya viene hecha para eso. */
-.portada { position: relative; height: max(272px, 72vw); background: #e9e4d8; overflow: hidden; }
+.portada { position: relative; height: max(240px, 64vw); background: #e9e4d8; overflow: hidden; }
 .portada n-imagen { position: absolute; inset: 0; }
 .portada div { position: relative; padding-top: 10px; }
 @media (max-width: 700px) { .portada .n-marco { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; } h1 { grid-column: 1 / -1; } .portada .n-marco n-accion { margin: 0; } .portada n-accion ::ng-deep a { padding-inline: 14px; }
@@ -10,16 +10,17 @@
 h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.022em; }
 .portada p { line-height: 1.4; } .portada .desde { margin-top: 4px; } .desde b { font-size: 1.25em; margin-inline: .08em; }
 .portada n-accion { display: block; margin-top: 10px; } .portada n-accion ::ng-deep a { min-height: 46px; }
-/* Los cuatro motivos, con icono de línea: dos por fila en celular, una fila en computadora. */
-.motivos { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px 14px; padding: 10px var(--n-margen); background: var(--n-papel); }
-.motivos li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; } .motivos svg { width: 24px; height: 24px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
-.motivos p { font-size: var(--n-t-minimo); line-height: 1.35; } .motivos b { display: block; font-weight: 600; font-size: .875rem; }
+/* Los cuatro motivos: en celular solo el título, dos por fila; en computadora, con su detalle y en una fila. */
+.motivos { --icono: 18px; list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; padding: 8px var(--n-margen); background: var(--n-papel); }
+.motivos li { display: grid; grid-template-columns: var(--icono) 1fr; gap: 6px; align-items: start; }
+.motivos p { font-size: var(--n-t-minimo); line-height: 20px; text-wrap: pretty; } .motivos b { font-weight: 600; } .motivos span { display: none; }
+@media (max-width: 389px) { .motivos { column-gap: 8px; } .motivos li:last-child { grid-column: 1 / -1; } }
 .sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; background: var(--n-papel); }
 
 /* Celular: las ocho a la vista en dos filas, sin nada escondido al costado. */
 .categorias ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 10px var(--n-margen) 0; }
 .categorias a { display: block; color: inherit; text-decoration: none; font-size: var(--n-t-minimo); line-height: 1.25; text-align: center; }
-.categorias n-imagen { aspect-ratio: 8 / 5; margin-bottom: 4px; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
+.categorias n-imagen { aspect-ratio: 9 / 5; margin-bottom: 3px; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
 .categorias a:hover span { text-decoration: underline; text-underline-offset: .25em; }
 
 .productos { padding-top: 12px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
@@ -48,7 +49,7 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
 .dudas { display: grid; gap: 16px var(--n-hueco); } .dudas .n-cuerpo { margin-top: 6px; } .todas { margin-top: 8px; }
 
 /* Celular: los productos se presentan solos; el título queda para el lector de pantalla. */
-@media (max-width: 700px) { .mas-ancho { display: none; } h1 { font-size: 1.625rem; } .portada n-accion { margin-top: 4px; } .negocio > n-imagen { display: none; } /* su foto ya está arriba, en Categorías */ .productos > .n-titulo h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 700px) { .mas-ancho { display: none; } h1 { font-size: min(1.625rem, 6.5vw); } .portada n-accion { margin-top: 4px; } .negocio > n-imagen { display: none; } /* su foto ya está arriba, en Categorías */ .productos > .n-titulo h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 701px) {
   .categorias ul { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .vitrina { grid-template-columns: repeat(4, 1fr); }
@@ -61,7 +62,9 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
   .categorias ul { gap: var(--n-hueco); padding-top: 28px; } .categorias a { font-size: var(--n-t-chico); } .categorias n-imagen { aspect-ratio: 1; margin-bottom: 10px; }
   .productos { padding-top: 44px; } .productos .n-titulo { margin-bottom: 20px; } .pc { display: inline-flex; }
   .mas { display: flex; justify-content: center; }
-  .motivos { grid-template-columns: repeat(4, auto); justify-content: space-between; padding-block: 20px; } .motivos p { font-size: .875rem; } .motivos b { font-size: 1rem; } .motivos li { grid-template-columns: 28px 1fr; gap: 12px; } .motivos svg { width: 28px; height: 28px; }
+  .motivos { --icono: 28px; grid-template-columns: repeat(4, auto); justify-content: space-between; padding-block: 20px; } .motivos p { font-size: .875rem; line-height: 1.35; } .motivos b { display: block; font-size: 1rem; } .motivos span { display: block; } .motivos li { gap: 12px; }
+  /* Con uno o dos en stock, el título ocupa el sitio que quedaría vacío. */
+  .pocos { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } .pocos .n-titulo { display: block; margin: 0; } .pocos .n-titulo .n-enlace { margin-top: 12px; } .pocos .n-estante { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: calc(var(--n-hueco) / 2); }
   .otros { margin-block: 72px 20px; }
   ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--n-hueco); margin-top: 24px; } ol li, ol li:last-child { border-bottom: 0; padding-block: 18px 0; }
   .negocio { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; } .negocio n-imagen { grid-column: 1 / 5; } .dice { grid-column: 5 / 8; padding-left: 24px; } .dice p { margin: 12px 0 24px; } table { grid-column: 8 / 13; margin-left: 32px; width: auto; }

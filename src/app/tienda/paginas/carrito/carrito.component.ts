@@ -5,14 +5,14 @@ import { NavigationSkipped, Router, RouterLink } from '@angular/router';
 import { CartItem, PromoCartItem } from '../../../models/api.models';
 import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
-import { CondicionesService } from '../../nucleo/condiciones.service';
+import { CondicionesService, QueSePaga } from '../../nucleo/condiciones.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { precioEn } from '../../nucleo/cuenta-bolsa';
 import { EnvioService } from '../../nucleo/envio.service';
 import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioGratisComponent, PagoComponent, RedesComponent, RespaldoComponent, TarjetaProductoComponent, VendeComponent, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { DatosPedidoComponent } from './datos-pedido.component';
 import { PedidoListoComponent } from './pedido-listo.component';
 import { RenglonComponent } from './renglon.component';
@@ -24,7 +24,7 @@ interface Quitado { grupo: Grupo; indice: number; nombre: string; devolver: () =
 /** /cart: lo que lleva, cuánto cuesta y UN solo botón (`bolsa.cierre()`). Después vienen los datos y el pedido registrado. */
 @Component({
   selector: 'n-carrito',
-  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, DatosPedidoComponent, DestinoComponent, EnvioGratisComponent, PagoComponent, PedidoListoComponent, RedesComponent, RespaldoComponent, RenglonComponent, TarjetaProductoComponent, VendeComponent],
+  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DatosPedidoComponent, DestinoComponent, EnvioGratisComponent, EnvioYPagoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
   providers: [PedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carrito.component.html',
@@ -53,6 +53,7 @@ export class CarritoComponent {
   protected readonly enviado = signal(false);
   protected readonly barra = signal(false);
   protected readonly encargo = computed(() => this.hayPerfumes() && !this.s.esStock());
+  protected readonly quePaga = computed<QueSePaga>(() => (!this.encargo() || this.cierre()?.soloBelleza ? 'stock' : this.b.vacia() ? 'encargo' : 'mixto'));
   /** Cuándo llega, si lleva perfumes por encargo. Sin ellos ya lo dice `n-destino`. */
   protected readonly entrega = computed(() => {
     const t = this.sec('cierre').textos;

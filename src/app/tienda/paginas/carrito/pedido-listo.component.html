@@ -30,7 +30,7 @@
     <p class="nota">{{ costoEnvio(p) }}</p>
     @if (p.alRecibir) {
       <h2 class="n-t3 sub">{{ tl['recibir_titulo'] }}</h2>
-      <p class="apoyo">{{ (p.lineas.length ? tl['recibir_mixto'] : tl['recibir']).replace('{monto}', enLaPuerta(p)) }}</p>
+      <p class="apoyo">{{ (!soloAlRecibir(p) ? tl['recibir_mixto'] : tl['recibir']).replace('{monto}', enLaPuerta(p)) }}</p>
     }
     @if (!soloAlRecibir(p)) { <n-como-pagar /> }
 
@@ -46,7 +46,8 @@
       </div>
       <p class="nota" role="status">@if (s.generando(); as g) { Preparando {{ g.hechos }} de {{ g.total }} }</p>
     }
-    <n-respaldo pago class="nota entregados" />
+    <p class="nota entregados">{{ titular() }}</p>
+    <n-entregados class="nota" />
     <p class="salidas"><a class="n-enlace" routerLink="/mi-pedido">{{ tl['editar'] }}</a><a class="n-enlace" routerLink="/catalogo" (click)="s.terminar()">{{ tl['seguir'] }}</a></p>
   </section>
 }

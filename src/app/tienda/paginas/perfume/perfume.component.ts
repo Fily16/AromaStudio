@@ -11,7 +11,7 @@ import { CanalPerfume, ImagenEditable, VistaProducto } from '../../nucleo/modelo
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import {
-  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, SinCobroComponent, FavoritoComponent, PagoComponent, RespaldoComponent, ImagenComponent, MigasComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent,
   TarjetaProductoComponent, plazoCorto, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -21,7 +21,7 @@ import { enFrase, olor } from '../frase';
 @Component({
   selector: 'n-perfume',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, SinCobroComponent, FavoritoComponent, PagoComponent, RespaldoComponent, ImagenComponent, MigasComponent, RouterLink,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, RouterLink,
     TarjetaProductoComponent,
   ],
   providers: [FichaPerfumeStore],
@@ -119,7 +119,7 @@ export class PerfumeComponent {
 
   protected canal(c: CanalPerfume) { this.s.elegirCanal(c); }
   protected cantidad(d: number) { const r = this.s.cambiarCantidad(d); if (!r.ok) this.avisos.mostrar(r); }
-  protected agregar() { this.avisos.mostrar(this.s.agregar(), { texto: 'Ver bolsa', ruta: '/cart' }); }
+  protected agregar() { const v = this.s.vista(); this.avisos.mostrar(this.s.agregar(), { texto: 'Ver bolsa', ruta: '/cart' }, v ? { foto: v.foto ?? v.imagen } : {}); }
   protected avisame(v: VistaProducto) {
     openWhatsApp(`Hola, Nurevia. Avísenme cuando abran los encargos: quiero el perfume ${v.marca} ${v.nombreCorto}${v.tamano ? ` (${v.tamano})` : ''}.`, { content_name: `${v.marca} - ${v.nombreCorto}` });
   }

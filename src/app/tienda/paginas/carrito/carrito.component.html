@@ -98,7 +98,6 @@
               @if (!b.ahorro()) { <div class="fila"><dt>{{ sec('belleza').titulo }}</dt><dd>{{ soles(b.total()) }}</dd></div> }
               <div class="fila"><dt>{{ sec('perfumes').titulo }}</dt><dd>{{ soles(s.cart.totalPen()) }}</dd></div>
             }
-            @if (condiciones.gratis()) { <div class="fila"><dt>Envío a {{ envio.destino() }}</dt><dd>Gratis</dd></div> }
             <div class="total"><dt>{{ condiciones.gratis() ? 'Total' : tc['total'] }}</dt><dd>{{ soles(c.total) }}</dd></div>
             @if (s.separacion() && !c.soloBelleza) {
               <div class="fila"><dt>{{ tp['separacion'] }} <span class="nota">({{ tp['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
@@ -107,12 +106,11 @@
           </dl>
           <n-destino [encargo]="encargo()" [belleza]="!b.vacia()" />
           <n-envio-gratis />
-          <n-pago class="pago" [belleza]="!b.vacia()" [perfumes]="dos()" />
-          <n-respaldo />
-          <n-vende class="nota" />
           @if (c.falta) { <p class="falta" role="status">{{ c.falta }}@if (c.soloBelleza) { {{ tc['solo_belleza'] }} }</p> }
           <button nBoton ancho class="principal" type="button" data-principal [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
           @if (c.listo) { <p class="nota">{{ c.nota }}</p> }
+          <n-compromisos sinCobro [pago]="quePaga()" />
+          <n-envio-y-pago [pago]="quePaga()" [belleza]="!b.vacia()" />
         }
         <dl class="info">@for (x of masDatos(); track x.titulo) { <div><dt>{{ x.titulo }}</dt><dd>{{ x.texto }}</dd></div> }</dl>
         <div class="dudas"><p>{{ dudas() }}</p><n-redes /></div>

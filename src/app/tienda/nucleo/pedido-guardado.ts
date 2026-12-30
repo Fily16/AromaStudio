@@ -32,11 +32,16 @@ export interface PedidoGuardado {
   cambioDatos: boolean;
   /** Antes hubo otro intento sin respuesta, con otra bolsa, que pudo quedar registrado. */
   intentoPrevio: boolean;
-  /** La belleza y su envío se pagan al recibir. */
+  /** Se paga al recibir: todo o, si lleva perfumes por encargo, la belleza y su envío. */
   alRecibir: boolean;
+  /** Lo recibe otra persona. */
+  regalo?: boolean;
   /** El envío de la belleza lo paga la tienda. */
   envioGratis: boolean;
 }
+
+/** Lleva perfumes que se separan con un adelanto: no entran en lo que se paga al recibir. */
+export const conEncargo = (p: PedidoGuardado): boolean => p.canal === 'CONSOLIDADO' && p.lineas.length > 0;
 
 /* ── Mensaje ── */
 
@@ -72,8 +77,9 @@ export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo 
     out.push('*Entrega:* Provincia (Shalom)', ...(dni ? [`DNI: ${limpio(dni)}`] : []), `Nombre: ${limpio(e.nombre)}`, `Destino: ${e.destino}`, `Teléfono: ${limpio(e.telefono)}`);
   } else out.push('*Entrega:* Lima (coordinar)', ...(e.destino ? [`Distrito: ${limpio(e.destino)}`] : []));
   if (p.envioGratis) out.push('*Envío:* gratis');
-  if (b) out.push(`*Pago:* ${p.alRecibir ? (p.lineas.length ? 'belleza y su envío al recibir; perfumes, antes' : 'al recibir') : 'antes del envío'}`);
-  return [...out, '', p.alRecibir && !p.lineas.length ? 'Quiero coordinar la entrega. Gracias.' : 'Quiero coordinar el pago. Gracias.'].join('\n');
+  if (b || p.canal === 'STOCK') out.push(`*Pago:* ${p.alRecibir ? (conEncargo(p) ? 'belleza y su envío al recibir; perfumes por encargo, antes' : 'al recibir') : 'antes del envío'}`);
+  if (p.regalo) out.push('*Es un regalo:* lo recibe otra persona');
+  return [...out, '', p.alRecibir && !conEncargo(p) ? 'Quiero coordinar la entrega. Gracias.' : 'Quiero coordinar el pago. Gracias.'].join('\n');
 }
 
 /* ── Datos del cliente, para la próxima compra ── */

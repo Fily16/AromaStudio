@@ -5,14 +5,16 @@ import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { surtido } from '../../nucleo/cuenta-bolsa';
+import { EnvioService, PROVINCIA } from '../../nucleo/envio.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { ImagenEditable } from '../../nucleo/modelos';
-import { plural, soles } from '../../nucleo/texto';
+import { plural, rellenar, soles } from '../../nucleo/texto';
 import { VistosService } from '../../nucleo/vistos.service';
-import { AcordeonComponent, EnvioComponent, ImagenComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { AcordeonComponent, EnvioComponent, IconoComponent, ImagenComponent, NombreIcono, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { EligeRutinaComponent } from '../rutinas/partes/elige-rutina.component';
 import { AccionComponent } from '../servicio-comun/accion.component';
 
+const ICONOS: Record<string, NombreIcono> = { recibir: 'pago', envios: 'agencia', original: 'original', entregados: 'entregado' };
 const FOTO_NEGOCIOS: ImagenEditable = { src: 'contenido/img/categorias/negocios-320.webp', alt: '', ancho: 320, alto: 320, anchos: [320] };
 
 /**
@@ -21,7 +23,7 @@ const FOTO_NEGOCIOS: ImagenEditable = { src: 'contenido/img/categorias/negocios-
  */
 @Component({
   selector: 'n-inicio',
-  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, ImagenComponent, RouterLink, TarjetaProductoComponent],
+  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, IconoComponent, ImagenComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
@@ -30,6 +32,7 @@ export class InicioComponent {
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
   private vistos = inject(VistosService);
+  private envio = inject(EnvioService);
   protected readonly bolsa = inject(BolsaService);
   protected readonly plural = plural;
   protected readonly wa = waLink(this.contenido.tienda().contacto.mensajeWhatsApp);
@@ -45,11 +48,12 @@ export class InicioComponent {
     return precios.length && despues !== undefined ? { antes, precio: soles(Math.min(...precios)), despues } : null;
   });
 
-  /** Sin título, se destaca el principio de la frase: «90 pedidos entregados» en Lima y… */
+  /** Lo mismo que dicen la ficha y la bolsa, con sus mismos iconos. Sin título, se destaca el principio: «90 pedidos entregados» en Lima y… */
   protected readonly motivos = computed(() => this.s('portada').items.map((i) => {
-    const m = i.titulo ? null : /^(.+?) (en .+)$/.exec(i.texto);
-    return m ? { ...i, titulo: m[1], texto: m[2] } : i;
+    const texto = rellenar(i.texto, { dias: this.envio.dias(PROVINCIA) }), m = i.titulo ? null : /^(.+?) (en .+)$/.exec(texto);
+    return m ? { ...i, titulo: m[1], texto: m[2] } : { ...i, texto };
   }));
+  protected icono(id: string): NombreIcono { return ICONOS[id] ?? 'entregado'; }
 
   protected readonly categorias = computed(() => this.catalogo.categorias().filter((c) => c.imagen));
   private readonly nombresMenu = computed(() => new Map(this.contenido.tienda().menu.map((e) => [e.destino, e.texto])));

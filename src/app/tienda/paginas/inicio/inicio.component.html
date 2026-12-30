@@ -14,15 +14,7 @@
         <ul class="motivos">
           @for (i of motivos(); track i.id) {
             <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                @switch (i.id) {
-                  @case ('recibir') { <path d="M3 6.500h18v11H3z" /><circle cx="12" cy="12" r="2.600" /><path d="M6.200 9.700v.01M17.800 14.300v.01" /> }
-                  @case ('envios') { <path d="M2.500 6h11.500v10.500H2.500zM14 9.500h4l3.500 3.500v3.500H14" /><circle cx="6.800" cy="17.500" r="1.900" /><circle cx="17.200" cy="17.500" r="1.900" /> }
-                  @case ('original') { <path d="M12 3 19.500 6v5.500c0 4.600-3.100 7.800-7.500 9.500-4.400-1.700-7.500-4.900-7.500-9.500V6z" /><path d="m8.700 11.900 2.400 2.400 4.300-4.600" /> }
-                  @default { <path d="M12 3 20 7v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10" /> }
-                }
-              </svg>
-              <p><b>{{ i.titulo }}</b> {{ i.texto }}</p>
+              <n-icono [nombre]="icono(i.id)" /><p><b>{{ i.titulo }}</b>@if (i.texto) { <span>{{ i.texto }}</span> }</p>
             </li>
           }
         </ul>
@@ -86,7 +78,7 @@
     }
     @case ('perfumes') {
       @if (perfumes().length) {
-        <section class="n-bloque">
+        <section class="n-bloque perfumes" [class.pocos]="perfumes().length < 3">
           <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2><p class="n-chico">{{ s.texto }}</p></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
           <div class="n-estante">@for (v of perfumes(); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
         </section>
