@@ -672,8 +672,8 @@
                 </div>
                 @if (o.payOnDelivery) {
                   <div class="ord-detail-total">
-                    <span>Cobrar al recibir{{ o.items.length || o.promos?.length ? ' (solo la belleza)' : '' }}</span>
-                    <b>S/ {{ beautyTotal(o) | number:'1.2-2' }}{{ o.freeShipping ? ', envío gratis' : ' + envío' }}</b>
+                    <span>Cobrar al recibir{{ o.channel === 'STOCK' ? '' : ' (solo la belleza)' }}</span>
+                    <b>S/ {{ onDeliveryTotal(o) | number:'1.2-2' }}{{ o.freeShipping ? ', envío gratis' : ' + envío' }}</b>
                   </div>
                 }
                 @if (o.items.length || o.promos?.length) {

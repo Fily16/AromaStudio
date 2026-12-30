@@ -67,16 +67,16 @@ function armarBelleza(pedidos, previos = []) {
 }
 
 /** Igual que DeliveryRates del servidor: `pide` es lo que marcó el cliente; sin decirlo, conserva lo que tenía. */
-function reparto({ beautyItems, deliveryMethod, shippingAddress }, pide, tenia) {
-  const lima = deliveryMethod === 'LIMA', desde = lima ? gratisDesde.get(llano(shippingAddress)) : undefined, hay = beautyItems.length > 0;
+function reparto({ channel, beautyItems, deliveryMethod, shippingAddress }, pide, tenia) {
+  const lima = deliveryMethod === 'LIMA', desde = lima ? gratisDesde.get(llano(shippingAddress)) : undefined, hay = beautyItems.length > 0, cubre = hay || channel === 'STOCK';
   if (pide) {
     if (!envios.pagoAlRecibir) throw 'El pago al recibir no está disponible por ahora. Elige pagar antes del envío.';
-    if (!hay) throw 'El pago al recibir es solo para productos de belleza.';
+    if (!cubre) throw 'Los perfumes por encargo no se pagan al recibir: se separan con un adelanto.';
     if (!lima) throw 'El pago al recibir es solo en Lima y Callao. A provincia se paga antes del envío.';
     if (desde === undefined) throw 'En ese distrito no hay pago al recibir. Revisa el distrito o elige pagar antes del envío.';
   }
   return {
-    payOnDelivery: !!(pide ?? tenia) && !!envios.pagoAlRecibir && hay && desde !== undefined,
+    payOnDelivery: !!(pide ?? tenia) && !!envios.pagoAlRecibir && cubre && desde !== undefined,
     freeShipping: hay && desde !== undefined && beautyItems.reduce((s, x) => s + x.subtotalPen, 0) >= desde,
   };
 }

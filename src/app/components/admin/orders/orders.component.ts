@@ -985,6 +985,8 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
   }
   /** Perfumes y productos de belleza. */
   orderUnits(o: Order): number { return [...o.items, ...(o.beautyItems ?? [])].reduce((a, i) => a + (i.quantity || 0), 0); }
+  /** Con perfumes en stock se cobra todo al recibir; por encargo, solo la belleza. */
+  onDeliveryTotal(o: Order): number { return o.channel === 'STOCK' ? o.totalPen || 0 : this.beautyTotal(o); }
   beautyTotal(o: Order): number { return (o.beautyItems ?? []).reduce((s, b) => s + (b.subtotalPen || 0), 0); }
 
   // --- Picking ---

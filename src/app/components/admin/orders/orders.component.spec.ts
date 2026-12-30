@@ -147,6 +147,18 @@ describe('OrdersComponent: productos de belleza', () => {
     expect(detalle).not.toContain('Ganancia');
   });
 
+  it('«Cobrar al recibir»: todo si es de stock; por encargo, solo la belleza', () => {
+    const stock = { ...order(6, 'AS-0006', 'Sol', [[YARA, 1]]), ...base, channel: 'STOCK', totalPen: 292, payOnDelivery: true } as Order;
+    const encargo = { ...stock, id: 7, orderCode: 'AS-0007', channel: 'CONSOLIDADO' } as Order;
+    const { fixture, cmp, el } = setup([stock, encargo]);
+    const cobro = (tab: 'STOCK' | 'CONSOLIDADO', id: number) => {
+      cmp.channelTab.set(tab); cmp.expandedOrders.set(new Set([id])); fixture.detectChanges();
+      return [...el.querySelectorAll('.ord-detail-total')].at(-1)!.textContent!.trim();
+    };
+    expect(cobro('STOCK', 6)).toBe('Cobrar al recibirS/ 292.00 + envío');
+    expect(cobro('CONSOLIDADO', 7)).toBe('Cobrar al recibir (solo la belleza)S/ 192.00 + envío');
+  });
+
   it('un pedido sin belleza se ve igual que siempre', () => {
     const { fixture, cmp, el } = setup([{ ...ANA, deliveryMethod: 'LIMA', shippingAddress: null } as Order]);
     cmp.toggleOrderDetail(ANA.id);
