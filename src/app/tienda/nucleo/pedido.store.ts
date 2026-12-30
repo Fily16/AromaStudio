@@ -3,7 +3,7 @@ import { timeout } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { CartService } from '../../services/cart.service';
 import { Order, OrderRequest, Product } from '../../models/api.models';
-import { SHALOM_AGENCIES, SHALOM_DEPARTMENTS, ShalomAgency } from '../../data/shalom-agencies';
+import { SHALOM_AGENCIES, ShalomAgency } from '../../data/shalom-agencies';
 import { distritoEscrito } from '../../data/distritos-lima';
 import { removedItemsNotice, unavailableIdsFrom } from '../../shared/unavailable-items.util';
 import { waLink } from '../../shared/whatsapp.util';
@@ -93,7 +93,8 @@ export class PedidoStore {
   /* ── Datos ── */
   readonly nombre = signal('');
   readonly celular = signal('');
-  readonly entrega = signal<'LIMA' | 'SHALOM'>('LIMA');
+  /** '' = todavía no dijo a dónde va: no se da nada por elegido. */
+  readonly entrega = signal<'LIMA' | 'SHALOM' | ''>('');
   /** Solo con entrega en Lima: el costo de inDrive depende de él. Viaja en `shippingAddress`. */
   readonly distrito = signal('');
   /** Recibe otra persona. Se cambia con `cambiarQuienRecibe()`, que vacía los datos de la anterior. */
@@ -104,7 +105,6 @@ export class PedidoStore {
   readonly recibeCelular = signal('');
   readonly sumarAPedido = signal(false);
   readonly codigoExistente = signal('');
-  readonly departamentos = SHALOM_DEPARTMENTS;
   readonly departamento = signal('');
   readonly agencia = signal<ShalomAgency | null>(null);
   readonly agencias = computed(() => (this.departamento() ? SHALOM_AGENCIES.filter((a) => a.departamento === this.departamento()) : []));
@@ -128,16 +128,19 @@ export class PedidoStore {
   constructor() {
     const d = datosRecordados();
     if (d) {
-      this.nombre.set(d.nombre); this.celular.set(d.celular); this.entrega.set(d.entrega); this.departamento.set(d.departamento);
+      this.nombre.set(d.nombre); this.celular.set(d.celular); this.entrega.set(d.entrega === 'SHALOM' || d.distrito ? d.entrega : ''); this.departamento.set(d.departamento);
       this.agencia.set(d.agencia); this.distrito.set(d.distrito);
       const otro = !!d.recibeNombre && (d.recibeNombre !== d.nombre || d.recibeCelular !== d.celular);
       if (otro) { this.recibeOtro.set(true); this.recibeNombre.set(d.recibeNombre); this.recibeCelular.set(d.recibeCelular); }
     }
     // «¿A dónde te lo enviamos?» y «Tus datos» son la misma respuesta: lo que cambia en un lado pasa al otro.
+    let antes = '';
     const rellenar = () => {
-      const d = this.envio.destino();
+      const d = this.envio.destino(), borrado = !d && !!antes;
+      antes = d;
       if (d === PROVINCIA) this.entrega.set('SHALOM');
       else if (d) { this.entrega.set('LIMA'); if (valido(this.distrito()) !== d) this.distrito.set(d); }
+      else if (borrado && (this.entrega() === 'SHALOM' || valido(this.distrito()))) { this.entrega.set(''); this.distrito.set(''); }
     };
     rellenar();
     effect(() => { this.envio.destino(); untracked(rellenar); });
@@ -230,11 +233,12 @@ export class PedidoStore {
     if (!this.puedeContinuar()) return this.bloqueado() ? MENSAJE_CERRADO : 'Tu bolsa no tiene nada para pedir ahora.';
     if (!this.nombre().trim() || !this.celular().trim()) return 'Completa tu nombre y número de WhatsApp.';
     if (this.sumarAPedido() && !this.codigoExistente().trim()) return 'Ingresa el código de tu pedido anterior (ej. AS-0012).';
-    if (this.entrega() === 'LIMA' && !this.distrito().trim()) return 'Escribe tu distrito.';
+    if (!this.entrega() || (this.entrega() === 'LIMA' && !this.distrito().trim())) return 'Elige a dónde te lo enviamos.';
     if (this.entrega() === 'SHALOM') {
-      if (!this.recibeDni().trim()) return 'Escribe el DNI de quien recibe el envío por Shalom.';
-      if (this.recibeOtro() && (!this.recibeNombre().trim() || !this.recibeCelular().trim())) return 'Escribe el nombre y el celular de quien recibe.';
+      // En el orden de la pantalla: el foco va al primero que falta.
       if (!this.agencia()) return 'Selecciona una agencia Shalom de la lista.';
+      if (this.recibeOtro() && (!this.recibeNombre().trim() || !this.recibeCelular().trim())) return 'Escribe el nombre y el celular de quien recibe.';
+      if (!this.recibeDni().trim()) return this.recibeOtro() ? 'Escribe el DNI de quien recibe.' : 'Escribe tu DNI.';
     }
     return '';
   }
@@ -283,7 +287,7 @@ export class PedidoStore {
         brand: marcaVisible(i.product.brand), name: nombreVisible(i.product.name), ml: i.product.ml, imageUrl: this.fotoReventa(i.product), unitPen: i.unitPricePen,
       })),
       cliente: { nombre: this.nombre().trim(), celular: this.celular().trim() },
-      entrega: { tipo: this.entrega(), nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
+      entrega: { tipo: this.entrega() || 'LIMA', nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
         destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : distritoEscrito(this.distrito()) },
       cambioPrecio: false, cambioDatos: false, intentoPrevio: false,
     };
@@ -307,7 +311,7 @@ export class PedidoStore {
       cuerpo.channel, cuerpo.existingOrderCode ?? '', cuerpo.items.map((i) => [i.productId, i.quantity]), cuerpo.promotions, cuerpo.beautyItems,
     ]));
     recordarDatos({
-      nombre: foto.cliente.nombre, celular: foto.cliente.celular, entrega: this.entrega(), departamento: this.departamento(), agencia: this.agencia(),
+      nombre: foto.cliente.nombre, celular: foto.cliente.celular, entrega: foto.entrega.tipo, departamento: this.departamento(), agencia: this.agencia(),
       recibeNombre: this.recibeNombre().trim(), recibeCelular: this.recibeCelular().trim(), distrito: distritoEscrito(this.distrito()),
     });
     this.limpiarFallo();
@@ -433,6 +437,6 @@ export class PedidoStore {
   olvidarDatos(): void {
     olvidarDatos();
     for (const x of [this.nombre, this.celular, this.recibeNombre, this.recibeDni, this.recibeCelular, this.departamento, this.distrito]) x.set('');
-    this.entrega.set('LIMA'); this.agencia.set(null); this.recibeOtro.set(false); this.envio.elegir('');
+    this.entrega.set(''); this.agencia.set(null); this.recibeOtro.set(false); this.envio.elegir('');
   }
 }

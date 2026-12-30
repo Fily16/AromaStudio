@@ -2,35 +2,34 @@
 <section class="hoja">
   <button type="button" class="n-enlace volver" (click)="s.volverABolsa()">{{ td['volver'] }}</button>
   <h1 class="n-t1" tabindex="-1">{{ datos().titulo }}</h1>
-  <n-sin-cobro class="apoyo" />
   @if (s.perfumesEsperan(); as e) { <p class="alerta">{{ e }} {{ cierre()['solo_belleza'] }}</p> }
   @if (recordados()) { <p class="nota previos">{{ td['recordados'] }} <button type="button" class="n-enlace" (click)="olvidar()">{{ td['olvidar'] }}</button></p> }
   <form class="dos" novalidate (submit)="confirmar($event)" (input)="s.error.set('')">
     <div class="campos">
-      <label class="campo"><span>{{ td['nombre'] }}</span><input type="text" name="name" autocomplete="name" required [value]="s.nombre()" (input)="s.nombre.set($any($event.target).value)"></label>
-      <label class="campo"><span>{{ td['celular'] }}</span><input type="tel" name="tel" inputmode="tel" autocomplete="tel" required [value]="s.celular()" (input)="s.celular.set($any($event.target).value)"></label>
       <fieldset>
-        <legend>Entrega</legend>
-        <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'LIMA'" (change)="s.entrega.set('LIMA')"><span><b>{{ td['lima'] }}</b>{{ entero(td['lima_nota']) }}</span></label>
-        <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'SHALOM'" (change)="s.entrega.set('SHALOM')"><span><b>{{ td['provincia'] }}</b>{{ entero(td['provincia_nota']) }}</span></label>
+        <legend>{{ td['quien_compra'] }}</legend>
+        <label class="campo"><span>{{ td['nombre'] }}</span><input type="text" name="name" autocomplete="name" required [value]="s.nombre()" (input)="s.nombre.set($any($event.target).value)"></label>
+        <label class="campo"><span>{{ td['celular'] }}</span><input type="tel" name="tel" inputmode="tel" autocomplete="tel" required [value]="s.celular()" (input)="s.celular.set($any($event.target).value)"></label>
       </fieldset>
-      @if (s.entrega() === 'LIMA') {
-        <label class="campo"><span>Distrito</span><input type="text" name="distrito" list="n-distritos" autocomplete="off" maxlength="60" placeholder="Ej. Miraflores" required [value]="s.distrito()" (input)="s.distrito.set($any($event.target).value)"></label>
-        <datalist id="n-distritos">@for (d of distritos; track d) { <option [value]="d"></option> }</datalist>
-      }
+      <div class="destino">
+        <n-destino campo [escrito]="s.entrega() === 'LIMA' ? s.distrito() : ''" />
+        <p class="nota" id="n-destino-nota">{{ nota() }}</p>
+      </div>
       @if (s.entrega() === 'SHALOM') {
-        <div class="shalom">
-          <label class="opcion suelta entero"><input type="checkbox" [checked]="otro()" (change)="s.cambiarQuienRecibe($any($event.target).checked)"><span>{{ td['otro'] }}</span></label>
-          <label class="campo entero"><span>{{ otro() ? 'DNI de quien recibe' : td['dni'] }}</span><input type="text" inputmode="numeric" maxlength="12" required aria-describedby="n-dni" [value]="s.recibeDni()" (input)="s.recibeDni.set($any($event.target).value)"><small id="n-dni">{{ td['dni_nota'] }}</small></label>
-          @if (otro()) {
-            <label class="campo"><span>Nombre de quien recibe</span><input type="text" required [value]="s.recibeNombre()" (input)="s.recibeNombre.set($any($event.target).value)"></label>
-            <label class="campo"><span>Celular de quien recibe</span><input type="tel" inputmode="tel" required [value]="s.recibeCelular()" (input)="s.recibeCelular.set($any($event.target).value)"></label>
-          }
-          <n-agencia-shalom class="entero" />
-        </div>
+        <n-agencia-shalom />
+        <label class="opcion"><input type="checkbox" name="otro" [checked]="otro()" (change)="s.cambiarQuienRecibe($any($event.target).checked)"><span>{{ td['otro'] }}</span></label>
+        @if (otro()) {
+          <fieldset>
+            <legend>{{ td['quien_recibe'] }}</legend>
+            <label class="campo"><span>Su nombre completo</span><input type="text" required [value]="s.recibeNombre()" (input)="s.recibeNombre.set($any($event.target).value)"></label>
+            <label class="campo"><span>Su celular</span><input type="tel" inputmode="tel" required [value]="s.recibeCelular()" (input)="s.recibeCelular.set($any($event.target).value)"></label>
+            <ng-container [ngTemplateOutlet]="dni" />
+          </fieldset>
+        } @else { <ng-container [ngTemplateOutlet]="dni" /> }
+        <ng-template #dni><label class="campo"><span>{{ otro() ? 'Su DNI' : td['dni'] }} <small>{{ td['dni_nota'] }}</small></span><input type="text" name="dni" inputmode="numeric" maxlength="12" required [value]="s.recibeDni()" (input)="s.recibeDni.set($any($event.target).value)"></label></ng-template>
       }
       <div class="previo">
-        <label class="opcion suelta"><input type="checkbox" [checked]="s.sumarAPedido()" (change)="s.sumarAPedido.set($any($event.target).checked)"><span>{{ td['sumar'] }}</span></label>
+        <label class="opcion"><input type="checkbox" [checked]="s.sumarAPedido()" (change)="s.sumarAPedido.set($any($event.target).checked)"><span>{{ td['sumar'] }}</span></label>
         @if (s.sumarAPedido()) {
           <label class="campo"><span>Código de tu pedido</span><input type="text" autocapitalize="characters" autocomplete="off" placeholder="AS-0012" required aria-describedby="n-sumar" [value]="s.codigoExistente()" (input)="s.codigoExistente.set($any($event.target).value)"><small id="n-sumar">{{ td['sumar_nota'] }}</small></label>
         }
@@ -42,18 +41,18 @@
           <div class="fila"><dt>{{ titulos.belleza() }}</dt><dd>{{ soles(ahora().belleza) }}</dd></div>
           <div class="fila"><dt>{{ titulos.perfumes() }}</dt><dd>{{ soles(ahora().perfumes) }}</dd></div>
         }
-        <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div>
-        @if (envio.rango(); as r) {
-          <div class="fila"><dt>Envío aprox. {{ envio.aProvincia() ? 'por Shalom' : 'a ' + envio.destino() }}</dt><dd>{{ r }}</dd></div>
-          <div class="fila fuerte"><dt>Total aprox. con envío</dt><dd>{{ envio.sumadoA(ahora().total) }}</dd></div>
-        }
         @if (dias(); as d) { <div class="fila"><dt>Llega en</dt><dd>{{ d }} desde el pago</dd></div> }
+        @if (envio.rango(); as r) {
+          <div class="fila"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div>
+          <div class="fila"><dt>Envío aprox. {{ envio.aProvincia() ? 'por Shalom' : 'a ' + envio.destino() }}</dt><dd>{{ r }}</dd></div>
+          <div class="total con-envio"><dt>Total aprox. con envío</dt><dd>{{ envio.sumadoA(ahora().total) }}</dd></div>
+        } @else { <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div> }
         @if (s.separacion() && !s.soloBelleza()) {
           <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
           <div class="fila"><dt>{{ dos() ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>
         }
       </dl>
-      <n-si-algo />
+      <p class="cobro">{{ td['cobro'] }}</p>
       <div role="alert">
         @if (s.error(); as e) { <p class="alerta">{{ e }}</p> }
         @if (s.sinRegistro() && !s.sinCodigoAbierto()) { <p class="alerta"><b>{{ td['sin_registro'] }}</b>{{ s.pudoRegistrarse() ? td['pudo_registrarse'] : td['sin_registro_nota'] }}</p> }
@@ -69,6 +68,7 @@
       } @else {
         <button nBoton ancho class="principal" type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : s.sinRegistro() ? td['reintentar'] : td['confirmar'] }}</button>
         @if (s.sinRegistro() && !s.enviando()) { <button nBoton="linea" ancho class="otra" type="button" (click)="s.enviarSinCodigo()">{{ td['sin_codigo'] }}</button> }
+        <n-si-algo class="nota" />
         <n-vende class="nota" />
         <p class="nota">{{ td['recordar'] }}</p>
       }

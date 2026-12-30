@@ -84,6 +84,8 @@ describe('PielService', () => {
     const l = TestBed.inject(ListadoCatalogo);
     l.cambiar({ todaPiel: true });
     expect([l.total(), l.resultados().every((v) => v.belleza?.piel.includes('todo tipo') && !v.belleza.avisoSensible)]).toEqual([10, true]);
+    // Primero uno de cada cosa: los cuatro primeros no se repiten; con otro orden manda ese orden.
+    expect(new Set(l.resultados().slice(0, 4).map((v) => v.belleza!.categoria)).size).toBe(4);
     expect([filtrosAUrl(l.filtros()), filtrosDesdeUrl({ piel: 'todo-tipo' }).todaPiel, filtrosDesdeUrl({ piel: 'seca' }).todaPiel]).toEqual([{ piel: 'todo-tipo' }, true, false]);
     expect([l.activos(), l.etiquetas().map((e) => e.nombre)]).toEqual([1, ['Para todo tipo de piel']]);
     l.etiquetas()[0].quitar(); expect(l.activos()).toBe(0);

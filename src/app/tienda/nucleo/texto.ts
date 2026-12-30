@@ -48,3 +48,12 @@ export function plural(n: number, uno: string, varios: string): string {
 export function rellenar(plantilla: string, valores: Record<string, string | number>): string {
   return plantilla.replace(/\{(\w+)\}/g, (m, k: string) => (k in valores ? String(valores[k]) : m));
 }
+
+/** Reparte por turnos: el primero de cada grupo, luego el segundo de cada uno… Dentro del grupo respeta el orden. */
+export function alternar<T>(lista: readonly T[], grupo: (x: T) => unknown): T[] {
+  const grupos = new Map<unknown, T[]>();
+  for (const x of lista) { const g = grupo(x); grupos.set(g, [...(grupos.get(g) ?? []), x]); }
+  const out: T[] = [];
+  for (let i = 0; out.length < lista.length; i++) for (const g of grupos.values()) if (i < g.length) out.push(g[i]);
+  return out;
+}

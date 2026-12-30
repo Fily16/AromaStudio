@@ -1,14 +1,14 @@
-.volver { margin-bottom: 6px; } .resumen n-si-algo { margin-top: 14px; }
-form { margin-top: 22px; } .campos { max-width: 600px; }
-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-legend { padding: 0; margin-bottom: 6px; font-size: var(--n-t-chico); }
-.opcion { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 9px 14px; border: 1px solid var(--n-borde); cursor: pointer; font-size: var(--n-t-chico); line-height: 1.4; }
-.opcion + .opcion { border-top: 0; } .opcion:has(:checked) { background: var(--n-papel); }
-.opcion b { display: block; font-weight: 600; font-size: 1rem; }
+.volver { margin-bottom: 6px; }
+form { margin-top: 18px; } .campos { max-width: 600px; }
+fieldset { display: grid; gap: 14px; border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
+.campo span small { margin-left: 4px; } .destino .nota { margin-top: 6px; }
+.opcion { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: var(--n-t-chico); line-height: 1.4; }
 .opcion input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--n-tinta); }
-.shalom { display: grid; gap: 16px; }
-.previo { display: grid; gap: 12px; } .opcion.suelta { border: 0; padding-inline: 0; background: none; }
-@media (min-width: 560px) { .shalom { grid-template-columns: 1fr 1fr; } .entero { grid-column: 1 / -1; } }
+.previo { display: grid; gap: 12px; }
+@media (min-width: 560px) { fieldset { grid-template-columns: 1fr 1fr; } }
 
-.alerta b { display: block; font-weight: 600; } .otra { margin-top: 10px; } .otra + .nota { margin-top: 10px; }
+.con-envio dd { font-size: 1.375rem; } .cobro { margin-top: 10px; font-size: var(--n-t-chico); line-height: 1.45; text-wrap: pretty; }
+.principal ~ .nota { margin-top: 10px; }
+.alerta b { display: block; font-weight: 600; } .otra { margin-top: 10px; }
 .previos { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 8px; } .envio { display: grid; gap: 12px; } .envio .n-enlace { justify-self: center; }

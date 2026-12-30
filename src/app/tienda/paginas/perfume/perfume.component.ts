@@ -53,7 +53,7 @@ export class PerfumeComponent {
   /** De qué canal es el precio y qué significa, en palabras. */
   protected readonly canales = computed(() => this.s.canales().map((c) => ({
     ...c, elegido: this.s.canal()?.canal === c.canal,
-    detalle: c.canal === 'STOCK' ? 'Está en Lima. Pide desde una unidad.'
+    detalle: c.canal === 'STOCK' ? 'Está en Lima y no depende del encargo. Desde 1 unidad.'
       : c.disponible ? `Llega con el próximo lote. Desde ${MINIMO_ENCARGO} unidades en total.` : 'Espera la próxima apertura.',
   })));
   protected readonly plazo = computed(() => {

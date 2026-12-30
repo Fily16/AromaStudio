@@ -10,21 +10,23 @@ import { montosEnteros } from '../nucleo/texto';
  * rellena «Tus datos». El monto exacto se confirma siempre antes de pagar.
  *   <n-destino [precio]="64" />     ficha: total de 1 unidad o, si ya hay algo en la bolsa, el de la bolsa
  *   <n-destino />                   bolsa
+ *   <n-destino campo />             «Tus datos»: solo la pregunta; `escrito` es un lugar que no está en la lista
  */
 @Component({
   selector: 'n-destino',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <label><span>{{ t('envio_pregunta', '¿A dónde te lo enviamos?') }}</span>
-      <select (change)="e.elegir($any($event.target).value)">
-        <option value="" [selected]="!e.destino()">{{ t('envio_elige', 'Provincia o tu distrito de Lima') }}</option>
+      <select name="destino" [required]="campo()" [attr.aria-describedby]="campo() ? 'n-destino-nota' : null" (change)="e.elegir($any($event.target).value)">
+        <option value="" [selected]="!e.destino() && !escrito()">{{ t('envio_elige', 'Provincia o tu distrito de Lima') }}</option>
         <option [value]="provincia" [selected]="e.aProvincia()">{{ t('envio_provincia', 'Provincia (Arequipa, Ica, Cusco…), por Shalom') }}</option>
+        @if (escrito() && !e.destino()) { <option [value]="escrito()" selected>{{ escrito() }}</option> }
         @for (g of grupos; track g.nombre) {
           <optgroup [label]="g.nombre">@for (d of g.distritos; track d) { <option [value]="d" [selected]="d === e.destino()">{{ d }}</option> }</optgroup>
         }
       </select>
     </label>
-    <div role="status" [class.con-plazo]="llega()">
+    @if (!campo()) { <div role="status" [class.con-plazo]="llega()">
       @if (!e.destino()) { <p>{{ t('envio', '') }}</p> }
       @else if (e.rango()) {
         <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() + ', por inDrive' }}: aprox. {{ e.rango() }}.</b> @if (e.aProvincia()) { {{ t('envio_sube', 'Sube si llevas más cantidad.') }} }</p>
@@ -32,7 +34,7 @@ import { montosEnteros } from '../nucleo/texto';
       } @else { <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() }}:</b> {{ t('envio_confirmar', 'se confirma por WhatsApp.') }}</p> }
       @if (llega(); as x) { <p>{{ x }}</p> }
       <p class="nota">{{ t('envio_exacto', 'Te confirmamos el monto exacto antes de pagar.') }}</p>
-    </div>
+    </div> }
   `,
   styles: `
     :host { display: block; font-size: var(--n-t-chico); line-height: 1.45; }
@@ -49,6 +51,8 @@ export class DestinoComponent {
   private bolsa = inject(BolsaService);
   /** Precio de 1 unidad. Sin él y con la bolsa vacía, solo se dice cuánto cuesta enviar. */
   readonly precio = input<number | null>(null);
+  readonly campo = input(false, { transform: booleanAttribute });
+  readonly escrito = input('');
   protected readonly suma = computed(() => {
     const c = this.bolsa.cierre(), uno = this.precio();
     return c?.total ? { total: c.total, de: 'de tu bolsa' } : uno ? { total: uno, de: 'de 1 unidad' } : null;
@@ -62,23 +66,21 @@ export class DestinoComponent {
 }
 
 /**
- * Arriba de una lista, una sola franja con lo que da confianza: cuándo llega (o, con destino elegido, su envío), qué pasa si
- * llega dañado y que confirmar no cobra. `stock`: en perfumes, los días valen solo para los que están en stock.
+ * Arriba de una lista, una sola línea: cuándo llega (o, con destino elegido, su envío) y, si hay lugar, qué pasa si llega
+ * dañado. En celular solo lo primero. `stock`: en perfumes, los días valen solo para los que están en stock.
  */
 @Component({
   selector: 'n-confianza',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p>{{ texto() }}</p>`,
-  styles: `:host { display: block; } p { padding-bottom: 12px; font-size: .875rem; line-height: 1.4; text-wrap: pretty; } @media (min-width: 720px) { p { padding-bottom: 20px; font-size: var(--n-t-chico); } }`,
+  template: `<p>{{ llega() }} <span>{{ mal() }}</span></p>`,
+  styles: `:host { display: block; } p { padding-bottom: 12px; font-size: .875rem; line-height: 1.4; text-wrap: pretty; } @media (max-width: 619px) { span { display: none; } } @media (min-width: 720px) { p { padding-bottom: 20px; font-size: var(--n-t-chico); } }`,
 })
 export class ConfianzaComponent {
   private e = inject(EnvioService);
   private contenido = inject(ContenidoService);
   readonly stock = input(false, { transform: booleanAttribute });
-  protected readonly texto = computed(() => {
-    const mal = this.contenido.seccion('ayuda', 'si-algo-sale-mal'), llega = this.e.enLista();
-    return montosEnteros([llega && this.stock() ? `En stock: ${llega[0].toLowerCase()}${llega.slice(1)}` : llega, mal.visible ? mal.textos['lista'] : '', this.contenido.t('sin_cobro_corto')].filter(Boolean).join(' '));
-  });
+  protected readonly llega = computed(() => { const x = this.e.enLista(); return montosEnteros(x && (this.e.destino() ? `${this.stock() ? 'En stock. ' : ''}${x}` : `${this.stock() ? 'En stock' : 'Envío'}: ${x}`)); });
+  protected readonly mal = computed(() => { const s = this.contenido.seccion('ayuda', 'si-algo-sale-mal'); return s.visible ? s.textos['lista'] : ''; });
 }
 
 /** El envío en dos palabras, para la barra de abajo: el del destino elegido o, antes, entre cuánto y cuánto está. */

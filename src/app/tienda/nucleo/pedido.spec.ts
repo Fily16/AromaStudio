@@ -25,7 +25,7 @@ function abrir<T>(tipo: new () => T, m: Montaje = {}): { s: T; cart: CartService
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); TestBed.resetTestingModule(); });
 
 describe('PedidoStore', () => {
-  const llenar = (s: PedidoStore) => { s.nombre.set(' Ana '); s.celular.set('987654321'); s.distrito.set(' san  martin de porres '); };
+  const llenar = (s: PedidoStore) => { s.nombre.set(' Ana '); s.celular.set('987654321'); s.entrega.set('LIMA'); s.distrito.set(' san  martin de porres '); };
 
   it('encargo: mínimo 3, separación S/ 20 por unidad y cuerpo de siempre', () => {
     let cuerpo: OrderRequest | null = null;
@@ -54,7 +54,7 @@ describe('PedidoStore', () => {
     const { s, cart } = abrir(PedidoStore, { stock: { 1: 2 }, api: { createOrder: () => throwError(() => ({ status: 503 })) } });
     cart.addItem(perfume(1), 1, 'STOCK', 105);
     llenar(s); s.distrito.set('  ');
-    expect(s.revisar()).toBe('Escribe tu distrito.');
+    expect(s.revisar()).toBe('Elige a dónde te lo enviamos.');
     s.distrito.set('Huachipa *norte*');
     s.confirmar();
     const ventana = vi.spyOn(window, 'open').mockReturnValue(null);
@@ -78,18 +78,18 @@ describe('PedidoStore', () => {
     cart.addItem(perfume(1), 1, 'STOCK', 105);
     llenar(s);
     s.entrega.set('SHALOM');
-    expect(s.revisar()).toContain('Escribe el DNI');
-    s.recibeDni.set('12345678');
     expect(s.revisar()).toBe('Selecciona una agencia Shalom de la lista.');
     const a = SHALOM_AGENCIES.find((x) => x.departamento === 'Cusco')!;
     s.elegirDepartamento('Cusco'); s.elegirAgencia(a.nombre);
+    expect(s.revisar()).toBe('Escribe tu DNI.');
+    s.recibeDni.set('12345678');
     expect(s.revisar()).toBe('');
     expect(s.cuerpo()).toMatchObject({ channel: 'STOCK', deliveryMethod: 'SHALOM', shippingDepartment: 'Cusco', shippingAgency: a.nombre, shippingAddress: `Shalom ${a.nombre} - ${a.direccion}`, shippingName: 'Ana', shippingPhone: '987654321', shippingDni: '12345678' });
     s.cambiarQuienRecibe(true);
-    expect([s.recibeDni(), s.revisar()]).toEqual(['', 'Escribe el DNI de quien recibe el envío por Shalom.']);
-    s.recibeDni.set('87654321');
-    expect(s.revisar()).toBe('Escribe el nombre y el celular de quien recibe.');
+    expect([s.recibeDni(), s.revisar()]).toEqual(['', 'Escribe el nombre y el celular de quien recibe.']);
     s.recibeNombre.set('Luz'); s.recibeCelular.set('999');
+    expect(s.revisar()).toBe('Escribe el DNI de quien recibe.');
+    s.recibeDni.set('87654321');
     expect(s.revisar()).toBe('');
     expect(s.cuerpo()).toMatchObject({ clientName: 'Ana', shippingName: 'Luz', shippingPhone: '999', shippingDni: '87654321' });
     s.cambiarQuienRecibe(false);
@@ -155,7 +155,7 @@ describe('un solo pedido registrado', () => {
     const b = TestBed.inject(BolsaBellezaService);
     if (belleza) b.fijar(TOCOBO, belleza);
     if (perfumes) r.cart.addItem(perfume(1), perfumes, 'STOCK', 105);
-    r.s.nombre.set('Ana'); r.s.celular.set('987654321'); r.s.distrito.set('Lince');
+    r.s.nombre.set('Ana'); r.s.celular.set('987654321'); r.s.entrega.set('LIMA'); r.s.distrito.set('Lince');
     return { ...r, belleza: b, crear, ventana: vi.spyOn(window, 'open').mockReturnValue(null) };
   };
   /** Otra visita: mismo navegador, servicios nuevos. */

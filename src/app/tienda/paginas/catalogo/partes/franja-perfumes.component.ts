@@ -47,7 +47,7 @@ export class FranjaPerfumesComponent {
   /** El plazo, si lo hay, lo dice `n-aviso-consolidado`. */
   protected readonly estado = computed(() => {
     const n = this.enStock(), abierto = this.catalogo.encargoAbierto();
-    const hoy = n ? 'En stock: ya están en Lima, desde 1 unidad.' : '';
+    const hoy = n ? 'En stock: no dependen del encargo, desde 1 unidad.' : '';
     const encargo = abierto ? `Por encargo: llegan con el siguiente lote, desde ${MINIMO_ENCARGO} unidades.` : 'Los encargos están cerrados hasta la próxima apertura.';
     return `${hoy} ${encargo}`.trim();
   });

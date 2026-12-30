@@ -5,7 +5,7 @@ import { buscarAgencias } from '../ayuda/buscar';
 
 const CORTAS = 6;
 
-/** Elegir la agencia: se escribe la ciudad, el distrito o la calle, o se filtra por departamento. */
+/** Elegir la agencia: se escribe la ciudad, el distrito, la calle o el departamento. */
 @Component({
   selector: 'n-agencia-shalom',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,12 +16,8 @@ const CORTAS = 6;
         <button type="button" class="n-enlace" data-cambiar (click)="cambiar()">Cambiar<span class="n-solo-lector"> agencia</span></button>
       </div>
     } @else {
-      <div class="buscar">
-        <label class="campo"><span>Departamento</span>
-          <select (change)="departamento($any($event.target).value)"><option value="">Todos</option>@for (d of s.departamentos; track d) { <option [value]="d" [selected]="d === s.departamento()">{{ d }}</option> }</select></label>
-        <label class="campo"><span>Agencia Shalom</span>
-          <input type="search" autocomplete="off" required aria-describedby="n-agencias" placeholder="Ciudad, distrito o calle" [value]="texto()" (input)="escribir($any($event.target).value)" (keydown.enter)="$event.preventDefault()"></label>
-      </div>
+      <label class="campo"><span>Agencia Shalom donde lo recoges</span>
+        <input type="search" name="agencia" autocomplete="off" required aria-describedby="n-agencias" placeholder="Escribe tu ciudad o distrito" [value]="texto()" (input)="escribir($any($event.target).value)" (keydown.enter)="$event.preventDefault()"></label>
       <p class="nota" id="n-agencias" role="status">{{ cuantas() }}</p>
       @if (visibles().length) {
         <ul class="agencias">
@@ -35,15 +31,13 @@ const CORTAS = 6;
   `,
   styleUrl: '../servicio-comun/hoja.css',
   styles: `
-    .buscar { display: grid; gap: 16px; }
-    .nota { margin-top: 8px; }
+    .nota { margin-top: 8px; } .nota:empty { display: none; }
     .agencias { margin-top: 8px; border-bottom: 1px solid var(--n-linea); }
     .agencias button { display: block; width: 100%; min-height: 48px; padding: 10px 0; border: 0; border-top: 1px solid var(--n-linea); background: none; color: inherit; font: inherit; font-size: .875rem; line-height: 1.4; text-align: left; cursor: pointer; }
     .agencias b, .elegida b { display: block; font-weight: 600; font-size: 1rem; }
     .elegida { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 14px; border: 1px solid var(--n-borde); font-size: .875rem; line-height: 1.4; }
     .elegida small { display: block; font-size: inherit; color: var(--n-gris); }
     @media (hover: hover) { .agencias button:hover { background: var(--n-papel); } }
-    @media (min-width: 560px) { .buscar { grid-template-columns: 200px 1fr; } }
   `,
 })
 export class AgenciaShalomComponent {
@@ -52,10 +46,9 @@ export class AgenciaShalomComponent {
   protected readonly texto = signal('');
   protected readonly todas = signal(false);
   private readonly buscando = computed(() => /[a-z0-9]{2}/i.test(this.texto()));
-  /** Con departamento y sin texto se ven todas las suyas. */
   protected readonly halladas = computed(() => {
-    const d = this.s.departamento(), lista = d ? SHALOM_AGENCIES.filter((a) => a.departamento === d) : SHALOM_AGENCIES;
-    if (!this.buscando()) return d ? lista : [];
+    const lista = SHALOM_AGENCIES;
+    if (!this.buscando()) return [];
     // «Arequipa» es también un departamento: se suman las que solo lo dicen ahí.
     const directas = buscarAgencias(lista, this.texto());
     const conDepartamento = buscarAgencias(lista.map((a) => ({ ...a, direccion: `${a.direccion} ${a.departamento}` })), this.texto());
@@ -66,12 +59,11 @@ export class AgenciaShalomComponent {
   protected readonly visibles = computed(() => (this.todas() ? this.halladas() : this.halladas().slice(0, CORTAS)));
   protected readonly cuantas = computed(() => {
     const n = this.halladas().length;
-    if (n) return n === 1 ? '1 agencia' : `${n} agencias. Toca la tuya.`;
-    return this.buscando() ? 'No encontramos una agencia con ese nombre. Prueba con la ciudad o el distrito.' : 'Escribe tu ciudad o elige tu departamento.';
+    if (n) return n === 1 ? '1 agencia. Tócala para elegirla.' : `${n} agencias. Toca la tuya.`;
+    return this.buscando() ? 'No encontramos una agencia con ese nombre. Prueba con la ciudad o el distrito.' : '';
   });
 
   protected escribir(t: string) { this.texto.set(t); this.todas.set(false); }
-  protected departamento(d: string) { this.s.elegirDepartamento(d); this.todas.set(false); }
   protected elegir(a: ShalomAgency) {
     this.s.elegirDepartamento(a.departamento);
     this.s.agencia.set(a);

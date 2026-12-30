@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { NavigationSkipped, Router } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { CartService } from '../../../services/cart.service';
 import { SHALOM_AGENCIES } from '../../../data/shalom-agencies';
@@ -67,21 +67,34 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     expect(orden).toEqual(['N-DESTINO', 'P.pago', 'N-VENDE', 'BUTTON', 'N-REDES']);
     expect([...el.querySelectorAll<HTMLAnchorElement>('n-redes a')].map((a) => new URL(a.href).host)).toEqual(['wa.me', 'www.instagram.com', 'www.tiktok.com']);
     await tocar('Continuar');
-    // Al inicio de «Tus datos», antes del primer campo, y una sola vez.
-    const aviso = el.querySelector('n-sin-cobro')!;
-    expect([texto().split('Confirmar no te cobra.').length - 1, !!(aviso.compareDocumentPosition(el.querySelector('input')!) & 4), texto().includes('te lo cambiamos o te devolvemos el dinero')]).toEqual([1, true, true]);
+    // Pegado al botón: el total con envío y, una sola vez, que confirmar no cobra y cómo se paga después.
+    const cerca = [...el.querySelectorAll('.resumen .con-envio, .resumen .cobro, .resumen [type=submit]')].map((x) => x.className.split(' ')[0]);
+    expect([cerca.slice(0, 2), el.querySelector('.cobro')!.textContent]).toEqual([['total', 'cobro'], 'Confirmar no te cobra. Luego nos escribes por WhatsApp, te decimos el total exacto y pagas por Yape, Plin, transferencia o tarjeta.']);
+    expect([texto().split('Confirmar no te cobra.').length - 1, texto().includes('te lo cambiamos o te devolvemos el dinero'), texto().includes('No pedimos DNI'), !!el.querySelector('input[name=dni]'), texto().includes('Quién recibe')]).toEqual([1, true, true, false, false]);
     expect([texto().includes('Llega en1 a 2 días desde el pago'), texto().includes('RUC 10778522107')]).toEqual([true, true]);
-    expect([el.querySelector<HTMLInputElement>('input[name=distrito]')!.value, texto().includes('Total aprox. con envíoS/ 138 a S/ 143')]).toEqual(['Lince', true]);
+    expect([el.querySelector<HTMLSelectElement>('select[name=destino]')!.value, texto().includes('Total aprox. con envíoS/ 138 a S/ 143')]).toEqual(['Lince', true]);
   });
-  it('en Lima falta el distrito: lo dice, lleva ahí el foco y sugiere; en provincia no se pide', async () => {
+  it('sin destino no hay nada marcado: lo dice y lleva ahí el foco; se elige en un solo campo', async () => {
     const crear = vi.fn((_: unknown) => new Subject<Order>());
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });
-    const s = await aDatos(); s.distrito.set(''); await pintar();
+    await tocar('Continuar');
+    const s = f.debugElement.injector.get(PedidoStore), i = el.querySelector<HTMLSelectElement>('select[name=destino]')!;
+    s.nombre.set('Ana'); s.celular.set('987654321'); await pintar();
+    expect([i.value, s.entrega(), el.querySelectorAll('input[type=radio]').length, texto().includes('Miraflores,')]).toEqual(['', '', 0, false]);
     await enviarForm();
-    const i = el.querySelector<HTMLInputElement>('input[name=distrito]')!;
-    expect([crear.mock.calls.length, texto().includes('Escribe tu distrito.'), document.activeElement === i, el.querySelectorAll('datalist option').length]).toEqual([0, true, true, 50]);
-    s.entrega.set('SHALOM'); await pintar();
-    expect(el.querySelector('input[name=distrito]')).toBeNull();
+    expect([crear.mock.calls.length, texto().includes('Elige a dónde te lo enviamos.'), document.activeElement === i]).toEqual([0, true, true]);
+    i.value = 'provincia'; i.dispatchEvent(new Event('change')); await pintar();
+    expect([s.entrega(), !!el.querySelector('n-agencia-shalom'), texto().includes('Shalom lo pide para entregar.'), texto().includes('No pedimos DNI')]).toEqual(['SHALOM', true, true, false]);
+    i.value = 'Lince'; i.dispatchEvent(new Event('change')); await pintar();
+    expect([s.entrega(), s.distrito(), !!el.querySelector('n-agencia-shalom')]).toEqual(['LIMA', 'Lince', false]);
+  });
+  it('el ícono de la bolsa regresa de «Tus datos» a la bolsa y no pierde lo escrito', async () => {
+    await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1));
+    const s = await aDatos();
+    (TestBed.inject(Router).events as unknown as Subject<unknown>).next(new NavigationSkipped(1, '/cart', '')); await pintar();
+    expect([s.fase(), cierres()]).toEqual(['bolsa', ['Continuar']]);
+    await tocar('Continuar');
+    expect([el.querySelector<HTMLInputElement>('input[name=name]')!.value, el.querySelector<HTMLSelectElement>('select[name=destino]')!.value, texto().includes('tu última compra')]).toEqual(['Ana', 'Lince', false]);
   });
   it('la tienda no responde: lo dice, deja reintentar y salir por WhatsApp sin código', async () => {
     const crear = vi.fn(() => throwError(() => ({ status: 503 })));
@@ -111,22 +124,21 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });
     const s = await aDatos();
     s.entrega.set('SHALOM'); s.agencia.set(SHALOM_AGENCIES[0]); await pintar();
-    const campo = (t: string) => [...el.querySelectorAll('.shalom label.campo')].find((l) => l.querySelector('span')!.textContent === t)?.querySelector('input');
+    const campo = (t: string) => [...el.querySelectorAll('.campos label.campo')].find((l) => l.querySelector('span')!.textContent!.startsWith(t))?.querySelector('input');
     const escribir = async (t: string, v: string) => { const i = campo(t)!; i.value = v; i.dispatchEvent(new Event('input')); await pintar(); };
-    const otro = async () => { el.querySelector<HTMLInputElement>('.shalom input[type=checkbox]')!.click(); await pintar(); };
+    const otro = async () => { el.querySelector<HTMLInputElement>('input[name=otro]')!.click(); await pintar(); };
     await escribir('Tu DNI', '11111111');
     await otro();
-    expect([campo('Tu DNI'), campo('DNI de quien recibe')?.value, campo('Nombre de quien recibe')?.value, campo('Celular de quien recibe')?.value]).toEqual([undefined, '', '', '']);
+    expect([campo('Tu DNI'), campo('Su DNI')?.value, campo('Su nombre')?.value, campo('Su celular')?.value]).toEqual([undefined, '', '', '']);
     await enviarForm();
-    expect([crear.mock.calls.length, texto().includes('DNI de quien recibe el envío')]).toEqual([0, true]);
-    await escribir('DNI de quien recibe', '22222222');
-    await enviarForm(); // sin su nombre no sale a nombre de quien compra
-    expect([crear.mock.calls.length, texto().includes('Escribe el nombre y el celular de quien recibe')]).toEqual([0, true]);
+    // Sin su nombre no sale a nombre de quien compra.
+    expect([crear.mock.calls.length, texto().includes('Quién recibe'), texto().includes('Escribe el nombre y el celular de quien recibe')]).toEqual([0, true, true]);
+    await escribir('Su DNI', '22222222');
     await tocar('Volver a mi bolsa'); await tocar('Continuar');
-    expect([campo('Tu DNI'), campo('DNI de quien recibe')?.value]).toEqual([undefined, '22222222']);
-    await escribir('Nombre de quien recibe', 'Luz'); await escribir('Celular de quien recibe', '999888777');
+    expect([campo('Tu DNI'), campo('Su DNI')?.value]).toEqual([undefined, '22222222']);
+    await escribir('Su nombre', 'Luz'); await escribir('Su celular', '999888777');
     await otro();
-    expect([campo('Tu DNI')?.value, campo('Nombre de quien recibe'), s.recibeNombre(), s.recibeCelular()]).toEqual(['', undefined, '', '']);
+    expect([campo('Tu DNI')?.value, campo('Su nombre'), s.recibeNombre(), s.recibeCelular()]).toEqual(['', undefined, '', '']);
     await escribir('Tu DNI', '11111111');
     await enviarForm();
     expect(crear.mock.calls[0][0]).toMatchObject({ shippingDni: '11111111', shippingName: 'Ana', shippingPhone: '987654321' });

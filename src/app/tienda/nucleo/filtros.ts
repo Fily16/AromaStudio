@@ -2,7 +2,7 @@ import { parseNotes, noteLabel } from '../../components/shared/note-catalog';
 import { Consulta, Idea, contiene, cumpleTexto as esta, interpretar } from './consulta';
 import { PasoRutina, TipoProducto, VistaProducto } from './modelos';
 import { rangoPiel } from './piel.service';
-import { aSlug, leerPrecio, normalizar } from './texto';
+import { aSlug, alternar, leerPrecio, normalizar } from './texto';
 import { PASOS } from './validar-contenido';
 
 /** Filtros, orden y dirección de la página del catálogo. Todo puro: fácil de probar. */
@@ -122,7 +122,9 @@ export function filtrar(
       default: return b.nota - a.nota || Number(!a.v.belleza) - Number(!b.v.belleza) || sin(a.v) - sin(b.v) || rangoPiel(a.v.belleza, piel) - rangoPiel(b.v.belleza, piel) || a.i - b.i;
     }
   });
-  return hallados.map((x) => x.v);
+  const vistas = hallados.map((x) => x.v);
+  // Para regalar: uno de cada cosa primero, no cuatro protectores seguidos.
+  return f.todaPiel && f.orden === 'relevancia' && !f.texto.trim() ? alternar(vistas, (v) => v.belleza?.categoria).sort((a, b) => sin(a) - sin(b)) : vistas;
 }
 
 export function contarActivos(f: FiltrosCatalogo): number {

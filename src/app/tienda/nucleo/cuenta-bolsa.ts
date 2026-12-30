@@ -1,5 +1,5 @@
 import { Avance, CuentaBolsa, DatosCliente, ProductoBelleza, RenglonBolsa, Tramo } from './modelos';
-import { plural, soles } from './texto';
+import { alternar, plural, soles } from './texto';
 
 /**
  * Cuentas de la bolsa de belleza, sin Angular. Regla única: se compra desde 1 unidad, todo surtido, y el precio de
@@ -51,12 +51,7 @@ export function calcularBolsa(guardados: Renglon[], producto: (slug: string) => 
 }
 
 /** `n` productos distintos alternando para qué sirven: limpiar, tratar, hidratar, proteger. */
-export function surtido(productos: ProductoBelleza[], n = 12): ProductoBelleza[] {
-  const grupos = [...new Set(productos.map((p) => p.paso))].map((paso) => productos.filter((p) => p.paso === paso));
-  const out: ProductoBelleza[] = [];
-  for (let i = 0; out.length < Math.min(n, productos.length); i++) for (const g of grupos) if (g[i] && out.length < n) out.push(g[i]);
-  return out;
-}
+export const surtido = (productos: ProductoBelleza[], n = 12): ProductoBelleza[] => alternar(productos, (p) => p.paso).slice(0, n);
 
 /** Un renglón por producto. `dinero`: para escribir los montos igual que el resto de un mensaje. */
 export const lineasBolsa = (c: Pick<CuentaBolsa, 'renglones'>, dinero: (n: number) => string = soles): string[] =>

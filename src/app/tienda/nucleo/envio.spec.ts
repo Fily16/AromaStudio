@@ -64,8 +64,15 @@ describe('costo de envío', () => {
     expect([e.destino(), s.distrito()]).toEqual(['', 'Huachipa']);
     s.distrito.set('Comas'); TestBed.tick();
     expect(JSON.parse(localStorage.getItem('nurevia_destino_v1')!)).toEqual({ destino: 'Comas' });
-    s.olvidarDatos(); TestBed.tick();
-    expect([e.destino(), s.distrito()]).toEqual(['', '']);
+    e.elegir(''); TestBed.tick(); expect([s.entrega(), s.distrito()]).toEqual(['', '']);
+    e.elegir('Lince'); TestBed.tick(); s.olvidarDatos(); TestBed.tick();
+    expect([e.destino(), s.entrega(), s.distrito()]).toEqual(['', '', '']);
+  });
+  it('sin elegir destino no hay nada marcado, y no se puede confirmar', () => {
+    montar({ providers: [PedidoStore] });
+    TestBed.inject(BolsaBellezaService).fijar(SOL, 1);
+    const s = TestBed.inject(PedidoStore); s.nombre.set('Ana'); s.celular.set('987654321'); TestBed.tick();
+    expect([s.entrega(), TestBed.inject(EnvioService).destino(), s.revisar()]).toEqual(['', '', 'Elige a dónde te lo enviamos.']);
   });
   it('el selector: antes de elegir dice los dos costos; después, el envío y el total', () => {
     montar();
@@ -85,15 +92,15 @@ describe('costo de envío', () => {
     const o = [...(f.nativeElement as HTMLElement).querySelectorAll('option')].slice(0, 2).map((x) => [x.value, x.textContent]);
     expect(o).toEqual([['', 'Provincia o tu distrito de Lima'], [PROVINCIA, 'Provincia (Arequipa, Ica, Cusco…), por Shalom']]);
   });
-  it('arriba de la lista, una sola franja: cuándo llega, si llega dañado y que confirmar no cobra', () => {
+  it('arriba de la lista, una sola línea corta: cuándo llega y qué pasa si llega dañado', () => {
     montar();
-    const resto = ' Si llega dañado, te lo cambiamos o te devolvemos el dinero. Confirmar no te cobra.';
+    const resto = ' Si llega dañado, cambio o devolución.';
     const f = TestBed.createComponent(ConfianzaComponent), e = TestBed.inject(EnvioService), ver = () => { f.detectChanges(); return f.nativeElement.textContent.trim().replace(/\u00a0/g, ' '); };
-    expect(ver()).toBe('Llega en 1 a 2 días en Lima y 2 a 5 a provincia desde tu pago.' + resto);
-    e.elegir('Lince'); expect(ver()).toBe('Envío a Lince: aprox. S/ 10 a S/ 15, en 1 a 2 días desde tu pago.' + resto);
-    e.elegir(PROVINCIA); expect(ver()).toBe('Envío por Shalom: aprox. S/ 20, en 2 a 5 días desde tu pago.' + resto);
-    e.elegir('Ancón'); expect(ver()).toBe('Envío a Ancón: en 1 a 2 días desde tu pago.' + resto);
-    f.componentRef.setInput('stock', true); expect(ver()).toMatch(/^En stock: envío a Ancón/);
+    expect(ver()).toBe('Envío: Lima 1 a 2 días, provincia 2 a 5.' + resto);
+    e.elegir('Lince'); expect(ver()).toBe('Lince: envío aprox. S/ 10 a S/ 15, 1 a 2 días.' + resto);
+    e.elegir(PROVINCIA); expect(ver()).toBe('Provincia: envío aprox. S/ 20, 2 a 5 días.' + resto);
+    e.elegir('Ancón'); expect(ver()).toBe('Ancón: 1 a 2 días.' + resto);
+    f.componentRef.setInput('stock', true); expect(ver()).toMatch(/^En stock\. Ancón/); e.elegir(''); expect(ver()).toBe('En stock: Lima 1 a 2 días, provincia 2 a 5.' + resto);
   });
   it('los plazos dicen lo mismo en todos lados, cuentan desde el pago y nada es «inmediato»', () => {
     const { lima, provincia } = ENVIOS.plazo, todos = [...textos(TIENDA), ...textos(BELLEZA)];

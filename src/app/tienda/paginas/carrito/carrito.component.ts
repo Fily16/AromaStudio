@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, computed, effect, inject, signal, untracked } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationSkipped, Router, RouterLink } from '@angular/router';
 import { CartItem, PromoCartItem } from '../../../models/api.models';
 import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
@@ -68,6 +69,10 @@ export class CarritoComponent {
   constructor() {
     usarSeo('bolsa');
     this.observarBoton();
+    // El ícono de la bolsa apunta a esta misma página: desde «Tus datos» regresa a la bolsa, sin perder lo escrito.
+    inject(Router).events.pipe(takeUntilDestroyed()).subscribe((e) => {
+      if (e instanceof NavigationSkipped && this.s.fase() === 'datos' && !this.s.enviando()) this.s.volverABolsa();
+    });
     let fase = this.s.fase();
     effect(() => {
       const f = this.s.fase();

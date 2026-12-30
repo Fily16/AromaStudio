@@ -1,16 +1,17 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
-import { DISTRITOS_LIMA } from '../../../data/distritos-lima';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { EnvioService } from '../../nucleo/envio.service';
+import { datosRecordados } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { montosEnteros, soles } from '../../nucleo/texto';
-import { BotonComponent, SiAlgoComponent, SinCobroComponent, VendeComponent } from '../../ui';
+import { BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent } from '../../ui';
 import { AgenciaShalomComponent } from './agencia-shalom.component';
 
 /** Segundo paso, para belleza y perfumes: nombre, celular y entrega. El estado vive en PedidoStore, que da la página. */
 @Component({
   selector: 'n-datos-pedido',
-  imports: [AgenciaShalomComponent, BotonComponent, SiAlgoComponent, SinCobroComponent, VendeComponent],
+  imports: [NgTemplateOutlet, AgenciaShalomComponent, BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datos-pedido.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './datos-pedido.component.css'],
@@ -20,8 +21,6 @@ export class DatosPedidoComponent {
   private contenido = inject(ContenidoService);
   private host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly soles = soles;
-  protected readonly entero = montosEnteros;
-  protected readonly distritos = DISTRITOS_LIMA;
   protected readonly envio = inject(EnvioService);
   protected readonly datos = computed(() => this.contenido.seccion('bolsa', 'datos'));
   protected readonly cierre = computed(() => this.contenido.seccion('bolsa', 'cierre').textos);
@@ -33,8 +32,13 @@ export class DatosPedidoComponent {
   protected readonly dos = computed(() => this.ahora().belleza > 0 && this.ahora().perfumes > 0);
   /** Los perfumes por encargo tienen su propio plazo. */
   protected readonly dias = computed(() => (this.ahora().perfumes > 0 && !this.s.esStock() ? '' : this.envio.dias(this.envio.destino())));
+  /** Una línea bajo el destino: sin elegir, cuánto cuesta; después, cómo llega y si hace falta DNI. */
+  protected readonly nota = computed(() => {
+    const t = this.datos().textos, e = this.s.entrega();
+    return montosEnteros(e === 'SHALOM' ? t['provincia_nota'] : e ? t['lima_nota'] : this.contenido.t('envio'));
+  });
   /** Venían de una compra anterior en este dispositivo. */
-  protected readonly recordados = signal(!!this.s.nombre());
+  protected readonly recordados = signal(!!datosRecordados()?.nombre);
   /** El pedido salió por WhatsApp sin código. */
   readonly enviado = output<void>();
 
