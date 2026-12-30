@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, forwardRef, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { QueSePaga } from '../nucleo/condiciones.service';
+import { CondicionesService, QueSePaga } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
 import { montosEnteros } from '../nucleo/texto';
@@ -20,18 +20,19 @@ import { AcordeonComponent } from './menudencias.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul>
-      @if (aProvincia()) { <ng-container [ngTemplateOutlet]="garantia" /> }
-      @if (!sinCobro() || aProvincia()) { <li><n-icono [nombre]="aProvincia() ? 'agencia' : 'pago'" /><p><b>{{ cuando() }}</b>@if (nota(); as x) { <span>{{ x }}</span> }</p></li> }
+      @if (aProvincia() && !adelanto()) { <ng-container [ngTemplateOutlet]="garantia" /> }
+      @if (!sinCobro() || aProvincia()) { <li><n-icono [nombre]="aProvincia() && (!adelanto() || sinCobro()) ? 'agencia' : 'pago'" /><p><b>{{ cuando() }}</b>@if (nota(); as x) { <span>{{ x }}</span> }</p></li> }
       <li><n-icono nombre="original" /><p><b>{{ t('sello_original') }}</b><span>{{ t('entregados') }}</span></p></li>
-      @if (!aProvincia()) { <ng-container [ngTemplateOutlet]="garantia" /> }
+      @if (!aProvincia() || adelanto()) { <ng-container [ngTemplateOutlet]="garantia" /> }
     </ul>
-    <ng-template #garantia>@if (mal().visible) { <li><n-icono nombre="devolver" /><p>@if (sinCobro()) { <b>{{ siMal() }}</b> } @else { <a routerLink="/ayuda" [fragment]="mal().id">{{ siMal() }}</a> }</p></li> }</ng-template>
+    <ng-template #garantia>@if (mal().visible) { <li><n-icono nombre="devolver" />@if (enSitio()) { <details><summary>{{ siMal() }}</summary><p>{{ mal().texto }}</p></details> } @else { <p>@if (sinCobro()) { <b>{{ siMal() }}</b> } @else { <a routerLink="/ayuda" [fragment]="mal().id">{{ siMal() }}</a> }</p> }</li> }</ng-template>
   `,
   styles: `
     :host { display: block; }
     ul { list-style: none; padding: 0; display: grid; gap: 12px; }
     li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 12px; align-items: start; line-height: 1.35; }
     n-icono { margin-top: -1px; }
+    summary { padding: 12px 12px 12px 0; margin: -12px 0; font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; } details p { margin-top: 8px; font-size: .875rem; line-height: 1.45; text-wrap: pretty; }
     b, a { font-weight: 600; } span { display: block; color: var(--n-gris); font-size: .875rem; text-wrap: pretty; }
     a { display: inline-block; padding: 12px 12px 12px 0; margin: -12px 0; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
   `,
@@ -41,10 +42,17 @@ export class CompromisosComponent {
   private envio = inject(EnvioService);
   readonly pago = input<QueSePaga>('stock');
   readonly sinCobro = input(false, { transform: booleanAttribute });
+  /** Ficha: 1 unidad, para decir los dos montos de provincia. */
+  readonly precio = input<number | null>(null);
+  private condiciones = inject(CondicionesService);
+  protected readonly adelanto = computed(() => this.pago() === 'stock' && this.condiciones.conAdelanto());
   protected readonly mal = computed(() => this.contenido.seccion('ayuda', 'si-algo-sale-mal'));
+  /** La garantía se abre aquí mismo, con el producto y el botón a la vista. (tienda.json → palancas.sinSalir) */
+  protected readonly enSitio = computed(() => this.contenido.palanca('sinSalir'));
   protected readonly cuando = computed(() => {
     const d = this.envio.destino(), que = this.pago();
     if (que === 'encargo') return this.t('sello_encargo');
+    if (this.adelanto() && !this.sinCobro()) return montosEnteros(this.condiciones.frase(this.condiciones.base(this.precio())).replace(/\.$/, ''));
     if (this.aProvincia()) return this.t('sello_provincia');
     if (d && !this.envio.alRecibir(d)) return this.t('sello_antes');
     return this.t(que === 'mixto' ? 'sello_mixto' : d ? 'sello_recibir' : 'sello_recibir_lima');
@@ -53,7 +61,10 @@ export class CompromisosComponent {
   protected readonly siMal = computed(() => this.t(this.aProvincia() ? 'sello_mal_provincia' : 'sello_mal'));
   /** A provincia se paga antes, y se dice; sin destino, que también llega. */
   protected readonly nota = computed(() => {
+    if (this.adelanto()) return montosEnteros([this.t('sello_adelanto_nota'), this.sinCobro() ? '' : this.t('sello_cobro')].filter(Boolean).join(' '));
     if (this.sinCobro()) return '';
+    const base = this.condiciones.base(this.precio()), p = this.condiciones.partes(base ?? 0);
+    if (this.envio.adelanto() && this.pago() === 'stock' && !this.envio.destino()) return montosEnteros([this.t('sello_medios'), this.contenido.t('sello_todos_adelanto', '', { envio: p.envio, resto: base ? p.resto : 'el resto' }), this.t('sello_cobro')].join(' '));
     const suya = this.pago() === 'encargo' ? '' : this.aProvincia() ? this.t('sello_provincia_nota') : this.envio.destino() ? '' : this.contenido.t('sello_todos_nota', '', { dias: this.envio.dias(PROVINCIA) });
     const medios = this.pago() === 'stock' && !this.aProvincia() && (!this.envio.destino() || this.envio.alRecibir(this.envio.destino())) ? this.t('sello_medios') : '';
     return [medios, suya, this.t('sello_cobro')].filter(Boolean).join(' ');
@@ -71,6 +82,7 @@ export class CompromisosComponent {
 })
 export class EnvioYPagoComponent {
   protected contenido = inject(ContenidoService);
+  private condiciones = inject(CondicionesService);
   private envio = inject(EnvioService);
   readonly pago = input<QueSePaga>('stock');
   /** Lleva productos de belleza: son los que cuentan para el envío gratis. */
@@ -78,7 +90,7 @@ export class EnvioYPagoComponent {
   protected readonly dice = computed(() => {
     const d = this.envio.destino(), que = this.pago(), puede = !d || this.envio.alRecibir(d), t = (c: string) => montosEnteros(this.contenido.t(c));
     return [
-      t(que === 'encargo' ? 'pago_encargo' : !puede ? 'pago_antes' : que === 'mixto' ? (d ? 'pago_mixto' : 'pago_mixto_general') : d ? 'pago_lima' : 'pago_general'),
+      que === 'stock' && this.condiciones.conAdelanto() ? t('adelanto_detalle') : t(que === 'encargo' ? 'pago_encargo' : !puede ? 'pago_antes' : que === 'mixto' ? (d ? 'pago_mixto' : 'pago_mixto_general') : d ? 'pago_lima' : 'pago_general'),
       que === 'stock' ? this.envio.llega(d, puede) : '',
       this.belleza() && d !== PROVINCIA ? t('envio_gratis_regla') : '',
       // Con precio fijo solo queda algo por confirmar donde no hay tarifa o a provincia con muchas unidades.
@@ -107,12 +119,13 @@ export class EntregadosComponent {
   selector: 'n-si-algo',
   imports: [RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `@let x = s(); @if (x.visible) { {{ x.textos['corto'] }} @if (enlace()) { <a routerLink="/ayuda" [fragment]="x.id">{{ x.textos['ver'] }}</a> } }`,
+  template: `@let x = s(); @if (x.visible) { {{ enlace() && enSitio() ? x.texto : x.textos['corto'] }} @if (enlace() && !enSitio()) { <a routerLink="/ayuda" [fragment]="x.id">{{ x.textos['ver'] }}</a> } }`,
   styles: `:host { display: block; font-size: var(--n-t-chico); line-height: 1.45; text-wrap: pretty; } a { display: inline-block; padding: 12px; margin: -12px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }`,
 })
 export class SiAlgoComponent {
   private contenido = inject(ContenidoService);
   readonly enlace = input(false, { transform: booleanAttribute });
+  protected readonly enSitio = computed(() => this.contenido.palanca('sinSalir'));
   protected readonly s = computed(() => this.contenido.seccion('ayuda', 'si-algo-sale-mal'));
 }
 

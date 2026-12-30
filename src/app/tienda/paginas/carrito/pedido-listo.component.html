@@ -7,7 +7,7 @@
 
     <div class="recuadro envio">
       @if (p.cambioDatos) { <p>{{ tl['cambio_datos'] }}</p> }
-      <p role="status">{{ soloAlRecibir(p) ? (abierto() ? tl['recibir_gracias'] : tl['recibir_nota']) : abierto() ? tl['gracias'] : tl['whatsapp_nota'] }}</p>
+      <p role="status">{{ soloAlRecibir(p) ? (abierto() ? tl['recibir_gracias'] : tl['recibir_nota']) : abierto() ? tl['gracias'] : adelanto(p) ? tl['adelanto_whatsapp'] : tl['whatsapp_nota'] }}</p>
       <button [nBoton]="abierto() ? 'linea' : 'tinta'" ancho type="button" (click)="enviar()">{{ abierto() ? tl['reabrir'] : tl['whatsapp'] }}</button>
     </div>
 
@@ -26,11 +26,16 @@
         <div class="fila"><dt>{{ tl['agregado'] }}</dt><dd>{{ soles(c.agregado) }}</dd></div>
         <div class="fila"><dt>{{ tl['ya_tenias'] }}</dt><dd>{{ soles(c.total - c.agregado) }}</dd></div>
       }
+      @if (p.empaque; as m) { <div class="fila"><dt>{{ empaque() }}</dt><dd>{{ soles(m.monto) }}</dd></div> }
       @if (exacto(p); as x) {
-        <div class="fila"><dt>{{ p.sumado ? 'Nuevo total sin envío' : cierre()['total'] }}</dt><dd>{{ soles(c.total) }}</dd></div>
+        <div class="fila"><dt>{{ p.sumado ? 'Nuevo total sin envío' : cierre()['total'] }}</dt><dd>{{ soles(c.total + extra(p)) }}</dd></div>
         <div class="fila"><dt>{{ x.dt }}</dt><dd>{{ x.envio }}</dd></div>
         <div class="total"><dt>{{ p.sumado ? 'Nuevo total con envío' : 'Total con envío' }}</dt><dd>{{ x.total }}</dd></div>
-      } @else { <div class="total"><dt>{{ p.sumado ? 'Nuevo total' + (p.envioGratis ? '' : ' sin envío') : p.envioGratis ? 'Total' : cierre()['total'] }}</dt><dd>{{ soles(c.total) }}</dd></div> }
+        @if (adelanto(p)) {
+          <div class="fila"><dt>{{ t('adelanto_ahora') }}</dt><dd>{{ x.envio }}</dd></div>
+          <div class="fila"><dt>{{ t('adelanto_luego') }}</dt><dd>{{ soles(c.total + extra(p)) }}</dd></div>
+        }
+      } @else { <div class="total"><dt>{{ p.sumado ? 'Nuevo total' + (p.envioGratis ? '' : ' sin envío') : p.envioGratis ? 'Total' : cierre()['total'] }}</dt><dd>{{ soles(c.total + extra(p)) }}</dd></div> }
       @if (c.separacion) { <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(c.separacion) }}</dd></div> }
       @if (p.sumado && p.separacion && p.separacion < c.separacion) { <div class="fila"><dt>{{ tl['separacion_agregado'] }}</dt><dd>{{ soles(p.separacion) }}</dd></div> }
       @if (p.resto > 0) { <div class="fila"><dt>{{ p.alRecibir ? 'Resto de los perfumes' : c.belleza ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(p.resto - (p.alRecibir ? c.belleza : 0)) }}</dd></div> }
@@ -42,6 +47,11 @@
       <h2 class="n-t3 sub">{{ tl['recibir_titulo'] }}</h2>
       <p class="apoyo">{{ (!soloAlRecibir(p) ? tl['recibir_mixto'] : p.sumado ? tl['recibir_sumado'] : tl['recibir']).replace('{monto}', enLaPuerta(p)) }}</p>
     }
+    @if (adelanto(p)) {
+      <h2 class="n-t3 sub">{{ fraseAdelanto(p) }}</h2>
+      <p class="apoyo">{{ tl['adelanto'] }}</p>
+    }
+    @if (p.empaque; as m) { @if (m.tarjeta) { <h2 class="n-t3 sub">{{ t('regalo_tarjeta_lista') }}</h2><p class="apoyo">{{ m.tarjeta }}</p> } }
     @if (!soloAlRecibir(p)) { <n-como-pagar /> }
 
     <h2 class="n-t3 sub">Entrega</h2>

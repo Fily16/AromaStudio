@@ -33,8 +33,8 @@ export class ContenidoService {
   private readonly cruda = signal(compilada);
   private costos = inject(CostosEnvioService).costos;
   /** Con los montos de `envios.json` en su lugar: «{envio_lima}» en los textos. */
-  readonly tienda = computed(() => this.conMontos(this.cruda()));
-  private readonly respaldo = computed(() => this.conMontos(compilada));
+  readonly tienda = computed(() => this.conMontos(conPalancas(this.cruda())));
+  private readonly respaldo = computed(() => this.conMontos(conPalancas({ ...compilada, palancas: this.cruda().palancas })));
   private readonly todos = signal<ProductoBelleza[]>(bellezaCompilada);
   /** 'respaldo' = no se pudo leer alguno de los archivos publicados y se usa la copia compilada. */
   readonly estado = signal<'cargando' | 'listo' | 'respaldo'>('cargando');
@@ -115,6 +115,17 @@ export class ContenidoService {
   destino(enlace: Enlace): DestinoEnlace {
     return resolverEnlace(enlace);
   }
+}
+
+/** Los textos con las palancas prendidas en su lugar. Sin ninguna, el mismo objeto. */
+export function conPalancas(t: ContenidoTienda): ContenidoTienda {
+  const van = (Object.keys(t.palancas) as Palanca[]).filter((k) => t.palancas[k]).flatMap((k) => t.siPalanca[k] ?? []);
+  if (!van.length) return t;
+  // De la frase más larga a la más corta: una puede estar dentro de otra.
+  const frases = van.flatMap((x) => Object.entries(x.frases)).sort((a, b) => b[0].length - a[0].length);
+  const poner = (v: unknown): unknown => typeof v === 'string' ? frases.reduce((s, [a, b]) => s.replaceAll(a, b), v) : Array.isArray(v) ? v.map(poner) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, poner(x)])) : v;
+  const { siPalanca, ...resto } = t, r = poner(resto) as Omit<ContenidoTienda, 'siPalanca'>;
+  return { ...r, siPalanca, textos: Object.assign({}, r.textos, ...van.map((x) => x.textos)) };
 }
 
 /** Traduce un destino editable. Solo acepta rutas internas, https, mailto/tel y 'whatsapp'. */

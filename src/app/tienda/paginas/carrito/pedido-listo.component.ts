@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CondicionesService } from '../../nucleo/condiciones.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { CostoEnvio, EnvioService, PROVINCIA } from '../../nucleo/envio.service';
-import { PedidoGuardado, conEncargo, cuentaDe } from '../../nucleo/pedido-guardado';
+import { PedidoGuardado, conAdelanto, conEncargo, cuentaDe } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
-import { soles } from '../../nucleo/texto';
+import { montosEnteros, soles } from '../../nucleo/texto';
 import { AvisosService, BotonComponent, EntregadosComponent } from '../../ui';
 import { ComoPagarComponent } from './como-pagar.component';
 
@@ -21,6 +22,7 @@ export class PedidoListoComponent {
   private avisos = inject(AvisosService);
   private contenido = inject(ContenidoService);
   private envio = inject(EnvioService);
+  private condiciones = inject(CondicionesService);
   protected readonly soles = soles;
   protected readonly listo = computed(() => this.contenido.seccion('bolsa', 'listo'));
   protected readonly cierre = computed(() => this.contenido.seccion('bolsa', 'cierre').textos);
@@ -40,7 +42,7 @@ export class PedidoListoComponent {
   /** Con precio fijo: su envío y el total final. */
   protected exacto(p: PedidoGuardado) {
     const c = p.envioGratis || (p.sumado && !p.completo) ? null : this.costo(p);
-    return c?.clase ? { dt: `Envío ${p.entrega.tipo === 'SHALOM' ? 'por Shalom' : `a ${p.entrega.destino}`}`, envio: this.envio.sumadoA(0, c), total: this.envio.sumadoA(cuentaDe(p).total, c) } : null;
+    return c?.clase ? { dt: `Envío ${p.entrega.tipo === 'SHALOM' ? 'por Shalom' : `a ${p.entrega.destino}`}`, envio: this.envio.sumadoA(0, c), total: this.envio.sumadoA(cuentaDe(p).total + this.extra(p), c) } : null;
   }
   protected costoEnvio(p: PedidoGuardado): string {
     const c = this.costo(p);
@@ -50,11 +52,19 @@ export class PedidoListoComponent {
   }
   /** A nombre de quién sale el Yape: se dice al confirmar, junto al RUC. */
   protected readonly titular = computed(() => this.contenido.t('titular'));
+  protected t(k: string) { return this.contenido.t(k); }
+  protected readonly empaque = computed(() => this.contenido.t('regalo_empaque'));
+  protected extra(p: PedidoGuardado): number { return p.empaque?.monto ?? 0; }
+  /** A provincia: el envío al pedir y el resto cuando llega. */
+  protected readonly adelanto = conAdelanto;
+  protected fraseAdelanto(p: PedidoGuardado): string {
+    return montosEnteros(p.sumado && !p.completo ? this.contenido.t('adelanto_sumar') : this.condiciones.frase(cuentaDe(p).total + this.extra(p), this.costo(p)));
+  }
   /** No hay nada que pagar antes. */
   protected soloAlRecibir(p: PedidoGuardado): boolean { return p.alRecibir && !conEncargo(p); }
   /** Lo que paga en la puerta, con el envío: «S/ 194 (envío gratis)» o «aprox. S/ 74 a S/ 79 (con envío)». Si se sumó a otro pedido, por el pedido entero. */
   protected enLaPuerta(p: PedidoGuardado): string {
-    const c = cuentaDe(p), b = c.encargo ? c.belleza : c.total;
+    const c = cuentaDe(p), b = (c.encargo ? c.belleza : c.total) + this.extra(p);
     return p.envioGratis ? `${soles(b)} (envío gratis)` : `${this.envio.aprox(this.costo(p))}${this.envio.sumadoA(b, this.costo(p))} (con envío)`;
   }
 

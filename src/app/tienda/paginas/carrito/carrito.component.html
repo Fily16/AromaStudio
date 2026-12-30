@@ -99,7 +99,8 @@
               @if (!b.ahorro()) { <div class="fila"><dt>{{ sec('belleza').titulo }}</dt><dd>{{ soles(b.total()) }}</dd></div> }
               <div class="fila"><dt>{{ sec('perfumes').titulo }}</dt><dd>{{ soles(s.cart.totalPen()) }}</dd></div>
             }
-            <div class="total"><dt>{{ condiciones.gratis() ? 'Total' : tc['total'] }}</dt><dd>{{ soles(c.total) }}</dd></div>
+            @if (regalo.monto(); as m) { <div class="fila"><dt>{{ empaque() }} <button type="button" class="n-enlace" (click)="regalo.empaque.set(false)">Quitar<span class="n-solo-lector"> empaque</span></button></dt><dd>{{ soles(m) }}</dd></div> }
+            <div class="total"><dt>{{ condiciones.gratis() ? 'Total' : tc['total'] }}</dt><dd>{{ soles(c.total + regalo.monto()) }}</dd></div>
             @if (s.separacion() && !c.soloBelleza) {
               <div class="fila"><dt>{{ tp['separacion'] }} <span class="nota">({{ tp['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
               <div class="fila"><dt>{{ dos() ? tp['resto_junto'] : tp['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>
@@ -122,7 +123,7 @@
 
   @if (cierre(); as c) {
     <n-barra-compra enPc [visible]="barra()">
-      <p class="n-chico"><b class="n-cifra">{{ conEnvio(c.total) || soles(c.total) }}</b> {{ (!c.listo && c.falta) || plural(c.unidades, 'unidad', 'unidades') + ', ' + (condiciones.gratis() ? 'envío gratis' : conEnvio(c.total) ? 'con envío' : tc['sin_envio']) }}</p>
+      <p class="n-chico"><b class="n-cifra">{{ conEnvio(c.total + regalo.monto()) || soles(c.total + regalo.monto()) }}</b> {{ (!c.listo && c.falta) || plural(c.unidades, 'unidad', 'unidades') + ', ' + (condiciones.gratis() ? 'envío gratis' : conEnvio(c.total) ? 'con envío' : tc['sin_envio']) }}@if (condiciones.conAdelanto() && c.listo) { <br>{{ ahora(c.total + regalo.monto()) }} }</p>
       <button nBoton chico type="button" [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
     </n-barra-compra>
   }

@@ -11,7 +11,8 @@ import { precioEn } from '../../nucleo/cuenta-bolsa';
 import { EnvioService } from '../../nucleo/envio.service';
 import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
-import { plural, soles } from '../../nucleo/texto';
+import { RegaloService } from '../../nucleo/regalo.service';
+import { montosEnteros, plural, soles } from '../../nucleo/texto';
 import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DestinoComponent, EnvioYPagoComponent, MediosPagoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { PrimerosComponent } from '../servicio-comun/primeros.component';
 import { DatosPedidoComponent } from './datos-pedido.component';
@@ -63,6 +64,10 @@ export class CarritoComponent {
     return this.dos() ? `${t['entrega']} ${t['entrega_encargo']}` : t['entrega_solo_encargo'];
   });
   protected readonly condiciones = inject(CondicionesService);
+  protected readonly regalo = inject(RegaloService);
+  protected readonly empaque = computed(() => this.contenido.t('regalo_empaque'));
+  /** Barra de abajo, a provincia: «Ahora, S/ 20». */
+  protected ahora(total: number) { return montosEnteros(this.contenido.t('adelanto_barra', '', { envio: this.condiciones.partes(total).envio })); }
   protected readonly envio = inject(EnvioService);
   /** Barra de abajo: el total ya con el envío, solo si se sabe el monto exacto. */
   protected conEnvio(total: number) { const c = this.envio.costo(); return !this.condiciones.gratis() && !!c?.clase && c.clase !== 'desde' ? this.envio.sumadoA(total) : ''; }

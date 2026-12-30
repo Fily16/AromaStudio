@@ -1,6 +1,7 @@
 import { Order } from '../../models/api.models';
 import { recordarAgencia } from './agencias';
 import { SHALOM_AGENCIES, ShalomAgency } from '../../data/shalom-agencies';
+import { LARGO_TARJETA } from './texto';
 import { borrarGuardado, guardar, leerGuardado } from './almacen';
 import { lineasBolsa, resumenBolsa, tramoDe } from './cuenta-bolsa';
 import { CanalPerfume, CuentaBolsa, ProductoBelleza, RenglonBolsa } from './modelos';
@@ -38,6 +39,12 @@ export interface PedidoGuardado {
   alRecibir: boolean;
   /** Lo recibe otra persona. */
   regalo?: boolean;
+  /** Empaque de regalo, cobrado aparte: `totalPedido` no lo incluye, el servidor no lo conoce. */
+  empaque?: { monto: number; tarjeta: string };
+  /** El DNI de quien recibe se da por WhatsApp. */
+  dniDespues?: boolean;
+  /** A provincia: el envío al pedir y el resto cuando llega a la agencia. */
+  adelanto?: boolean;
   /** El envío de la belleza lo paga la tienda. */
   envioGratis: boolean;
   /** Con precio fijo: lo que cuesta su envío. `desde`: lleva tantas unidades que se confirma. */
@@ -62,6 +69,9 @@ export const envioDelServidor = (o: Order | null | undefined): number | null => 
 
 /** Lleva perfumes que se separan con un adelanto: no entran en lo que se paga al recibir. */
 export const conEncargo = (p: PedidoGuardado): boolean => cuentaDe(p).encargo;
+
+/** Paga el envío al pedir y el resto cuando llega. Si se sumó a un pedido por encargo, vale lo del encargo. */
+export const conAdelanto = (p: PedidoGuardado): boolean => p.adelanto === true && !conEncargo(p);
 
 /* ── Mensaje ── */
 
@@ -97,13 +107,17 @@ export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo 
   if (p.resto > 0 && resto > 0) out.push(`*Resto ${p.alRecibir ? 'de los perfumes' : 'por pagar'}:* ${s(resto)}`);
   out.push('');
   if (e.tipo === 'SHALOM') {
-    out.push('*Entrega:* Provincia (Shalom)', ...(dni ? [`DNI: ${limpio(dni)}`] : []), `Nombre: ${limpio(e.nombre)}`, `Destino: ${e.destino}`, `Teléfono: ${limpio(e.telefono)}`);
+    out.push('*Entrega:* Provincia (Shalom)', ...(dni ? [`DNI: ${limpio(dni)}`] : p.dniDespues === true ? ['DNI: se lo envío en este chat'] : []), `Nombre: ${limpio(e.nombre)}`, `Destino: ${e.destino}`, `Teléfono: ${limpio(e.telefono)}`);
   } else out.push('*Entrega:* Lima (coordinar)', ...(e.destino ? [`Distrito: ${limpio(e.destino)}`] : []));
-  if (p.envioGratis) out.push('*Envío:* gratis');
-  else if (p.envio) out.push(`*Envío:* ${p.envio.desde ? 'desde ' : ''}${s(p.envio.monto)}`, `*${nuevo} con envío:* ${p.envio.desde ? 'desde ' : ''}${s(c.total + p.envio.monto)}`);
+  const emp = p.empaque?.monto ?? 0, extra = emp ? ' y empaque' : '';
+  if (p.empaque) out.push(`*Empaque de regalo con tarjeta:* ${s(emp)}`, ...(p.empaque.tarjeta ? [`Tarjeta: «${p.empaque.tarjeta.replace(/[*_~`\r\n]+/g, ' ').trim().slice(0, LARGO_TARJETA)}»`] : ['Tarjeta: por escribir']));
+  if (p.envioGratis) out.push('*Envío:* gratis', ...(emp ? [`*${nuevo} con empaque:* ${s(c.total + emp)}`] : []));
+  else if (p.envio) out.push(`*Envío:* ${p.envio.desde ? 'desde ' : ''}${s(p.envio.monto)}`, `*${nuevo} con envío${extra}:* ${p.envio.desde ? 'desde ' : ''}${s(c.total + emp + p.envio.monto)}`);
+  if (conAdelanto(p)) out.push(`*Pago ahora (envío):* ${p.envio ? `${p.envio.desde ? 'desde ' : ''}${s(p.envio.monto)}` : 'por confirmar'}`, `*Cuando llega a la agencia:* ${p.sumado && !p.completo ? 'el resto' : s(c.total + emp)}, antes de la clave para recogerlo`);
+  else
   if (c.belleza || p.canal === 'STOCK') out.push(`*Pago:* ${p.alRecibir ? (conEncargo(p) ? 'belleza y su envío al recibir; perfumes por encargo, antes' : 'al recibir') : 'antes del envío'}`);
   if (p.regalo) out.push('*Es un regalo:* lo recibe otra persona');
-  return [...out, '', p.alRecibir && !conEncargo(p) ? 'Quiero coordinar la entrega. Gracias.' : 'Quiero coordinar el pago. Gracias.'].join('\n');
+  return [...out, '', conAdelanto(p) ? 'Quiero pagar el envío para que lo manden. Gracias.' : p.alRecibir && !conEncargo(p) ? 'Quiero coordinar la entrega. Gracias.' : 'Quiero coordinar el pago. Gracias.'].join('\n');
 }
 
 /* ── Datos del cliente, para la próxima compra ── */
@@ -171,7 +185,7 @@ export function pedidoGuardado(quedan: number, producto: (slug: string) => Produ
     && !!p.cliente && typeof p.cliente.nombre === 'string' && typeof p.cliente.celular === 'string' && typeof p.entrega?.destino === 'string'
     && (p.belleza === null || (Array.isArray(p.belleza?.renglones) && n(p.belleza.total) && p.belleza.renglones.every((r) => r && n(r.cantidad) && n(r.subtotal) && n(r.precioUnidad) && typeof r.producto?.slug === 'string')));
   if (!sano) { olvidarPedido(); return null; }
-  return { ...p, alRecibir: p.alRecibir === true, envioGratis: p.envioGratis === true, envio: typeof p.envio?.monto === 'number' ? { monto: p.envio.monto, ...(p.envio.desde === true ? { desde: true } : {}) } : undefined, belleza: p.belleza && { ...p.belleza, renglones: p.belleza.renglones.map((r) => ({ ...r, producto: { ...producto(r.producto.slug), ...r.producto } as ProductoBelleza })) } };
+  return { ...p, adelanto: p.adelanto === true, empaque: typeof p.empaque?.monto === 'number' && typeof p.empaque.tarjeta === 'string' ? p.empaque : undefined, alRecibir: p.alRecibir === true, envioGratis: p.envioGratis === true, envio: typeof p.envio?.monto === 'number' ? { monto: p.envio.monto, ...(p.envio.desde === true ? { desde: true } : {}) } : undefined, belleza: p.belleza && { ...p.belleza, renglones: p.belleza.renglones.map((r) => ({ ...r, producto: { ...producto(r.producto.slug), ...r.producto } as ProductoBelleza })) } };
 }
 
 /* ── Belleza con los precios del servidor ── */

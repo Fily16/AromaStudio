@@ -3,7 +3,41 @@
     "provinciaAdelanto": false,
     "clientesReales": false,
     "regalo": false,
-    "compararPrecio": false
+    "compararPrecio": false,
+    "ayudaElegir": false,
+    "sinSalir": false
+  },
+  "empaqueRegalo": 10,
+  "siPalanca": {
+    "provinciaAdelanto": {
+      "textos": {
+        "pagas_general": "En Lima pagas al recibir. A provincia, {envio_lejos} ahora y el resto cuando llega a tu agencia."
+      },
+      "frases": {
+        "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape, Plin, transferencia o tarjeta": "Pagas {envio_lejos} ahora y el resto cuando llega a tu agencia · Shalom, {dias_provincia} · Si no llega, te devolvemos tu dinero · Yape, Plin, transferencia o tarjeta",
+        "A provincia se paga antes de enviar, y los perfumes por encargo se separan con un adelanto.": "A provincia pagas el envío al pedir ({envio_provincia}) y el resto cuando el paquete llega a tu agencia Shalom: ahí te damos la clave para recogerlo. Los perfumes por encargo se separan con un adelanto.",
+        "A provincia y a los distritos más lejanos de Lima se paga antes,": "A provincia pagas el envío al pedir y el resto cuando el paquete llega a tu agencia, antes de recogerlo. A los distritos más lejanos de Lima se paga antes,",
+        "A provincia, antes del envío": "A provincia pagas el envío al pedir y el resto cuando llega a tu agencia",
+        "en 2 a 5 días desde que confirmas el pago.": "en 2 a 5 días desde que pagas el envío. Cuando llega a tu agencia pagas el resto y te damos la clave para recogerlo.",
+        "Cuentan desde que confirmas el pago o,": "Cuentan desde que confirmas el pago (a provincia, el del envío) o,"
+      }
+    },
+    "regalo": {
+      "textos": {},
+      "frases": {
+        "¿Es un regalo?": "Regalos por presupuesto"
+      }
+    },
+    "sinSalir": {
+      "textos": {
+        "pago": "Yape, Plin, transferencia o tarjeta. Con tarjeta: cuando nos escribes por WhatsApp te mandamos un enlace de pago; lo abres y pagas ahí."
+      },
+      "frases": {
+        "Te mandamos un enlace de pago por WhatsApp.": "Con un enlace de pago. Confirmas tu pedido, nos escribes por WhatsApp y te lo mandamos en ese chat. Lo abres, pagas con tu tarjeta y te confirmamos el pago ahí mismo.",
+        "Guardamos estos datos en este dispositivo, menos el DNI.": "Guardamos estos datos en este dispositivo.",
+        "Yape, Plin, transferencia o tarjeta con enlace de pago por WhatsApp. {envio_antes}": "Yape, Plin, transferencia o tarjeta. Con tarjeta: te mandamos un enlace de pago por WhatsApp, lo abres y pagas ahí. {envio_antes}"
+      }
+    }
   },
   "marca": {
     "nombre": "Nurevia",
@@ -239,6 +273,28 @@
     "envio_y_pago": "Envío y pago",
     "regalo": "Es un regalo: se lo mandamos a otra persona",
     "regalo_nota": "Coordinamos la entrega contigo.",
+    "adelanto": "Pagas {envio} ahora y {resto} cuando llega a tu agencia.",
+    "adelanto_desde": "Pagas el envío ahora ({envio}, te confirmamos el monto) y {resto} cuando llega a tu agencia.",
+    "adelanto_sumar": "Pagas el envío ahora y el resto cuando llega a tu agencia.",
+    "adelanto_ahora": "Pagas ahora",
+    "adelanto_luego": "Pagas cuando llega",
+    "adelanto_barra": "Ahora pagas {envio}",
+    "adelanto_medios": "Con Yape, Plin, transferencia o tarjeta.",
+    "adelanto_detalle": "Al pedir pagas solo el envío. Cuando el paquete llega a tu agencia Shalom, pagas el resto y te damos la clave para recogerlo. Con Yape, Plin, transferencia o tarjeta con enlace de pago.",
+    "sello_adelanto_nota": "Al pagar el resto te damos la clave para recogerlo.",
+    "sello_todos_adelanto": "A provincia: {envio} ahora y {resto} cuando llega a tu agencia.",
+    "franja_adelanto": "Pagas {envio} ahora y {resto} cuando llega",
+    "franja_adelanto_perfumes": "En stock: {envio} ahora y {resto} cuando llega",
+    "franja_adelanto_todos": "Lima: pagas al recibir · Provincia: {envio} y resto al llegar",
+    "regalo_adelanto": "Tú pagas y recibes la clave; esa persona lo recoge con su DNI.",
+    "regalo_empaque": "Empaque de regalo con tarjeta escrita",
+    "regalo_tarjeta": "¿Qué escribimos en la tarjeta? (puedes decirlo después)",
+    "regalo_tarjeta_lista": "Tu tarjeta dirá",
+    "regalo_desde_perfumes": "¿Buscas un regalo? Elige cuánto gastar",
+    "para_ella": "Para ella",
+    "para_el": "Para él",
+    "regalo_entrada": "¿Buscas un regalo?",
+    "regalo_entrada_texto": "Dinos cuánto quieres gastar y ves solo lo que entra, con el envío ya contado.",
     "regalo_pago": "Te conviene pagar antes, para no cobrarle a quien lo recibe.",
     "bolsa_sigue": "Tienes {n} en tu bolsa.",
     "guardados_sigue": "Guardaste {n}.",
@@ -535,6 +591,12 @@
             "regalo_corto": "¿Es un regalo?",
             "regalo_titulo": "Regalos",
             "regalo_texto": "Sirven para todo tipo de piel: no hace falta saber la suya.",
+            "regalo_cuanto": "¿Cuánto quieres gastar en total?",
+            "regalo_hay": "{n} hasta {monto}.",
+            "regalo_hay_todos": "{n}.",
+            "regalo_contando": "Contamos {envio} de envío a {destino}{mas}.",
+            "regalo_contando_sin": "Contamos {envio} de envío{mas}. Elige a dónde va para ver el total exacto.",
+            "regalo_no_hay": "Nada entra en {monto} con envío{mas}. Lo de menor precio es {otro}, {precio} en total.",
             "regalo_envio": "Así ves el total con envío de cada uno.",
             "regalo_solo": "Hasta {monto} solo tenemos {que}. Lo siguiente es {otro}, {precio}.",
             "regalo_nada": "No tenemos regalos hasta {monto}. Lo de menor precio es {otro}, {precio}.",
@@ -1178,6 +1240,10 @@
             "pago_recibir_nota": "Con Yape, Plin o transferencia, cuando te lo entregamos. Sin adelanto.",
             "pago_recibir_mixto": "La belleza y su envío, cuando te los entregamos, con Yape, Plin o transferencia. Los perfumes por encargo se separan antes.",
             "pago_antes": "Pago antes",
+            "adelanto_nota": "Cuando el paquete llega, pagas el resto y te damos la clave para recogerlo.",
+            "cobro_adelanto": "Confirmar no te cobra. Luego nos escribes por WhatsApp para pagar el envío ({envio}). El resto, {resto}, lo pagas cuando llega a tu agencia.",
+            "cobro_adelanto_sumar": "Confirmar no te cobra. Luego nos escribes por WhatsApp para pagar el envío. El resto lo pagas cuando llega a tu agencia.",
+            "barra_adelanto": "{envio} ahora, {resto} cuando llega",
             "pago_provincia": "A provincia se paga antes del envío.",
             "pago_perfumes": "Los perfumes por encargo se separan con un adelanto.",
             "pago_lejos": "En ese distrito se paga antes del envío.",
@@ -1197,6 +1263,7 @@
             "sin_registro_nota": "Revisa tu conexión e inténtalo otra vez, o envíanos el pedido por WhatsApp: llega completo, pero sin código.",
             "reintentar": "Intentar otra vez",
             "sin_codigo": "Enviar por WhatsApp",
+            "dni_despues": "El DNI de quien lo recoge te lo pedimos por WhatsApp.",
             "dni": "Tu DNI",
             "dni_nota": "Shalom lo pide para entregar.",
             "otro": "Lo recibe otra persona",
@@ -1227,6 +1294,8 @@
             "recibir_mixto": "La belleza y su envío se pagan al recibir: {monto}. Los perfumes por encargo se pagan antes.",
             "recibir_nota": "Ya tenemos tu pedido. Escríbenos por WhatsApp para coordinar la entrega.",
             "recibir_gracias": "Te respondemos en ese chat para coordinar la entrega.",
+            "adelanto": "Cuando el paquete llega a tu agencia te avisamos por WhatsApp. Pagas el resto y te damos la clave para recogerlo.",
+            "adelanto_whatsapp": "Ya tenemos tu pedido. Escríbenos por WhatsApp para pagar el envío y mandártelo.",
             "whatsapp_nota": "Ya tenemos tu pedido. Escríbenos por WhatsApp para coordinar el pago y la entrega.",
             "copiar": "Copiar código",
             "copiado": "Código copiado",

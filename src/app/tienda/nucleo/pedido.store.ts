@@ -13,7 +13,7 @@ import { BolsaService } from './bolsa.service';
 import { Borrador, BorradorPedidoService } from './borrador-pedido.service';
 import { CatalogoService } from './catalogo.service';
 import { anotarPaso } from './camino';
-import { QueSePaga, envioGratis } from './condiciones.service';
+import { CondicionesService, QueSePaga, envioGratis } from './condiciones.service';
 import { ContenidoService } from './contenido.service';
 import { EnvioService, PROVINCIA, valido } from './envio.service';
 import { MemoriaPedidoService } from './memoria-pedido.service';
@@ -125,6 +125,15 @@ export class PedidoStore {
   /** Va a un distrito con tarifa y no es solo por encargo: es lo mismo que comprueba el servidor. */
   readonly puedePagarAlRecibir = computed(() => this.entrega() === 'LIMA' && this.quePaga() !== 'encargo' && this.envio.alRecibir(valido(this.distrito())));
   readonly pagaAlRecibir = computed(() => this.puedePagarAlRecibir() && this.pagoElegido() === 'recibir');
+  private condiciones = inject(CondicionesService);
+  /** El DNI se pide por WhatsApp al coordinar (siempre, o solo si es para otra persona): el servidor no lo exige. */
+  readonly sinDni = computed(() => this.contenido.palanca('sinSalir') || (this.contenido.palanca('regalo') && this.recibeOtro()));
+  /** Si se pide después, lo que se haya escrito antes de marcar el regalo es de otra persona: no va. */
+  private dni = computed(() => (this.sinDni() ? '' : this.recibeDni().trim()));
+  /** A provincia, con todo en stock: paga el envío al pedir y el resto cuando llega. */
+  readonly conAdelanto = computed(() => this.entrega() === 'SHALOM' && this.quePaga() === 'stock' && this.condiciones.conAdelanto());
+  /** Soles del empaque de regalo que pidió; 0 si no. */
+  readonly empaque = this.regalo.monto;
   /** El envío de esta belleza lo paga la tienda. */
   readonly envioGratis = computed(() => this.entrega() === 'LIMA' && envioGratis(this.envio.costoDe(valido(this.distrito())), this.ahora().belleza));
   readonly agencias = computed(() => (this.departamento() ? SHALOM_AGENCIES.filter((a) => a.departamento === this.departamento()) : []));
@@ -145,7 +154,7 @@ export class PedidoStore {
   private readonly escrito = computed<Borrador>(() => ({
     nombre: this.nombre(), celular: this.celular(), entrega: this.entrega(), distrito: this.distrito(), departamento: this.departamento(), agencia: this.agencia()?.nombre ?? '',
     recibeOtro: this.recibeOtro(), recibeNombre: this.recibeNombre(), recibeCelular: this.recibeCelular(), recibeDni: this.recibeDni(),
-    sumarAPedido: this.sumarAPedido(), codigoExistente: this.codigoExistente(), regalo: this.regalo.es(), pago: this.pagoElegido(),
+    sumarAPedido: this.sumarAPedido(), codigoExistente: this.codigoExistente(), regalo: this.regalo.es(), empaque: this.regalo.empaque(), tarjeta: this.regalo.tarjeta(), pago: this.pagoElegido(),
     enDatos: this.fase() === 'datos', ibanPerfumes: !!this.ibanPerfumes,
   }));
   /** Lo último guardado, o con lo que se empezó: solo se guarda si cambia. */
@@ -296,7 +305,7 @@ export class PedidoStore {
       // En el orden de la pantalla: el foco va al primero que falta.
       if (!this.agencia()) return 'Elige tu agencia Shalom, o toca «No veo mi agencia».';
       if (this.recibeOtro() && (!this.recibeNombre().trim() || !this.recibeCelular().trim())) return 'Escribe el nombre y el celular de quien recibe.';
-      if (!this.recibeDni().trim()) return this.recibeOtro() ? 'Escribe el DNI de quien recibe.' : 'Escribe tu DNI.';
+      if (!this.sinDni() && !this.recibeDni().trim()) return this.recibeOtro() ? 'Escribe el DNI de quien recibe.' : 'Escribe tu DNI.';
     }
     return '';
   }
@@ -311,7 +320,7 @@ export class PedidoStore {
     const r: OrderRequest = {
       clientName: this.nombre().trim(), clientPhone: this.celular().trim(),
       channel: conPerfumes ? this.cart.catalogType() || 'CONSOLIDADO' : 'STOCK', deliveryMethod: this.entrega(),
-      shippingName: shalom ? quien.nombre : '', shippingDni: shalom ? this.recibeDni().trim() : '', shippingPhone: shalom ? quien.celular : '',
+      shippingName: shalom ? quien.nombre : '', shippingDni: shalom ? this.dni() : '', shippingPhone: shalom ? quien.celular : '',
       shippingAddress: a ? `Shalom ${[a.nombre, a.direccion].filter(Boolean).join(' - ')}`.slice(0, 255) : shalom ? '' : distritoEscrito(this.distrito()),
       shippingDepartment: a?.departamento ?? '', shippingAgency: a?.nombre ?? '',
       items: conPerfumes ? this.cart.getOrderItems() : [], promotions: conPerfumes ? this.cart.getPromoLines() : [],
@@ -356,6 +365,7 @@ export class PedidoStore {
       entrega: { tipo: this.entrega() || 'LIMA', nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
         destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : distritoEscrito(this.distrito()) },
       cambioPrecio: false, cambioDatos: false, intentoPrevio: false, alRecibir: this.pagaAlRecibir(), envioGratis: this.envioGratis(), regalo: this.regalo.es(), ...this.envioFijo(),
+      ...(shalom && this.sinDni() ? { dniDespues: true } : {}), ...(this.conAdelanto() ? { adelanto: true } : {}), ...(this.empaque() ? { empaque: { monto: this.empaque(), tarjeta: this.regalo.tarjeta().trim() } } : {}),
     };
   }
 
@@ -430,7 +440,7 @@ export class PedidoStore {
     this.pedido.set(p);
     // Al sumar a un pedido, la venta es solo lo agregado: el resto ya se contó.
     eventoPedidoCreado(foto.sumado ? foto.totalEnviado + (belleza?.total ?? 0) : o.totalPen);
-    this.sumarAPedido.set(false); this.codigoExistente.set(''); this.regalo.es.set(false);
+    this.sumarAPedido.set(false); this.codigoExistente.set(''); this.regalo.terminar();
     this.fase.set('listo');
     this.olvidarBorrador();
   }
@@ -460,7 +470,7 @@ export class PedidoStore {
   enviarSinCodigo(): void {
     if (this.enviando() || !this.sinRegistro()) return;
     anotarPaso('whatsapp');
-    window.open(waLink(mensajePedido({ ...this.foto(), codigo: this.sumarAPedido() ? this.codigoExistente().trim().toUpperCase() : '' }, this.recibeDni().trim(), this.pudoRegistrarse() ? 'pudo-registrarse' : 'no-registrado')), '_blank');
+    window.open(waLink(mensajePedido({ ...this.foto(), codigo: this.sumarAPedido() ? this.codigoExistente().trim().toUpperCase() : '' }, this.dni(), this.pudoRegistrarse() ? 'pudo-registrarse' : 'no-registrado')), '_blank');
     this.sinCodigoAbierto.set(true);
   }
   /** «Sí, ya lo envié»: el pedido queda en manos de WhatsApp y la bolsa se vacía. */
@@ -494,7 +504,7 @@ export class PedidoStore {
 
   mensajeWhatsApp(): string {
     const p = this.pedido();
-    return p ? mensajePedido(p, this.recibeDni().trim()) : '';
+    return p ? mensajePedido(p, this.dni()) : '';
   }
   /** Un solo mensaje, con el código. Se puede abrir las veces que haga falta. */
   enviarWhatsApp(): void {

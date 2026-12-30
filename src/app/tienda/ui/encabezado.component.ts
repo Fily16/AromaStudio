@@ -4,6 +4,7 @@ import { NavigationEnd, NavigationStart, Router, RouterLink, RouterLinkActive } 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BolsaService } from '../nucleo/bolsa.service';
 import { BuscadorService } from '../nucleo/buscador.service';
+import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
 import { FavoritosService } from '../nucleo/favoritos.service';
@@ -29,6 +30,7 @@ export class EncabezadoComponent {
   private contenido = inject(ContenidoService);
   private buscador = inject(BuscadorService);
   private envio = inject(EnvioService);
+  private condiciones = inject(CondicionesService);
   protected readonly bolsa = inject(BolsaService);
   protected readonly favoritos = inject(FavoritosService);
 
@@ -46,7 +48,14 @@ export class EncabezadoComponent {
     const d = this.envio.destino(), lima = this.envio.alRecibir(d);
     return d === PROVINCIA ? 'franja_provincia' : d && !lima ? 'franja_lejos' : this.enPerfumes() ? (d ? 'franja_perfumes_lima' : 'franja_perfumes') : d ? 'franja_lima' : 'franja';
   });
-  protected readonly franja = computed(() => montosEnteros(this.contenido.t(this.cual(), '', { monto: soles(this.envio.costo()?.gratisDesde ?? 0), dias: this.envio.dias(PROVINCIA) })));
+  protected readonly franja = computed(() => this.adelanto() || montosEnteros(this.contenido.t(this.cual(), '', { monto: soles(this.envio.costo()?.gratisDesde ?? 0), dias: this.envio.dias(PROVINCIA) })));
+  /** A provincia, los dos montos de su bolsa o, sin nada todavía, el primero. Sin destino, lo de Lima y lo de provincia. */
+  private readonly adelanto = computed(() => {
+    const cual = this.cual(), c = this.condiciones;
+    if (!this.envio.adelanto() || (cual === 'franja_provincia' ? !c.conAdelanto() : cual !== 'franja')) return '';
+    const p = c.partes(c.base(null) ?? 0);
+    return montosEnteros(this.contenido.t(cual === 'franja' ? 'franja_adelanto_todos' : this.enPerfumes() ? 'franja_adelanto_perfumes' : 'franja_adelanto', '', { envio: p.envio, resto: c.base(null) && !this.enPerfumes() ? p.resto : 'el resto' }));
+  });
   /** Computadora: lo que en celular no cabe en un renglón. */
   protected readonly franjaMas = computed(() => this.contenido.t(`${this.cual()}_mas`));
   /** En celular, Inicio ya trae las categorías con foto, y la ficha y la bolsa van directo a lo suyo. */
