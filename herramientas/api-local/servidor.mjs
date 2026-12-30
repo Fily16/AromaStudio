@@ -26,6 +26,7 @@ const pedidos = new Map();
 const porClave = new Map(); // requestKey -> código
 let n = 9000;
 const hojas = new Map(); // Libro de Reclamaciones: requestKey -> { code, createdAt }. No guarda lo que se escribe.
+const camino = new Map(); // Contador del camino a la compra: solo fecha, paso y equipo.
 const HORA = 3600e3;
 
 const stock = () => esc.stock === 'mucho'
@@ -142,6 +143,7 @@ createServer(async (req, res) => {
   const lim = +(u.searchParams.get('limit') ?? 8);
   if (req.method === 'GET') {
     let m;
+    if (r === '/admin/funnel') return enviar(200, [...camino.values()]);
     if (r === '/products') return enviar(200, productos);
     if (r === '/products/suggest') return enviar(200, buscar(u.searchParams.get('q') ?? '').slice(0, lim));
     if (r === '/products/related') { const ids = (u.searchParams.get('ids') ?? '').split(',').map(Number);
@@ -158,6 +160,13 @@ createServer(async (req, res) => {
       // Como el servidor en su segunda etapa: el celular es obligatorio. Aquí no hay límite de intentos.
       if (!cel(req.headers['x-order-phone'])) return enviar(400, { message: 'Se requiere el celular del pedido.' });
       return o && cel(o.clientPhone) === cel(req.headers['x-order-phone']) ? enviar(200, publico(o)) : enviar(404, { message: 'No encontramos un pedido con esos datos.' }); }
+  }
+  if (req.method === 'POST' && r === '/funnel') {
+    const step = u.searchParams.get('paso'), device = u.searchParams.get('equipo');
+    if (!['visita', 'producto', 'bolsa', 'datos', 'pedido', 'whatsapp'].includes(step) || !['celular', 'pc'].includes(device)) return enviar(400, null);
+    const date = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Lima' }), k = `${date} ${step} ${device}`;
+    camino.set(k, { date, step, device, total: (camino.get(k)?.total ?? 0) + 1 });
+    return enviar(204, null);
   }
   if (req.method === 'POST' && r === '/orders') {
     let o; try { o = registrar(b); } catch (e) { if (typeof e !== 'string') throw e; return enviar(400, { message: e }); }

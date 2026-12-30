@@ -19,6 +19,7 @@
       }
     }
     <button class="adm-btn" [class.primary]="showProfit()" (click)="toggleProfit()">Ganancia</button>
+    <button class="adm-btn" [class.primary]="showFunnel()" (click)="showFunnel.set(!showFunnel())">Visitas</button>
     <select class="adm-select" style="width:auto" (change)="onSelectConsolidado($event)">
       @for (c of consolidados(); track c.id) {
         <option [value]="c.id" [selected]="c.id === selectedId()">Consolidado #{{ c.id }} · {{ c.status }}</option>
@@ -123,6 +124,8 @@
     Pedidos de entrega inmediata. Al <b>Aceptar</b> uno se descuenta del stock y se registra la ganancia de tienda.
   </p>
 }
+
+@if (showFunnel()) { <app-funnel /> }
 
 <!-- Ganancia total por periodo (mes/semana/año) -->
 @if (showProfit()) {

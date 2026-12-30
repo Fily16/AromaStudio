@@ -1,3 +1,5 @@
+import { anotarPaso } from '../tienda/nucleo/camino';
+
 /**
  * Número de WhatsApp del negocio, centralizado: antes estaba copiado a mano en
  * 7+ archivos y el footer mostraba un número distinto al que abrían los enlaces.
@@ -12,8 +14,9 @@ export function waLink(text?: string): string {
     : `https://wa.me/${WHATSAPP_PHONE}`;
 }
 
-/** Dispara los píxeles de TikTok y Meta con el evento 'Contact'. */
+/** Dispara los píxeles de TikTok y Meta con el evento 'Contact' y suma en el contador propio. */
 export function trackContact(payload?: Record<string, unknown>): void {
+  anotarPaso('whatsapp');
   try { (window as any).ttq?.track('Contact', payload ?? {}); } catch { }
   try { (window as any).fbq?.('track', 'Contact', payload ?? {}); } catch { }
 }

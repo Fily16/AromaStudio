@@ -7,6 +7,7 @@ import { Order, Consolidado, AllocationResponse, MissingItem, MissingStatus, Sup
          Promotion, ProfitReport, OrderPromo, OrderItem, FillReport, SingleSupplierPlan, NsoBlockedItem } from '../../../models/api.models';
 import { CdnImgPipe } from '../../../shared/cdn-img.pipe';
 import { nsoStatusInfo, NsoStatusInfo } from '../../../shared/nso-labels';
+import { FunnelComponent } from '../funnel/funnel.component';
 import { MediaGalleryComponent } from '../shared/media-gallery.component';
 import { MissingPanelComponent, UnavailableEntry } from './missing-panel.component';
 import { nsoBlockedIdSet, nsoBlockedLabel, nsoBlockedSummary, nsoBlockedWhatsappText } from './nso-blocked.util';
@@ -19,7 +20,7 @@ import { nsoBlockedIdSet, nsoBlockedLabel, nsoBlockedSummary, nsoBlockedWhatsapp
 @Component({
   selector: 'app-orders',
   standalone: true,
-  imports: [DecimalPipe, DatePipe, RouterLink, CdnImgPipe, MediaGalleryComponent, MissingPanelComponent],
+  imports: [DecimalPipe, DatePipe, RouterLink, CdnImgPipe, FunnelComponent, MediaGalleryComponent, MissingPanelComponent],
   templateUrl: './orders.component.html',
   styleUrl: './orders.component.css'
 })
@@ -371,6 +372,7 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
 
   // --- Ganancia por periodo ---
   showProfit = signal(false);
+  showFunnel = signal(false);
   profitGran = signal<'month' | 'week' | 'year'>('month');
   profitReport = signal<ProfitReport | null>(null);
   profitMax = computed(() => {

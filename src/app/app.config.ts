@@ -4,6 +4,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { alCambiarPagina } from './tienda/movimiento/transicion';
+import { iniciarCamino } from './tienda/nucleo/camino';
 import { sessionExpiredInterceptor } from './services/session-expired.interceptor';
 
 /**
@@ -24,6 +25,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideEnvironmentInitializer(callarTransicionOmitida),
+    provideEnvironmentInitializer(iniciarCamino),
     // Transición entre páginas de la tienda (el panel la salta)
     provideRouter(routes, withViewTransitions({ skipInitialTransition: true, onViewTransitionCreated: alCambiarPagina })),
     // Sesión admin vencida (401/403 en peticiones con token) → login con aviso

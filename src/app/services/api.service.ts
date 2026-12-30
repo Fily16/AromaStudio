@@ -7,7 +7,7 @@ import {
   DashboardStats, AppConfig, PublicConfig, OrderRequest, LoginResponse, AgentToken, AgentTokenStatus,
   StockPurchaseRequest, BreakdownSection, FullBreakdownResponse,
   Supplier, ImportSummary, AllocationResponse, SuggestResult, OperationsSummary, MissingItem, MissingStatus,
-  Promotion, ProfitReport, SupplierRequest, ColumnMapping, ImportPreview, PublishRequest,
+  Promotion, FunnelCount, ProfitReport, SupplierRequest, ColumnMapping, ImportPreview, PublishRequest,
   MatchCandidate, SupplierConstraint, PurchasePlan, MarginReportRow, ProductOffersView,
   ConsolidadoPublic, MediaSummary, PhotoCandidate, PhotoRow, FillExcelResponse, SingleSupplierPlan,
   OfferIndexRow, NsoSummary, NsoIndexRow, NsoReviewItem, NsoBrandGroup, NsoProductRow,
@@ -583,6 +583,10 @@ export class ApiService {
   }
 
   // --- Ganancia por periodo (admin) ---
+  getFunnel(dias: number): Observable<FunnelCount[]> {
+    return this.http.get<FunnelCount[]>(`${this.url}/admin/funnel`, { params: { dias }, headers: this.authHeaders() });
+  }
+
   getProfitReport(granularity: 'month' | 'week' | 'year'): Observable<ProfitReport> {
     return this.http.get<ProfitReport>(`${this.url}/admin/profit-report`, {
       params: { granularity }, headers: this.authHeaders()

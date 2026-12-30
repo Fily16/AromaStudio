@@ -1,7 +1,9 @@
+import { anotarPaso } from './camino';
+
 /**
  * Píxeles de TikTok (ttq) y Meta (fbq). Un solo lugar, con los MISMOS nombres estándar que la tienda
  * ya usaba: ViewContent, Search, AddToCart, InitiateCheckout, PlaceAnOrder (TikTok) / Purchase (Meta), Contact.
- * Nunca lanza errores: si el píxel no cargó, no pasa nada.
+ * Los de compra también suman en el contador propio (`camino.ts`). Nunca lanza errores: si el píxel no cargó, no pasa nada.
  */
 type Datos = Record<string, unknown>;
 
@@ -37,6 +39,7 @@ export function eventoBuscar(texto: string): void {
 }
 
 export function eventoAgregar(p: ProductoEvento, cantidad = 1): void {
+  anotarPaso('bolsa');
   const valor = (p.precio ?? 0) * cantidad;
   enviar('AddToCart', 'AddToCart',
     { content_id: p.id, content_name: p.nombre, content_type: 'product', quantity: cantidad, price: p.precio, value: valor, currency: 'PEN' },
@@ -45,6 +48,7 @@ export function eventoAgregar(p: ProductoEvento, cantidad = 1): void {
 
 /** El cliente pasa a dar sus datos (perfumes) o abre WhatsApp con su bolsa (belleza). */
 export function eventoIniciarPedido(valor: number, unidades: number): void {
+  anotarPaso('datos');
   enviar('InitiateCheckout', 'InitiateCheckout',
     { content_type: 'product', value: valor, currency: 'PEN', quantity: unidades },
     { value: valor, currency: 'PEN', num_items: unidades });
@@ -52,6 +56,7 @@ export function eventoIniciarPedido(valor: number, unidades: number): void {
 
 /** Solo cuando el backend registró el pedido. Una bolsa enviada por WhatsApp todavía NO es una compra. */
 export function eventoPedidoCreado(total: number): void {
+  anotarPaso('pedido');
   enviar('PlaceAnOrder', 'Purchase',
     { content_type: 'product', value: total, currency: 'PEN' }, { value: total, currency: 'PEN', content_type: 'product' });
 }

@@ -333,6 +333,14 @@ export interface ProfitPeriod {
   consolidado: number;
   total: number;
 }
+/** Visitas que llegaron a un paso de la compra en un día (GET /admin/funnel). */
+export interface FunnelCount {
+  date: string;
+  step: 'visita' | 'producto' | 'bolsa' | 'datos' | 'pedido' | 'whatsapp';
+  device: 'celular' | 'pc';
+  total: number;
+}
+
 export interface ProfitReport {
   granularity: string;
   periods: ProfitPeriod[];
