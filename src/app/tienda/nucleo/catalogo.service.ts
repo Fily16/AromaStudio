@@ -3,9 +3,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Product, Promotion } from '../../models/api.models';
 import {
-  FAMILY_ORDER, SEASON_LABEL, SEASON_ORDER, familyLabel, noteLabel, parseNotes,
+  FAMILY_ORDER, FamilyCode, SEASON_LABEL, SEASON_ORDER, familyLabel, noteFamily, noteLabel, parseNotes,
 } from '../../components/shared/note-catalog';
-import { Consulta, crearDiccionario, interpretar } from './consulta';
+import { Consulta, Idea, crearDiccionario, cumpleTexto, interpretar } from './consulta';
 import { ContenidoService } from './contenido.service';
 import { surtido } from './cuenta-bolsa';
 import { PerfumesService } from './perfumes.service';
@@ -16,12 +16,30 @@ import {
 } from './modelos';
 import { POCAS_UNIDADES, ahorroPerfume, generoTexto, imagenPromo, marcaVisible, marcasDePerfume, nombreVisible, opcionesCanal, perfumesDestacados } from './perfumes';
 import {
-  FILTROS_VACIOS, FiltroLista, FiltrosCatalogo, VistaIndexada, contarActivos, filtrar, filtrosAUrl, filtrosDesdeUrl, rangoRegalo,
+  FILTROS_VACIOS, FiltroLista, FiltrosCatalogo, VistaIndexada, coincidencia, contarActivos, filtrar, filtrosAUrl, filtrosDesdeUrl, rangoRegalo,
 } from './filtros';
 import { RegaloService } from './regalo.service';
-import { aSlug, normalizar, soles } from './texto';
+import { aSlug, normalizar, rellenar, soles } from './texto';
 import { ventaja } from './tiendas';
 import { imagenRespaldo } from './validar-contenido';
+
+/** Aroma de una familia, como se busca y como se dice («Buscamos «notas dulces».»). Las palabras de la gente están en `tienda.json → sinonimos`. */
+const NOTAS_DE: Partial<Record<FamilyCode, string>> = {
+  citrico: 'notas cítricas', floral: 'notas florales', frutal: 'notas frutales', dulce: 'notas dulces',
+  especiado: 'notas especiadas', amaderado: 'notas amaderadas', aromatico: 'notas aromáticas',
+};
+const OCASIONES: Record<string, string> = { dia: 'para el día', noche: 'para la noche', versatil: 'versátil' };
+
+/** Para quién es un perfume: lo dice `category`. Si dice unisex pero su nombre o su tipo dicen «Women» o «Men», no se ofrece para el otro. */
+function paraQuien(p: Product): { propio: string; todos: string } {
+  const n = normalizar(`${p.name} ${p.type ?? ''}`), ella = /\bwomen\b|\bfor her\b/.test(n), el = /\bmen\b|\bfor him\b/.test(n);
+  switch (p.category) {
+    case 'men': return { propio: 'hombre', todos: 'hombre' };
+    case 'women': return { propio: 'mujer', todos: 'mujer' };
+    case 'unisex': return { propio: ella === el ? 'unisex' : ella ? 'mujer' : 'hombre', todos: ella === el ? 'unisex hombre mujer' : ella ? 'unisex mujer' : 'unisex hombre' };
+    default: return { propio: '', todos: '' };
+  }
+}
 
 /** Códigos de barras comparables: solo dígitos y sin ceros delante ('0880…' = '880…'). */
 export const codigoComparable = (c: string | null | undefined): string => (c ?? '').replace(/\D/g, '').replace(/^0+/, '');
@@ -181,8 +199,21 @@ export class CatalogoService {
   /** Sinónimos, páginas y palabras conocidas: `tienda.json → paginas.buscador`. */
   private readonly diccionario = computed(() => crearDiccionario(
     this.contenido.seccion('buscador', 'sinonimos'), this.contenido.seccion('buscador', 'paginas'), this.productos().map((v) => v.busca.todo)));
-  /** Lo que la persona quiso decir (sinónimos, tipeo, piel y páginas). */
-  interpretar(texto: string): Consulta { return interpretar(texto, this.diccionario()); }
+  /** Lo que la persona quiso decir (sinónimos, tipeo, piel y páginas). Si nada lo cumple entero, lo más cercano que sí hay (`parecido`). */
+  interpretar(texto: string): Consulta {
+    const c = interpretar(texto, this.diccionario()), lista = this.productos();
+    const hay = (ideas: Idea[]) => lista.some((v) => coincidencia(v, texto, { ...c, ideas }) > 0);
+    if (c.ideas.length < 2 || c.paginas.length || this.estadoPerfumes() === 'cargando' || hay(c.ideas)) return c;
+    // Se queda lo que es nombre, marca o tipo de algún producto; una palabra suelta de la descripción no alcanza («labial rojo»).
+    const ideas = c.ideas.filter((i) => !i.piel && lista.some((v) => cumpleTexto(`${v.busca.nombre} ${v.busca.tipo}`, i)));
+    while (ideas.length && !hay(ideas)) ideas.pop();
+    return ideas.length ? { ...c, ideas, parecido: true } : c;
+  }
+  /** «No encontramos «perfume dior» tal cual…»; '' si lo que se muestra es lo que se pidió. */
+  avisoParecido(texto: string): string {
+    return this.interpretar(texto).parecido
+      ? rellenar(this.contenido.seccion('buscador', 'buscador').textos['parecido'] ?? '', { texto: texto.trim() }) : '';
+  }
 
   /** Mismo tipo de producto: misma categoría (belleza) o misma marca/género (perfumes). */
   similares(v: VistaProducto, max = 8): VistaIndexada[] {
@@ -272,6 +303,7 @@ export class CatalogoService {
       ? { src: p.imageUrl, srcMovil: p.imageUrl, alt, ancho: 700, alto: 700 }
       : imagenRespaldo(alt);
     const notas = [...parseNotes(p.notesTop), ...parseNotes(p.notesMiddle), ...parseNotes(p.notesBase)];
+    const quien = paraQuien(p), familias = new Set([p.olfactiveFamily as FamilyCode, ...notas.map(noteFamily)]);
     return {
       clave: `perfume:${p.id}`, tipo: 'perfume', ruta: ['/producto', p.id], marca, marcaSlug: aSlug(marca),
       tipoProducto: 'Perfume', paraQue: '', paraQueCorto: '',
@@ -280,10 +312,13 @@ export class CatalogoService {
       ...this.ventaPerfume(p), esNuevo: !!p.isNew, belleza: null, perfume: p,
       busca: {
         nombre: normalizar(`${p.brand} ${p.name}`),
-        tipo: normalizar(`perfume ${cat.nombre}`),
-        todo: normalizar([p.brand, p.name, p.sku, p.gtin, 'perfume', cat.nombre, generoTexto(p.category),
-          p.category === 'men' ? 'hombre' : p.category === 'women' ? 'mujer' : 'hombre mujer', p.type,
-          ...notas.map((n) => `${n.replace(/_/g, ' ')} ${noteLabel(n)}`)].join(' ')),
+        // Su familia y para quién es pesan más que una nota suelta.
+        tipo: normalizar(`perfume ${cat.nombre} ${quien.propio} ${NOTAS_DE[p.olfactiveFamily as FamilyCode] ?? ''}`),
+        todo: normalizar([p.brand, p.name, p.sku, p.gtin, 'perfume', cat.nombre, quien.todos, p.type,
+          // La nota «crema» se omite: quien escribe «crema» busca una crema.
+          ...notas.filter((n) => n !== 'cream').map((n) => `${n.replace(/_/g, ' ')} ${noteLabel(n)}`),
+          ...[...familias].map((x) => (x && NOTAS_DE[x]) || ''), OCASIONES[p.occasion ?? ''] ?? '', ...parseNotes(p.seasons).map((x) => SEASON_LABEL[x] ?? ''),
+        ].join(' ')),
       },
     };
   }

@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { BuscadorService } from '../nucleo/buscador.service';
 import { CatalogoService } from '../nucleo/catalogo.service';
 import { CondicionesService } from '../nucleo/condiciones.service';
+import { loQueFalta } from '../nucleo/consulta';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { trackContact } from '../../shared/whatsapp.util';
 import { HojaDirective } from './hoja.directive';
@@ -35,13 +36,20 @@ import { ImagenComponent } from './imagen.component';
           </ul>
         } @else {
           @if (b.sinResultados()) { <p class="n-t3 nada">{{ vacio() }}</p> }
-          @if (b.aclaracion(); as a) { <p class="ayuda">{{ a }}</p> }
-          @if (seguir().length || b.sinResultados()) {
+          @if (b.aviso() || b.aclaracion(); as a) { <p class="ayuda">{{ a }}</p> }
+          @if (arriba().length || b.sinResultados()) {
             <ul class="atajos">
-              @for (a of seguir(); track a.tipo + a.nombre) {
+              @for (a of arriba(); track a.tipo + a.nombre) {
                 <li><a [routerLink]="a.ruta" [queryParams]="a.parametros" [fragment]="a.ancla" (click)="b.cerrar()"><span class="n-t3">{{ a.nombre }}</span><small>{{ a.detalle }}</small></a></li>
               }
               @if (b.sinResultados()) { <li><a [href]="b.whatsapp()" target="_blank" rel="noopener" (click)="contacto()"><span class="n-t3">{{ textoWhatsapp() }}</span></a></li> }
+            </ul>
+          }
+          @if (b.sugerencias().length) {
+            <ul class="ideas pegadas">
+              @for (a of b.sugerencias(); track a.tipo + a.nombre) {
+                <li><a class="n-filtro" [routerLink]="a.ruta" [queryParams]="a.parametros" (click)="b.cerrar()"><span>@if (partes(a.nombre); as p) {{{ p[0] }}{{ p[1] }}<b>{{ p[2] }}</b>} @else {{{ a.nombre }}}</span></a></li>
+              }
             </ul>
           }
           @if (b.total()) {
@@ -49,7 +57,7 @@ import { ImagenComponent } from './imagen.component';
               @for (v of b.productos(); track v.clave) {
                 <li><a [routerLink]="v.ruta" (click)="b.cerrar()">
                   <span class="foto">@if (v.foto; as f) { <n-imagen [imagen]="f" alt="" encaje="cubrir" tamanos="72px" /> } @else { <n-imagen class="fundir" [imagen]="v.imagen" alt="" apoyo="50% 100%" /> }</span>
-                  <span class="datos"><b>{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</b><small>{{ v.marca }}@if (v.belleza) { {{ v.nombreCorto }}}</small><span class="cuanto">{{ v.precio.texto }}@if (condiciones.puesto(v, v.precio.valor); as x) { <small>{{ x }}</small> }</span></span>
+                  <span class="datos"><b>{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</b><small>{{ v.marca }}@if (v.belleza) { {{ v.nombreCorto }}}</small><span class="cuanto">{{ v.precio.texto }}@if (condiciones.puesto(v, v.precio.valor); as x) { <small>{{ x }}</small> }@if (v.perfume && !v.comprable) { <small>&ngsp;{{ v.estadoTexto }}</small> }</span></span>
                 </a></li>
               }
             </ul>
@@ -58,6 +66,13 @@ import { ImagenComponent } from './imagen.component';
             <p class="ayuda">{{ s().textos['sugerencias'] }}</p>
             <div class="ideas">@for (i of s().items; track i.id) { <button type="button" class="n-filtro" (click)="b.escribir(i.titulo)">{{ i.titulo }}</button> }</div>
           } @else if (!b.atajos().length) { <p class="ayuda">Buscando…</p> }
+          @if (b.otrasPaginas().length) {
+            <ul class="atajos otras">
+              @for (a of b.otrasPaginas(); track a.nombre) {
+                <li><a [routerLink]="a.ruta" [queryParams]="a.parametros" [fragment]="a.ancla" (click)="b.cerrar()"><span class="n-t3">{{ a.nombre }}</span><small>{{ a.detalle }}</small></a></li>
+              }
+            </ul>
+          }
         }
       </div>
     </dialog>
@@ -73,6 +88,8 @@ import { ImagenComponent } from './imagen.component';
     .ayuda { color: var(--n-gris); margin-bottom: 12px; font-size: var(--n-t-chico); }
     .nada { margin-bottom: 14px; }
     .ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+    .pegadas { list-style: none; padding: 0; margin-bottom: 20px; } .pegadas b { font-weight: 700; }
+    .otras { margin: 20px 0 0; }
     .atajos { list-style: none; padding: 0; margin-bottom: 28px; }
     .atajos a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--n-linea); text-decoration: none; }
     .atajos .n-t3 { font-size: 1rem; } .atajos a:hover .n-t3 { text-decoration: underline; text-underline-offset: .25em; }
@@ -100,6 +117,10 @@ export class BuscadorComponent {
 
   /** WhatsApp va directo, con lo buscado ya escrito: el paso por Contacto sobra. */
   protected readonly seguir = computed(() => this.b.atajos().filter((a) => a.tipo !== 'ayuda' || a.ruta[0] !== '/contacto'));
+  /** Antes de los productos: la página que se escribió entera o, sin resultados, a dónde seguir. */
+  protected readonly arriba = computed(() => (this.b.sinResultados() ? this.seguir() : this.b.paginas()));
+  /** El nombre partido, para poner en negrita lo que falta escribir. */
+  protected partes(nombre: string) { return loQueFalta(nombre, this.b.texto()); }
   protected readonly textoWhatsapp = computed(() => this.s().acciones.find((a) => a.destino === '/contacto')?.texto || 'Pregúntanos por WhatsApp');
   protected contacto() { trackContact({ content_name: 'WhatsApp buscador' }); }
 
@@ -110,7 +131,7 @@ export class BuscadorComponent {
     if (!b.abierto() || !b.activo()) return '';
     if (b.sinResultados()) return `${this.vacio()} Hay ${m + 1} formas de seguir.`;
     if (!n && !m) return 'Buscando';
-    return [b.aclaracion(), n ? (n === 1 ? '1 producto.' : `${n} productos.`) : '', m ? (m === 1 ? '1 página relacionada.' : `${m} páginas relacionadas.`) : ''].filter(Boolean).join(' ');
+    return [b.aviso() || b.aclaracion(), n ? (n === 1 ? '1 producto.' : `${n} productos.`) : '', m ? (m === 1 ? '1 página relacionada.' : `${m} páginas relacionadas.`) : ''].filter(Boolean).join(' ');
   });
   constructor() {
     effect((limpiar) => {

@@ -1042,6 +1042,7 @@
             "vacio": "No encontramos «{texto}».",
             "sugerencias": "Prueba con",
             "aclaracion": "Buscamos {terminos}.",
+            "parecido": "No encontramos «{texto}» tal cual. Esto es lo más parecido.",
             "mensaje": "Hola, Nurevia. Busco {texto}."
           },
           "items": [
@@ -1165,22 +1166,87 @@
             },
             {
               "id": "perfume",
-              "titulo": "colonia, colonias, fragancia, fragancias, perfume árabe, perfumes árabes",
+              "titulo": "colonia, colonias, fragancia, fragancias, perfume árabe, perfumes árabes, aroma, aromas, olor, huela, huele",
               "texto": "perfume"
             },
             {
               "id": "hombre",
-              "titulo": "varón, masculino, caballero, hombres",
+              "titulo": "varón, varones, masculino, caballero, hombres, men, papá, padre, día del padre, novio, esposo",
               "texto": "hombre"
             },
             {
               "id": "mujer",
-              "titulo": "femenino, dama, mujeres",
+              "titulo": "femenino, dama, damas, mujeres, women, ella, mamá, madre, día de la madre, novia, esposa",
               "texto": "mujer"
             },
             {
+              "id": "notas-dulces",
+              "titulo": "dulce, dulces, dulcecito, dulzón",
+              "texto": "notas dulces"
+            },
+            {
+              "id": "notas-citricas",
+              "titulo": "cítrico, cítrica, cítricos, cítricas",
+              "texto": "notas cítricas"
+            },
+            {
+              "id": "notas-frescas",
+              "titulo": "fresco, fresca, frescos, frescas",
+              "texto": "notas cítricas | notas aromáticas"
+            },
+            {
+              "id": "notas-florales",
+              "titulo": "floral, florales, flores",
+              "texto": "notas florales"
+            },
+            {
+              "id": "notas-frutales",
+              "titulo": "frutal, frutales, afrutado, frutas",
+              "texto": "notas frutales"
+            },
+            {
+              "id": "notas-amaderadas",
+              "titulo": "amaderado, amaderada, amaderados, madera, maderas",
+              "texto": "notas amaderadas"
+            },
+            {
+              "id": "notas-especiadas",
+              "titulo": "especiado, especiada, especias",
+              "texto": "notas especiadas"
+            },
+            {
+              "id": "aclarar",
+              "titulo": "blanqueador, blanqueadora, aclarante, aclarar",
+              "texto": "manchas | tono desigual"
+            },
+            {
+              "id": "vainilla",
+              "titulo": "vanilla",
+              "texto": "vainilla"
+            },
+            {
+              "id": "almizcle",
+              "titulo": "musk",
+              "texto": "almizcle"
+            },
+            {
+              "id": "para-la-noche",
+              "titulo": "noche, de noche, para la noche",
+              "texto": "para la noche | versátil"
+            },
+            {
+              "id": "para-el-dia",
+              "titulo": "para el día, de día",
+              "texto": "para el día | versátil"
+            },
+            {
+              "id": "dr-althea",
+              "titulo": "doctor althea, doctora althea",
+              "texto": "dr.althea"
+            },
+            {
               "id": "palabras-sin-efecto",
-              "titulo": "rostro, cara, facial, piel facial, producto, productos, belleza, skincare, skin care",
+              "titulo": "rostro, cara, facial, piel facial, producto, productos, belleza, skincare, skin care, regalo, regalos, regalar",
               "texto": ""
             }
           ]
@@ -1194,7 +1260,7 @@
             {
               "id": "como-comprar",
               "titulo": "Cómo comprar",
-              "texto": "caja, cajas, caja de 6, caja de 12, surtido, unidad, una unidad, unidades, mínimo, compra mínima, pago, pagos, pagar, cómo comprar, cómo compro, yape, plin, tarjeta, transferencia, ayuda, preguntas",
+              "texto": "caja, cajas, caja de 6, caja de 12, surtido, unidad, una unidad, unidades, mínimo, compra mínima, pago, pagos, pagar, cómo comprar, cómo compro, contra entrega, contraentrega, pagar al recibir, yape, plin, tarjeta, transferencia, ayuda, preguntas",
               "enlace": {
                 "texto": "Desde 1 unidad, paso a paso",
                 "destino": "/ayuda"
@@ -1221,7 +1287,7 @@
             {
               "id": "envios",
               "titulo": "Envíos",
-              "texto": "envío, envíos, delivery, entrega, entregas, shalom, provincia, provincias, lima, recojo, agencia, llegan a, costo de envío, cuánto cuesta el envío, indrive",
+              "texto": "envío, envíos, delivery, entrega, entregas, shalom, provincia, provincias, lima, recojo, agencia, llegan a, costo de envío, cuánto cuesta el envío, demora, demoran, tarda, cuándo llega, envían, indrive",
               "enlace": {
                 "texto": "Lima y provincias",
                 "destino": "/ayuda#envios"
@@ -1234,6 +1300,33 @@
               "enlace": {
                 "texto": "Escríbenos por WhatsApp",
                 "destino": "/contacto"
+              }
+            },
+            {
+              "id": "cambios",
+              "titulo": "Cambios y devoluciones",
+              "texto": "devolución, devoluciones, devolver, devuelven, cambio, cambios, cambiar, garantía, reembolso, reclamo, reclamar, dañado, roto, rota, equivocado, llegó mal, no llegó, no me llegó",
+              "enlace": {
+                "texto": "Si algo sale mal",
+                "destino": "/ayuda#si-algo-sale-mal"
+              }
+            },
+            {
+              "id": "originales",
+              "titulo": "Productos originales",
+              "texto": "original, originales, son originales, réplica, imitación",
+              "enlace": {
+                "texto": "Si alguno no lo es, te devolvemos tu dinero",
+                "destino": "/ayuda#originales"
+              }
+            },
+            {
+              "id": "comprobante",
+              "titulo": "Comprobante",
+              "texto": "boleta, comprobante",
+              "enlace": {
+                "texto": "Te damos boleta de venta",
+                "destino": "/ayuda#comprobante"
               }
             },
             {
