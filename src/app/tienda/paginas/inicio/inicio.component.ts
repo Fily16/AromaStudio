@@ -11,7 +11,7 @@ import { eventoVerPagina } from '../../nucleo/eventos';
 import { ImagenEditable } from '../../nucleo/modelos';
 import { montosEnteros, plural, rellenar, soles } from '../../nucleo/texto';
 import { VistosService } from '../../nucleo/vistos.service';
-import { AcordeonComponent, EnvioComponent, IconoComponent, ImagenComponent, NombreIcono, TarjetaProductoComponent, usarSeo, OpinionesComponent } from '../../ui';
+import { AcordeonComponent, IconoComponent, ImagenComponent, NombreIcono, TarjetaProductoComponent, usarSeo, OpinionesComponent } from '../../ui';
 import { EligeRutinaComponent } from '../rutinas/partes/elige-rutina.component';
 import { AccionComponent } from '../servicio-comun/accion.component';
 
@@ -24,7 +24,7 @@ const FOTO_NEGOCIOS: ImagenEditable = { src: 'contenido/img/categorias/negocios-
  */
 @Component({
   selector: 'n-inicio',
-  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, IconoComponent, ImagenComponent, NgTemplateOutlet, OpinionesComponent, RouterLink, TarjetaProductoComponent],
+  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, IconoComponent, ImagenComponent, NgTemplateOutlet, OpinionesComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
@@ -55,7 +55,8 @@ export class InicioComponent {
     const m = i.titulo ? null : /^(.+?) (en .+)$/.exec(texto);
     return { id: i.id, titulo: m ? m[1] : i.titulo, dice: (m ? m[2] : texto).split(' · ').filter(Boolean) };
   }));
-  protected readonly conCategorias = computed(() => this.secciones().some((x) => x.id === 'categorias'));
+  /** Van después de los 4 primeros productos; si esa sección se apaga, bajo la portada. */
+  protected readonly conProductos = computed(() => this.secciones().some((x) => x.id === 'productos'));
   protected icono(id: string): NombreIcono { return ICONOS[id] ?? 'entregado'; }
 
   protected readonly categorias = computed(() => this.catalogo.categorias().filter((c) => c.imagen));
@@ -68,7 +69,6 @@ export class InicioComponent {
   });
 
   protected readonly productos = this.catalogo.dePortada;
-  protected readonly deNegocio = computed(() => this.productos().slice(0, 4));
   /** Los que se pueden pedir hoy. */
   protected readonly perfumes = computed(() => {
     const todos = this.catalogo.destacadosPerfumes(), hoy = todos.filter((v) => v.comprable);

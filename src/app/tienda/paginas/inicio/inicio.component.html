@@ -10,7 +10,7 @@
           @if (s.acciones[0]; as a) { <n-accion [enlace]="a" /> }
         </div>
       </section>
-      @if (!conCategorias()) { <ng-container [ngTemplateOutlet]="entrega" /> }
+      @if (!conProductos()) { <ng-container [ngTemplateOutlet]="entrega" /> }
       @if (!bolsa.sigueAqui() && bolsa.unidades(); as n) {
         <p class="sigue n-marco"><span><b>{{ t('sigue_aqui', 'Tu pedido sigue aquí') }}:</b> {{ plural(n, 'producto', 'productos') }}</span><a class="n-enlace" routerLink="/cart">{{ t('ver_bolsa', 'Ver bolsa') }}</a></p>
       }
@@ -24,13 +24,13 @@
           @if (negocio(); as x) { <li><a [routerLink]="x.destino"><n-imagen [imagen]="x.imagen" alt="" encaje="cubrir" apoyo="50% 58%" tamanos="(max-width: 999px) 80px, 170px" /><span>{{ t('negocios_corto', x.texto) }}</span></a></li> }
         </ul>
       </nav>
-      <ng-container [ngTemplateOutlet]="entrega" />
     }
     @case ('productos') {
       <section class="productos">
         <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
-        <div class="n-estante">@for (v of productos(); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
-        <n-envio class="n-nota n-marco" />
+        <div class="n-estante">@for (v of productos().slice(0, 4); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
+        <ng-container [ngTemplateOutlet]="entrega" />
+        <div class="n-estante">@for (v of productos().slice(4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
         <div class="n-marco mas">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }</div>
         <n-opiniones tienda corto class="n-marco" />
         <n-elige-rutina class="n-bloque" />
@@ -56,16 +56,6 @@
       <section class="n-bloque n-marco negocio">
         <n-imagen [imagen]="s.imagenes['principal']" encaje="cubrir" apoyo="50% 40%" tamanos="(max-width: 999px) 100vw, 34vw" />
         <div class="dice"><h2 class="n-t2">{{ s.titulo }}</h2><p class="n-cuerpo">{{ s.texto }}</p>@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }</div>
-        <table>
-          <caption>{{ s.textos['tabla'] || 'Precio por unidad, en soles' }}</caption>
-          <thead><tr><th scope="col">Producto</th><th scope="col">1 a 5</th><th scope="col">Desde 6</th><th scope="col">Desde 12</th></tr></thead>
-          <tbody>
-            @for (v of deNegocio(); track v.clave) {
-              @let p = v.belleza!.precios;
-              <tr><th scope="row"><a [routerLink]="v.ruta"><b>{{ v.tipoProducto }}</b> <span>{{ v.marca }} {{ v.nombreCorto }}</span></a></th><td>{{ p.unidad }}</td><td>{{ p.caja6 }}</td><td>{{ p.caja12 }}</td></tr>
-            }
-          </tbody>
-        </table>
       </section>
     }
     @case ('perfumes') {

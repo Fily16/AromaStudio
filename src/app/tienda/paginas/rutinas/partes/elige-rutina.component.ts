@@ -17,7 +17,7 @@ import { RutinaComponent } from './rutina.component';
         <div class="opciones" role="group" [attr.aria-label]="t('elige')">
           @for (o of todas(); track o.slug) { <button type="button" class="n-filtro" [attr.aria-pressed]="o.slug === r.slug" (click)="elegida.set(o.slug)">{{ o.nombre }} <small>{{ dinero(o.total) }}</small></button> }
         </div>
-        <n-rutina [rutina]="r" />
+        <n-rutina chica [rutina]="r" />
         <a class="n-enlace cel" routerLink="/rutinas">{{ t('ver_todas') }}</a>
       </div>
     }

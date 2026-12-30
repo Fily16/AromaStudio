@@ -368,17 +368,17 @@
             {
               "id": "elige",
               "titulo": "Agrega lo que quieras",
-              "texto": "Desde 1 unidad y mezclando productos. Desde 6 de belleza baja el precio de todos; desde 12, más."
+              "texto": "Desde 1 unidad. Con 6 o más de belleza baja el precio de todos."
             },
             {
               "id": "pide",
               "titulo": "Confirma tu pedido",
-              "texto": "Nos dejas tu nombre, tu celular y dónde lo recibes. Te damos un código."
+              "texto": "Con tu nombre, tu celular y dónde lo recibes."
             },
             {
               "id": "coordina",
               "titulo": "Coordina la entrega y el pago",
-              "texto": "En Lima pagas al recibir la belleza y los perfumes en stock. A provincia, antes del envío: Yape, Plin, transferencia o tarjeta."
+              "texto": "En Lima pagas al recibir la belleza y los perfumes en stock. A provincia, antes del envío."
             }
           ],
           "acciones": [
@@ -400,7 +400,7 @@
           "id": "negocio",
           "visible": true,
           "titulo": "Para negocios",
-          "texto": "Los mismos precios por cantidad, con la lista completa y una calculadora para saber cuánto te queda.",
+          "texto": "Precios por cantidad y una calculadora para saber cuánto te queda.",
           "acciones": [
             {
               "texto": "Ver precios para negocios",
@@ -434,7 +434,7 @@
           "id": "perfumes",
           "visible": true,
           "titulo": "Perfumes",
-          "texto": "Perfumes árabes, en stock o por encargo. En Lima, los que están en stock se pagan al recibir.",
+          "texto": "Árabes, en stock o por encargo.",
           "acciones": [
             {
               "texto": "Ver perfumes",
@@ -446,7 +446,7 @@
           "id": "dudas",
           "visible": true,
           "titulo": "Entrega y pago",
-          "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú. Si te queda una duda, escríbenos y te respondemos en el mismo chat.",
+          "texto": "¿Otra duda? Te respondemos por WhatsApp.",
           "items": [
             {
               "id": "pago",

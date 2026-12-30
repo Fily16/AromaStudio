@@ -12,4 +12,10 @@ describe('portada: Lima y provincia', () => {
     precioFijo(false);
     expect([dice('lima')[2], dice('provincia')[2]]).toEqual(['Envío desde S/ 10', 'Envío aprox. S/ 20']);
   });
+  it('primero 4 productos, después Lima y provincia, y la rutina tras los 8', () => {
+    montar();
+    const f = TestBed.createComponent(InicioComponent), el: HTMLElement = f.nativeElement; f.detectChanges();
+    const orden = [...el.querySelectorAll('.productos > .n-estante n-tarjeta, .motivos, n-elige-rutina')].map((x) => (x.tagName === 'N-TARJETA' ? 'P' : x.tagName === 'UL' ? 'E' : 'R')).join('');
+    expect(orden).toBe('PPPPEPPPPR');
+  });
 });
