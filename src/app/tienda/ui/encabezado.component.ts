@@ -55,8 +55,10 @@ export class EncabezadoComponent {
   protected readonly visto = signal(false);
   /** Volvió con productos guardados: se lo dice una vez, sin ventana. En la ficha y en la bolsa no hace falta. */
   protected readonly sigue = computed(() => {
-    const n = this.bolsa.unidades();
-    return this.visto() || !this.bolsa.sigueAqui() || /^\/(cart|belleza\/|producto\/|promocion\/)/.test(this.url()) ? '' : this.contenido.t('bolsa_sigue', '', { n: plural(n, 'producto', 'productos') });
+    // La bolsa primero; sin bolsa, lo que guardó para pensarlo.
+    const guardados = !this.bolsa.sigueAqui(), n = guardados ? (this.bolsa.unidades() ? 0 : this.favoritos.volvio()) : this.bolsa.unidades();
+    if (!n || this.visto() || /^\/(cart|favoritos|belleza\/|producto\/|promocion\/)/.test(this.url())) return null;
+    return { guardados, dice: this.contenido.t(guardados ? 'guardados_sigue' : 'bolsa_sigue', '', { n: plural(n, 'producto', 'productos') }) };
   });
 
   constructor() {
@@ -65,7 +67,7 @@ export class EncabezadoComponent {
     leer(typeof location === 'undefined' ? router.url : location.pathname);
     router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
       if (e instanceof NavigationStart) this.menu.set(false);
-      if (e instanceof NavigationEnd) { leer(e.urlAfterRedirects); if (e.urlAfterRedirects.startsWith('/cart')) this.visto.set(true); }
+      if (e instanceof NavigationEnd) { leer(e.urlAfterRedirects); if (/^\/(cart|favoritos)/.test(e.urlAfterRedirects)) this.visto.set(true); }
     });
   }
 

@@ -19,9 +19,14 @@ export class FavoritosService {
   /** Hay algo guardado que todavía no responde el servidor. */
   readonly pendientes = computed(() => this.ids().length > this.total());
 
+  /** Volvió con algo guardado de otro día: «Guardaste 3 productos». */
+  private readonly habiaAlAbrir: boolean;
+  readonly volvio = computed(() => (this.habiaAlAbrir ? this.total() : 0));
+
   constructor() {
     const leer = () => this.ids.set(clavesGuardadas(leerGuardado(FavoritosService.CLAVE), 200));
     leer();
+    this.habiaAlAbrir = this.ids().length > 0;
     alCambiarEnOtraPestana(FavoritosService.CLAVE, leer);
   }
 

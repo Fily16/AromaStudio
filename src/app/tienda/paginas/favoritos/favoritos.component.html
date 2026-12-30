@@ -1,11 +1,17 @@
 @if (productos().length) {
-  <header class="n-marco">
+  <div class="cab n-marco">
     <div><h1 class="n-t1">{{ lista().titulo }}</h1><p class="nota">{{ lista().texto }}</p></div>
     @if (paraBolsa().length > 1) { <button nBoton="linea" chico type="button" (click)="todosABolsa()">{{ lista().textos['agregar_todos'] }}</button> }
-  </header>
+  </div>
+  <div class="n-marco llevar">
+    <a nBoton [href]="wa()" target="_blank" rel="noopener">{{ lista().textos['whatsapp'] }}</a>
+    <button nBoton="linea" type="button" (click)="compartir()">{{ lista().textos['compartir'] }}</button>
+    <p class="nota">{{ lista().textos['whatsapp_nota'] }}</p>
+  </div>
+  <h2 class="n-solo-lector">{{ lista().textos['productos'] }}</h2>
   <div class="n-estante">@for (v of productos(); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
 } @else if (esperando()) {
-  <header class="n-marco"><div><h1 class="n-t1">{{ lista().titulo }}</h1><p role="status">Buscando lo que guardaste.</p></div></header>
+  <div class="cab n-marco"><div><h1 class="n-t1">{{ lista().titulo }}</h1><p role="status">Buscando lo que guardaste.</p></div></div>
 } @else {
   <section class="hoja">
     <h1 class="n-t1">{{ vacio().titulo }}</h1>

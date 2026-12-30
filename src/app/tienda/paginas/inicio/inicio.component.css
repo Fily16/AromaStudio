@@ -26,7 +26,7 @@ h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.
 .productos { padding-top: 12px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
 .mas n-accion { display: block; } .mas n-accion ::ng-deep a { width: 100%; }
 
-.otros { margin-block: 36px 16px; } .productos n-envio { margin-bottom: 14px; text-align: center; }
+.otros { margin-block: 36px 16px; } .productos n-opiniones:has(section) { margin-top: 36px; } .productos n-envio { margin-bottom: 14px; text-align: center; }
 
 /* Cuatro categorías con el producto en uso: una pausa entre la lista y los datos. */
 .vitrina { display: grid; grid-template-columns: 1fr 1fr; gap: 18px var(--n-hueco); margin-top: var(--n-aire); }
@@ -56,6 +56,11 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
   .portada { height: clamp(264px, 30vw, 480px); }
   .portada div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: 100%; padding-top: 0; width: 42%; max-width: 640px; }
   h1 { font-size: clamp(1.75rem, 3.1vw, 3rem); line-height: 1.08; max-width: 9em; } .portada .desde { margin-top: 10px; } .portada n-accion { margin-top: 16px; } .portada n-accion ::ng-deep a { min-height: 52px; }
+}
+/* Tableta: las cuatro de cada fila caben juntas, sin una suelta debajo. */
+@media (min-width: 701px) and (max-width: 999px) {
+  .productos { padding-top: 28px; } .productos .n-titulo { margin-bottom: 14px; } .productos .n-estante { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .categorias ul { padding-top: 16px; } .motivos { margin-top: 16px; padding-block: 16px; } .negocio n-imagen { aspect-ratio: 2; }
 }
 @media (min-width: 1000px) {
   .portada p { font-size: 1.125rem; } .portada .desde { margin-top: 14px; } .portada n-accion { margin-top: 22px; }

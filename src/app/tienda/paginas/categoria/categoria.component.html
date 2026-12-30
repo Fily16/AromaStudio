@@ -23,7 +23,7 @@
   } @else if (productos().length || (dePerfumes() && catalogo.estadoLista() === 'cargando')) {
     <section [attr.aria-label]="textos()['fichas'] || 'Productos'">
       <h2 class="n-solo-lector">{{ textos()['fichas'] || 'Productos' }}</h2>
-      @if (dePerfumes()) { <n-lista-perfumes [productos]="productos()" arriba /> } @else { <n-lista-belleza [productos]="productos()" /> }
+      @if (dePerfumes()) { <n-lista-perfumes [productos]="productos()" arriba /> } @else { <n-lista-belleza [productos]="productos()" [guia]="!lista.activos()" [categoria]="slug()" /> }
       @if (lista.hayMas()) { <div class="mas"><span class="n-nota">Viste {{ productos().length }} de {{ lista.total() }}</span><button nBoton="linea" type="button" (click)="lista.verMas()">Ver más</button></div> }
     </section>
   } @else if (catalogo.estadoPerfumes() !== 'error' || !dePerfumes()) {
@@ -37,7 +37,7 @@
     <section class="n-bloque"><div class="n-titulo"><h2 class="n-t3">{{ textos()['de_otras'] || 'De otras categorías' }}</h2></div><div class="n-estante">@for (v of deOtras(); track v.clave) { <n-tarjeta [producto]="v" /> }</div></section>
   }
 
-  @if (rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [rutina]="r" [titulo]="tituloRutina() + r.nombre.toLowerCase()" /></section> }
+  @if (!rutinaArriba() && rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [rutina]="r" [titulo]="tituloRutina() + r.nombre.toLowerCase()" /></section> }
 
   @if (otrasSeccion().visible) {
     <nav class="otras n-bloque n-marco" [attr.aria-label]="otrasSeccion().titulo">

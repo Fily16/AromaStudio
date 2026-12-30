@@ -223,6 +223,7 @@
     "regalo_nota": "Coordinamos la entrega contigo.",
     "regalo_pago": "Te conviene pagar antes, para no cobrarle a quien lo recibe.",
     "bolsa_sigue": "Tienes {n} en tu bolsa.",
+    "guardados_sigue": "Guardaste {n}.",
     "envio_gratis_regla": "Envío gratis en Lima desde {envio_gratis} en productos de belleza; desde {envio_gratis_lejos} en los distritos más alejados. A provincia se paga siempre.",
     "pago_encargo": "Los perfumes por encargo se separan con un adelanto y el resto se paga cuando llegan: Yape, Plin, transferencia o tarjeta con enlace de pago.",
     "pago_lima": "Al recibir, con Yape, Plin o transferencia. O antes, si prefieres, también con tarjeta por enlace de pago.",
@@ -279,7 +280,7 @@
           "texto": "Protectores solares, sérums, cremas y limpiadores.",
           "items": [
             { "id": "lima", "titulo": "Lima y Callao", "texto": "Pagas al recibir · Llega en {dias_lima} · Envío desde {envio_desde} · Si llega mal, lo cambiamos" },
-            { "id": "provincia", "titulo": "Provincia", "texto": "Pagas antes: Yape o tarjeta · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Si no llega, cambio o devolución" },
+            { "id": "provincia", "titulo": "Provincia", "texto": "Si no llega, cambio o devolución · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape o tarjeta" },
             { "id": "original", "titulo": "Original o te devolvemos tu dinero", "texto": "Vale para belleza y perfumes" },
             { "id": "entregados", "titulo": "", "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú" }
           ],
@@ -524,6 +525,7 @@
             "no_se": "No lo sé",
             "no_se_ayuda": "Mira primero lo que sirve para todo tipo de piel.",
             "dos_titulo": "Averígualo con 2 preguntas",
+            "dos_lista": "Con 2 preguntas te mostramos la rutina para tu piel",
             "dos_1": "¿Tu piel arde o se irrita con facilidad?",
             "dos_2": "A mitad del día, ¿cómo está tu rostro?",
             "dos_grasa": "Brilla en casi todo",
@@ -791,7 +793,15 @@
           "texto": "Se guardan solo en este navegador.",
           "textos": {
             "agregar_todos": "Agregar todos a mi bolsa",
-            "guardar_otro": "Guardar otro"
+            "guardar_otro": "Guardar otro",
+            "productos": "Productos guardados",
+            "whatsapp": "Enviarme esta lista por WhatsApp",
+            "whatsapp_nota": "Se abre tu WhatsApp con los precios y enlaces. Tú eliges a qué chat mandarla.",
+            "compartir": "Compartir",
+            "mensaje_titulo": "Mi lista de Nurevia",
+            "mensaje_nota": "Precios de 1 unidad al {fecha}, sin envío.",
+            "copiada": "Lista copiada. Pégala donde quieras.",
+            "sin_copiar": "No pudimos copiarla. Usa el botón de WhatsApp."
           }
         },
         {

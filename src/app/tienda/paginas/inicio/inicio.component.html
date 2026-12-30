@@ -11,7 +11,7 @@
         </div>
       </section>
       @if (!conCategorias()) { <ng-container [ngTemplateOutlet]="entrega" /> }
-      @if (bolsa.unidades(); as n) {
+      @if (!bolsa.sigueAqui() && bolsa.unidades(); as n) {
         <p class="sigue n-marco"><span><b>{{ t('sigue_aqui', 'Tu pedido sigue aquí') }}:</b> {{ plural(n, 'producto', 'productos') }}</span><a class="n-enlace" routerLink="/cart">{{ t('ver_bolsa', 'Ver bolsa') }}</a></p>
       }
     }
@@ -31,6 +31,7 @@
         <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
         <div class="n-estante">@for (v of productos().slice(0, 4); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
         <n-elige-rutina class="n-bloque" />
+        <n-opiniones tienda corto class="n-marco" />
         <h2 class="n-t2 n-marco otros">{{ t('mas_productos', 'Más productos') }}</h2>
         <div class="n-estante">@for (v of productos().slice(4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
         <n-envio class="n-nota n-marco" />

@@ -12,7 +12,7 @@ import { eventoVerPagina } from '../../nucleo/eventos';
 import { ImagenEditable } from '../../nucleo/modelos';
 import { montosEnteros, plural, rellenar, soles } from '../../nucleo/texto';
 import { VistosService } from '../../nucleo/vistos.service';
-import { AcordeonComponent, EnvioComponent, IconoComponent, ImagenComponent, NombreIcono, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { AcordeonComponent, EnvioComponent, IconoComponent, ImagenComponent, NombreIcono, TarjetaProductoComponent, usarSeo, OpinionesComponent } from '../../ui';
 import { EligeRutinaComponent } from '../rutinas/partes/elige-rutina.component';
 import { AccionComponent } from '../servicio-comun/accion.component';
 
@@ -25,7 +25,7 @@ const FOTO_NEGOCIOS: ImagenEditable = { src: 'contenido/img/categorias/negocios-
  */
 @Component({
   selector: 'n-inicio',
-  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, IconoComponent, ImagenComponent, NgTemplateOutlet, RouterLink, TarjetaProductoComponent],
+  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, IconoComponent, ImagenComponent, NgTemplateOutlet, OpinionesComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',

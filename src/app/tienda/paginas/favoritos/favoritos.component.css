@@ -1,3 +1,5 @@
-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; padding-block: 24px 18px; }
-header .nota { margin-top: 6px; }
-@media (min-width: 1000px) { header { padding-block: 44px 26px; } }
+.cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 40px; padding-block: 24px 18px; }
+.cab .nota { margin-top: 6px; }
+@media (min-width: 1000px) { .cab { padding-block: 44px 26px; } }
+.llevar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 20px; } .llevar .nota { flex-basis: 100%; }
+@media (max-width: 559px) { .llevar > :not(.nota) { flex: 1 1 100%; } }

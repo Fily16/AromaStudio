@@ -14,7 +14,7 @@
   @if (belleza().length) {
     <section aria-label="Belleza">
       <h2 class="n-solo-lector">Belleza</h2>
-      <n-lista-belleza [productos]="belleza()" [conEnvio]="f().todaPiel" />
+      <n-lista-belleza [productos]="belleza()" [conEnvio]="f().todaPiel" [guia]="!lista.activos()" />
       @if (quedanB() > 0) { <div class="mas"><button nBoton="linea" type="button" (click)="tandaB.set(tandaB() + 1)">{{ t()['ver_mas'] || 'Ver más' }} ({{ quedanB() }})</button></div> }
     </section>
   }

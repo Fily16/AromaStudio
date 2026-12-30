@@ -1,8 +1,32 @@
 import { RouterLink } from '@angular/router';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal, viewChild } from '@angular/core';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { ListadoCatalogo } from '../nucleo/catalogo.service';
 import { NO_SE, PielService, frasePiel } from '../nucleo/piel.service';
+
+/** Dos preguntas para saber la piel: si se irrita, sensible; si no, cómo brilla decide. Al responder queda elegida y avisa con `listo`. */
+@Component({
+  selector: 'n-dos-preguntas',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <fieldset><legend>{{ t()['dos_1'] }}</legend>
+      <button type="button" class="n-filtro" (click)="elegir('sensible')">Sí</button><button type="button" class="n-filtro" [attr.aria-pressed]="noIrrita()" (click)="noIrrita.set(true)">No</button></fieldset>
+    @if (noIrrita()) {
+      <fieldset><legend>{{ t()['dos_2'] }}</legend>
+        @for (o of brillo(); track o.slug) { <button type="button" class="n-filtro" (click)="elegir(o.slug)">{{ o.dice }}</button> }</fieldset>
+    }
+  `,
+  styles: `:host { display: block; } fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; } fieldset + fieldset { margin-top: 14px; } legend { padding: 0 0 8px; font-size: var(--n-t-chico); font-weight: 600; } .n-filtro { white-space: normal; text-align: left; }`,
+})
+export class DosPreguntasComponent {
+  readonly listo = output<void>();
+  private piel = inject(PielService);
+  private contenido = inject(ContenidoService);
+  protected readonly t = computed(() => this.contenido.seccion('catalogo', 'piel').textos);
+  protected readonly noIrrita = signal(false);
+  protected readonly brillo = computed(() => ['grasa', 'mixta', 'seca', 'normal'].map((slug) => ({ slug, dice: this.t()[`dos_${slug}`] })).filter((o) => o.dice));
+  protected elegir(slug: string) { this.piel.elegir(slug); this.listo.emit(); }
+}
 
 /**
  * Filtro «Tu piel»: cerrado hasta que alguien lo abre, nunca pregunta por su cuenta. Lo elegido queda guardado en este
@@ -12,7 +36,7 @@ import { NO_SE, PielService, frasePiel } from '../nucleo/piel.service';
  */
 @Component({
   selector: 'n-piel',
-  imports: [RouterLink],
+  imports: [DosPreguntasComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button #abre type="button" class="n-filtro" [class.puesto]="piel.piel()" [attr.aria-expanded]="abierto()" aria-controls="panel-piel" (click)="abierto.set(!abierto())">
@@ -26,12 +50,7 @@ import { NO_SE, PielService, frasePiel } from '../nucleo/piel.service';
         }
         @if (s().textos['dos_titulo']; as g) {
           <details><summary>{{ g }}</summary>
-            <fieldset><legend>{{ s().textos['dos_1'] }}</legend>
-              <button type="button" class="n-filtro" (click)="elegir('sensible')">Sí</button><button type="button" class="n-filtro" [attr.aria-pressed]="noIrrita()" (click)="noIrrita.set(true)">No</button></fieldset>
-            @if (noIrrita()) {
-              <fieldset><legend>{{ s().textos['dos_2'] }}</legend>
-                @for (o of brillo(); track o.slug) { <button type="button" class="n-filtro" (click)="elegir(o.slug)">{{ o.dice }}</button> }</fieldset>
-            }
+            <n-dos-preguntas (listo)="cerrar()" />
             <p>{{ s().textos['dos_nota'] }}</p></details>
         }
         <p>{{ s().texto }}</p>
@@ -46,7 +65,7 @@ import { NO_SE, PielService, frasePiel } from '../nucleo/piel.service';
     b { display: block; font-weight: 600; font-size: 1rem; } i { flex: none; width: 18px; height: 18px; border: 1px solid var(--n-tinta); border-radius: 50%; } [aria-pressed='true'] i { border-width: 6px; }
     .panel button:hover b { text-decoration: underline; text-underline-offset: .2em; }
     a { display: block; margin-top: 10px; padding-block: 11px; border-top: 1px solid var(--n-linea); color: inherit; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: none; } u { text-decoration-thickness: 1px; text-underline-offset: .25em; }
-    summary { padding-block: 12px; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; } details { border-bottom: 1px solid var(--n-linea); } details[open] { padding-bottom: 14px; } fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; border: 0; } legend { padding: 0 0 8px; font-size: var(--n-t-chico); font-weight: 600; } fieldset .n-filtro { white-space: normal; text-align: left; } details p { margin-top: 8px; }
+    summary { padding-block: 12px; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; } details { border-bottom: 1px solid var(--n-linea); } details[open] { padding-bottom: 14px; } details p { margin-top: 8px; }
     p { margin-top: 12px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); }
     @media (min-width: 720px) { :host { position: relative; } .panel { left: 0; right: auto; width: 340px; } }
   `,
@@ -61,10 +80,6 @@ export class PielComponent {
   protected readonly abierto = signal(false);
 
   protected readonly noSe = NO_SE;
-  /** Dos preguntas: si se irrita, sensible; si no, cómo brilla decide. Ninguna saca de la página. */
-  protected readonly noIrrita = signal(false);
-  protected readonly brillo = computed(() => ['grasa', 'mixta', 'seca', 'normal'].map((slug) => ({ slug, dice: this.s().textos[`dos_${slug}`] })).filter((o) => o.dice));
-
   protected elegir(slug: string) { this.piel.elegir(slug); this.cerrar(); }
   protected cerrar() { if (this.abierto()) { this.abierto.set(false); this.boton().nativeElement.focus({ preventScroll: true }); } }
   protected fuera(ev: Event) { if (this.abierto() && !this.el.contains(ev.target as Node)) this.abierto.set(false); }

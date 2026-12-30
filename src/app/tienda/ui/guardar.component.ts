@@ -3,27 +3,25 @@ import { VistaProducto } from '../nucleo/modelos';
 import { FavoritosService } from '../nucleo/favoritos.service';
 import { AvisosService } from './avisos.component';
 
-/** Guardar en favoritos (en este navegador): una cinta que se llena. */
+/** Guardar en favoritos (en este navegador): una cinta que se llena, con su nombre debajo. */
 @Component({
   selector: 'n-favorito',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" [attr.aria-pressed]="puesto()" [attr.aria-label]="(conTexto() && puesto() ? 'Guardado: ' : 'Guardar ') + producto().nombreCorto" (click)="tocar($event)">
+    <button type="button" [attr.aria-pressed]="puesto()" [attr.aria-label]="(puesto() ? 'Guardado: ' : 'Guardar ') + producto().nombreCorto" (click)="tocar($event)">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z" /></svg>
-      @if (conTexto()) { <span>{{ puesto() ? 'Guardado' : 'Guardar' }}</span> }
+      <span>{{ puesto() ? 'Guardado' : 'Guardar' }}</span>
     </button>
   `,
   styles: `
-    button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; font-size: var(--n-t-chico); }
+    button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 56px; min-height: 48px; padding: 0 2px; border: 0; background: none; color: inherit; cursor: pointer; font: 500 .75rem/1.2 var(--n-letra); }
     svg { width: 22px; height: 22px; }
     path { fill: transparent; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: miter; transition: fill var(--n-corto); }
     [aria-pressed='true'] path { fill: currentColor; }
-    
   `,
 })
 export class FavoritoComponent {
   readonly producto = input.required<VistaProducto>();
-  readonly conTexto = input(false);
   private favoritos = inject(FavoritosService);
   private avisos = inject(AvisosService);
   protected readonly puesto = computed(() => this.favoritos.tiene(this.producto().clave));

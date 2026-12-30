@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input } from '@angular/core';
 import { DISTRITOS_LIMA } from '../../../../data/distritos-lima';
 import { EnvioService, PROVINCIA } from '../../../nucleo/envio.service';
 import { ContenidoService } from '../../../nucleo/contenido.service';
 import { VistaProducto } from '../../../nucleo/modelos';
-import { PielService, rangoPiel } from '../../../nucleo/piel.service';
+import { NO_SE, PielService, rangoPiel } from '../../../nucleo/piel.service';
 import { RutinasService } from '../../../nucleo/rutinas';
-import { TarjetaProductoComponent } from '../../../ui';
+import { DosPreguntasComponent, TarjetaProductoComponent } from '../../../ui';
 import { RutinaComponent } from '../../rutinas/partes/rutina.component';
 
 /** Dónde acaba lo indicado para esa piel. -1 si no hay corte que mostrar. */
@@ -19,18 +19,22 @@ export function cortePiel(lista: Pick<VistaProducto, 'belleza'>[], piel: string 
 /** Lista de belleza. Con «Tu piel» puesta, dice dónde empiezan los que no son para esa piel: están todos, solo cambia el orden. */
 @Component({
   selector: 'n-lista-belleza',
-  imports: [RutinaComponent, TarjetaProductoComponent],
+  imports: [DosPreguntasComponent, RutinaComponent, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (guia() && noSabe()) {
+      <div class="n-marco"><div class="guia" tabindex="-1"><h3>{{ t()['dos_lista'] }}</h3><n-dos-preguntas (listo)="enfocar()" /></div></div>
+    } @else if (rutina(); as r) {
+      <div class="n-marco"><div class="guia" tabindex="-1"><n-rutina chica [rutina]="r" [titulo]="tituloRutina()" /></div></div>
+    }
     <div class="n-estante">
       @for (v of productos(); track v.clave; let i = $index) {
-        @if (i === donde() && rutina()) { <n-rutina [rutina]="rutina()!" [titulo]="tituloRutina()" /> }
         @if (i === corte()) { <div class="grupo"><h2 class="n-t3">{{ t()['resto'] || 'Los demás productos' }}</h2><p class="n-nota">{{ nota() }}</p></div> }
         <n-tarjeta [producto]="v" [prioridad]="i < 4" [conEnvio]="sumado(v)" />
       }
     </div>
   `,
-  styles: `n-rutina { grid-column: 1 / -1; padding: 20px 0 28px; margin-bottom: 28px; border-block: 1px solid var(--n-linea); } .n-estante { grid-auto-flow: row dense; } .grupo { grid-column: 1 / -1; padding-block: 18px 16px; border-top: 1px solid var(--n-linea); }`,
+  styles: `.guia { margin-bottom: 16px; padding: 12px; background: var(--n-papel); border-radius: var(--n-radio); } .guia:focus { outline: none; } h3 { margin-bottom: 8px; font-size: 1rem; font-weight: 600; line-height: 1.3; } @media (min-width: 720px) { .guia { padding: 16px 20px; margin-bottom: 24px; } } .grupo { grid-column: 1 / -1; padding-block: 18px 16px; border-top: 1px solid var(--n-linea); }`,
 })
 export class ListaBellezaComponent {
   readonly productos = input.required<VistaProducto[]>();
@@ -48,10 +52,16 @@ export class ListaBellezaComponent {
   }
   private piel = inject(PielService);
   private contenido = inject(ContenidoService);
+  private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private injector = inject(Injector);
   private rutinas = inject(RutinasService);
-  /** La rutina para esa piel, después de los primeros ocho que sí le sirven. */
-  protected readonly rutina = computed(() => (this.productos().length > 8 ? this.rutinas.paraPiel(this.piel.piel()) : null));
-  protected readonly donde = computed(() => (this.corte() > 0 ? Math.min(8, this.corte()) : 8));
+  /** Con la piel elegida, arriba va su rutina; con «No lo sé», las 2 preguntas. La página lo apaga cuando hay otros filtros. */
+  readonly guia = input(false);
+  readonly categoria = input('');
+  protected readonly noSabe = computed(() => this.piel.piel() === NO_SE);
+  protected readonly rutina = computed(() => (this.guia() ? this.rutinas.sobreLista(this.piel.piel(), this.categoria()) : null));
+  /** Tras responder, el foco pasa a la rutina que aparece en ese mismo sitio. */
+  protected enfocar() { afterNextRender(() => this.el.querySelector<HTMLElement>('.guia')?.focus({ preventScroll: true }), { injector: this.injector }); }
   protected readonly tituloRutina = computed(() => this.rutinas.t('en_lista', { piel: this.piel.nombre().toLowerCase() }));
   protected readonly t = computed(() => this.contenido.seccion('catalogo', 'piel').textos);
   protected readonly corte = computed(() => cortePiel(this.productos(), this.piel.piel()));
