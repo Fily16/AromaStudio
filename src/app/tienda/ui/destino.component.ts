@@ -7,8 +7,8 @@ import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
 import { montosEnteros, soles } from '../nucleo/texto';
 
 /**
- * «¿A dónde te lo enviamos?»: una sola pregunta y, debajo, el envío aproximado y el total con él. Lo elegido se recuerda y
- * rellena «Tus datos». Que el monto exacto se confirma antes de pagar lo dice `n-sin-cobro`.
+ * «¿A dónde te lo enviamos?»: una tarjeta con la pregunta y, debajo, envío, días y total. Lo elegido se recuerda y rellena
+ * «Tus datos». Cómo se paga y desde cuándo cuentan los días, en `n-envio-y-pago`.
  *   <n-destino [precio]="64" belleza />   ficha: total de 1 unidad o, si ya hay algo en la bolsa, el de la bolsa
  *   <n-destino />                   bolsa y perfumes
  *   <n-destino campo />             «Tus datos»: solo la pregunta; `escrito` es un lugar que no está en la lista
@@ -27,17 +27,17 @@ import { montosEnteros, soles } from '../nucleo/texto';
         }
       </select>
     </label>
-    @if (!campo()) { <div role="status" >
+    @if (!campo()) { <div role="status">
       @if (!e.destino()) { <p>{{ belleza() ? t('envio_belleza', '') : t('envio', '') }}</p> }
-      @else if (c.gratis()) {
-        <p><b>{{ yaGratis() }}</b></p>
-        @if (precio() !== null && suma(); as s) { <p>Total {{ s.de }} con envío: <b>{{ dinero(s.total) }}</b>.</p> }
-      } @else if (e.rango()) {
-        <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() + ', por inDrive' }}: aprox. {{ e.rango() }}.</b> @if (e.aProvincia()) { {{ t('envio_sube', 'Sube si llevas más cantidad.') }} }</p>
-        @if (suma(); as s) { <p>Total {{ s.de }} con envío: aprox. <b>{{ e.sumadoA(s.total) }}</b>.</p> }
+      @else {
+        <dl>
+          <div><dt>Envío{{ e.aProvincia() ? ' por Shalom' : ' por inDrive' }}</dt><dd>{{ c.gratis() ? 'Gratis' : e.rango() ? 'aprox. ' + e.rango() : t('envio_confirmar', 'Se confirma por WhatsApp') }}</dd></div>
+          @if (dias(); as x) { <div><dt>Llega en</dt><dd>{{ x }}</dd></div> }
+          @if (suma(); as s) { @if (e.rango()) { <div class="total"><dt>Total {{ s.de }}</dt><dd>{{ c.gratis() ? dinero(s.total) : 'aprox. ' + e.sumadoA(s.total) }}</dd></div> } }
+        </dl>
+        @if (e.aProvincia()) { <p>{{ t('envio_sube', 'Sube si llevas más cantidad.') }}</p> }
         @if (paraGratis(); as x) { <p>{{ x }}</p> }
-      } @else { <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() }}:</b> {{ t('envio_confirmar', 'se confirma por WhatsApp.') }}</p> }
-      @if (e.destino() && llega(); as x) { <p>{{ x }}</p> }
+      }
     </div> }
   `,
   styles: `
@@ -45,9 +45,12 @@ import { montosEnteros, soles } from '../nucleo/texto';
     label { display: grid; gap: 6px; } label span { font-weight: 600; }
     select { width: 100%; height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--n-borde); border-radius: var(--n-radio); background: #fff; color: var(--n-tinta); font: 400 1rem/1.2 var(--n-letra); appearance: none; text-overflow: ellipsis;
       background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 6px 6px; background-position: calc(100% - 21px) 21px, calc(100% - 15px) 21px; background-repeat: no-repeat; }
-    /* Alto parejo: elegir no mueve lo de abajo. */
-    div { margin-top: 8px; min-height: 4.4em; } p { text-wrap: pretty; } b { font-weight: 600; font-variant-numeric: tabular-nums; }
+    :host(.tarjeta) { padding: 14px; background: var(--n-papel); border-radius: var(--n-radio); }
+    [role=status] { margin-top: 10px; } p { text-wrap: pretty; } dl + p { margin-top: 8px; font-size: .875rem; }
+    dl div { display: flex; justify-content: space-between; gap: 12px; padding-block: 5px; } dd { flex: none; max-width: 70%; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .total { margin-top: 4px; padding-top: 9px; border-top: 1px solid var(--n-borde); }
   `,
+  host: { '[class.tarjeta]': '!campo()' },
 })
 export class DestinoComponent {
   protected readonly e = inject(EnvioService);
@@ -61,17 +64,17 @@ export class DestinoComponent {
   readonly escrito = input('');
   protected readonly suma = computed(() => {
     const c = this.bolsa.cierre(), uno = this.precio();
-    return c?.total ? { total: c.total, de: 'de tu bolsa' } : uno ? { total: uno, de: 'de 1 unidad' } : null;
+    return c?.total ? { total: c.total, de: 'con envío' } : uno ? { total: uno, de: 'de 1 unidad con envío' } : null;
   });
   /** Con perfumes por encargo, que tienen su propio plazo, no se dicen días. */
   readonly encargo = input(false);
-  /** Es la ficha de un producto de belleza, o la bolsa lleva alguno: ahí valen el envío gratis y el pago al recibir. */
+  /** Es la ficha de un producto de belleza, o la bolsa lleva alguno: ahí vale el envío gratis. */
   readonly belleza = input(false, { transform: booleanAttribute });
-  protected readonly llega = computed(() => { const d = this.e.destino(); return this.encargo() ? '' : this.e.llega(d, this.belleza() && (!d || this.e.alRecibir(d))); });
-  protected readonly yaGratis = computed(() => this.contenido.t('envio_gratis', '', { destino: this.e.destino() }));
+  /** «1 a 2 días»; si se paga antes, cuentan desde el pago. */
+  protected readonly dias = computed(() => { const d = this.e.destino(), n = this.encargo() ? '' : this.e.dias(d); return n && (this.e.alRecibir(d) ? n : `${n} desde el pago`); });
   /** Ficha: desde cuánto es gratis o, con algo en la bolsa, cuánto falta. En la bolsa lo dice `n-envio-gratis`. */
   protected readonly paraGratis = computed(() => {
-    if (!this.belleza() || this.precio() === null || !this.c.gratisDesde()) return '';
+    if (!this.belleza() || this.precio() === null || !this.c.gratisDesde() || this.c.gratis()) return '';
     const v = { falta: soles(this.c.faltan()), destino: this.e.destino(), monto: soles(this.c.gratisDesde()) };
     return this.c.faltan() ? this.contenido.t('envio_gratis_falta', '', v) : this.contenido.t('envio_gratis_desde', '', v);
   });

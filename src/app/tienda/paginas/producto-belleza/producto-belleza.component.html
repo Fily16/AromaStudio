@@ -26,20 +26,15 @@
         @if (p.estado === 'consultar') {
           <div class="consultar" #comprar><p>{{ t('consultar_nota') }}</p><n-comprar [producto]="p" grande /></div>
         } @else {
-          <n-escala [filas]="escala()" [ahora]="t('tu_precio', 'Tu precio ahora')" />
-          @if (t('cuenta'); as x) { <p class="n-nota cuenta">{{ x }}</p> }
+          <n-tramos [filas]="escala()" [nota]="t('mezcla')" (llevar)="llevar($event)" />
           <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
-          <n-sin-cobro belleza />
         }
-        <n-respaldo />
+        <n-compromisos />
         <n-destino [precio]="p.precio.valor" belleza />
-        <ul class="sabe">
-          <li><n-pago belleza corto /></li>
-          <li><n-respaldo pago /></li>
-        </ul>
-        @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
+        <n-regalo />
 
         <div class="detalles">
+          <n-envio-y-pago belleza />
           @if (s('datos').visible && b.datos.length) { <n-acordeon [titulo]="s('datos').titulo" [chico]="true"><ul>@for (d of b.datos; track d) { <li>{{ d }}</li> }</ul></n-acordeon> }
           @if (s('uso').visible && b.modoUso) { <n-acordeon [titulo]="s('uso').titulo" [chico]="true">{{ b.modoUso }}</n-acordeon> }
           @if (s('ingredientes').visible && ingredientes().length) {
@@ -50,6 +45,7 @@
           @if (s('ingredientes').visible && b.ingredientesCompletos) { <n-acordeon titulo="Ingredientes completos" [chico]="true"><p class="completa" lang="en">{{ b.ingredientesCompletos }}</p>@if (b.ingredientesNota) { <p class="n-nota">{{ b.ingredientesNota }}</p> }</n-acordeon> }
           @if (contenido().length) { <n-acordeon titulo="Contenido y duración" [chico]="true"><ul>@for (c of contenido(); track c) { <li>{{ c }}</li> }</ul></n-acordeon> }
         </div>
+        @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
       </div>
     </section>
 

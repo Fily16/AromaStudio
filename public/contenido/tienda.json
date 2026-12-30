@@ -154,8 +154,19 @@
     }
   ],
   "textos": {
-    "franja": "En Lima: pagas al recibir y envío gratis desde S/ 149.",
-    "franja_mas": "Vale para productos de belleza, según tu distrito.",
+    "franja": "Envíos a todo el Perú · En Lima pagas al recibir",
+    "franja_lima": "Pagas al recibir · Belleza: envío gratis desde {monto}",
+    "franja_lima_mas": "· Productos originales",
+    "franja_provincia": "Lo recoges en tu agencia Shalom en {dias}",
+    "franja_provincia_mas": "· Productos originales",
+    "franja_lejos": "Envíos a todo el Perú · Productos originales",
+    "franja_perfumes_lima": "Perfumes en stock: pagas al recibir",
+    "titular": "El Yape y el Plin salen a nombre de Yan Fily Baca Torres, dueño de Nurevia, RUC 10778522107.",
+    "sello_provincia": "Lo recoges en tu agencia Shalom",
+    "sello_provincia_nota": "Se paga antes del envío.",
+    "sello_todos_nota": "A provincia, por Shalom: {dias}.",
+    "sello_mal_provincia": "Si no llega, cambio o devolución del dinero",
+    "franja_mas": "· Productos originales",
     "envio": "Envío aparte. Lima: aprox. S/ 10 a S/ 30, según distrito. Provincia: aprox. S/ 20.",
     "envio_belleza": "Lima: aprox. S/ 10 a S/ 30, gratis desde S/ 149 según distrito. Provincia: aprox. S/ 20.",
     "envio_gratis_desde": "Gratis desde {monto} en productos de belleza.",
@@ -168,21 +179,34 @@
     "envio_elige": "Provincia o tu distrito de Lima",
     "envio_provincia": "Provincia (Arequipa, Ica, Cusco…), por Shalom",
     "envio_sube": "Sube si llevas más cantidad.",
-    "envio_confirmar": "se confirma por WhatsApp.",
+    "envio_confirmar": "Se confirma por WhatsApp",
     "envio_exacto": "Te confirmamos el monto exacto antes de pagar.",
-    "pago": "Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago por WhatsApp.",
-    "pago_antes": "Antes del envío: Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago.",
-    "pago_mixto": "La belleza y su envío, al recibir. Los perfumes, antes: Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago.",
-    "pago_mixto_general": "En Lima, la belleza y su envío al recibir. Los perfumes y todo lo de provincia, antes: Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago.",
-    "pago_lima": "Al recibir. O antes, si prefieres: Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago.",
-    "pago_general": "En Lima, al recibir. A provincia, antes del envío: Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago.",
-    "originales": "Productos originales. Si no lo es, te devolvemos tu dinero.",
+    "pago": "Yape, Plin, transferencia o tarjeta con enlace de pago por WhatsApp.",
+    "pago_antes": "Antes del envío: Yape, Plin, transferencia o tarjeta con enlace de pago.",
+    "pago_mixto": "La belleza y su envío, al recibir. Los perfumes por encargo, antes: Yape, Plin, transferencia o tarjeta con enlace de pago.",
+    "pago_mixto_general": "En Lima, la belleza y su envío al recibir. Los perfumes por encargo y todo lo de provincia, antes: Yape, Plin, transferencia o tarjeta con enlace de pago.",
+    "sello_recibir": "Pagas al recibir",
+    "sello_recibir_lima": "En Lima pagas al recibir",
+    "sello_antes": "Pagas antes del envío",
+    "sello_encargo": "Lo separas con un adelanto",
+    "sello_mixto": "Belleza al recibir; el encargo, antes",
+    "sello_cobro": "Confirmar no te cobra.",
+    "sello_original": "Original o te devolvemos tu dinero",
+    "sello_mal": "Si llega mal, lo cambiamos",
+    "envio_y_pago": "Envío y pago",
+    "regalo": "Es un regalo: se lo mandamos a otra persona",
+    "regalo_nota": "Coordinamos la entrega contigo.",
+    "regalo_pago": "Te conviene pagar antes, para no cobrarle a quien lo recibe.",
+    "bolsa_sigue": "Tienes {n} en tu bolsa.",
+    "envio_gratis_regla": "Envío gratis en Lima desde S/ 149 en productos de belleza; desde S/ 199 en los distritos más alejados. A provincia se paga siempre.",
+    "pago_encargo": "Los perfumes por encargo se separan con un adelanto y el resto se paga cuando llegan: Yape, Plin, transferencia o tarjeta con enlace de pago.",
+    "pago_lima": "Al recibir, con Yape, Plin o transferencia. O antes, si prefieres, también con tarjeta por enlace de pago.",
+    "pago_general": "En Lima, al recibir, con Yape, Plin o transferencia. A provincia, antes del envío: Yape, Plin, transferencia o tarjeta con enlace de pago.",
+    "originales": "Productos originales. Si alguno no lo es, te devolvemos tu dinero.",
     "entregados": "90 pedidos entregados en Lima y 13 departamentos del Perú.",
     "sin_cobro": "Confirmar no te cobra. Primero te decimos el total con envío.",
-    "sin_cobro_general": "En Lima pagas al recibir. A provincia, antes del envío.",
-    "sin_cobro_lima": "Pagas al recibir en {destino}.",
     "dudas": "¿Dudas antes de pedir? Aquí nos encuentras:",
-    "franja_perfumes": "Perfumes en stock, desde 1 unidad.",
+    "franja_perfumes": "Perfumes en stock: en Lima pagas al recibir",
     "pie_quien": "Productos de belleza y perfumes, para uso personal y para negocios.",
     "agregar": "Agregar",
     "agregar_pedido": "Agregar al pedido",
@@ -433,7 +457,7 @@
             {
               "id": "pago",
               "titulo": "¿Cómo pago?",
-              "texto": "En Lima y Callao pagas los productos de belleza al recibir, junto con el envío. A provincia se paga antes de enviar. Aceptamos Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago por WhatsApp. Confirmar no te cobra."
+              "texto": "En Lima y Callao pagas al recibir, con Yape, Plin o transferencia: productos de belleza, perfumes en stock y el envío. A provincia se paga antes de enviar, y los perfumes por encargo se separan con un adelanto. Aceptamos Yape, Plin, transferencia o tarjeta con enlace de pago por WhatsApp. Confirmar no te cobra."
             },
             {
               "id": "lima",
@@ -448,7 +472,7 @@
             {
               "id": "originales",
               "titulo": "¿Son originales?",
-              "texto": "Sí. Productos originales. Si no lo es, te devolvemos tu dinero."
+              "texto": "Sí. Productos originales. Si alguno no lo es, te devolvemos tu dinero."
             },
             {
               "id": "costo-envio",
@@ -1110,14 +1134,14 @@
             "barra_con_envio": "aprox. con envío",
           "barra_cobro": "Confirmar no te cobra",
             "cobro_recibir": "Confirmar no te cobra. Coordinamos la entrega por WhatsApp y pagas al recibir.",
-            "cobro_mixto": "Confirmar no te cobra. Los perfumes se pagan antes; la belleza y su envío, al recibir.",
+            "cobro_mixto": "Confirmar no te cobra. Los perfumes por encargo se pagan antes; la belleza y su envío, al recibir.",
             "pago_titulo": "¿Cómo quieres pagar?",
             "pago_recibir": "Pago al recibir",
-            "pago_recibir_nota": "Pagas productos y envío cuando te lo entregamos. Sin adelanto.",
-            "pago_recibir_mixto": "La belleza y su envío, cuando te los entregamos. Los perfumes se pagan antes.",
+            "pago_recibir_nota": "Con Yape, Plin o transferencia, cuando te lo entregamos. Sin adelanto.",
+            "pago_recibir_mixto": "La belleza y su envío, cuando te los entregamos, con Yape, Plin o transferencia. Los perfumes por encargo se separan antes.",
             "pago_antes": "Pago antes",
             "pago_provincia": "A provincia se paga antes del envío.",
-            "pago_perfumes": "Los perfumes se pagan antes del envío.",
+            "pago_perfumes": "Los perfumes por encargo se separan con un adelanto.",
             "pago_lejos": "En ese distrito se paga antes del envío.",
           "quien_compra": "Quién compra",
             "quien_recibe": "Quién recibe",
@@ -1153,8 +1177,8 @@
             "sumado": "Se sumó a tu pedido",
             "whatsapp": "Enviar por WhatsApp",
             "recibir_titulo": "Pagas al recibir",
-            "recibir": "Pagas {monto} cuando te entregamos el pedido. No tienes que adelantar nada.",
-            "recibir_mixto": "La belleza y su envío se pagan al recibir: {monto}. Los perfumes se pagan antes.",
+            "recibir": "Pagas {monto} cuando te entregamos el pedido, con Yape, Plin o transferencia. No tienes que adelantar nada.",
+            "recibir_mixto": "La belleza y su envío se pagan al recibir: {monto}. Los perfumes por encargo se pagan antes.",
             "recibir_nota": "Ya tenemos tu pedido. Escríbenos por WhatsApp para coordinar la entrega.",
             "recibir_gracias": "Te respondemos en ese chat para coordinar la entrega.",
             "whatsapp_nota": "Ya tenemos tu pedido. Escríbenos por WhatsApp para coordinar el pago y la entrega.",
@@ -1177,13 +1201,13 @@
           "id": "como-pagar",
           "visible": true,
           "titulo": "Cómo pagar",
-          "texto": "Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago por WhatsApp. Primero te decimos el total exacto con envío."
+          "texto": "Yape, Plin, transferencia o tarjeta con enlace de pago por WhatsApp. Primero te decimos el total exacto con envío."
         },
         {
           "id": "yape",
           "visible": true,
           "titulo": "Yape",
-          "texto": "A nombre de Yan Fily Baca Torres. Paga recién cuando te digamos por WhatsApp el total con envío.",
+          "texto": "Paga recién cuando te digamos por WhatsApp el total con envío.",
           "textos": {
             "copiar": "Copiar número",
             "copiado": "Número copiado"
@@ -1357,7 +1381,7 @@
             {
               "id": "originales",
               "titulo": "Productos originales",
-              "texto": "Si no lo es, te devolvemos tu dinero."
+              "texto": "Si alguno no lo es, te devolvemos tu dinero."
             },
             {
               "id": "entregados",
@@ -1497,7 +1521,7 @@
           "id": "pago",
           "visible": true,
           "titulo": "Pago",
-          "texto": "En Lima y Callao pagas los productos de belleza al recibir, junto con el envío. A provincia se paga antes de enviar. Aceptamos Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago por WhatsApp. Confirmar no te cobra.",
+          "texto": "En Lima y Callao pagas al recibir, con Yape, Plin o transferencia: productos de belleza, perfumes en stock y el envío. A provincia se paga antes de enviar, y los perfumes por encargo se separan con un adelanto. Aceptamos Yape, Plin, transferencia o tarjeta con enlace de pago por WhatsApp. Confirmar no te cobra. El Yape y el Plin salen a nombre de Yan Fily Baca Torres, dueño de Nurevia, RUC 10778522107.",
           "textos": {
             "encargo": "Los perfumes por encargo se separan con S/ 20 por unidad y el resto se paga cuando llegan."
           }
@@ -1518,7 +1542,7 @@
           "id": "originales",
           "visible": true,
           "titulo": "Productos originales",
-          "texto": "Productos originales. Si no lo es, te devolvemos tu dinero. Vale para los productos de belleza y los perfumes."
+          "texto": "Productos originales. Si alguno no lo es, te devolvemos tu dinero. Vale para los productos de belleza y los perfumes."
         },
         {
           "id": "si-algo-sale-mal",
@@ -2444,21 +2468,21 @@
       "id": "originales",
       "tema": "comprar",
       "pregunta": "¿Los productos son originales?",
-      "respuesta": "Sí. Productos originales. Si no lo es, te devolvemos tu dinero.",
+      "respuesta": "Sí. Productos originales. Si alguno no lo es, te devolvemos tu dinero.",
       "visible": true
     },
     {
       "id": "pago",
       "tema": "comprar",
       "pregunta": "¿Cómo pago?",
-      "respuesta": "En Lima y Callao pagas los productos de belleza al recibir, junto con el envío. A provincia se paga antes de enviar. Aceptamos Yape o Plin a nombre de Yan Fily Baca Torres, transferencia o tarjeta con enlace de pago por WhatsApp. Confirmar no te cobra.",
+      "respuesta": "En Lima y Callao pagas al recibir, con Yape, Plin o transferencia: productos de belleza, perfumes en stock y el envío. A provincia se paga antes de enviar, y los perfumes por encargo se separan con un adelanto. Aceptamos Yape, Plin, transferencia o tarjeta con enlace de pago por WhatsApp. Confirmar no te cobra. El Yape y el Plin salen a nombre de Yan Fily Baca Torres, dueño de Nurevia, RUC 10778522107.",
       "visible": true
     },
     {
       "id": "al-recibir",
       "tema": "comprar",
       "pregunta": "¿Puedo pagar al recibir?",
-      "respuesta": "Sí, en Lima y Callao, si pides productos de belleza: pagas todo cuando te lo entregamos, sin adelanto. A provincia y a los distritos más lejanos de Lima se paga antes, igual que los perfumes.",
+      "respuesta": "Sí, en Lima y Callao: pagas todo cuando te lo entregamos, sin adelanto. Vale para productos de belleza y perfumes en stock. A provincia y a los distritos más lejanos de Lima se paga antes, y los perfumes por encargo se separan con un adelanto.",
       "visible": true
     },
     {

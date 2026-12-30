@@ -5,9 +5,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BolsaService } from '../nucleo/bolsa.service';
 import { BuscadorService } from '../nucleo/buscador.service';
 import { ContenidoService } from '../nucleo/contenido.service';
+import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
 import { FavoritosService } from '../nucleo/favoritos.service';
 import { Enlace } from '../nucleo/modelos';
-import { montosEnteros } from '../nucleo/texto';
+import { montosEnteros, plural, soles } from '../nucleo/texto';
 import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../shared/whatsapp.util';
 import { HojaDirective } from './hoja.directive';
 import { LogoComponent } from './estrella.component';
@@ -27,6 +28,7 @@ import { LogoComponent } from './estrella.component';
 export class EncabezadoComponent {
   private contenido = inject(ContenidoService);
   private buscador = inject(BuscadorService);
+  private envio = inject(EnvioService);
   protected readonly bolsa = inject(BolsaService);
   protected readonly favoritos = inject(FavoritosService);
 
@@ -37,13 +39,25 @@ export class EncabezadoComponent {
   protected readonly telefono = WHATSAPP_DISPLAY;
 
   private readonly url = signal('/');
-  /** En perfumes rige otra cosa: ni la rebaja por cantidad ni el encargo valen igual. */
+  /** En perfumes no hay envío gratis, y por encargo no se paga al recibir. */
   private readonly enPerfumes = computed(() => /^\/(producto|promocion|categoria\/perfumes)(\/|\?|$)/.test(this.url()));
-  protected readonly franja = computed(() => montosEnteros((this.enPerfumes() && this.contenido.t('franja_perfumes')) || this.contenido.t('franja')));
-  /** Computadora: a qué se aplica lo de la franja. */
-  protected readonly franjaMas = computed(() => (this.enPerfumes() ? '' : this.contenido.t('franja_mas')));
+  /** Cambia con el destino: a cada quien, lo que vale para él. */
+  private readonly cual = computed(() => {
+    const d = this.envio.destino(), lima = this.envio.alRecibir(d);
+    return d === PROVINCIA ? 'franja_provincia' : d && !lima ? 'franja_lejos' : this.enPerfumes() ? (d ? 'franja_perfumes_lima' : 'franja_perfumes') : d ? 'franja_lima' : 'franja';
+  });
+  protected readonly franja = computed(() => montosEnteros(this.contenido.t(this.cual(), '', { monto: soles(this.envio.costo()?.gratisDesde ?? 0), dias: this.envio.dias(PROVINCIA) })));
+  /** Computadora: lo que en celular no cabe en un renglón. */
+  protected readonly franjaMas = computed(() => this.contenido.t(`${this.cual()}_mas`));
   /** En celular, Inicio ya trae las categorías con foto, y la ficha y la bolsa van directo a lo suyo. */
   protected readonly conCategorias = computed(() => !/^\/($|[?#]|belleza\/|producto\/|promocion\/|cart)/.test(this.url()));
+
+  protected readonly visto = signal(false);
+  /** Volvió con productos guardados: se lo dice una vez, sin ventana. En la ficha y en la bolsa no hace falta. */
+  protected readonly sigue = computed(() => {
+    const n = this.bolsa.unidades();
+    return this.visto() || !this.bolsa.sigueAqui() || /^\/(cart|belleza\/|producto\/|promocion\/)/.test(this.url()) ? '' : this.contenido.t('bolsa_sigue', '', { n: plural(n, 'producto', 'productos') });
+  });
 
   constructor() {
     const router = inject(Router);
@@ -51,7 +65,7 @@ export class EncabezadoComponent {
     leer(typeof location === 'undefined' ? router.url : location.pathname);
     router.events.pipe(takeUntilDestroyed()).subscribe((e) => {
       if (e instanceof NavigationStart) this.menu.set(false);
-      if (e instanceof NavigationEnd) leer(e.urlAfterRedirects);
+      if (e instanceof NavigationEnd) { leer(e.urlAfterRedirects); if (e.urlAfterRedirects.startsWith('/cart')) this.visto.set(true); }
     });
   }
 

@@ -6,6 +6,7 @@ import { CartService } from '../../../services/cart.service';
 import { SHALOM_AGENCIES } from '../../../data/shalom-agencies';
 import { Order } from '../../../models/api.models';
 import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
+import { RegaloService } from '../../nucleo/regalo.service';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { Montaje, montar, pack, perfume } from '../../nucleo/pruebas.ayuda';
 import { MayoristaComponent } from '../mayorista/mayorista.component';
@@ -45,7 +46,7 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
   it('solo belleza: datos, un solo registro aunque se toque dos veces, código, pago y WhatsApp', async () => {
     const respuesta = new Subject<Order>(), crear = vi.fn((_: unknown): Observable<Order> => respuesta);
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 2), { api: { createOrder: crear } });
-    expect([cierres(), texto().includes('Total sin envíoS/ 128'), texto().includes('¿A dónde te lo enviamos?'), texto().includes('Pago: En Lima, al recibir. A provincia, antes del envío: Yape o Plin a nombre de Yan Fily Baca Torres')]).toEqual([['Continuar'], true, true, true]);
+    expect([cierres(), texto().includes('Total sin envíoS/ 128'), texto().includes('¿A dónde te lo enviamos?'), texto().includes('En Lima pagas al recibir')]).toEqual([['Continuar'], true, true, true]);
     await aDatos();
     expect([cierres(), texto().includes('Separación')]).toEqual([['Confirmar pedido'], false]);
     await enviarForm(2);
@@ -61,10 +62,10 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 2));
     const sel = el.querySelector<HTMLSelectElement>('n-destino select')!;
     sel.value = 'Lince'; sel.dispatchEvent(new Event('change')); await pintar();
-    expect(texto()).toContain('Total de tu bolsa con envío: aprox. S/ 138 a S/ 143');
-    // El envío y el pago se leen antes del botón que pide los datos; WhatsApp y las redes, después.
-    const orden = [...el.querySelectorAll('n-destino, n-pago, n-vende, [data-principal], n-redes')].map((x) => x.tagName);
-    expect(orden).toEqual(['N-DESTINO', 'N-PAGO', 'N-VENDE', 'BUTTON', 'N-REDES']);
+    expect(texto()).toContain('Total con envíoaprox. S/ 138 a S/ 143');
+    // El envío y el total van antes del botón; justo después, cuándo se paga, que es original y qué pasa si llega mal.
+    const orden = [...el.querySelectorAll('n-destino, [data-principal], n-compromisos, n-envio-y-pago, n-vende, n-redes')].map((x) => x.tagName);
+    expect(orden).toEqual(['N-DESTINO', 'BUTTON', 'N-COMPROMISOS', 'N-ENVIO-Y-PAGO', 'N-VENDE', 'N-REDES']);
     expect([...el.querySelectorAll<HTMLAnchorElement>('n-redes a')].map((a) => new URL(a.href).host)).toEqual(['wa.me', 'www.instagram.com', 'www.tiktok.com']);
     await tocar('Continuar');
     // Pegado al botón: el total con envío y, una sola vez, que confirmar no cobra y cómo se paga después.
@@ -87,10 +88,30 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     f.debugElement.injector.get(PedidoStore).distrito.set('Lince'); await pintar();
     radios()[0].click(); await pintar(); await enviarForm();
     expect(crear.mock.calls[0][0]).toMatchObject({ payOnDelivery: true });
-    for (const t of ['Pagas S/ 192 (envío gratis) cuando te entregamos el pedido. No tienes que adelantar nada.', 'Envío a Lince: gratis.', 'para coordinar la entrega.']) expect(texto()).toContain(t);
+    for (const t of ['Pagas S/ 192 (envío gratis) cuando te entregamos el pedido, con Yape, Plin o transferencia. No tienes que adelantar nada.', 'El Yape y el Plin salen a nombre de Yan Fily Baca Torres, dueño de Nurevia, RUC 10778522107.', 'Envío a Lince: gratis.', 'para coordinar la entrega.']) expect(texto()).toContain(t);
     expect(texto()).not.toContain('Cómo pagar');
     await tocar('Enviar por WhatsApp');
     expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('*Envío:* gratis\n*Pago:* al recibir\n\nQuiero coordinar la entrega. Gracias.');
+  });
+  it('es un regalo: se paga antes salvo que lo cambie, y el mensaje lo dice', async () => {
+    const crear = vi.fn((_: unknown): Observable<Order> => of({ ...orden, totalPen: 64, beautyItems: [{ id: 1, slug: SOL, productName: 'x', unitPricePen: 64, quantity: 1, subtotalPen: 64 }] } as unknown as Order));
+    await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });
+    await aDatos();
+    el.querySelector<HTMLInputElement>('input[name=regalo]')!.click(); await pintar();
+    expect([[...el.querySelectorAll<HTMLInputElement>('input[name=pago]')].map((r) => r.checked), texto().includes('para no cobrarle a quien lo recibe')]).toEqual([[false, true], true]);
+    await enviarForm(); await tocar('Enviar por WhatsApp');
+    expect([crear.mock.calls[0][0], TestBed.inject(RegaloService).es()]).toEqual([expect.objectContaining({ payOnDelivery: false }), false]);
+    expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('*Pago:* antes del envío\n*Es un regalo:* lo recibe otra persona');
+  });
+  it('por encargo y belleza: al recibir, solo la belleza; los perfumes se separan', async () => {
+    const crear = vi.fn((_: unknown): Observable<Order> => of({ ...orden, channel: 'CONSOLIDADO', totalPen: 334, depositAmountPen: 60, remainingPen: 274, payOnDelivery: true, beautyItems: [{ id: 1, slug: SOL, productName: 'x', unitPricePen: 64, quantity: 1, subtotalPen: 64 }] } as unknown as Order));
+    await montarPagina(CarritoComponent, (b, c) => { b.fijar(SOL, 1); c.addItem(perfume(1), 3, 'CONSOLIDADO', 90); }, { api: { createOrder: crear } });
+    expect(texto()).toContain('Belleza al recibir; el encargo, antes');
+    await aDatos(); expect(texto()).toContain('Los perfumes por encargo se separan antes.');
+    await enviarForm();
+    for (const t of ['La belleza y su envío se pagan al recibir: aprox. S/ 74 a S/ 79 (con envío).', 'Cómo pagar']) expect(texto()).toContain(t);
+    await tocar('Enviar por WhatsApp');
+    expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('*Pago:* belleza y su envío al recibir; perfumes por encargo, antes');
   });
   it('sin destino no hay nada marcado: lo dice y lleva ahí el foco; se elige en un solo campo', async () => {
     const crear = vi.fn((_: unknown) => new Subject<Order>());
@@ -218,10 +239,10 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     await aDatos(); await enviarForm();
     expect([crear.mock.calls.length, texto().includes('Total sin envíoS/ 338'), cierres()]).toEqual([1, true, ['Enviar por WhatsApp']]);
     expect(crear.mock.calls[0][0]).toMatchObject({ beautyItems: [{ slug: SOL, quantity: 2 }], items: [{ productId: 1, quantity: 2 }], payOnDelivery: true });
-    // Al recibir, solo la belleza y su envío; los perfumes, antes, con los datos para pagarlos.
-    for (const t of ['La belleza y su envío se pagan al recibir: aprox. S/ 138 a S/ 143 (con envío). Los perfumes se pagan antes.', 'Cómo pagar']) expect(texto()).toContain(t);
+    // En stock, todo se paga al recibir: no hay nada que adelantar.
+    expect([texto().includes('Pagas aprox. S/ 348 a S/ 353 (con envío) cuando te entregamos el pedido, con Yape, Plin o transferencia.'), texto().includes('Cómo pagar')]).toEqual([true, false]);
     await tocar('Enviar por WhatsApp');
-    expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('*Pago:* belleza y su envío al recibir; perfumes, antes\n\nQuiero coordinar el pago.');
+    expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('*Pago:* al recibir\n\nQuiero coordinar la entrega.');
     expect([TestBed.inject(BolsaBellezaService).vacia(), TestBed.inject(CartService).isEmpty()]).toEqual([true, true]);
   });
   it('para negocios: 19 productos, tres precios, misma bolsa y columna vigente', async () => {

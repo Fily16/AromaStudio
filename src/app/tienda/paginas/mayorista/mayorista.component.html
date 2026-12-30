@@ -5,6 +5,7 @@
         @let t = s.textos;
         <h1 class="n-t1">{{ s.titulo }}</h1>
         <p class="apoyo">{{ s.texto }}</p>
+        @if (ganancia(); as g) { <p class="ir"><a class="n-enlace" routerLink="/mayorista" fragment="ganancia">{{ g }}</a></p> }
         <div id="precios" class="lista" data-sin-flotante>
           <div class="cabeza" aria-hidden="true">
             <span></span>
@@ -44,7 +45,7 @@
           <a nBoton chico routerLink="/cart">{{ t['ver_bolsa'] }}</a>
         </n-barra-compra>
       }
-      @case ('ganancia') { <n-ganancia-negocio /> }
+      @case ('ganancia') { <n-ganancia-negocio id="ganancia" /> }
       @default {
         <section class="bloque">
           <h2 class="n-t2">{{ s.titulo }}</h2>

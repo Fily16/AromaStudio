@@ -9,7 +9,7 @@ import { PromocionStore } from '../../nucleo/ficha-perfume.store';
 import { ImagenEditable, VistaProducto } from '../../nucleo/modelos';
 import { imagenPromo } from '../../nucleo/perfumes';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, DestinoComponent, EnvioCortoComponent, SiAlgoComponent, SinCobroComponent, ImagenComponent, MigasComponent, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, CompromisosComponent, ImagenComponent, MigasComponent, usarSeo } from '../../ui';
 import { aLaVista } from '../a-la-vista';
 import { fotosDePack } from '../catalogo/partes/packs.component';
 
@@ -37,7 +37,7 @@ export function fechaLarga(iso: string | null): string {
 /** Promoción de perfumes: qué trae el pack, cuánto cuesta y agregar. */
 @Component({
   selector: 'n-promocion',
-  imports: [BarraCompraComponent, BotonComponent, DestinoComponent, EnvioCortoComponent, SiAlgoComponent, SinCobroComponent, ImagenComponent, MigasComponent, RouterLink],
+  imports: [BarraCompraComponent, BotonComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, CompromisosComponent, ImagenComponent, MigasComponent, RouterLink],
   providers: [PromocionStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './promocion.component.html',

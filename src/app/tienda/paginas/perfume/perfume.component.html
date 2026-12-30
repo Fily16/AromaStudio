@@ -54,7 +54,6 @@
                 <button nBoton ancho type="button" (click)="agregar()">{{ textoBoton() }}</button>
                 <n-favorito [producto]="v" />
               </div>
-              <n-sin-cobro />
             } @else {
               <div class="espera">
                 <button nBoton ancho type="button" (click)="avisame(v)">{{ titulos().compra['avisame'] || 'Avísame por WhatsApp cuando abra' }}</button>
@@ -63,15 +62,12 @@
             }
           </div>
           @if (bolsa.cantidadDe(v); as n) { <p class="ya">Tienes {{ n }} en tu bolsa. <a class="n-enlace" routerLink="/cart">Ver bolsa</a></p> }
-          <n-respaldo />
-          <n-destino [encargo]="porEncargo()" />
-          <ul class="sabe">
-            <li><n-pago /></li>
-            <li><n-respaldo pago /></li>
-          </ul>
-          @if (s.puedeComprar()) { <button type="button" class="n-enlace preguntar" (click)="preguntar(v)">Preguntar por WhatsApp</button> }
+          <n-compromisos [pago]="porEncargo() ? 'encargo' : 'stock'" />
+          <n-destino [encargo]="porEncargo()" [precio]="porEncargo() ? null : s.precio()" />
+          <n-regalo />
 
           <div class="detalles">
+            <n-envio-y-pago [pago]="porEncargo() ? 'encargo' : 'stock'" />
             @if (capas().length && titulos().notas.visible) {
               <n-acordeon [titulo]="titulos().notas.titulo || 'A qué huele'" [chico]="true" [abierto]="true">
                 <dl class="notas">
@@ -85,6 +81,7 @@
             }
             @if (s.producto()?.description; as d) { <n-acordeon titulo="Descripción" [chico]="true" [abierto]="true">{{ d }}</n-acordeon> }
           </div>
+          @if (s.puedeComprar()) { <button type="button" class="n-enlace preguntar" (click)="preguntar(v)">Preguntar por WhatsApp</button> }
         </div>
       </section>
 

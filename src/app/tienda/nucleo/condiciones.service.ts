@@ -2,8 +2,16 @@ import { Injectable, computed, inject } from '@angular/core';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { CatalogoService } from './catalogo.service';
 import { Renglon, calcularBolsa } from './cuenta-bolsa';
+import { ContenidoService } from './contenido.service';
 import { CostoEnvio, EnvioService } from './envio.service';
 import { VistaProducto } from './modelos';
+import { montosEnteros, soles } from './texto';
+
+/**
+ * Qué se paga y cuándo: `stock` (belleza y perfumes en stock), todo al recibir en Lima; `encargo`, el perfume se separa con un
+ * adelanto; `mixto`, belleza al recibir y perfumes por encargo antes.
+ */
+export type QueSePaga = 'stock' | 'encargo' | 'mixto';
 
 /** Regla ÚNICA del envío gratis: el total de belleza (nunca los perfumes) llega al monto de ese destino. */
 export const envioGratis = (costo: CostoEnvio | null, belleza: number): boolean => !!costo?.gratisDesde && belleza >= costo.gratisDesde;
@@ -17,6 +25,7 @@ export class CondicionesService {
   private envio = inject(EnvioService);
   private belleza = inject(BolsaBellezaService);
   private catalogo = inject(CatalogoService);
+  private contenido = inject(ContenidoService);
 
   /** Monto del destino elegido; 0 = sin destino o ahí el envío se paga siempre. */
   readonly gratisDesde = computed(() => this.envio.costo()?.gratisDesde ?? 0);
@@ -24,6 +33,12 @@ export class CondicionesService {
   readonly gratis = computed(() => envioGratis(this.envio.costo(), this.belleza.total()));
   /** Soles que faltan; 0 con la bolsa sin belleza, sin monto o si ya es gratis. */
   readonly faltan = computed(() => (this.belleza.vacia() || !this.gratisDesde() ? 0 : Math.max(0, this.gratisDesde() - this.belleza.total())));
+  /** Para el aviso «Agregaste…»: su foto y, en belleza, cuánto falta para el envío gratis o que ya lo es. */
+  detalleAviso(v: VistaProducto) {
+    const valores = { destino: this.envio.destino(), falta: soles(this.faltan()) };
+    const nota = !v.belleza ? '' : this.gratis() ? this.contenido.t('envio_gratis', '', valores) : this.faltan() ? this.contenido.t('envio_gratis_falta', '', valores) : '';
+    return { foto: v.foto ?? v.imagen, nota: montosEnteros(nota) };
+  }
   /** De 0 a 100, para la barra. */
   readonly avancePct = computed(() => (this.gratisDesde() ? Math.min(100, Math.round((this.belleza.total() / this.gratisDesde()) * 100)) : 0));
 

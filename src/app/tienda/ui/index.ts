@@ -25,4 +25,5 @@ export * from './envio-gratis.component';
 export * from './destino.component';
 export * from './compromiso.component';
 export * from './redes.component';
+export * from './regalo.component';
 export * from './despejar';

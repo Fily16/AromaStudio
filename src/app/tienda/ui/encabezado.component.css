@@ -48,3 +48,8 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   .barra .buscar { display: flex; align-items: center; justify-content: space-between; flex: 0 1 200px; height: 44px; padding: 0 12px 0 14px; border: 1px solid var(--n-borde); border-radius: var(--n-radio); font: 400 var(--n-t-chico)/1 var(--n-letra); color: var(--n-gris); }
   .barra .buscar span { display: inline; } .barra .buscar svg { width: 20px; height: 20px; color: var(--n-tinta); } .barra .buscar:hover { border-color: var(--n-tinta); }
 }
+
+/* Volvió con la bolsa llena: una línea bajo el encabezado, que se va con la página. */
+.sigue { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-inline: var(--n-margen); background: var(--n-papel); font-size: var(--n-t-chico); line-height: 1.35; }
+.sigue a { display: inline-block; padding: 12px 8px; color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+.sigue button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; } .sigue svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }

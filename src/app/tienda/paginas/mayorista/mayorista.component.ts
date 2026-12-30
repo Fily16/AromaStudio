@@ -30,6 +30,8 @@ export class MayoristaComponent {
   protected readonly tramos = TRAMOS;
   protected readonly precioEn = precioEn;
   protected readonly secciones = computed(() => this.contenido.secciones('mayorista'));
+  /** Enlace de arriba a la calculadora, que está después de la lista. */
+  protected readonly ganancia = computed(() => this.secciones().find((s) => s.id === 'ganancia')?.titulo ?? '');
   protected readonly grupos = computed(() => this.catalogo.categorias()
     .map((c) => ({ slug: c.slug, nombre: c.nombre, productos: this.catalogo.belleza().filter((v) => v.categoria === c.slug) }))
     .filter((c) => c.productos.length));

@@ -4,12 +4,13 @@ import ENVIOS from '../../../../public/contenido/envios.json';
 import { DISTRITOS_LIMA } from '../../data/distritos-lima';
 import { CartService } from '../../services/cart.service';
 import { DestinoComponent, EnvioCortoComponent } from '../ui/destino.component';
-import { PagoComponent } from '../ui/compromiso.component';
+import { CompromisosComponent, EnvioYPagoComponent } from '../ui/compromiso.component';
 import { EnvioGratisComponent } from '../ui/envio-gratis.component';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { CondicionesService, envioGratis } from './condiciones.service';
 import { EnvioService, PROVINCIA, leerCostos } from './envio.service';
 import { PedidoStore } from './pedido.store';
+import { RegaloService } from './regalo.service';
 import { montar, perfume } from './pruebas.ayuda';
 
 const SOL = 'tocobo-cica-cooling-sun-stick', COTTON = 'tocobo-cotton-soft-sun-stick', RELIEF = 'beautyofjoseon-relief-sun', FOAM = 'skin1004-poremizing-deep-cleansing-foam', RETINAL = 'celimax-retinal-shot-booster';
@@ -70,17 +71,33 @@ describe('envío gratis y pago al recibir', () => {
     const dice = () => limpio(f, '[role=status]');
     expect([dice() === 'Lima: aprox. S/ 10 a S/ 30, gratis desde S/ 149 según distrito. Provincia: aprox. S/ 20.', !dice().includes('Llega'), limpio(corto)]).toEqual([true, true, 'envío desde S/ 10']);
     e.elegir('Lince');
-    for (const x of ['Gratis desde S/ 149 en productos de belleza.', 'desde que lo confirmamos por WhatsApp.', 'aprox. S/ 74 a S/ 79']) expect(dice()).toContain(x);
+    for (const x of ['Envío por inDriveaprox. S/ 10 a S/ 15', 'Llega en1 a 2 días', 'Total de 1 unidad con envíoaprox. S/ 74 a S/ 79', 'Gratis desde S/ 149 en productos de belleza.']) expect(dice()).toContain(x);
     expect(limpio(corto)).toBe('envío S/ 10 a S/ 15');
     b.fijar(SOL, 2); expect(dice()).toContain('Te faltan S/ 21 para el envío gratis a Lince.');
-    b.fijar(FOAM, 1); expect([dice().includes('Tu envío a Lince es gratis.'), dice().includes('Total de tu bolsa con envío: S/ 211.'), dice().includes('monto exacto'), limpio(corto)]).toEqual([true, true, false, 'envío gratis']);
-    e.elegir('Ancón'); expect([dice().includes('ratis'), dice().includes('desde que confirmas el pago.')]).toEqual([false, true]);
+    b.fijar(FOAM, 1); expect([dice(), limpio(corto)]).toEqual(['Envío por inDriveGratisLlega en1 a 2 díasTotal con envíoS/ 211', 'envío gratis']);
+    e.elegir('Ancón'); expect([dice().includes('ratis'), dice().includes('Llega en1 a 2 días desde el pago')]).toEqual([false, true]);
   });
-  it('cómo se paga: con perfumes en la bolsa se dice antes de confirmar que esos se pagan antes', () => {
-    const { e } = abrir(), f = TestBed.createComponent(PagoComponent);
-    const dice = (belleza: boolean, perfumes: boolean, d: string) => { e.elegir(d); f.componentRef.setInput('belleza', belleza); f.componentRef.setInput('perfumes', perfumes); f.detectChanges(); return f.nativeElement.textContent.trim().split(/: (?:Yape|Yape o)/)[0]; };
-    expect([dice(true, false, 'Lince'), dice(true, true, 'Lince'), dice(true, true, ''), dice(true, true, PROVINCIA), dice(false, true, 'Lince'), dice(true, false, 'Ancón')]).toEqual([
-      'Pago: Al recibir. O antes, si prefieres', 'Pago: La belleza y su envío, al recibir. Los perfumes, antes', 'Pago: En Lima, la belleza y su envío al recibir. Los perfumes y todo lo de provincia, antes', ...Array(3).fill('Pago: Antes del envío')]);
+  it('los tres renglones junto a Agregar: cuándo se paga en ese destino, con lo de encargo dicho aparte', () => {
+    const { e } = abrir(), f = TestBed.createComponent(CompromisosComponent);
+    const dice = (pago: string, d: string) => { e.elegir(d); f.componentRef.setInput('pago', pago); f.detectChanges(); return f.nativeElement.querySelector('b').textContent; };
+    expect([dice('stock', ''), dice('stock', 'Lince'), dice('stock', PROVINCIA), dice('stock', 'Ancón'), dice('mixto', 'Lince'), dice('encargo', 'Lince')]).toEqual([
+      'En Lima pagas al recibir', 'Pagas al recibir', 'Lo recoges en tu agencia Shalom', 'Pagas antes del envío', 'Belleza al recibir; el encargo, antes', 'Lo separas con un adelanto']);
+    const li = [...f.nativeElement.querySelectorAll('li')] as HTMLElement[];
+    expect([li.length, li[0].textContent!.includes('Confirmar no te cobra.'), li[1].textContent!.trim(), li[2].querySelector('a')!.getAttribute('href')]).toEqual([3, true, 'Original o te devolvemos tu dinero90 pedidos entregados en Lima y 13 departamentos del Perú.', '/ayuda#si-algo-sale-mal']);
+    f.componentRef.setInput('sinCobro', true); f.detectChanges(); expect(f.nativeElement.textContent).not.toContain('Confirmar');
+    // A provincia se le habla de lo suyo, sin callar que se paga antes.
+    f.componentRef.setInput('sinCobro', false); dice('stock', PROVINCIA);
+    expect(f.nativeElement.textContent).toContain('Se paga antes del envío. Confirmar no te cobra.'); expect(f.nativeElement.textContent).toContain('Si no llega, cambio o devolución del dinero');
+    dice('stock', ''); expect(f.nativeElement.textContent).toContain('A provincia, por Shalom: 2 a 5 días.');
+    // Ocho palabras como mucho por título.
+    for (const x of [...f.nativeElement.querySelectorAll('b, a')] as HTMLElement[]) expect(x.textContent!.split(' ').length).toBeLessThanOrEqual(8);
+  });
+  it('plegado, el detalle del pago según lo que lleva', () => {
+    const { e } = abrir(), f = TestBed.createComponent(EnvioYPagoComponent);
+    const dice = (pago: string, d: string) => { e.elegir(d); f.componentRef.setInput('pago', pago); f.detectChanges(); return f.nativeElement.querySelector('.cuerpo p').textContent.split(/[:,] (?:con )?Yape/)[0]; };
+    expect([dice('stock', 'Lince'), dice('mixto', 'Lince'), dice('mixto', ''), dice('mixto', PROVINCIA), dice('encargo', 'Lince'), dice('stock', 'Ancón')]).toEqual([
+      'Al recibir', 'La belleza y su envío, al recibir. Los perfumes por encargo, antes', 'En Lima, la belleza y su envío al recibir. Los perfumes por encargo y todo lo de provincia, antes', 'Antes del envío', 'Los perfumes por encargo se separan con un adelanto y el resto se paga cuando llegan', 'Antes del envío']);
+    expect(f.nativeElement.querySelector('details').open).toBe(false);
   });
   it('el pedido: paga al recibir salvo que diga otra cosa, y solo donde se puede', () => {
     montar({ productos: of([perfume(1)]), stock: { 1: 9 }, providers: [PedidoStore] });
@@ -88,8 +105,11 @@ describe('envío gratis y pago al recibir', () => {
     const va = (d: string) => { TestBed.inject(EnvioService).elegir(d); TestBed.tick(); return [s.puedePagarAlRecibir(), s.cuerpo().payOnDelivery, s.envioGratis()]; };
     expect([va('Lince'), va('Ventanilla'), va('Ancón'), va(PROVINCIA), va('')]).toEqual([[true, true, true], [true, true, false], [false, undefined, false], [false, undefined, false], [false, undefined, false]]);
     s.pagoElegido.set('antes'); expect(va('Lince')).toEqual([true, false, true]);
-    // Solo perfumes: ni pago al recibir ni envío gratis.
-    b.vaciar(); TestBed.inject(CartService).addItem(perfume(1), 5, 'STOCK', 105);
-    expect(va('Lince')).toEqual([false, undefined, false]);
+    // Perfumes en stock: también al recibir, sin envío gratis. Por encargo, no.
+    s.pagoElegido.set('recibir'); b.vaciar(); const cart = TestBed.inject(CartService); cart.addItem(perfume(1), 5, 'STOCK', 105);
+    expect([va('Lince'), va(PROVINCIA), va('Ancón')]).toEqual([[true, true, false], [false, undefined, false], [false, undefined, false]]);
+    // Un regalo se paga antes, para no cobrarle a quien lo recibe; se puede cambiar.
+    TestBed.inject(RegaloService).es.set(true); expect(va('Lince')).toEqual([true, false, false]);
+    va(PROVINCIA); expect(s.recibeOtro()).toBe(true);
   });
 });

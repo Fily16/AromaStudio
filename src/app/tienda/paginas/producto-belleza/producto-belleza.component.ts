@@ -1,16 +1,17 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, linkedSignal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, linkedSignal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
+import { CondicionesService } from '../../nucleo/condiciones.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerProducto } from '../../nucleo/eventos';
 import { VistaProducto } from '../../nucleo/modelos';
 import { PielService } from '../../nucleo/piel.service';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
-  AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, SinCobroComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent, PagoComponent, RespaldoComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, ImagenComponent, MigasComponent, RegaloComponent, TramosComponent,
   TarjetaProductoComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -21,7 +22,7 @@ import { enlazarIngredientes } from './ingredientes';
 @Component({
   selector: 'n-producto-belleza',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, SinCobroComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent, PagoComponent, RespaldoComponent,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, ImagenComponent, MigasComponent, RegaloComponent, TramosComponent,
     RouterLink, TarjetaProductoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +35,9 @@ export class ProductoBellezaComponent {
   protected readonly bolsa = inject(BolsaService);
   private vistos = inject(VistosService);
   private pielElegida = inject(PielService);
+  private avisos = inject(AvisosService);
+  private condiciones = inject(CondicionesService);
+  private injector = inject(Injector);
   private pista = viewChild<ElementRef<HTMLElement>>('pista');
   private compraEl = viewChild<string, ElementRef<HTMLElement>>('comprar', { read: ElementRef });
 
@@ -64,6 +68,13 @@ export class ProductoBellezaComponent {
   protected readonly dentro = computed(() => { const v = this.v(); return v ? this.bolsa.cantidadDe(v) : 0; });
   /** Los tres precios. Sin nada en la bolsa, «tu precio» es el que tendría al agregar esta unidad. */
   protected readonly escala = computed(() => { const b = this.b(); return b ? this.bolsa.belleza.escala(b, this.dentro() ? 0 : 1) : []; });
+  /** «Llevar 6»: suma de este lo que falta para que todo el pedido llegue a ese precio. */
+  protected llevar(hasta: number) {
+    const v = this.v()!, r = this.bolsa.belleza.agregar(v.belleza!.slug, hasta - this.bolsa.belleza.unidades());
+    this.avisos.mostrar(r, { texto: 'Ver bolsa', ruta: '/cart' }, this.condiciones.detalleAviso(v));
+    // El renglón que tocó ya no está: el foco pasa a la cantidad.
+    if (r.ok) afterNextRender(() => this.compraEl()?.nativeElement.querySelector<HTMLElement>('[data-mas]')?.focus({ preventScroll: true }), { injector: this.injector });
+  }
   protected readonly consulta = computed(() => { const v = this.v(); return v ? this.bolsa.enlaceConsulta(v) : ''; });
   protected readonly compraALaVista = aLaVista(this.compraEl);
 

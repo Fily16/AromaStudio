@@ -1,3 +1,4 @@
+.ir { margin-top: 10px; } n-ganancia-negocio { scroll-margin-top: calc(var(--n-encabezado-h) + 16px); }
 .lista { margin-top: 18px; max-width: 1160px; }
 .cabeza { display: none; }
 .lista h2 { margin-top: 26px; padding-bottom: 10px; } .lista h2:first-of-type { margin-top: 0; }
