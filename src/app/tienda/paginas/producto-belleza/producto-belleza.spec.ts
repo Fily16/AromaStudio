@@ -63,7 +63,7 @@ describe('ficha de belleza: «¿me sirve?» antes del precio', () => {
   });
   it('«Se usa con…» trae su rutina en vez de «Combina con»; sin rutina, quedan los sueltos', () => {
     const con = ficha('skin1004-poremizing-deep-cleansing-foam').el;
-    expect([con.querySelector('n-rutina h2')?.textContent, con.textContent!.includes('Combina con')]).toEqual(['Se usa con mascarilla de arcilla en barra y protector solar en barra', false]);
+    expect([con.querySelector('n-rutina h2')?.textContent, con.textContent!.includes('Combina con')]).toEqual(['Se usa con protector solar en barra', false]);
     TestBed.resetTestingModule();
     const sin = ficha('beautyofjoseon-rice-milk').el;
     expect([!!sin.querySelector('n-rutina'), sin.textContent!.includes('Combina con')]).toEqual([false, true]);

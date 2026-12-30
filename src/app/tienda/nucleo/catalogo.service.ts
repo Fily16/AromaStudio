@@ -449,7 +449,7 @@ export class ListadoCatalogo {
     const poner = (grupo: string, nombre: string, parcial: Partial<FiltrosCatalogo>) =>
       out.push({ grupo, nombre, quitar: () => this.cambiar(parcial) });
     if (f.tipo !== 'todo') poner('tipo', f.tipo === 'belleza' ? 'Belleza' : 'Perfumes', { tipo: 'todo' });
-    if (f.todaPiel) poner('piel', 'Para todo tipo de piel', { todaPiel: false });
+    if (f.todaPiel) poner('piel', 'Para regalar', { todaPiel: false });
     if (f.genero) poner('genero', generoTexto(f.genero), { genero: null });
     if (f.ocasion) poner('ocasion', { dia: 'Día', noche: 'Noche', versatil: 'Versátil' }[f.ocasion], { ocasion: null });
     if (f.disponibilidad !== 'todas') {

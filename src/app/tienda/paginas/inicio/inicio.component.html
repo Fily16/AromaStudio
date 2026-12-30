@@ -10,15 +10,7 @@
           @if (s.acciones[0]; as a) { <n-accion [enlace]="a" /> }
         </div>
       </section>
-      @if (s.items.length) {
-        <ul class="motivos">
-          @for (i of motivos(); track i.id) {
-            <li>
-              <n-icono [nombre]="icono(i.id)" /><p><b>{{ i.titulo }}</b>@if (i.texto) { <span>{{ i.texto }}</span> }</p>
-            </li>
-          }
-        </ul>
-      }
+      @if (!conCategorias()) { <ng-container [ngTemplateOutlet]="entrega" /> }
       @if (bolsa.unidades(); as n) {
         <p class="sigue n-marco"><span><b>{{ t('sigue_aqui', 'Tu pedido sigue aquí') }}:</b> {{ plural(n, 'producto', 'productos') }}</span><a class="n-enlace" routerLink="/cart">{{ t('ver_bolsa', 'Ver bolsa') }}</a></p>
       }
@@ -32,6 +24,7 @@
           @if (negocio(); as x) { <li><a [routerLink]="x.destino"><n-imagen [imagen]="x.imagen" alt="" encaje="cubrir" apoyo="50% 58%" tamanos="(max-width: 999px) 80px, 170px" /><span>{{ t('negocios_corto', x.texto) }}</span></a></li> }
         </ul>
       </nav>
+      <ng-container [ngTemplateOutlet]="entrega" />
     }
     @case ('productos') {
       <section class="productos">
@@ -99,3 +92,11 @@
     }
   }
 }
+
+<ng-template #entrega>
+  @if (motivos().length) {
+    <ul class="motivos">
+      @for (i of motivos(); track i.id) { <li [class]="i.id"><n-icono [nombre]="icono(i.id)" /><p><b>{{ i.titulo }}</b>@for (x of i.dice; track x) { <span>{{ x }}</span> }</p></li> }
+    </ul>
+  }
+</ng-template>

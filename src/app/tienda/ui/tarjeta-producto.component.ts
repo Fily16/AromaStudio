@@ -43,15 +43,15 @@ export function pielEnTarjeta(piel: string[]): string {
           <span class="tipo">{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</span>
           @if (v.belleza && v.paraQueCorto) { <span class="sirve">{{ v.paraQueCorto }}</span> }
           @if (piel(); as x) { <span class="piel">{{ x }}</span> }
-          <span class="nombre">{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}</span>
+          <span class="nombre">@if (v.tamano) {<span class="tam primero">{{ v.tamano }} · </span>}{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam ultimo"> · {{ v.tamano }}</span>}</span>
         </a></h3>
-      <n-precio [precio]="precio()" />
+      <div class="hoy"><n-precio [precio]="precio()" />@if (conEnvio(); as x) { <p>{{ x }}</p> }</div>
       <n-comprar [producto]="v" />
     </article>
   `,
   styles: `
-    :host { display: grid; grid-row: span 7; grid-template-rows: subgrid; padding-bottom: clamp(26px, 3.4vw, 48px); }
-    article { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 7; grid-template-rows: subgrid; padding-bottom: clamp(26px, 3.4vw, 48px); }
+    article { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: 1 / -1; grid-template-rows: subgrid; }
     .foto { position: relative; background: var(--n-foto); border-radius: var(--n-radio); aspect-ratio: 4 / 5; overflow: hidden; }
     .foto a { position: absolute; inset: 0; } .foto n-imagen { height: 100%; }
     /* Sin foto propia: el recorte, a la misma altura que en las demás. Multiplicar borra el blanco de las fotos del panel. */
@@ -71,16 +71,24 @@ export function pielEnTarjeta(piel: string[]): string {
     @media (min-width: 720px) { h3, h3 a { display: grid; grid-template-rows: subgrid; } h3 a { grid-row: span 4; } }
     .tipo { grid-row: 1; padding-top: 10px; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
     .sirve, .piel { font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve { grid-row: 2; } .piel { grid-row: 3; }
-    .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; }
+    .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; } .primero { display: none; }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
-    n-precio { padding-top: 10px; align-self: end; } n-comprar { padding-top: 12px; }
-    @media (min-width: 1000px) { .tipo { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .piel { font-size: .9375rem; } .nombre { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
+    .hoy { padding-top: 10px; align-self: end; } .hoy p { margin-top: 3px; font-size: .875rem; line-height: 1.35; font-weight: 600; } n-comprar { padding-top: 12px; }
+    /* Celular: más productos por pantalla. Se recorta la pared de la foto, no el envase; el nombre va en un renglón, con el tamaño primero. */
+    @media (max-width: 719px) {
+      :host { padding-bottom: 18px; } .foto { aspect-ratio: 10 / 11; } .foto n-imagen:not(.sola) ::ng-deep img { object-position: 50% 66% !important; }
+      .tipo { padding-top: 8px; line-height: 1.25; } .sirve, .piel { margin-top: 1px; font-size: .8125rem; } .nombre { margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .primero { display: inline; } .ultimo { display: none; } .hoy { padding-top: 5px; } n-comprar { padding-top: 8px; }
+    }
+    @media (min-width: 1000px) { .tipo { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .piel { font-size: .9375rem; } .nombre { font-size: .875rem; } .hoy { padding-top: 14px; } n-comprar { padding-top: 14px; } }
   `,
 })
 export class TarjetaProductoComponent {
   readonly producto = input.required<VistaProducto>();
   /** Solo en las que se ven sin bajar. */
   readonly prioridad = input(false);
+  /** «S/ 76 a S/ 82 con envío», bajo el precio. Vacío, no ocupa espacio. */
+  readonly conEnvio = input('');
   /** Textura o uso. No se pide hasta pasar el cursor o empezar a deslizar. */
   protected readonly segunda = computed(() => { const v = this.producto(); return (v.foto && v.belleza?.galeria[0]) || null; });
   private tuPiel = inject(PielService);

@@ -1,6 +1,6 @@
 /* Común de Catálogo, Categoría y Marca. */
 :host { display: block; }
-.cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding-top: 14px; }
+.cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding-top: 10px; }
 .cabeza n-migas, .cabeza .sobre { flex-basis: 100%; }
 .cabeza .cuantos { display: flex; align-items: baseline; gap: 14px; color: var(--n-gris); font-size: var(--n-t-chico); }
 /* 44 px para tocar sin ocupar otro renglón. */

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { DISTRITOS_LIMA } from '../../../../data/distritos-lima';
+import { EnvioService, PROVINCIA } from '../../../nucleo/envio.service';
 import { ContenidoService } from '../../../nucleo/contenido.service';
 import { VistaProducto } from '../../../nucleo/modelos';
 import { PielService, rangoPiel } from '../../../nucleo/piel.service';
@@ -24,7 +26,7 @@ export function cortePiel(lista: Pick<VistaProducto, 'belleza'>[], piel: string 
       @for (v of productos(); track v.clave; let i = $index) {
         @if (i === donde() && rutina()) { <n-rutina [rutina]="rutina()!" [titulo]="tituloRutina()" /> }
         @if (i === corte()) { <div class="grupo"><h2 class="n-t3">{{ t()['resto'] || 'Los demás productos' }}</h2><p class="n-nota">{{ nota() }}</p></div> }
-        <n-tarjeta [producto]="v" [prioridad]="i < 4" />
+        <n-tarjeta [producto]="v" [prioridad]="i < 4" [conEnvio]="sumado(v)" />
       }
     </div>
   `,
@@ -32,12 +34,23 @@ export function cortePiel(lista: Pick<VistaProducto, 'belleza'>[], piel: string 
 })
 export class ListaBellezaComponent {
   readonly productos = input.required<VistaProducto[]>();
+  /** Para regalar: cada tarjeta dice cuánto suma con el envío a donde va o, sin destino, entre cuánto y cuánto. */
+  readonly conEnvio = input(false);
+  private envio = inject(EnvioService);
+  private readonly general = computed(() => {
+    const c = [...DISTRITOS_LIMA, PROVINCIA].flatMap((d) => this.envio.costoDe(d) ?? []);
+    return c.length ? { desde: Math.min(...c.map((x) => x.desde)), hasta: Math.max(...c.map((x) => x.hasta)), gratisDesde: 0 } : null;
+  });
+  protected sumado(v: VistaProducto): string {
+    const x = this.conEnvio() && v.precio.valor !== null ? this.envio.sumadoA(v.precio.valor, this.envio.costo() ?? (this.envio.destino() ? null : this.general())) : '';
+    return x && `${x} con envío`;
+  }
   private piel = inject(PielService);
   private contenido = inject(ContenidoService);
   private rutinas = inject(RutinasService);
-  /** La rutina para esa piel, después de la primera fila de los que sí le sirven. */
-  protected readonly rutina = computed(() => (this.productos().length > 4 ? this.rutinas.paraPiel(this.piel.piel()) : null));
-  protected readonly donde = computed(() => (this.corte() > 0 ? Math.min(4, this.corte()) : 4));
+  /** La rutina para esa piel, después de los primeros ocho que sí le sirven. */
+  protected readonly rutina = computed(() => (this.productos().length > 8 ? this.rutinas.paraPiel(this.piel.piel()) : null));
+  protected readonly donde = computed(() => (this.corte() > 0 ? Math.min(8, this.corte()) : 8));
   protected readonly tituloRutina = computed(() => this.rutinas.t('en_lista', { piel: this.piel.nombre().toLowerCase() }));
   protected readonly t = computed(() => this.contenido.seccion('catalogo', 'piel').textos);
   protected readonly corte = computed(() => cortePiel(this.productos(), this.piel.piel()));

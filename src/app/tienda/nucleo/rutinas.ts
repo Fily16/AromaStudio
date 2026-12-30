@@ -7,6 +7,7 @@ import { CatalogoService } from './catalogo.service';
 import { envioGratis } from './condiciones.service';
 import { EnvioService, PROVINCIA } from './envio.service';
 import { Enlace, ProductoBelleza, VistaProducto } from './modelos';
+import { NO_SE } from './piel.service';
 import { montosEnteros, normalizar, rellenar, soles } from './texto';
 
 /** Una rutina como está escrita en `contenido/rutinas.json`. `para`: exige que sirva a piel sensible o a cualquiera (regalo). */
@@ -18,6 +19,8 @@ export interface ContenidoRutinas { seo: { titulo: string; descripcion: string }
 /** Lista para vender: cada pieza con su precio de hoy. */
 export interface RutinaVista extends Omit<Rutina, 'productos'> {
   piezas: { v: VistaProducto; uso: string }[];
+  /** La suma de 1 de cada uno, sin descuento. */
+  total: number;
   /** Pieles que nombran TODAS sus fichas («todo tipo» las cuenta todas). Vacía si alguna no lo dice. */
   pieles: string[];
 }
@@ -78,7 +81,7 @@ export class RutinasService {
     });
     const fichas = piezas.map((x) => x.v.belleza!);
     if (piezas.length !== productos.length || motivoIncompatible(fichas, r.para)) return [];
-    return [{ ...r, piezas, pieles: PIELES.filter((x) => fichas.every((p) => cubre(p, x) && !(x === 'sensible' && p.avisoSensible))) }];
+    return [{ ...r, piezas, total: piezas.reduce((x, p) => x + p.v.precio.valor!, 0), pieles: PIELES.filter((x) => fichas.every((p) => cubre(p, x) && !(x === 'sensible' && p.avisoSensible))) }];
   }));
 
   constructor() {
@@ -93,19 +96,20 @@ export class RutinasService {
 
   t(clave: string, valores: Record<string, string | number> = {}): string { return montosEnteros(rellenar(this.leido().textos[clave] ?? '', valores)); }
 
-  /** La que mejor va con esa piel: primero la hecha para ella y las que sus fichas la nombran. Un regalo no es para uno mismo. */
+  /** La que va con esa piel: primero la hecha para ella y, después, la de menor precio. Un regalo no es para uno mismo. */
   paraPiel(piel: string | null): RutinaVista | null {
     if (!piel) return null;
-    const nombra = (r: RutinaVista) => (r.para === piel ? 9 : 0) + r.piezas.filter((x) => x.v.belleza!.piel.includes(piel)).length / r.piezas.length;
     return this.todas().filter((r) => r.para !== 'regalo' && r.pieles.includes(piel) && (piel !== 'sensible' || r.para === 'sensible'))
-      .sort((a, b) => nombra(b) - nombra(a))[0] ?? null;
+      .sort((a, b) => +(b.para === piel) - +(a.para === piel) || a.total - b.total)[0] ?? null;
   }
   /** La que lleva ese producto, para su ficha. Un regalo, no: quien mira la ficha ya eligió para quién. */
-  deProducto(slug: string, piel: string | null): RutinaVista | null {
+  deProducto(slug: string, elegida: string | null): RutinaVista | null {
+    const piel = elegida === NO_SE ? null : elegida;
     return this.todas().find((r) => r.para !== 'regalo' && r.piezas.some((x) => x.v.belleza!.slug === slug) && (!piel || r.pieles.includes(piel))) ?? null;
   }
   /** La primera que lleva algo de esa categoría; con una piel elegida, que además le sirva. */
-  deCategoria(slug: string, piel: string | null): RutinaVista | null {
+  deCategoria(slug: string, elegida: string | null): RutinaVista | null {
+    const piel = elegida === NO_SE ? null : elegida;
     return this.todas().find((r) => r.para !== 'regalo' && r.piezas.some((x) => x.v.belleza!.categoria === slug) && (!piel || r.pieles.includes(piel))) ?? null;
   }
 

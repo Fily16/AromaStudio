@@ -266,10 +266,10 @@
           "titulo": "Productos de belleza originales",
           "texto": "Protectores solares, sérums, cremas y limpiadores.",
           "items": [
-            { "id": "recibir", "titulo": "En Lima pagas al recibir", "texto": "Belleza y perfumes en stock" },
-            { "id": "envios", "titulo": "Envíos a todo el Perú", "texto": "Por Shalom, {dias}" },
-            { "id": "entregados", "titulo": "", "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú" },
-            { "id": "original", "titulo": "Original o te devolvemos tu dinero", "texto": "Vale para belleza y perfumes" }
+            { "id": "lima", "titulo": "Lima y Callao", "texto": "Pagas al recibir · Llega en {dias_lima} · Envío {costo_lima} · Si llega mal, lo cambiamos" },
+            { "id": "provincia", "titulo": "Provincia", "texto": "Pagas antes: Yape, Plin, transferencia o tarjeta · Agencia Shalom, {dias_provincia} · Envío aprox. {costo_provincia} · Si no llega, cambio o devolución del dinero" },
+            { "id": "original", "titulo": "Original o te devolvemos tu dinero", "texto": "Vale para belleza y perfumes" },
+            { "id": "entregados", "titulo": "", "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú" }
           ],
           "acciones": [
             {
@@ -311,6 +311,10 @@
           "visible": true,
           "titulo": "Productos",
           "texto": "",
+          "productos": [
+            "tocobo-cica-cooling-sun-stick", "skin1004-poremizing-deep-cleansing-foam", "medicube-pdrn-pink-peptide-serum", "dralthea-345-relief-cream",
+            "tocobo-cotton-soft-sun-stick", "skin1004-poremizing-clay-stick-mask", "skin1004-centella-soothing-cream", "beautyofjoseon-rice-milk"
+          ],
           "acciones": [
             {
               "texto": "Ver todos los productos",
@@ -498,7 +502,23 @@
             "regalo": "¿Es para regalar y no sabes su piel?",
             "regalo_ver": "Ver los que son para todo tipo de piel",
             "regalo_corto": "¿Es un regalo?",
-            "regalo_tope": "Hasta S/ 100",
+            "regalo_titulo": "Regalos",
+            "regalo_texto": "Sirven para todo tipo de piel: no hace falta saber la suya.",
+            "regalo_envio": "Así ves el total con envío de cada uno.",
+            "regalo_solo": "Hasta {monto} solo tenemos {que}. Lo siguiente es {otro}, {precio}.",
+            "regalo_nada": "No tenemos regalos hasta {monto}. Lo de menor precio es {otro}, {precio}.",
+            "regalo_perfumes": "Ver perfumes en stock",
+            "regalo_salir": "Ver todos los productos",
+            "no_se": "No lo sé",
+            "no_se_ayuda": "Mira primero lo que sirve para todo tipo de piel.",
+            "dos_titulo": "Averígualo con 2 preguntas",
+            "dos_1": "¿Tu piel arde o se irrita con facilidad?",
+            "dos_2": "A mitad del día, ¿cómo está tu rostro?",
+            "dos_grasa": "Brilla en casi todo",
+            "dos_mixta": "Brilla en frente, nariz y mentón",
+            "dos_seca": "Se siente tirante",
+            "dos_normal": "Ni brilla ni tira",
+            "dos_nota": "Es una orientación. Si dudas, elige «No lo sé».",
             "guia_titulo": "¿No sabes cuál es? Míralo en 30 minutos",
             "guia_1": "Lávate el rostro, sécalo y no te pongas nada.",
             "guia_2": "Espera 30 minutos y mírate de cerca, con buena luz.",

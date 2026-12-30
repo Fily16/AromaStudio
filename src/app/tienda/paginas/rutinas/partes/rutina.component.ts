@@ -42,7 +42,8 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
       <div class="resumen">
         <p class="total" aria-live="polite"><span>{{ van().length === 1 ? t('total_uno') : t('total', { n: van().length }) }}</span><strong class="n-cifra">{{ total() }}</strong></p>
         <p>{{ envio() }} {{ pago() }}</p>
-        @if (faltan().length) { <button nBoton ancho type="button" (click)="agregar()">{{ boton() }}</button> }
+        @if (faltan().length) { <button nBoton ancho type="button" (click)="agregar()">{{ boton() }}</button>
+          @if (primero(); as u) { <button type="button" class="n-enlace uno" (click)="agregar([u])">{{ t('empieza', { que: u.tipoProducto.toLowerCase(), precio: u.precio.texto }) }}</button> } }
         @else { <p class="ya" role="status">{{ t('en_bolsa') }}</p><a nBoton="linea" ancho routerLink="/cart">{{ t('ver_bolsa') }}</a> }
         @if (r.nota) { <p class="n-nota">{{ r.nota }}</p> }
         @if (retinoide()) { <p class="n-nota">{{ t('embarazo') }}</p> }
@@ -62,7 +63,7 @@ import { AvisosService, BotonComponent, ImagenComponent } from '../../../ui';
     .fuera .foto { opacity: .35; } .fuera strong { text-decoration: line-through; font-weight: 400; color: var(--n-gris); }
     .resumen { padding-top: 14px; border-top: 1px solid var(--n-tinta); display: grid; gap: 8px; } .resumen p { font-size: var(--n-t-chico); line-height: 1.45; text-wrap: pretty; }
     .resumen .total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; } .total span { font-weight: 600; } .total strong { font-size: 1.75rem; }
-    .resumen .n-nota { font-size: var(--n-t-minimo); } .resumen .ya { font-weight: 600; } .resumen button, .resumen a { margin-top: 4px; }
+    .resumen .n-nota { font-size: var(--n-t-minimo); } .resumen .ya { font-weight: 600; } .resumen button, .resumen a { margin-top: 4px; } .resumen .uno { margin-top: 0; justify-self: start; text-align: left; white-space: normal; }
     @media (hover: hover) { .datos a:hover b { text-decoration: underline; text-underline-offset: .2em; } }
     @media (min-width: 720px) {
       .cuerpo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px var(--n-hueco); margin-top: 20px; }
@@ -112,8 +113,11 @@ export class RutinaComponent {
 
   protected t(clave: string, valores?: Record<string, string | number>) { return this.rutinas.t(clave, valores); }
   protected alternar(clave: string) { this.fuera.update((s) => { const n = new Set(s); if (!n.delete(clave)) n.add(clave); return n; }); }
-  protected agregar() {
-    const van = this.faltan(), malo = van.map((v) => this.bolsa.agregar(v)).find((r) => !r.ok);
+  /** «Empieza con uno»: el de menor precio, mientras no haya nada de la rutina en la bolsa. Nunca el retinal solo. */
+  protected readonly primero = computed(() => (this.van().length > 1 && this.faltan().length === this.van().length
+    ? this.van().filter((v) => !conRetinoide(v.belleza!)).sort((a, b) => a.precio.valor! - b.precio.valor!)[0] ?? null : null));
+  protected agregar(van = this.faltan()) {
+    const malo = van.map((v) => this.bolsa.agregar(v)).find((r) => !r.ok);
     this.avisos.mostrar(malo ?? { ok: true, mensaje: `${plural(van.length, 'producto agregado', 'productos agregados')} a tu bolsa.` }, { texto: this.t('ver_bolsa'), ruta: '/cart' });
   }
 }

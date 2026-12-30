@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ListadoCatalogo, CatalogoService } from './catalogo.service';
 import { filtrosAUrl, filtrosDesdeUrl } from './filtros';
-import { PielService, frasePiel, rangoPiel } from './piel.service';
+import { NO_SE, PielService, frasePiel, rangoPiel } from './piel.service';
 import { VistosService } from './vistos.service';
 import { montar, perfume, enConsulta } from './pruebas.ayuda';
 
@@ -79,15 +79,26 @@ describe('PielService', () => {
     expect(dice('', 'seca')).toBe('14 de 19 sirven para piel seca. La lista sigue en el orden que elegiste.');
     expect(dice('perfumes', 'seca')).toBe('');
   });
+  it('«No lo sé»: primero lo de todo tipo de piel, sin el que pide probarse antes, y se recuerda', () => {
+    montar({ providers: [ListadoCatalogo] });
+    const l = TestBed.inject(ListadoCatalogo), p = TestBed.inject(PielService);
+    p.elegir(NO_SE);
+    expect([p.piel(), p.nombre(), l.total()]).toEqual([NO_SE, 'Todo tipo de piel', 19]);
+    const bien = l.resultados().map((v) => v.belleza!.piel.includes('todo tipo') && !v.belleza!.avisoSensible), n = bien.filter(Boolean).length;
+    expect(bien.slice(0, n).every(Boolean)).toBe(true);
+    expect(new Set(l.resultados().slice(0, 4).map((v) => v.belleza!.categoria)).size).toBe(4);
+    expect(frasePiel(l.efectoPiel()!, p.nombre().toLowerCase())).toMatch(new RegExp(`^${n} de 19 sirven para todo tipo de piel`));
+  });
   it('regalo: solo lo marcado para todo tipo de piel, y se puede quitar', () => {
     montar({ productos: of([perfume(1)]), providers: [ListadoCatalogo] });
     const l = TestBed.inject(ListadoCatalogo);
     l.cambiar({ todaPiel: true });
-    expect([l.total(), l.resultados().every((v) => v.belleza?.piel.includes('todo tipo') && !v.belleza.avisoSensible)]).toEqual([10, true]);
-    // Primero uno de cada cosa: los cuatro primeros no se repiten; con otro orden manda ese orden.
-    expect(new Set(l.resultados().slice(0, 4).map((v) => v.belleza!.categoria)).size).toBe(4);
+    expect([l.total(), l.resultados().every((v) => v.belleza?.piel.includes('todo tipo') && !v.belleza.avisoSensible)]).toEqual([7, true]);
+    expect(l.resultados().map((v) => v.belleza!.paraQueCorto).filter((x) => /manchas|arrugas|tono|controla/.test(x))).toEqual([]);
+    // Primero uno de cada cosa: los tres primeros no se repiten; con otro orden manda ese orden.
+    expect(new Set(l.resultados().slice(0, 3).map((v) => v.belleza!.categoria)).size).toBe(3);
     expect([filtrosAUrl(l.filtros()), filtrosDesdeUrl({ piel: 'todo-tipo' }).todaPiel, filtrosDesdeUrl({ piel: 'seca' }).todaPiel]).toEqual([{ piel: 'todo-tipo' }, true, false]);
-    expect([l.activos(), l.etiquetas().map((e) => e.nombre)]).toEqual([1, ['Para todo tipo de piel']]);
+    expect([l.activos(), l.etiquetas().map((e) => e.nombre)]).toEqual([1, ['Para regalar']]);
     l.etiquetas()[0].quitar(); expect(l.activos()).toBe(0);
   });
   it('lo que no tiene precio va al final en cualquier orden y no se recomienda', () => {

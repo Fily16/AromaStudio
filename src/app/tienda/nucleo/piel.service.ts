@@ -4,6 +4,8 @@ import { ContenidoService } from './contenido.service';
 import { ProductoBelleza } from './modelos';
 
 const CLAVE = 'nurevia_piel_v1';
+/** «No lo sé»: va primero lo que su ficha marca para todo tipo de piel, sin aviso para piel sensible. */
+export const NO_SE = 'todo tipo';
 
 /**
  * Tipo de piel, preguntado UNA sola vez: se guarda aunque la persona lo omita. Solo ordena el catálogo; no esconde nada
@@ -18,17 +20,17 @@ export class PielService {
   readonly opciones = computed(() => this.contenido.tienda().pieles);
   readonly respondida = computed(() => this.guardada() !== null);
   private readonly opcion = computed(() => this.opciones().find((o) => o.slug === this.guardada()) ?? null);
-  /** 'grasa', 'mixta', 'normal', 'seca', 'sensible' o null. */
-  readonly piel = computed(() => this.opcion()?.slug ?? null);
+  /** 'grasa', 'mixta', 'normal', 'seca', 'sensible', `NO_SE` o null. */
+  readonly piel = computed(() => (this.guardada() === NO_SE ? NO_SE : this.opcion()?.slug ?? null));
   /** «Piel mixta» o ''. */
-  readonly nombre = computed(() => { const o = this.opcion(); return o ? `Piel ${o.nombre.toLowerCase()}` : ''; });
+  readonly nombre = computed(() => { if (this.guardada() === NO_SE) return 'Todo tipo de piel'; const o = this.opcion(); return o ? `Piel ${o.nombre.toLowerCase()}` : ''; });
 
   constructor() {
     this.leer();
     alCambiarEnOtraPestana(CLAVE, () => this.leer());
   }
 
-  elegir(slug: string): void { if (this.opciones().some((o) => o.slug === slug)) this.fijar(slug); }
+  elegir(slug: string): void { if (slug === NO_SE || this.opciones().some((o) => o.slug === slug)) this.fijar(slug); }
   quitar(): void { this.fijar(''); }
   omitir(): void { this.fijar(''); }
 
@@ -43,6 +45,7 @@ export class PielService {
 export function rangoPiel(p: ProductoBelleza | null, piel: string | null): number {
   if (!piel || !p) return 0;
   if (piel === 'sensible' && p.avisoSensible) return 4;
+  if (piel === NO_SE && p.avisoSensible) return 2;
   if (p.piel.includes(piel)) return 0;
   if (p.piel.includes('todo tipo')) return 1;
   return p.piel.length ? 3 : 2;

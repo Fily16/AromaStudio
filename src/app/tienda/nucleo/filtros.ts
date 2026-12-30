@@ -1,7 +1,7 @@
 import { parseNotes, noteLabel } from '../../components/shared/note-catalog';
 import { Consulta, Idea, contiene, cumpleTexto as esta, interpretar } from './consulta';
-import { PasoRutina, TipoProducto, VistaProducto } from './modelos';
-import { rangoPiel } from './piel.service';
+import { PasoRutina, TipoProducto, VistaProducto, ProductoBelleza } from './modelos';
+import { NO_SE, rangoPiel } from './piel.service';
 import { aSlug, alternar, leerPrecio, normalizar } from './texto';
 import { PASOS } from './validar-contenido';
 
@@ -75,6 +75,10 @@ function notasTexto(v: VistaProducto): string {
   return normalizar(s.map((n) => `${n.replace(/_/g, ' ')} ${noteLabel(n)}`).join(' '));
 }
 
+/** Se regala sin saber la piel de quien recibe: para todo tipo, sin aviso, y que no sea «para manchas» o «para arrugas». */
+export const regalable = (b: ProductoBelleza): boolean => b.piel.includes('todo tipo') && !b.avisoSensible
+  && !/\bpara (el |la |los |las )?(poros|manchas|arrugas|lineas|sebo|tono)\b|\bcontrola\b/.test(normalizar(b.paraQueCorto));
+
 function cumple(v: VistaIndexada, f: FiltrosCatalogo): boolean {
   if (f.tipo !== 'todo' && v.tipo !== f.tipo) return false;
   if (f.categorias.length && !f.categorias.includes(v.categoria)) return false;
@@ -83,7 +87,7 @@ function cumple(v: VistaIndexada, f: FiltrosCatalogo): boolean {
   if (f.pasos.length && !(b && f.pasos.includes(b.paso))) return false;
   if (f.ingredientes.length && !(b && f.ingredientes.some((i) => b.ingredientesSlugs.includes(i)))) return false;
   if (f.texturas.length && !(b && f.texturas.includes(b.textura))) return false;
-  if (f.todaPiel && (!b?.piel.includes('todo tipo') || b.avisoSensible)) return false;
+  if (f.todaPiel && !(b && regalable(b))) return false;
   // El precio que se ve en grande: en belleza, el de 1 unidad.
   const precio = v.precio.valor;
   if (f.precioMin != null && (precio == null || precio < f.precioMin)) return false;
@@ -123,8 +127,10 @@ export function filtrar(
     }
   });
   const vistas = hallados.map((x) => x.v);
-  // Para regalar: uno de cada cosa primero, no cuatro protectores seguidos.
-  return f.todaPiel && f.orden === 'relevancia' && !f.texto.trim() ? alternar(vistas, (v) => v.belleza?.categoria).sort((a, b) => sin(a) - sin(b)) : vistas;
+  if (f.orden !== 'relevancia' || f.texto.trim() || !(f.todaPiel || piel === NO_SE)) return vistas;
+  // Para regalar o sin saber la piel: uno de cada cosa primero, no cuatro protectores seguidos.
+  const grupo = (v: VistaProducto) => (v.belleza ? sin(v) * 9 + (f.todaPiel ? 0 : rangoPiel(v.belleza, piel)) : 99);
+  return alternar(vistas, (v) => v.belleza?.categoria).sort((a, b) => grupo(a) - grupo(b));
 }
 
 export function contarActivos(f: FiltrosCatalogo): number {

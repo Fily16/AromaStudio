@@ -7,12 +7,12 @@ export function enFrase(lista: string[]): string {
  * Con la piel que eligió la persona («Piel seca»), un producto de todo tipo lo dice: «Para todo tipo de piel, también piel seca».
  */
 export function paraPiel(piel: string[], elegida = ''): string {
-  return piel.includes('todo tipo') ? `Para todo tipo de piel${elegida ? `, también ${elegida.toLowerCase()}` : ''}` : piel.length ? `Para piel ${enFrase(piel)}` : '';
+  return piel.includes('todo tipo') ? `Para todo tipo de piel${/^piel/i.test(elegida) ? `, también ${elegida.toLowerCase()}` : ''}` : piel.length ? `Para piel ${enFrase(piel)}` : '';
 }
 
 /** Lo mismo en un renglón que ya dice «Piel»: «Todo tipo, también seca» · «Grasa, normal y mixta» · ''. */
 export function pielCorta(piel: string[], elegida = ''): string {
-  const t = piel.includes('todo tipo') ? `Todo tipo${elegida ? `, también ${elegida.toLowerCase().replace(/^piel /, '')}` : ''}` : enFrase(piel);
+  const t = piel.includes('todo tipo') ? `Todo tipo${/^piel/i.test(elegida) ? `, también ${elegida.toLowerCase().replace(/^piel /, '')}` : ''}` : enFrase(piel);
   return t && t[0].toUpperCase() + t.slice(1);
 }
 

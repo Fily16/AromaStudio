@@ -30,7 +30,7 @@ import { PielComponent } from '../../../ui';
     select { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); opacity: 0; font-size: 16px; cursor: pointer; }
     label:has(select:focus-visible) { outline: 2px solid var(--n-tinta); outline-offset: 2px; }
     /* En celular, «Menor precio» de un toque; los demás órdenes están dentro de Filtros. */
-    @media (max-width: 719px) { label { display: none; } .n-filtro, .puesto { padding-inline: 11px; } }
+    @media (max-width: 719px) { :host { padding-block: 8px 10px; } label { display: none; } .n-filtro, .puesto { padding-inline: 11px; } }
     @media (max-width: 379px) { :host { gap: 6px; } .n-filtro { padding-inline: 9px; gap: 6px; } }
     @media (min-width: 720px) { .barato { display: none; } :host { padding-block: 20px 24px; } label { margin-left: auto; } }
   `,

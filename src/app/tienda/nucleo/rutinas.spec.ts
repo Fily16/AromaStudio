@@ -47,7 +47,7 @@ describe('rutinas.json', () => {
   it('elige por piel: nunca un regalo, y en piel sensible solo la hecha para ella', () => {
     montar();
     const s = TestBed.inject(RutinasService);
-    expect(['grasa', 'seca', 'sensible', null].map((x) => s.paraPiel(x)?.slug)).toEqual(['poros-y-sebo', 'limpiar-y-proteger', 'piel-sensible', undefined]);
+    expect(['grasa', 'seca', 'sensible', null].map((x) => s.paraPiel(x)?.slug)).toEqual(['basica', 'limpiar-y-proteger', 'piel-sensible', undefined]);
     expect(s.deCategoria('serums', 'seca')?.piezas.some((x) => x.v.categoria === 'serums')).toBe(true);
     expect(s.deCategoria('serums', 'sensible')).toBeNull();
   });
@@ -104,8 +104,11 @@ describe('n-rutina', () => {
 describe('portada, ficha y bolsa dicen lo mismo', () => {
   it('los motivos de la portada usan las frases de «n-compromisos»', () => {
     const t = TIENDA.textos, i = TIENDA.paginas.inicio.secciones.find((s) => s.id === 'portada')!.items!, de = (id: string) => i.find((x) => x.id === id)!;
-    expect([de('recibir').titulo, de('original').titulo, `${de('entregados').texto}.`]).toEqual([t.sello_recibir_lima, t.sello_original, t.entregados]);
-    expect(t.franja.startsWith(de('envios').titulo)).toBe(true);
+    expect([de('original').titulo, `${de('entregados').texto}.`]).toEqual([t.sello_original, t.entregados]);
+    expect(de('lima').texto.split(' · ').filter((x) => [t.sello_recibir, t.sello_mal].includes(x))).toHaveLength(2);
+    expect(de('provincia').texto.split(' · ')).toContain(t.sello_mal_provincia);
+    // El mismo peso: tantos renglones para Lima como para provincia.
+    expect(de('provincia').texto.split(' · ')).toHaveLength(de('lima').texto.split(' · ').length);
   });
   it('el regalo ofrece primero los sueltos, y el retinal avisa del embarazo', () => {
     montar();
@@ -119,6 +122,22 @@ describe('portada, ficha y bolsa dicen lo mismo', () => {
     expect(regalo.indexOf('Ver regalos hasta S/ 100')).toBeLessThan(regalo.indexOf('O dos para usar juntos'));
     expect([texto('lineas-finas').includes('si estás embarazada'), regalo.includes('embarazada')]).toEqual([true, false]);
   });
+  it('la básica va primero, cuesta S/ 149, llega al envío gratis y sus dos fichas comparten piel', () => {
+    montar();
+    const s = TestBed.inject(RutinasService), b = s.todas()[0];
+    expect([b.slug, b.total, b.pieles, s.fraseEnvio(b.total)]).toEqual(['basica', 149, ['grasa', 'mixta', 'normal'], 'Envío gratis a 33 distritos de Lima y Callao.']);
+    expect(s.deCategoria('limpieza', null)?.slug).toBe('basica');
+    const precios = s.todas().filter((r) => r.para !== 'regalo').map((r) => r.total);
+    expect(precios).toEqual([...precios].sort((x, y) => x - y));
+  });
+  it('«Empieza con uno» agrega solo el de menor precio, nunca el retinal, y desaparece', () => {
+    montar();
+    const f = TestBed.createComponent(RutinaComponent), el: HTMLElement = f.nativeElement, s = TestBed.inject(RutinasService), b = TestBed.inject(BolsaService);
+    for (const r of s.todas()) { f.componentRef.setInput('rutina', r); f.detectChanges(); expect(el.querySelector('.uno')!.textContent).not.toMatch(/retinal/i); }
+    f.componentRef.setInput('rutina', s.todas()[0]); f.detectChanges();
+    el.querySelector<HTMLButtonElement>('.uno')!.click(); f.detectChanges();
+    expect([b.belleza.unidades(), b.belleza.total(), el.querySelector('.uno')]).toEqual([1, 66, null]);
+  });
   it('la rutina de cada ficha: nunca la de regalo, y con una piel elegida, solo si le sirve', () => {
     montar();
     const s = TestBed.inject(RutinasService);
@@ -130,6 +149,6 @@ describe('comparar en la lista', () => {
   it('dice la piel como la ficha y el precio por ml o gramo', () => {
     expect([['todo tipo'], ['grasa', 'normal', 'mixta'], ['seca', 'mixta'], []].map(pielEnTarjeta)).toEqual(['Todo tipo de piel', 'Piel grasa, normal y mixta', 'Piel seca y mixta', '']);
     const de = (valor: number | null, tamano: string) => porMedida({ precio: { valor } as never, tamano }).replace(/\u00a0/g, ' ');
-    expect([de(74, '50 ml'), de(64, '18 g'), de(null, '50 ml'), de(74, '')]).toEqual(['S/ 1.48 por ml', 'S/ 3.56 por g', '', '']);
+    expect([de(74, '50 ml'), de(64, '18 g'), de(null, '50 ml'), de(74, '')]).toEqual(['S/ 148.00 por 100 ml', 'S/ 35.56 por 10 g', '', '']);
   });
 });

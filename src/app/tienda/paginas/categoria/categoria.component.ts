@@ -6,10 +6,10 @@ import { CatalogoService, ListadoCatalogo } from '../../nucleo/catalogo.service'
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad } from '../../nucleo/filtros';
-import { PielService } from '../../nucleo/piel.service';
+import { NO_SE, PielService, rangoPiel } from '../../nucleo/piel.service';
 import { RutinasService } from '../../nucleo/rutinas';
-import { plural } from '../../nucleo/texto';
-import { BotonComponent, ConfianzaComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
+import { alternar, plural } from '../../nucleo/texto';
+import { BotonComponent, ConfianzaComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { BarraListaComponent } from '../catalogo/partes/barra-lista.component';
 import { CompararComponent } from '../catalogo/partes/comparar.component';
 import { hoyPrimero } from '../catalogo/partes/estante';
@@ -24,7 +24,7 @@ import { RutinaComponent } from '../rutinas/partes/rutina.component';
   selector: 'n-categoria',
   imports: [
     BarraListaComponent, BotonComponent, CompararComponent, ConfianzaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, MigasComponent,
-    PacksComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink, RutinaComponent,
+    PacksComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink, RutinaComponent, TarjetaProductoComponent,
   ],
   providers: [ListadoCatalogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +49,14 @@ export class CategoriaComponent {
   /** Después de la lista, con qué se usa. Con una piel puesta ya salió la suya dentro de la lista larga. */
   protected readonly rutina = computed(() => (this.dePerfumes() ? null : this.rutinas.deCategoria(this.slug(), this.piel.piel())));
   protected readonly tituloRutina = computed(() => this.rutinas.t('en_categoria'));
+
+  /** Categoría corta (menos de 6): cuatro más, uno de cada otra categoría, que sirvan a esa piel. Rotulados aparte; no cuentan en «4 productos». */
+  protected readonly deOtras = computed(() => {
+    const c = this.slug(), piel = this.piel.piel() ?? NO_SE, ya = new Set(this.rutina()?.piezas.map((x) => x.v.clave));
+    if (this.dePerfumes() || this.lista.activos() || this.lista.total() >= 6) return [];
+    const posibles = this.catalogo.belleza().filter((v) => v.categoria !== c && !ya.has(v.clave) && v.accion.tipo === 'agregar');
+    return alternar([...posibles].sort((a, b) => rangoPiel(a.belleza, piel) - rangoPiel(b.belleza, piel) || (a.precio.valor ?? 0) - (b.precio.valor ?? 0)), (v) => v.categoria).slice(0, 4);
+  });
 
   /** Se ordena todo antes de cortar por tandas: si no, lo de hoy quedaría repartido. */
   protected readonly productos = computed(() => (this.dePerfumes()

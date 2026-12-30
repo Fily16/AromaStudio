@@ -2,7 +2,7 @@ import { RouterLink } from '@angular/router';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { ListadoCatalogo } from '../nucleo/catalogo.service';
-import { PielService, frasePiel } from '../nucleo/piel.service';
+import { NO_SE, PielService, frasePiel } from '../nucleo/piel.service';
 
 /**
  * Filtro «Tu piel»: cerrado hasta que alguien lo abre, nunca pregunta por su cuenta. Lo elegido queda guardado en este
@@ -16,15 +16,23 @@ import { PielService, frasePiel } from '../nucleo/piel.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button #abre type="button" class="n-filtro" [class.puesto]="piel.piel()" [attr.aria-expanded]="abierto()" aria-controls="panel-piel" (click)="abierto.set(!abierto())">
-      {{ piel.nombre() || s().titulo || 'Tu piel' }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      {{ piel.piel() === noSe ? 'Todo tipo' : piel.nombre() || s().titulo || 'Tu piel' }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
     </button>
     @if (abierto()) {
       <div class="panel" id="panel-piel" role="group" [attr.aria-label]="s().titulo || 'Tu piel'">
+        @if (s().textos['no_se']; as x) { <button type="button" [attr.aria-pressed]="piel.piel() === noSe" (click)="elegir(noSe)"><i aria-hidden="true"></i><span><b>{{ x }}</b>{{ s().textos['no_se_ayuda'] }}</span></button> }
         @for (o of piel.opciones(); track o.slug) {
           <button type="button" [attr.aria-pressed]="piel.piel() === o.slug" (click)="elegir(o.slug)"><i aria-hidden="true"></i><span><b>{{ o.nombre }}</b>{{ o.ayuda }}</span></button>
         }
-        @if (s().textos['guia_titulo']; as g) {
-          <details><summary>{{ g }}</summary><ol>@for (k of ['guia_1', 'guia_2', 'guia_3']; track k) { <li>{{ s().textos[k] }}</li> }</ol><p>{{ s().textos['guia_nota'] }}</p></details>
+        @if (s().textos['dos_titulo']; as g) {
+          <details><summary>{{ g }}</summary>
+            <fieldset><legend>{{ s().textos['dos_1'] }}</legend>
+              <button type="button" class="n-filtro" (click)="elegir('sensible')">Sí</button><button type="button" class="n-filtro" [attr.aria-pressed]="noIrrita()" (click)="noIrrita.set(true)">No</button></fieldset>
+            @if (noIrrita()) {
+              <fieldset><legend>{{ s().textos['dos_2'] }}</legend>
+                @for (o of brillo(); track o.slug) { <button type="button" class="n-filtro" (click)="elegir(o.slug)">{{ o.dice }}</button> }</fieldset>
+            }
+            <p>{{ s().textos['dos_nota'] }}</p></details>
         }
         <p>{{ s().texto }}</p>
         @if (s().textos['regalo']; as r) { <a routerLink="/catalogo" [queryParams]="{ piel: 'todo-tipo' }" (click)="abierto.set(false)">{{ r }} <u>{{ s().textos['regalo_ver'] }}</u></a> }
@@ -34,11 +42,11 @@ import { PielService, frasePiel } from '../nucleo/piel.service';
   styles: `
     :host { display: block; }
     .panel { position: absolute; z-index: 45; left: var(--n-margen); right: var(--n-margen); top: calc(100% + 4px); max-height: calc(100dvh - 190px); overflow-y: auto; padding: 8px 16px 14px; background: #fff; border: 1px solid var(--n-tinta); border-radius: var(--n-radio); }
-    .panel button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--n-linea); background: none; color: inherit; font: 400 var(--n-t-chico)/1.35 var(--n-letra); text-align: left; cursor: pointer; }
+    .panel button:not(.n-filtro) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--n-linea); background: none; color: inherit; font: 400 var(--n-t-chico)/1.35 var(--n-letra); text-align: left; cursor: pointer; }
     b { display: block; font-weight: 600; font-size: 1rem; } i { flex: none; width: 18px; height: 18px; border: 1px solid var(--n-tinta); border-radius: 50%; } [aria-pressed='true'] i { border-width: 6px; }
     .panel button:hover b { text-decoration: underline; text-underline-offset: .2em; }
     a { display: block; margin-top: 10px; padding-block: 11px; border-top: 1px solid var(--n-linea); color: inherit; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: none; } u { text-decoration-thickness: 1px; text-underline-offset: .25em; }
-    summary { padding-block: 12px; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; } details { border-bottom: 1px solid var(--n-linea); } details[open] { padding-bottom: 14px; } ol { padding-left: 1.2em; font-size: var(--n-t-chico); line-height: 1.45; } li + li { margin-top: 6px; } details p { margin-top: 8px; }
+    summary { padding-block: 12px; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; } details { border-bottom: 1px solid var(--n-linea); } details[open] { padding-bottom: 14px; } fieldset { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; border: 0; } legend { padding: 0 0 8px; font-size: var(--n-t-chico); font-weight: 600; } fieldset .n-filtro { white-space: normal; text-align: left; } details p { margin-top: 8px; }
     p { margin-top: 12px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); }
     @media (min-width: 720px) { :host { position: relative; } .panel { left: 0; right: auto; width: 340px; } }
   `,
@@ -51,6 +59,11 @@ export class PielComponent {
   private boton = viewChild.required<ElementRef<HTMLElement>>('abre');
   protected readonly s = computed(() => this.contenido.seccion('catalogo', 'piel'));
   protected readonly abierto = signal(false);
+
+  protected readonly noSe = NO_SE;
+  /** Dos preguntas: si se irrita, sensible; si no, cómo brilla decide. Ninguna saca de la página. */
+  protected readonly noIrrita = signal(false);
+  protected readonly brillo = computed(() => ['grasa', 'mixta', 'seca', 'normal'].map((slug) => ({ slug, dice: this.s().textos[`dos_${slug}`] })).filter((o) => o.dice));
 
   protected elegir(slug: string) { this.piel.elegir(slug); this.cerrar(); }
   protected cerrar() { if (this.abierto()) { this.abierto.set(false); this.boton().nativeElement.focus({ preventScroll: true }); } }

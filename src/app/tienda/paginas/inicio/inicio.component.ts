@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { DISTRITOS_LIMA } from '../../../data/distritos-lima';
 import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../../shared/whatsapp.util';
 import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
@@ -8,13 +10,13 @@ import { surtido } from '../../nucleo/cuenta-bolsa';
 import { EnvioService, PROVINCIA } from '../../nucleo/envio.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { ImagenEditable } from '../../nucleo/modelos';
-import { plural, rellenar, soles } from '../../nucleo/texto';
+import { montosEnteros, plural, rellenar, soles } from '../../nucleo/texto';
 import { VistosService } from '../../nucleo/vistos.service';
 import { AcordeonComponent, EnvioComponent, IconoComponent, ImagenComponent, NombreIcono, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { EligeRutinaComponent } from '../rutinas/partes/elige-rutina.component';
 import { AccionComponent } from '../servicio-comun/accion.component';
 
-const ICONOS: Record<string, NombreIcono> = { recibir: 'pago', envios: 'agencia', original: 'original', entregados: 'entregado' };
+const ICONOS: Record<string, NombreIcono> = { lima: 'pago', provincia: 'agencia', original: 'original', entregados: 'entregado' };
 const FOTO_NEGOCIOS: ImagenEditable = { src: 'contenido/img/categorias/negocios-320.webp', alt: '', ancho: 320, alto: 320, anchos: [320] };
 
 /**
@@ -23,7 +25,7 @@ const FOTO_NEGOCIOS: ImagenEditable = { src: 'contenido/img/categorias/negocios-
  */
 @Component({
   selector: 'n-inicio',
-  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, IconoComponent, ImagenComponent, RouterLink, TarjetaProductoComponent],
+  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, IconoComponent, ImagenComponent, NgTemplateOutlet, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
@@ -48,11 +50,17 @@ export class InicioComponent {
     return precios.length && despues !== undefined ? { antes, precio: soles(Math.min(...precios)), despues } : null;
   });
 
-  /** Lo mismo que dicen la ficha y la bolsa, con sus mismos iconos. Sin título, se destaca el principio: «90 pedidos entregados» en Lima y… */
+  /** Lima y provincia con el mismo peso: cómo se paga, cuándo llega, cuánto cuesta y qué pasa si falla. Cada « · » del texto es un renglón. */
   protected readonly motivos = computed(() => this.s('portada').items.map((i) => {
-    const texto = rellenar(i.texto, { dias: this.envio.dias(PROVINCIA) }), m = i.titulo ? null : /^(.+?) (en .+)$/.exec(texto);
-    return m ? { ...i, titulo: m[1], texto: m[2] } : { ...i, texto };
+    const e = this.envio, lima = DISTRITOS_LIMA.flatMap((d) => e.costoDe(d) ?? []);
+    const texto = montosEnteros(rellenar(i.texto, {
+      dias_lima: e.dias(DISTRITOS_LIMA[0]), dias_provincia: e.dias(PROVINCIA), costo_provincia: e.sumadoA(0, e.costoDe(PROVINCIA)),
+      costo_lima: lima.length ? e.sumadoA(0, { desde: Math.min(...lima.map((c) => c.desde)), hasta: Math.max(...lima.map((c) => c.hasta)), gratisDesde: 0 }) : '',
+    }));
+    const m = i.titulo ? null : /^(.+?) (en .+)$/.exec(texto);
+    return { id: i.id, titulo: m ? m[1] : i.titulo, dice: (m ? m[2] : texto).split(' · ').filter(Boolean) };
   }));
+  protected readonly conCategorias = computed(() => this.secciones().some((x) => x.id === 'categorias'));
   protected icono(id: string): NombreIcono { return ICONOS[id] ?? 'entregado'; }
 
   protected readonly categorias = computed(() => this.catalogo.categorias().filter((c) => c.imagen));

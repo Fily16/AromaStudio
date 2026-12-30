@@ -1,7 +1,7 @@
 {
   "seo": {
     "titulo": "Rutinas armadas | Nurevia",
-    "descripcion": "Rutinas de 2 o 3 productos de belleza según lo que buscas: poros y sebo, manchas, líneas finas, piel sensible o un regalo. En Lima pagas al recibir."
+    "descripcion": "Rutinas de 2 o 3 productos de belleza: básica, piel sensible, manchas, poros, líneas finas o un regalo. En Lima pagas al recibir."
   },
   "textos": {
     "titulo": "Rutinas armadas",
@@ -30,23 +30,32 @@
     "gratis_destino": "Envío gratis a {destino}.",
     "falta_destino": "Te faltan {falta} para el envío gratis a {destino}.",
     "envio_aparte": "Envío aparte, aprox. {rango}.",
-    "envio_general": "Envío aparte."
+    "envio_general": "Envío aparte.",
+    "empieza": "Empieza con uno: {que}, {precio}"
   },
   "rutinas": [
     {
-      "slug": "poros-y-sebo",
-      "nombre": "Poros y sebo",
-      "texto": "Para limpiar el exceso de sebo, disimular los poros y protegerte con acabado mate.",
-      "nota": "La mascarilla se usa hasta 2 veces por semana con piel grasa y 1 vez con piel mixta.",
+      "slug": "basica",
+      "nombre": "Básica",
+      "texto": "Lo básico de cada día: limpiar el rostro y protegerlo del sol. Para piel grasa, normal o mixta.",
       "productos": [
         { "slug": "skin1004-poremizing-deep-cleansing-foam", "uso": "Limpia impurezas y exceso de sebo." },
-        { "slug": "skin1004-poremizing-clay-stick-mask", "uso": "1 o 2 veces por semana. Ayuda a disimular los poros." },
-        { "slug": "beautyofjoseon-matte-sun-stick", "uso": "Último paso de la mañana. Controla el sebo." }
+        { "slug": "tocobo-cotton-soft-sun-stick", "uso": "Último paso de la mañana. Acabado mate, SPF50+." }
+      ]
+    },
+    {
+      "slug": "piel-sensible",
+      "nombre": "Piel sensible",
+      "texto": "Una crema en gel que calma e hidrata, y un protector solar para todo tipo de piel.",
+      "para": "sensible",
+      "productos": [
+        { "slug": "skin1004-centella-soothing-cream", "uso": "Indicada para piel normal y sensible." },
+        { "slug": "skin1004-hyalu-cica-sun-serum", "uso": "De día, como último paso. SPF50+ PA++++." }
       ]
     },
     {
       "slug": "limpiar-y-proteger",
-      "nombre": "Limpiar y proteger",
+      "nombre": "Quitar maquillaje",
       "texto": "Un limpiador que retira el maquillaje y el protector solar, y un protector para cada mañana.",
       "productos": [
         { "slug": "skin1004-light-cleansing-oil", "uso": "Disuelve maquillaje, protector solar y sebo." },
@@ -63,6 +72,17 @@
       ]
     },
     {
+      "slug": "poros-y-sebo",
+      "nombre": "Poros y sebo",
+      "texto": "Para limpiar el exceso de sebo, disimular los poros y protegerte con acabado mate.",
+      "nota": "La mascarilla se usa hasta 2 veces por semana con piel grasa y 1 vez con piel mixta.",
+      "productos": [
+        { "slug": "skin1004-poremizing-deep-cleansing-foam", "uso": "Limpia impurezas y exceso de sebo." },
+        { "slug": "skin1004-poremizing-clay-stick-mask", "uso": "1 o 2 veces por semana. Ayuda a disimular los poros." },
+        { "slug": "beautyofjoseon-matte-sun-stick", "uso": "Último paso de la mañana. Controla el sebo." }
+      ]
+    },
+    {
       "slug": "lineas-finas",
       "nombre": "Líneas finas",
       "texto": "Retinal de noche, una crema que calma y protector solar a la mañana siguiente.",
@@ -71,16 +91,6 @@
         { "slug": "celimax-retinal-shot-booster", "uso": "De noche. Para arrugas y poros dilatados." },
         { "slug": "dralthea-345-relief-cream", "uso": "Después del booster. Calma e hidrata." },
         { "slug": "beautyofjoseon-relief-sun", "uso": "A la mañana siguiente, como último paso." }
-      ]
-    },
-    {
-      "slug": "piel-sensible",
-      "nombre": "Piel sensible",
-      "texto": "Una crema en gel que calma e hidrata, y un protector solar para todo tipo de piel.",
-      "para": "sensible",
-      "productos": [
-        { "slug": "skin1004-centella-soothing-cream", "uso": "Indicada para piel normal y sensible." },
-        { "slug": "skin1004-hyalu-cica-sun-serum", "uso": "De día, como último paso. SPF50+ PA++++." }
       ]
     },
     {

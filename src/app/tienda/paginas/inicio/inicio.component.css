@@ -10,17 +10,17 @@
 h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.022em; }
 .portada p { line-height: 1.4; } .portada .desde { margin-top: 4px; } .desde b { font-size: 1.25em; margin-inline: .08em; }
 .portada n-accion { display: block; margin-top: 10px; } .portada n-accion ::ng-deep a { min-height: 46px; }
-/* Los cuatro motivos: en celular solo el título, dos por fila; en computadora, con su detalle y en una fila. */
-.motivos { --icono: 18px; list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 10px; padding: 8px var(--n-margen); background: var(--n-papel); }
-.motivos li { display: grid; grid-template-columns: var(--icono) 1fr; gap: 6px; align-items: start; }
-.motivos p { font-size: var(--n-t-minimo); line-height: 20px; text-wrap: pretty; } .motivos b { font-weight: 600; } .motivos span { display: none; }
-@media (max-width: 389px) { .motivos { column-gap: 8px; } .motivos li:last-child { grid-column: 1 / -1; } }
+/* Lima y provincia, una al lado de la otra; en computadora se suman los dos respaldos. */
+.motivos { --icono: 18px; list-style: none; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 8px 10px; margin-top: 10px; padding: 10px var(--n-margen); background: var(--n-papel); }
+.motivos li { display: grid; grid-template-columns: var(--icono) minmax(0, 1fr); gap: 7px; align-items: start; }
+.motivos p { font-size: var(--n-t-minimo); line-height: 1.35; text-wrap: pretty; } .motivos b { display: block; font-weight: 600; font-size: .875rem; line-height: 18px; } .motivos span { display: block; margin-top: 2px; }
+@media (max-width: 999px) { .motivos .entregados, .motivos .original span { display: none; } .motivos .original { grid-column: 1 / -1; } }
 .sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; background: var(--n-papel); }
 
 /* Celular: las ocho a la vista en dos filas, sin nada escondido al costado. */
 .categorias ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 10px var(--n-margen) 0; }
-.categorias a { display: block; color: inherit; text-decoration: none; font-size: var(--n-t-minimo); line-height: 1.25; text-align: center; }
-.categorias n-imagen { aspect-ratio: 9 / 5; margin-bottom: 3px; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
+.categorias a { display: block; color: inherit; text-decoration: none; font-size: .8125rem; font-weight: 600; line-height: 1.2; text-align: center; }
+.categorias n-imagen { aspect-ratio: 8 / 5; margin-bottom: 4px; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
 .categorias a:hover span { text-decoration: underline; text-underline-offset: .25em; }
 
 .productos { padding-top: 12px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
@@ -62,7 +62,7 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
   .categorias ul { gap: var(--n-hueco); padding-top: 28px; } .categorias a { font-size: var(--n-t-chico); } .categorias n-imagen { aspect-ratio: 1; margin-bottom: 10px; }
   .productos { padding-top: 44px; } .productos .n-titulo { margin-bottom: 20px; } .pc { display: inline-flex; }
   .mas { display: flex; justify-content: center; }
-  .motivos { --icono: 28px; grid-template-columns: repeat(4, auto); justify-content: space-between; padding-block: 20px; } .motivos p { font-size: .875rem; line-height: 1.35; } .motivos b { display: block; font-size: 1rem; } .motivos span { display: block; } .motivos li { gap: 12px; }
+  .motivos { --icono: 28px; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; margin-top: 36px; padding-block: 24px; } .motivos p { font-size: .9375rem; line-height: 1.4; } .motivos b { font-size: 1.0625rem; line-height: 1.4; } .motivos li { gap: 12px; }
   /* Con uno o dos en stock, el título ocupa el sitio que quedaría vacío. */
   .pocos { display: grid; grid-template-columns: 1fr 1fr; align-items: center; } .pocos .n-titulo { display: block; margin: 0; } .pocos .n-titulo .n-enlace { margin-top: 12px; } .pocos .n-estante { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-left: calc(var(--n-hueco) / 2); }
   .otros { margin-block: 72px 20px; }

@@ -11,6 +11,7 @@ import { hoyPrimero } from './partes/estante';
 import { FranjaPerfumesComponent } from './partes/franja-perfumes.component';
 import { ListaBellezaComponent } from './partes/lista-belleza.component';
 import { ListaPerfumesComponent } from './partes/lista-perfumes.component';
+import { RegalosComponent } from './partes/regalos.component';
 import { PacksComponent } from './partes/packs.component';
 
 const TANDA = 24;
@@ -22,7 +23,7 @@ const MUESTRA = 4;
   selector: 'n-catalogo',
   imports: [
     BarraListaComponent, BotonComponent, ConfianzaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, PacksComponent,
-    PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink,
+    PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RegalosComponent, RouterLink,
   ],
   providers: [ListadoCatalogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -62,7 +63,7 @@ export class CatalogoComponent {
   protected readonly enPerfumes = computed(() => { const f = this.f(); return f.tipo === 'perfume' || (f.categorias.length === 1 && f.categorias[0] === 'perfumes'); });
   protected readonly titulo = computed(() => {
     const buscado = this.f().texto.trim();
-    return buscado ? `Resultados para «${buscado}»` : this.enPerfumes() ? 'Perfumes' : this.cabecera().titulo || 'Todos los productos';
+    return buscado ? `Resultados para «${buscado}»` : this.enPerfumes() ? 'Perfumes' : this.f().todaPiel ? this.contenido.seccion('catalogo', 'piel').textos['regalo_titulo'] || 'Regalos' : this.cabecera().titulo || 'Todos los productos';
   });
   protected readonly cuantos = computed(() => {
     if (this.lista.verPromociones()) return plural(this.catalogo.promociones().length, 'promoción', 'promociones');
@@ -77,8 +78,8 @@ export class CatalogoComponent {
     return ver && corto && !this.lista.activos() && !this.f().texto.trim() ? { corto, dicho: `${corto} ${ver}` } : null;
   });
 
-  /** Ya eligió regalo: el tope que más piden, de un toque. */
-  protected readonly topeRegalo = computed(() => (this.f().todaPiel && this.f().precioMax === null ? this.contenido.seccion('catalogo', 'piel').textos['regalo_tope'] : ''));
+  /** Regalo y su presupuesto ya se ven marcados arriba: no se repiten como etiquetas. */
+  protected readonly soloRegalo = computed(() => this.f().todaPiel && this.lista.activos() === 1 + +(this.f().precioMax !== null));
 
   /** ¿Los filtros puestos dejan fuera a los perfumes por definición? (un paso, un ingrediente, solo belleza…) */
   private readonly soloBelleza = computed(() => {
