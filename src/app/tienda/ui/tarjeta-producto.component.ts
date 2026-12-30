@@ -98,12 +98,14 @@ export function paraQuienEnTarjeta({ category: c, type }: Pick<Product, 'categor
     .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; } .quien { color: var(--n-tinta); }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
     .hoy { padding-top: 10px; } .hoy p { margin-top: 3px; font-size: .875rem; line-height: 1.35; font-weight: 600; } n-comprar { padding-top: 12px; }
-    /* Celular: más productos por pantalla. Se recorta la pared de la foto, no el envase; el nombre va en un renglón. */
+    /* Celular: más productos por pantalla. Se recorta la pared de la foto, no el envase; el nombre va entero: su segundo renglón
+       sale de los espacios y de la pared, no baja el precio. */
     @media (max-width: 719px) {
-      :host { padding-bottom: 18px; } .foto { aspect-ratio: 10 / 11; } .foto n-imagen:not(.sola) ::ng-deep img { object-position: 50% 66% !important; }
+      :host { padding-bottom: 18px; } .foto { aspect-ratio: 20 / 21; } .foto n-imagen:not(.sola) ::ng-deep img { object-position: 50% 66% !important; }
       .foto.frasco { aspect-ratio: 1; } .frasco .sola { inset: 7% 14% 5%; }
-      .tipo { padding-top: 8px; line-height: 1.25; } .sirve, .piel { margin-top: 1px; font-size: .8125rem; } .nombre { margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .hoy { padding-top: 5px; } n-comprar { padding-top: 8px; }
+      .tipo { padding-top: 6px; line-height: 1.25; } .sirve, .piel { margin-top: 0; font-size: .8125rem; line-height: 1.3; } .nombre { margin-top: 0; line-height: 1.3; }
+      .sirve, .piel, .nombre { letter-spacing: -.015em; }
+      .hoy { padding-top: 2px; } n-comprar { padding-top: 8px; }
     }
     /* En computadora el precio se ve sin bajar. */
     @media (min-width: 1000px) { .foto.baja { aspect-ratio: 9 / 10; } .foto.baja.frasco { aspect-ratio: 5 / 4; } }
