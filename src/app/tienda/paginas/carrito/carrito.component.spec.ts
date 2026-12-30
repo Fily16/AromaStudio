@@ -11,6 +11,7 @@ import { RegaloService } from '../../nucleo/regalo.service';
 import { EditarPedidoStore } from '../../nucleo/editar-pedido.store';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { Montaje, montar, pack, perfume } from '../../nucleo/pruebas.ayuda';
+import { CatalogoService } from '../../nucleo/catalogo.service';
 import { MayoristaComponent } from '../mayorista/mayorista.component';
 import { MiPedidoComponent } from '../mi-pedido/mi-pedido.component';
 import { CarritoComponent } from './carrito.component';
@@ -45,6 +46,40 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
   };
   const enviarForm = async (veces = 1) => { for (let i = 0; i < veces; i++) el.querySelector('form')!.dispatchEvent(new Event('submit')); await pintar(); };
 
+  it('«Continuar» va justo después del destino; el compañero y las sugerencias, después', async () => {
+    const orden = () => [...el.querySelectorAll('n-destino, [data-principal], n-companero, n-compromisos')].map((x) => x.tagName);
+    for (const destino of ['', 'Lince']) {
+      await montarPagina(CarritoComponent, (b, cart) => { b.fijar(SOL, 1); cart.addItem(perfume(1), 1, 'STOCK', 105); });
+      TestBed.inject(EnvioService).elegir(destino); await pintar();
+      expect(orden()).toEqual(['N-DESTINO', 'BUTTON', 'N-COMPANERO', 'N-COMPROMISOS']);
+      expect(el.querySelector('n-barra-compra')!.hasAttribute('data-siempre')).toBe(true);
+      if (destino) break;
+      f.destroy(); el.remove(); TestBed.resetTestingModule();
+    }
+  });
+  it('bolsa vacía: debajo del botón, los 4 primeros de la portada', async () => {
+    await montarPagina(CarritoComponent);
+    const van = TestBed.inject(CatalogoService).dePortada().slice(0, 4).map((v) => v.nombreCorto);
+    expect([van.length, el.querySelectorAll('n-primeros n-tarjeta').length]).toEqual([4, 4]);
+    for (const x of van) expect(el.querySelector('n-primeros')!.textContent).toContain(x);
+  });
+  it('para negocios: la barra cuenta lo escrito sin tener que salir del campo, y sin pasar por el 1 de 12', async () => {
+    await montarPagina(MayoristaComponent, (b) => b.fijar(SOL, 3));
+    vi.useFakeTimers();
+    try {
+      const b = TestBed.inject(BolsaBellezaService), campos = [...el.querySelectorAll<HTMLInputElement>('.lista input')], campo = campos.find((x) => x.value === '3')!, fijar = vi.spyOn(b, 'fijar');
+      const teclea = (v: string, ms: number) => { campo.value = v; campo.dispatchEvent(new Event('input')); vi.advanceTimersByTime(ms); f.detectChanges(); };
+      const barra = () => el.querySelector('n-barra-compra')!.textContent!.replace(/\s+/g, ' ');
+      teclea('6', 200); expect(barra()).toContain('3 unidades');
+      teclea('6', 460); expect([barra().includes('6 unidades'), campo.value]).toEqual([true, '6']);
+      teclea('1', 200); teclea('12', 460); expect([barra().includes('12 unidades'), fijar.mock.calls.map((c) => c[1])]).toEqual([true, [6, 12]]);
+      // Borrar o escribir 0 no quita nada hasta salir del campo.
+      teclea('', 460); teclea('0', 460); expect(b.cantidadDe(SOL)).toBe(12);
+      campo.dispatchEvent(new Event('change')); f.detectChanges(); expect(b.cantidadDe(SOL)).toBe(0);
+      // Escribir y salir enseguida lo cuenta una sola vez.
+      fijar.mockClear(); teclea('7', 100); campo.dispatchEvent(new Event('change')); vi.advanceTimersByTime(600); expect([b.cantidadDe(SOL), fijar.mock.calls.length]).toEqual([7, 1]);
+    } finally { vi.useRealTimers(); }
+  });
   it('la barra de abajo suma el envío cuando ya hay destino', async () => {
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1));
     const barra = () => el.querySelector('n-barra-compra')!.textContent!.replace(/\s+/g, ' ');

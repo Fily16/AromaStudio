@@ -21,6 +21,14 @@ describe('Guardados: llevarse la lista', () => {
   });
 });
 
+describe('Guardados vacíos', () => {
+  it('muestra 4 productos para empezar', () => {
+    montar(); TestBed.inject(FavoritosService).vaciar();
+    const f = TestBed.createComponent(FavoritosComponent); f.detectChanges();
+    expect(f.nativeElement.querySelectorAll('n-primeros n-tarjeta').length).toBe(4);
+  });
+});
+
 describe('Guardados: perfumes', () => {
   const FOAM = 'belleza:skin1004-poremizing-deep-cleansing-foam';
   /** 1 y 3, en stock; 2, solo por encargo. */

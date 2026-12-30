@@ -13,6 +13,7 @@ import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { plural, soles } from '../../nucleo/texto';
 import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, CompromisosComponent, DestinoComponent, EnvioYPagoComponent, MediosPagoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { PrimerosComponent } from '../servicio-comun/primeros.component';
 import { DatosPedidoComponent } from './datos-pedido.component';
 import { PedidoListoComponent } from './pedido-listo.component';
 import { CompaneroComponent } from './companero.component';
@@ -25,7 +26,7 @@ interface Quitado { grupo: Grupo; indice: number; nombre: string; devolver: () =
 /** /cart: lo que lleva, cuánto cuesta y UN solo botón (`bolsa.cierre()`). Después vienen los datos y el pedido registrado. */
 @Component({
   selector: 'n-carrito',
-  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, CompaneroComponent, CompromisosComponent, DatosPedidoComponent, DestinoComponent, EnvioYPagoComponent, MediosPagoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
+  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, CompaneroComponent, CompromisosComponent, DatosPedidoComponent, DestinoComponent, EnvioYPagoComponent, MediosPagoComponent, PedidoListoComponent, PrimerosComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
   providers: [PedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carrito.component.html',
@@ -144,7 +145,7 @@ export class CarritoComponent {
     setTimeout(() => { this.host.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true }); if (typeof scrollTo === 'function') scrollTo({ top: 0 }); });
   }
 
-  /** Celular: la barra de abajo aparece solo mientras el botón principal está más abajo de lo que se ve. Nunca los dos. */
+  /** La barra de abajo aparece solo mientras el botón principal no se ve entero porque queda más abajo. También en computadora. */
   private observarBoton() {
     let io: IntersectionObserver | undefined;
     afterRenderEffect(() => {
@@ -153,7 +154,7 @@ export class CarritoComponent {
         io?.disconnect();
         const el = hay ? this.host.querySelector('[data-principal]') : null;
         if (!el || typeof IntersectionObserver !== 'function') { this.barra.set(false); return; }
-        io = new IntersectionObserver(([e]) => this.barra.set(!e.isIntersecting && e.boundingClientRect.top > 0));
+        io = new IntersectionObserver(([e]) => this.barra.set(e.intersectionRatio < .95 && e.boundingClientRect.top > 0 && e.boundingClientRect.bottom > innerHeight - 1), { threshold: [0, .95] });
         io.observe(el);
       });
     });

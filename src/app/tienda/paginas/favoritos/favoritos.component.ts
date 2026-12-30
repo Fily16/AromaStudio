@@ -9,12 +9,13 @@ import { MINIMO_ENCARGO } from '../../nucleo/perfumes';
 import { plural } from '../../nucleo/texto';
 import { listaEnTexto } from '../../nucleo/lista-guardada';
 import { FavoritosService } from '../../nucleo/favoritos.service';
+import { PrimerosComponent } from '../servicio-comun/primeros.component';
 import { AvisosService, BotonComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 
 /** Lo guardado en este navegador, en la misma lista del catálogo. La marca de cada tarjeta lo quita. */
 @Component({
   selector: 'n-favoritos',
-  imports: [BotonComponent, RouterLink, TarjetaProductoComponent],
+  imports: [BotonComponent, PrimerosComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './favoritos.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './favoritos.component.css'],

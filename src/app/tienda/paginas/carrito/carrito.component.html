@@ -30,6 +30,7 @@
     </div>
     @if (b.ultimo()) { <p class="apoyo"><a class="n-enlace" routerLink="/mi-pedido">{{ tb['ver_pedido'] }}</a></p> }
   </section>
+  <n-primeros />
 } @else {
   <div class="hoja">
     <h1 class="n-t1" tabindex="-1">{{ sec('cabecera').titulo }} <span class="unidades">{{ plural(bolsa.unidades(), 'unidad', 'unidades') }}</span></h1>
@@ -105,11 +106,11 @@
             }
           </dl>
           <n-destino [encargo]="encargo()" [belleza]="!b.vacia()" />
-          <n-companero />
           @if (c.falta) { <p class="falta" role="status">{{ c.falta }}@if (c.soloBelleza) { {{ tc['solo_belleza'] }} }</p> }
           <button nBoton ancho class="principal" type="button" data-principal [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
           <n-medios-pago [pago]="quePaga()" />
           @if (c.listo) { <p class="nota">{{ c.nota }}</p> }
+          <n-companero />
           <n-compromisos sinCobro [pago]="quePaga()" />
           <n-envio-y-pago [pago]="quePaga()" [belleza]="!b.vacia()" />
         }
@@ -120,7 +121,7 @@
   </div>
 
   @if (cierre(); as c) {
-    <n-barra-compra [visible]="barra()">
+    <n-barra-compra enPc [visible]="barra()">
       <p class="n-chico"><b class="n-cifra">{{ conEnvio(c.total) || soles(c.total) }}</b> {{ (!c.listo && c.falta) || plural(c.unidades, 'unidad', 'unidades') + ', ' + (condiciones.gratis() ? 'envío gratis' : conEnvio(c.total) ? 'con envío' : tc['sin_envio']) }}</p>
       <button nBoton chico type="button" [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
     </n-barra-compra>

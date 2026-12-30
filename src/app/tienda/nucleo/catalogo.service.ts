@@ -7,6 +7,7 @@ import {
 } from '../../components/shared/note-catalog';
 import { Consulta, crearDiccionario, interpretar } from './consulta';
 import { ContenidoService } from './contenido.service';
+import { surtido } from './cuenta-bolsa';
 import { PerfumesService } from './perfumes.service';
 import { EfectoPiel, PielService, rangoPiel } from './piel.service';
 import {
@@ -74,6 +75,12 @@ export class CatalogoService {
 
   /** Belleza que se puede agregar a la bolsa (sin la que se consulta ni la que ya maneja el backend). */
   readonly paraBolsa = computed(() => this.belleza().filter((v) => v.estado === 'disponible'));
+  /** Los de la portada: los que elija el dueño en paginas.inicio → «productos»; si no eligió, uno de cada tipo hasta 8. */
+  readonly dePortada = computed(() => {
+    const elegidos = this.contenido.seccion('inicio', 'productos').productos;
+    const slugs = elegidos.length ? elegidos : surtido(this.paraBolsa().map((v) => v.belleza!), 8).map((p) => p.slug);
+    return slugs.map((s) => this.bellezaPorSlug(s)).filter((v) => v !== null);
+  });
 
   readonly destacadosPerfumes = computed(() => {
     const c = this.contenido.tienda().perfumes;

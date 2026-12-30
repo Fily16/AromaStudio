@@ -6,7 +6,6 @@ import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../../shared/whatsapp
 import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
-import { surtido } from '../../nucleo/cuenta-bolsa';
 import { EnvioService, PROVINCIA } from '../../nucleo/envio.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { ImagenEditable } from '../../nucleo/modelos';
@@ -68,12 +67,7 @@ export class InicioComponent {
     return e && this.s('negocio').visible ? { ...e, imagen: FOTO_NEGOCIOS } : null;
   });
 
-  /** Los que elija el dueño en la sección «productos»; si no eligió, uno de cada tipo hasta 8. */
-  protected readonly productos = computed(() => {
-    const elegidos = this.s('productos').productos;
-    const slugs = elegidos.length ? elegidos : surtido(this.catalogo.paraBolsa().map((v) => v.belleza!), 8).map((p) => p.slug);
-    return slugs.map((s) => this.catalogo.bellezaPorSlug(s)).filter((v) => v !== null);
-  });
+  protected readonly productos = this.catalogo.dePortada;
   protected readonly deNegocio = computed(() => this.productos().slice(0, 4));
   /** Los que se pueden pedir hoy. */
   protected readonly perfumes = computed(() => {

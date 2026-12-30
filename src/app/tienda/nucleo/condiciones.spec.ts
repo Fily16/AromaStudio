@@ -83,6 +83,9 @@ describe('envío gratis y pago al recibir', () => {
     const dice = (pago: string, d: string) => { e.elegir(d); f.componentRef.setInput('pago', pago); f.detectChanges(); return f.nativeElement.querySelector('b').textContent; };
     expect([dice('stock', ''), dice('stock', 'Lince'), dice('stock', PROVINCIA), dice('stock', 'Ancón'), dice('mixto', 'Lince'), dice('encargo', 'Lince')]).toEqual([
       'En Lima pagas al recibir', 'Pagas al recibir', 'Lo recoges en tu agencia Shalom', 'Pagas antes del envío', 'Belleza al recibir; el encargo, antes', 'Lo separas con un adelanto']);
+    dice('stock', ''); expect(f.nativeElement.textContent).toContain('En Lima pagas al recibirCon Yape, Plin o transferencia. A provincia');
+    dice('stock', 'Lince'); expect(f.nativeElement.textContent).toContain('Pagas al recibirCon Yape, Plin o transferencia. Confirmar');
+    for (const [p, d] of [['stock', 'Ancón'], ['mixto', 'Lince'], ['encargo', 'Lince']]) { dice(p, d); expect(f.nativeElement.textContent).not.toContain('Con Yape'); }
     const li = [...f.nativeElement.querySelectorAll('li')] as HTMLElement[];
     expect([li.length, li[0].textContent!.includes('Confirmar no te cobra.'), li[1].textContent!.trim(), li[2].querySelector('a')!.getAttribute('href')]).toEqual([3, true, 'Original o te devolvemos tu dinero90 pedidos entregados en Lima y 13 departamentos del Perú.', '/ayuda#si-algo-sale-mal']);
     f.componentRef.setInput('sinCobro', true); f.detectChanges(); expect(f.nativeElement.textContent).not.toContain('Confirmar');

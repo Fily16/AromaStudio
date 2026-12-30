@@ -53,7 +53,9 @@ export class CompromisosComponent {
   /** A provincia se paga antes, y se dice; sin destino, que también llega. */
   protected readonly nota = computed(() => {
     const suya = this.pago() === 'encargo' ? '' : this.aProvincia() ? this.t('sello_provincia_nota') : this.envio.destino() ? '' : this.contenido.t('sello_todos_nota', '', { dias: this.envio.dias(PROVINCIA) });
-    return [suya, this.sinCobro() ? '' : this.t('sello_cobro')].filter(Boolean).join(' ');
+    // En la bolsa los medios ya están bajo «Continuar».
+    const medios = !this.sinCobro() && this.pago() === 'stock' && !this.aProvincia() && (!this.envio.destino() || this.envio.alRecibir(this.envio.destino())) ? this.t('sello_medios') : '';
+    return [medios, suya, this.sinCobro() ? '' : this.t('sello_cobro')].filter(Boolean).join(' ');
   });
   protected t(clave: string) { return this.contenido.t(clave); }
 }

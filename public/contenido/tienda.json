@@ -200,6 +200,7 @@
     "pago_mixto": "La belleza y su envío, al recibir. Los perfumes por encargo, antes: Yape, Plin, transferencia o tarjeta con enlace de pago.",
     "pago_mixto_general": "En Lima, la belleza y su envío al recibir. Los perfumes por encargo y todo lo de provincia, antes: Yape, Plin, transferencia o tarjeta con enlace de pago.",
     "sello_recibir": "Pagas al recibir",
+    "sello_medios": "Con Yape, Plin o transferencia.",
     "sello_recibir_lima": "En Lima pagas al recibir",
     "sello_antes": "Pagas antes del envío",
     "sello_encargo": "Lo separas con un adelanto",
@@ -285,7 +286,7 @@
           "texto": "Protectores solares, sérums, cremas y limpiadores.",
           "items": [
             { "id": "lima", "titulo": "Lima y Callao", "texto": "Pagas al recibir · Llega en {dias_lima} · Envío desde {envio_desde} · Si llega mal, lo cambiamos" },
-            { "id": "provincia", "titulo": "Provincia", "texto": "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape o tarjeta" },
+            { "id": "provincia", "titulo": "Provincia", "texto": "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape, Plin, transferencia o tarjeta" },
             { "id": "original", "titulo": "Original o te devolvemos tu dinero", "texto": "Vale para belleza y perfumes" },
             { "id": "entregados", "titulo": "", "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú" }
           ],
