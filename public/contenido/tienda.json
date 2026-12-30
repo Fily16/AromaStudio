@@ -1372,6 +1372,7 @@
             "pago_provincia": "A provincia se paga antes del envío.",
             "pago_perfumes": "Los perfumes por encargo se separan con un adelanto.",
             "pago_lejos": "En ese distrito se paga antes del envío.",
+          "obligatorios": "Todos los campos son obligatorios.",
           "quien_compra": "Quién compra",
             "quien_recibe": "Quién recibe",
             "lima_nota": "Por inDrive. La dirección se coordina por WhatsApp. No pedimos DNI.",
