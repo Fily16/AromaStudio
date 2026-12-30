@@ -8,13 +8,13 @@ import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { FichaPerfumeStore } from '../../nucleo/ficha-perfume.store';
 import { CanalPerfume, ImagenEditable, VistaProducto } from '../../nucleo/modelos';
-import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
+import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import { claveTiendas } from '../../nucleo/tiendas';
 import { IMAGEN_RESPALDO } from '../../nucleo/validar-contenido';
 import {
   AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompararPrecioComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent,
-  OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent, VisorFotosComponent, plazoCorto, usarSeo,
+  OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent, VisorFotosComponent, paraQuienEnTarjeta, plazoCorto, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
 import { enFrase, olor } from '../frase';
@@ -45,7 +45,8 @@ export class PerfumeComponent {
     compra: this.contenido.seccion('perfume', 'compra').textos, notas: this.contenido.seccion('perfume', 'notas'), juntos: this.contenido.seccion('perfume', 'juntos'), similares: this.contenido.seccion('perfume', 'similares'),
   }));
   protected readonly hayInmediata = computed(() => this.catalogo.perfumes().some((v) => v.estado === 'inmediata'));
-  protected readonly genero = computed(() => generoTexto(this.s.producto()?.category));
+  /** Solo si el proveedor lo dice: el servidor pone «unisex» cuando no lo sabe. */
+  protected readonly genero = computed(() => { const p = this.s.producto(); return p ? paraQuienEnTarjeta(p) : ''; });
   protected readonly migas = computed(() => {
     const v = this.s.vista();
     return v ? [{ texto: 'Productos', ruta: '/catalogo' }, { texto: 'Perfumes', ruta: '/categoria/perfumes' }, { texto: v.nombreCorto }] : [];
