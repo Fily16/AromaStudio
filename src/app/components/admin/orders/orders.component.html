@@ -586,7 +586,7 @@
               @if (o.deliveryMethod === 'LIMA') { <span class="adm-pill">Lima{{ o.shippingAddress?.trim() ? ' · ' + o.shippingAddress : '' }}</span> }
               @else if (isShalom(o)) { <span class="adm-pill">Provincia</span> }
               @else { <span style="color:var(--a-faint)">—</span> }
-              @if (o.payOnDelivery) { <div class="ord-tag"><span class="adm-st amber">Paga al recibir</span></div> }
+              @if (o.payOnDelivery) { <div class="ord-tag"><span class="adm-st amber">{{ beautyDue(o) ? 'Falta cobrar la belleza' : 'Paga al recibir' }}</span></div> }
               @if (o.freeShipping) { <div class="ord-tag"><span class="adm-st green">Envío gratis</span></div> }
             </td>
             <td>@if (o.attendedBy) { {{ o.attendedBy }} } @else { <span style="color:var(--a-faint)">Sin asignar</span> }</td>
@@ -682,7 +682,7 @@
                 @if (o.payOnDelivery) {
                   <div class="ord-detail-total">
                     <span>Cobrar al recibir{{ o.channel === 'STOCK' ? '' : ' (solo la belleza)' }}</span>
-                    <b>S/ {{ onDeliveryTotal(o) | number:'1.2-2' }}{{ o.freeShipping ? ', envío gratis' : ' + envío' }}</b>
+                    <b>S/ {{ onDeliveryTotal(o) + (shippingPen(o) ?? 0) | number:'1.2-2' }}{{ o.freeShipping ? ', envío gratis' : shippingPen(o) === null ? ' + envío' : ' (envío S/ ' + shippingPen(o) + ' incluido)' }}</b>
                   </div>
                 }
                 @if (o.items.length || o.promos?.length) {

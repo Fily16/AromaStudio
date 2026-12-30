@@ -77,7 +77,7 @@ import { NsoStateService } from '../../../services/nso-state.service';
             <h1>Panel</h1>
             <div class="spacer"></div>
             @if (consolidado(); as c) {
-              <span class="adm-chip">Consolidado #{{ c }} · activo</span>
+              <span class="adm-chip"><span class="largo">Consolidado</span> #{{ c }} · activo</span>
             }
             <div class="adm-user">
               <span><b>{{ auth.name() || 'Admin' }}</b></span>
@@ -90,6 +90,17 @@ import { NsoStateService } from '../../../services/nso-state.service';
         </div>
       </div>
     </div>
+  `,
+  // En el celular todo entra en una línea y «Salir» no se sale de la pantalla.
+  styles: `
+    .adm-chip { white-space: nowrap; }
+    .adm-user { min-width: 0; }
+    .adm-user span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .adm-user .adm-btn { flex: none; }
+    @media (max-width: 640px) {
+      .adm-topbar { gap: 8px; }
+      .adm-topbar .largo { display: none; }
+    }
   `
 })
 export class AdminShellComponent {

@@ -122,8 +122,19 @@ function reparto({ channel, beautyItems, deliveryMethod, shippingAddress }, pide
   };
 }
 
+const fijo = envios.precioFijo === true && [envios.provincia, ...envios.rangos].every((x) => x.precio > 0);
+const precioLima = new Map(envios.rangos.flatMap((x) => x.distritos.map((d) => [llano(d), x.precio])));
+/** Igual que DeliveryRates.priceShipping: 0 si es gratis, null si se confirma por WhatsApp. */
+function envioDe(o) {
+  if (o.freeShipping) return 0;
+  if (!fijo) return null;
+  if (o.deliveryMethod === 'LIMA') return precioLima.get(llano(o.shippingAddress)) ?? null;
+  const unidades = [...o.items, ...o.beautyItems].reduce((s, x) => s + x.quantity, 0) + o.promos.reduce((s, x) => s + x.quantity * Math.max(1, promos().find((p) => p.id === x.promotionId)?.items.length ?? 1), 0);
+  return ['SHALOM', 'PROVINCIA'].includes(o.deliveryMethod) && unidades <= (envios.provincia.hastaUnidades ?? 5) ? envios.provincia.precio : null;
+}
+
 /** Sin sesión, el servidor solo devuelve esto: nada de celular, DNI, dirección ni agencia. */
-const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'payOnDelivery', 'freeShipping', 'createdAt', 'clientName', 'detailsChanged'];
+const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'payOnDelivery', 'freeShipping', 'shippingPen', 'createdAt', 'clientName', 'detailsChanged'];
 const publico = (o) => Object.fromEntries(PUBLICO.filter((k) => k in o).map((k) => [k, k === 'paymentStatus' ? estado(o) : o[k]]));
 
 /** Igual que OrderRequestCheck del servidor. */
@@ -158,6 +169,7 @@ function registrar(b) {
   const { requestKey, existingOrderCode, payOnDelivery, ...datos } = b;
   const o = armarPedido({ ...datos, channel, items, promotions: [...(previo?.promos ?? []), ...(b.promotions ?? [])] }, previo, beautyItems);
   Object.assign(o, reparto(o, payOnDelivery, previo?.payOnDelivery));
+  o.shippingPen = envioDe(o);
   if (!previo && ++nuevos > MAX_NUEVOS) { nuevos--; throw 429; }
   pedidos.set(o.orderCode, o);
   if (requestKey) porClave.set(requestKey, o.orderCode);
@@ -197,6 +209,7 @@ createServer(async (req, res) => {
     let m;
     if (r === '/reviews/store') return enviar(200, publicadas(() => true));
     if (r === '/reviews') { const slug = u.searchParams.get('slug'), id = +u.searchParams.get('productId');
+      if (/[\x00-\x1f]/.test(slug ?? '')) return enviar(400, { message: 'Ese producto no existe.' });
       return slug || id ? enviar(200, publicadas((x) => (slug ? x.productSlug === slug : x.productId === id))) : enviar(400, { message: 'Falta el producto.' }); }
     if (r === '/admin/reviews') return enviar(200, [...opiniones].reverse());
     if (r === '/admin/reviews/pending-count') return enviar(200, { pending: opiniones.filter((x) => x.status === 'PENDIENTE').length });
@@ -254,6 +267,6 @@ createServer(async (req, res) => {
     try { revisar(b.items); } catch (e) { return enviar(400, { message: e }); }
     if (!b.items?.length && !previo.promos.length && !previo.beautyItems.length) return enviar(400, { message: 'El pedido debe tener al menos un producto.' });
     const { requestKey, beautyItems, payOnDelivery, ...datos } = b; // la belleza no se edita por aquí
-    const o = armarPedido({ ...datos, channel: previo.channel, promotions: previo.promos }, previo); pedidos.set(o.orderCode, o); return enviar(200, publico(o)); }
+    const o = armarPedido({ ...datos, channel: previo.channel, promotions: previo.promos }, previo); o.shippingPen = envioDe(o); pedidos.set(o.orderCode, o); return enviar(200, publico(o)); }
   enviar(404, { message: `La API local no tiene ${req.method} ${r}` });
 }).listen(PUERTO, '127.0.0.1', () => console.log(`API local de prueba en http://localhost:${PUERTO}/api`));
