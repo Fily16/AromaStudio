@@ -27,3 +27,5 @@ export * from './compromiso.component';
 export * from './redes.component';
 export * from './regalo.component';
 export * from './despejar';
+export * from './otras-tiendas.component';
+export * from './guia-piel.component';

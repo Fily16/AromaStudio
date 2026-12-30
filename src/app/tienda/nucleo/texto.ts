@@ -57,3 +57,6 @@ export function alternar<T>(lista: readonly T[], grupo: (x: T) => unknown): T[] 
   for (let i = 0; out.length < lista.length; i++) for (const g of grupos.values()) if (i < g.length) out.push(g[i]);
   return out;
 }
+
+/** Días completos desde una fecha 'AAAA-MM-DD' (hora de Lima). */
+export const diasEntre = (fecha: string, hoy: Date): number => Math.floor((hoy.getTime() - Date.parse(`${fecha}T00:00:00-05:00`)) / 86_400_000);

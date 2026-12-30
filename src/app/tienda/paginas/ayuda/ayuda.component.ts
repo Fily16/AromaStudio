@@ -8,7 +8,8 @@ import { eventoVerPagina } from '../../nucleo/eventos';
 import { TemaPregunta } from '../../nucleo/modelos';
 import { AcordeonComponent, BotonComponent, plazoCorto, usarSeo } from '../../ui';
 import { AccionComponent } from '../servicio-comun/accion.component';
-import { buscarAgencias, buscarPreguntas } from './buscar';
+import { cuentaAgencias, ubicarAgencias } from '../../nucleo/agencias';
+import { buscarPreguntas } from './buscar';
 
 const TEMAS: Record<TemaPregunta, string> = { precios: 'Precios', comprar: 'Comprar y pagar', envios: 'Envíos', encargo: 'Por encargo', perfumes: 'Perfumes', pedido: 'Mi pedido' };
 const CORTAS = 6;
@@ -47,12 +48,11 @@ export class AyudaComponent {
   /* ── Agencias ── */
   protected readonly lugar = signal('');
   protected readonly todas = signal(false);
-  protected readonly agencias = computed(() => buscarAgencias(SHALOM_AGENCIES, this.lugar()));
+  private readonly hallazgo = computed(() => ubicarAgencias(SHALOM_AGENCIES, this.lugar()));
+  protected readonly agencias = computed(() => this.hallazgo().halladas);
   protected readonly visibles = computed(() => (this.todas() ? this.agencias() : this.agencias().slice(0, CORTAS)));
   protected readonly conteo = computed(() => {
-    if (!this.lugar().trim()) return '';
-    const n = this.agencias().length;
-    return n ? (n === 1 ? '1 agencia' : `${n} agencias`) : 'No encontramos una agencia con ese nombre. Prueba con la ciudad o el distrito.';
+    return cuentaAgencias(this.hallazgo(), this.lugar(), (clave, v) => this.contenido.t(clave, '', v)).replace(/\. T[oó]ca.*$/, '');
   });
 
   /** «Cierra en 3 días» o «Abre en 5 h», según la hora del servidor; '' si no hay fecha. */
