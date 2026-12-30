@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { DISTRITOS_LIMA } from '../../data/distritos-lima';
 import { BolsaService } from '../nucleo/bolsa.service';
+import { ListadoCatalogo } from '../nucleo/catalogo.service';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
@@ -131,6 +132,7 @@ export class DestinoComponent {
 /**
  * Arriba de una lista, una sola línea: cuándo llega (o, con destino elegido, su envío) y, si hay lugar, qué pasa si llega
  * dañado. En celular solo lo primero. `stock`: en perfumes, los días valen solo para los que están en stock.
+ * Con el interruptor `fechaLlegada`, arriba de la belleza van las fechas: sin destino, las de Lima. En perfumes no, porque hay por encargo.
  * Con el interruptor `compararPrecio`, delante va el destino en un renglón: al elegirlo, cada tarjeta dice su total con envío.
  * Con `destinoSimple` ese renglón no sale: el destino se elige en la ficha o la bolsa, y aquí queda la línea con los costos.
  */
@@ -146,11 +148,12 @@ export class DestinoComponent {
           @for (g of grupos; track g.nombre) { <optgroup [label]="g.nombre">@for (d of g.distritos; track d) { <option [value]="d" [selected]="d === e.destino()">{{ d }}</option> }</optgroup> }
         </select></label>
     }
-    @if (!solo()) { <p>{{ llega() }} <span>{{ mal() }}</span></p> }`,
+    @if (!solo()) { <p [class.fecha]="fecha()">{{ fecha() || llega() }} <span>{{ mal() }}</span></p> }`,
   styles: `:host { display: block; } :host:empty { display: none; }
     label { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; font-size: var(--n-t-chico); line-height: 1.3; } label span { display: inline; flex: none; }
     select { flex: 0 1 210px; min-width: 0; height: 44px; padding: 0 30px 0 10px; border: 1px solid var(--n-borde); border-radius: var(--n-radio); background: #fff; color: var(--n-tinta); font: 600 1rem/1.2 var(--n-letra); appearance: none; text-overflow: ellipsis;
       background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 5px 5px; background-position: calc(100% - 17px) 19px, calc(100% - 12px) 19px; background-repeat: no-repeat; }
+    @media (max-width: 379px) { p.fecha { font-size: var(--n-t-minimo); line-height: 1.5; } }
     p { padding-bottom: 12px; font-size: .875rem; line-height: 1.4; text-wrap: pretty; } @media (max-width: 619px) { p span { display: none; } } @media (min-width: 720px) { p { padding-bottom: 20px; font-size: var(--n-t-chico); } }`,
 })
 export class ConfianzaComponent {
@@ -164,6 +167,15 @@ export class ConfianzaComponent {
   protected readonly provincia = PROVINCIA;
   protected readonly grupos = GRUPOS;
   protected t(clave: string) { return this.contenido.t(clave); }
+  private lista = inject(ListadoCatalogo, { optional: true });
+  /** «Lima: llega aprox. jue 31 a sáb 2. Provincia: 2 a 5 días.»; con destino, que ya se lee en su renglón, su envío y sus fechas. */
+  protected readonly fecha = computed(() => {
+    const d = this.e.destino(), fechas = !this.stock() && (d ? this.elige() : !this.contenido.palanca('destinoSimple')) && (!this.lista || this.lista.resultados().some((v) => v.tipo === 'belleza')) ? this.e.fechasMinimas(d || 'Lima') : '';
+    if (!fechas) return '';
+    if (!d) return montosEnteros(this.contenido.t('fecha_lista_lima', '', { fechas, dias: this.e.dias(PROVINCIA) }));
+    const envio = this.c.gratis() ? 'Envío gratis: ' : this.e.rango() ? `Envío ${this.e.aprox()}${this.e.rango()}: ` : '';
+    return montosEnteros(envio + this.contenido.t(envio ? 'fecha_lista_destino' : 'fecha_lista_sola', '', { fechas }));
+  });
   protected readonly llega = computed(() => { const x = this.e.enLista(!this.stock() && this.c.gratis()); return montosEnteros(x && (this.e.destino() ? `${this.stock() ? 'En stock. ' : ''}${x}` : this.contenido.palanca('destinoSimple') ? `${this.stock() ? 'En stock. ' : ''}${x}` : `${this.stock() ? 'En stock' : 'Envío'}: ${x}`)); });
   protected readonly mal = computed(() => { const s = this.contenido.seccion('ayuda', 'si-algo-sale-mal'); return s.visible ? s.textos['lista'] : ''; });
 }

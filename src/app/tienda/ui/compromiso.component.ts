@@ -12,6 +12,7 @@ import { AcordeonComponent } from './menudencias.component';
  * Junto a «Agregar» y en la bolsa: las tres dudas de quien no conoce la tienda, en tres renglones. Cada una se dice una sola
  * vez por pantalla; a provincia, primero qué pasa si no llega y después que se paga antes; el detalle va plegado en `n-envio-y-pago`. (tienda.json → textos.sello_*)
  *   <n-compromisos />   <n-compromisos pago="encargo" />
+ * Sin destino, con el interruptor `fechaLlegada`, lo que está en stock dice entre qué fechas llega a Lima; con destino la dice `n-destino`.
  *   <n-compromisos sinCobro />   en la bolsa: cuándo se paga y que confirmar no cobra ya lo dice el botón, y nada saca de ahí
  */
 @Component({
@@ -22,6 +23,7 @@ import { AcordeonComponent } from './menudencias.component';
     <ul>
       @if (aProvincia() && !adelanto()) { <ng-container [ngTemplateOutlet]="garantia" /> }
       @if (!sinCobro() || aProvincia()) { <li><n-icono [nombre]="aProvincia() && (!adelanto() || sinCobro()) ? 'agencia' : 'pago'" /><p><b>{{ cuando() }}</b>@if (nota(); as x) { <span>{{ x }}</span> }</p></li> }
+      @if (enLima(); as f) { <li><n-icono nombre="entregado" /><p><b>{{ f.llega }}</b><span>{{ f.nota }}</span></p></li> }
       <li><n-icono nombre="original" /><p><b>{{ t('sello_original') }}</b><span>{{ t('entregados') }}</span></p></li>
       @if (!aProvincia() || adelanto()) { <ng-container [ngTemplateOutlet]="garantia" /> }
     </ul>
@@ -59,11 +61,16 @@ export class CompromisosComponent {
   });
   protected readonly aProvincia = computed(() => this.envio.aProvincia());
   protected readonly siMal = computed(() => this.t(this.aProvincia() ? 'sello_mal_provincia' : 'sello_mal'));
+  /** Todavía sin destino: la fecha es la de Lima y se dice; a provincia, su plazo. Lo que va por encargo no la lleva. */
+  protected readonly enLima = computed(() => {
+    const cuando = this.pago() === 'stock' && !this.envio.destino() ? this.envio.fechaLima() : '';
+    return cuando ? { llega: this.contenido.t('fecha_lima', '', { cuando }), nota: this.contenido.t('fecha_lima_nota', '', { dias: this.envio.dias(PROVINCIA) }) } : null;
+  });
   /** A provincia se paga antes, y se dice; sin destino, que también llega. */
   protected readonly nota = computed(() => {
     if (this.adelanto()) return montosEnteros([this.t('sello_adelanto_nota'), this.sinCobro() ? '' : this.t('sello_cobro')].filter(Boolean).join(' '));
     if (this.sinCobro()) return '';
-    const suya = this.pago() === 'encargo' ? '' : this.aProvincia() ? this.t('sello_provincia_nota') : this.envio.destino() ? '' : this.contenido.t('sello_todos_nota', '', { dias: this.envio.dias(PROVINCIA) });
+    const suya = this.pago() === 'encargo' ? '' : this.aProvincia() ? this.t('sello_provincia_nota') : this.envio.destino() || this.enLima() ? '' : this.contenido.t('sello_todos_nota', '', { dias: this.envio.dias(PROVINCIA) });
     const medios = this.pago() === 'stock' && !this.aProvincia() && (!this.envio.destino() || this.envio.alRecibir(this.envio.destino())) ? this.t('sello_medios') : '';
     return [medios, suya, this.t('sello_cobro')].filter(Boolean).join(' ');
   });

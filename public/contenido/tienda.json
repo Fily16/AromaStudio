@@ -43,7 +43,8 @@
     "fechaLlegada": {
       "textos": {},
       "frases": {
-        "Pagas al recibir, llega en {dias} y te damos boleta.": "Pagas al recibir y te damos boleta."
+        "Pagas al recibir, llega en {dias} y te damos boleta.": "Pagas al recibir y te damos boleta.",
+        "En Lima pagas al recibir y llega en {dias}.": "En Lima pagas al recibir."
       }
     },
     "regalo": {
@@ -365,6 +366,11 @@
     "fecha_adelanto": "Si pagas el envío hoy, llega",
     "fecha_lista": "Si lo confirmamos hoy por WhatsApp, llega",
     "fecha_nota": "Fecha estimada, sin contar domingos ni feriados.",
+    "fecha_lima": "En Lima llega {cuando}",
+    "fecha_lima_nota": "Estimado si confirmas hoy. A provincia: {dias}.",
+    "fecha_lista_lima": "Lima: llega aprox. {fechas}. Provincia: {dias}.",
+    "fecha_lista_destino": "llega aprox. {fechas}.",
+    "fecha_lista_sola": "Llega aprox. {fechas}.",
     "fecha_detalle": "Es una fecha estimada: {dias}, sin contar domingos ni feriados.",
     "franja_fecha": "Si pagas hoy, llega del {fechas}",
     "adelanto_ahora": "Pagas ahora",

@@ -30,10 +30,15 @@ export function llegadaEntre(plazo: string, hoy: number): [number, number] | nul
   return [tras(+m[1]), tras(+(m[2] ?? m[1]))];
 }
 
-/** «entre el sáb 2 y el mié 6 de enero», «entre el jue 31 de diciembre y el sáb 2 de enero» o «el sáb 2 de enero». */
-export function fechasEnFrase([a, b]: [number, number]): string {
-  const x = new Date(a * DIA), y = new Date(b * DIA), dia = (f: Date) => `${DIAS[f.getUTCDay()]} ${f.getUTCDate()}`, mes = (f: Date) => ` de ${MESES[f.getUTCMonth()]}`;
+/** «entre el sáb 2 y el mié 6 de enero», «entre el jue 31 de diciembre y el sáb 2 de enero» o «el sáb 2 de enero». Sin mes, donde va corto: «entre el jue 31 y el sáb 2». */
+export function fechasEnFrase([a, b]: [number, number], conMes = true): string {
+  const x = new Date(a * DIA), y = new Date(b * DIA), dia = (f: Date) => `${DIAS[f.getUTCDay()]} ${f.getUTCDate()}`, mes = (f: Date) => (conMes ? ` de ${MESES[f.getUTCMonth()]}` : '');
   return a === b ? `el ${dia(x)}${mes(x)}` : `entre el ${dia(x)}${x.getUTCMonth() === y.getUTCMonth() ? '' : mes(x)} y el ${dia(y)}${mes(y)}`;
+}
+/** Sin el mes, para una línea que ya va llena: «jue 31 a sáb 2». */
+export function fechasMinimas([a, b]: [number, number]): string {
+  const c = (d: number) => { const f = new Date(d * DIA); return `${DIAS[f.getUTCDay()]} ${f.getUTCDate()}`; };
+  return a === b ? c(a) : `${c(a)} a ${c(b)}`;
 }
 /** Para un renglón de celular: «sáb 2 ene al mié 6 ene». */
 export function fechasCortas([a, b]: [number, number]): string {

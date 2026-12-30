@@ -1,4 +1,4 @@
-import { fechasCortas, fechasEnFrase, hoyEnLima, llegadaEntre, noCuenta } from './fechas';
+import { fechasCortas, fechasEnFrase, fechasMinimas, hoyEnLima, llegadaEntre, noCuenta } from './fechas';
 
 describe('fechas de llegada', () => {
   const dia = (f: string) => Date.parse(f + 'T12:00:00-05:00') && hoyEnLima(Date.parse(f + 'T12:00:00-05:00'));
@@ -24,6 +24,10 @@ describe('fechas de llegada', () => {
   });
   it('el día es el de Lima, no el del celular ni el de Londres', () => {
     expect(hoyEnLima(Date.parse('2027-01-01T04:59:59Z'))).toBe(dia('2026-12-31')); expect(hoyEnLima(Date.parse('2027-01-01T05:00:00Z'))).toBe(dia('2027-01-01'));
+  });
+  it('sin mes, para donde va corto', () => {
+    const e = llegadaEntre('1 a 2 días', dia('2026-12-30'))!, uno = llegadaEntre('1 día', dia('2027-01-11'))!;
+    expect([fechasEnFrase(e, false), fechasMinimas(e), fechasEnFrase(uno, false), fechasMinimas(uno)]).toEqual(['entre el jue 31 y el sáb 2', 'jue 31 a sáb 2', 'el mar 12', 'mar 12']);
   });
   it('un solo día, y un plazo sin números no dice nada', () => {
     expect(fechasEnFrase(llegadaEntre('1 día', dia('2027-01-11'))!)).toBe('el mar 12 de enero'); expect(llegadaEntre('por confirmar', 0)).toBeNull();

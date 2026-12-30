@@ -5,7 +5,7 @@ import { alCambiarEnOtraPestana, guardar, leerGuardado } from './almacen';
 import { ContenidoService } from './contenido.service';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { CostoEnvio, CostosEnvioService } from './costos-envio';
-import { fechasCortas, fechasEnFrase, hoyEnLima, llegadaEntre } from './fechas';
+import { fechasCortas, fechasEnFrase, fechasMinimas, hoyEnLima, llegadaEntre } from './fechas';
 import { soles } from './texto';
 
 export type { CostoEnvio } from './costos-envio';
@@ -59,6 +59,10 @@ export class EnvioService {
   }
   /** «sáb 2 ene al mié 6 ene», para la franja; '' sin el interruptor. */
   fechasCortas(destino: string): string { const e = this.entre(destino); return e ? fechasCortas(e) : ''; }
+  /** «entre el jue 31 y el sáb 2», cuando todavía no hay destino; '' sin el interruptor. */
+  fechaLima(): string { const e = this.entre('Lima'); return e ? fechasEnFrase(e, false) : ''; }
+  /** «jue 31 a sáb 2», para la línea de una lista; '' sin el interruptor. */
+  fechasMinimas(destino: string): string { const e = this.entre(destino); return e ? fechasMinimas(e) : ''; }
   /** Lo mismo en una frase; sin destino, los dos plazos. `alRecibir`: no hay pago previo desde el cual contar. */
   llega(destino: string, alRecibir = false): string {
     const { lima, provincia: lejos } = this.costos().plazo, d = this.dias(destino);
