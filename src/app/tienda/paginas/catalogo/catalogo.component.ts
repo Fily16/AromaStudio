@@ -77,6 +77,9 @@ export class CatalogoComponent {
     return ver && corto && !this.lista.activos() && !this.f().texto.trim() ? { corto, dicho: `${corto} ${ver}` } : null;
   });
 
+  /** Ya eligió regalo: el tope que más piden, de un toque. */
+  protected readonly topeRegalo = computed(() => (this.f().todaPiel && this.f().precioMax === null ? this.contenido.seccion('catalogo', 'piel').textos['regalo_tope'] : ''));
+
   /** ¿Los filtros puestos dejan fuera a los perfumes por definición? (un paso, un ingrediente, solo belleza…) */
   private readonly soloBelleza = computed(() => {
     const f = this.f();

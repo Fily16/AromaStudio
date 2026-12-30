@@ -140,9 +140,9 @@ describe('leerTienda', () => {
     expect(leerTienda(TIENDA).avisos).toEqual([]);
     // El menú y el pie solo llevan a páginas que se quedan.
     const destinos = [...base.menu, ...base.menuAparte, ...base.pie.flatMap((c) => c.enlaces)].map((e) => e.destino);
-    expect(destinos.filter((d) => /arma-tu-caja|rutina|textura|ingrediente|marcas|comparar/.test(d))).toEqual([]);
-    expect(base.menu.map((e) => e.texto)).toEqual(['Ver todo', 'Protección solar', 'Sérums', 'Cremas', 'Limpieza', 'Tónicos', 'Mascarillas', 'Perfumes']);
-    expect(base.menu.slice(1).map((e) => e.destino.split('/').pop())).toEqual(base.categorias.map((c) => c.slug));
+    expect(destinos.filter((d) => /arma-tu-caja|rutina$|textura|ingrediente|marcas|comparar/.test(d))).toEqual([]);
+    expect(base.menu.map((e) => e.texto)).toEqual(['Ver todo', 'Rutinas', 'Protección solar', 'Sérums', 'Cremas', 'Limpieza', 'Tónicos', 'Mascarillas', 'Perfumes']);
+    expect(base.menu.slice(2).map((e) => e.destino.split('/').pop())).toEqual(base.categorias.map((c) => c.slug));
     for (const p of PAGINAS) expect(base.paginas[p].secciones.length, p).toBeGreaterThan(0);
   });
   it('si falta una clave usa el respaldo', () => {

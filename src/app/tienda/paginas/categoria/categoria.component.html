@@ -33,6 +33,8 @@
   @if (dePerfumes() && !lista.verPromociones()) { <n-promociones-perfumes /> }
   <n-panel-filtros [(abierto)]="filtrosAbiertos" [soloPerfumes]="dePerfumes()" [ocultar]="['categorias']" />
 
+  @if (rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [rutina]="r" [titulo]="tituloRutina() + r.nombre.toLowerCase()" /></section> }
+
   @if (otrasSeccion().visible) {
     <nav class="otras n-bloque n-marco" [attr.aria-label]="otrasSeccion().titulo">
       <h2 class="n-t3">{{ otrasSeccion().titulo }}</h2>

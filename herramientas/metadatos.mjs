@@ -91,6 +91,8 @@ try {
   // Título y descripción iguales a los de su página (paginas/libro-reclamaciones).
   paginas.libro = { seo: { titulo: 'Libro de Reclamaciones | Nurevia', descripcion: 'Registra un reclamo o una queja sobre tu compra en Nurevia. Respondemos por escrito en 15 días hábiles como máximo.' } };
   pagina('/libro-de-reclamaciones', 'libro', '', general, codigo('n-libro-reclamaciones'));
+  paginas.rutinas = { seo: leer('rutinas.json').seo };
+  pagina('/rutinas', 'rutinas', '', general, codigo('n-rutinas'));
   // La bolsa no se comparte: conserva el título general.
   mkdirSync(join(RAIZ, 'cart'), { recursive: true });
   writeFileSync(join(RAIZ, 'cart', 'index.html'), base.replace('</head>', () => `${codigo('n-carrito')}\n</head>`));

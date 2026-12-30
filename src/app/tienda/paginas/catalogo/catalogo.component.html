@@ -1,6 +1,7 @@
 <div class="n-marco cabeza">
   <h1 class="n-t1">{{ titulo() }}</h1>
-  <div class="cuantos"><p role="status">{{ cuantos() }}</p>@if (regalo(); as r) { <a class="n-enlace" [routerLink]="[]" [queryParams]="{ piel: 'todo-tipo' }" [attr.aria-label]="r.dicho">{{ r.corto }}</a> }</div>
+  <div class="cuantos"><p role="status">{{ cuantos() }}</p>@if (regalo(); as r) { <a class="n-enlace" [routerLink]="[]" [queryParams]="{ piel: 'todo-tipo' }" [attr.aria-label]="r.dicho">{{ r.corto }}</a> }
+    @if (topeRegalo(); as x) { <button type="button" class="n-enlace" (click)="lista.cambiar({ precioMax: 100 })">{{ x }}</button> }</div>
 </div>
 <n-barra-lista [conPiel]="!enPerfumes() && !lista.verPromociones()" (filtros)="filtrosAbiertos.set(true)" />
 @if (!enPerfumes() && !f().todaPiel && belleza().length) { <n-piel-puesta class="n-marco puestos-piel" /> }

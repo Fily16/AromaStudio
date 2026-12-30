@@ -10,6 +10,23 @@
           @if (s.acciones[0]; as a) { <n-accion [enlace]="a" /> }
         </div>
       </section>
+      @if (s.items.length) {
+        <ul class="motivos">
+          @for (i of motivos(); track i.id) {
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                @switch (i.id) {
+                  @case ('recibir') { <path d="M3 6.500h18v11H3z" /><circle cx="12" cy="12" r="2.600" /><path d="M6.200 9.700v.01M17.800 14.300v.01" /> }
+                  @case ('envios') { <path d="M2.500 6h11.500v10.500H2.500zM14 9.500h4l3.500 3.500v3.500H14" /><circle cx="6.800" cy="17.500" r="1.900" /><circle cx="17.200" cy="17.500" r="1.900" /> }
+                  @case ('original') { <path d="M12 3 19.500 6v5.500c0 4.600-3.100 7.800-7.500 9.500-4.400-1.700-7.500-4.900-7.500-9.500V6z" /><path d="m8.700 11.900 2.400 2.400 4.300-4.600" /> }
+                  @default { <path d="M12 3 20 7v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10" /> }
+                }
+              </svg>
+              <p><b>{{ i.titulo }}</b> {{ i.texto }}</p>
+            </li>
+          }
+        </ul>
+      }
       @if (bolsa.unidades(); as n) {
         <p class="sigue n-marco"><span><b>{{ t('sigue_aqui', 'Tu pedido sigue aquí') }}:</b> {{ plural(n, 'producto', 'productos') }}</span><a class="n-enlace" routerLink="/cart">{{ t('ver_bolsa', 'Ver bolsa') }}</a></p>
       }
@@ -26,8 +43,12 @@
     }
     @case ('productos') {
       <section class="productos">
-        <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2><n-envio class="n-nota" /></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
-        <div class="n-estante">@for (v of productos(); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
+        <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
+        <div class="n-estante">@for (v of productos().slice(0, 4); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
+        <n-elige-rutina class="n-bloque" />
+        <h2 class="n-t2 n-marco otros">{{ t('mas_productos', 'Más productos') }}</h2>
+        <div class="n-estante">@for (v of productos().slice(4); track v.clave) { <n-tarjeta [producto]="v" /> }</div>
+        <n-envio class="n-nota n-marco" />
         <div class="n-marco mas">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" variante="linea" /> }</div>
       </section>
       @if (recientes().length) {
@@ -37,29 +58,14 @@
     @case ('vitrina') {
       <nav class="vitrina n-marco" [attr.aria-label]="s.titulo">
         @for (i of s.items; track i.id) {
-          @if (i.imagen && i.enlace; as e) { <a [routerLink]="e.destino"><n-imagen [imagen]="i.imagen" alt="" encaje="cubrir" [tamanos]="$first ? '(max-width: 700px) 100vw, 48vw' : '(max-width: 700px) 46vw, 24vw'" /><span>{{ e.texto }}</span></a> }
+          @if (i.imagen && i.enlace; as e) { <a [routerLink]="e.destino"><n-imagen [imagen]="i.imagen" alt="" encaje="cubrir" tamanos="(max-width: 700px) 46vw, 24vw" /><span>{{ e.texto }}</span></a> }
         }
       </nav>
     }
     @case ('como-comprar') {
       <section class="como n-marco">
-        <div class="pasos">
-          <h2 class="n-t2">{{ s.titulo }}</h2>
-          <ol>@for (i of s.items; track i.id; let k = $index) { <li><b aria-hidden="true">{{ k + 1 }}</b><div><h3>{{ i.titulo }}</h3><p>{{ i.texto }}</p></div></li> }</ol>
-        </div>
-        @if (ejemplo(); as v) {
-          <div class="baja">
-            <h2 class="n-t2">{{ s.textos['escala_titulo'] }}</h2>
-            <div class="ejemplo">
-              <n-imagen [imagen]="v.foto" alt="" encaje="cubrir" tamanos="(max-width: 999px) 110px, 180px" />
-              <div>
-                <p class="n-chico">{{ s.textos['ejemplo'].replace('{producto}', v.marca + ' ' + v.nombreCorto) }}</p>
-                <n-escala [filas]="escala()" />
-              </div>
-            </div>
-            <p class="n-chico">{{ s.textos['escala_nota'] }}</p>
-          </div>
-        }
+        <h2 class="n-t2">{{ s.titulo }}</h2>
+        <ol>@for (i of s.items; track i.id; let k = $index) { <li><b aria-hidden="true">{{ k + 1 }}</b><div><h3>{{ i.titulo }}</h3><p>{{ i.texto }}</p></div></li> }</ol>
       </section>
     }
     @case ('negocio') {

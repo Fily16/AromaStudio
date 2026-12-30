@@ -1,7 +1,7 @@
 :host { display: block; }
 
 /* Celular: el texto va sobre la pared lisa de la foto, que ya viene hecha para eso. */
-.portada { position: relative; height: max(260px, 67vw); background: #e9e4d8; overflow: hidden; }
+.portada { position: relative; height: max(296px, 78vw); background: #e9e4d8; overflow: hidden; }
 .portada n-imagen { position: absolute; inset: 0; }
 .portada div { position: relative; padding-top: 14px; }
 @media (max-width: 700px) { .portada .n-marco { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; } h1 { grid-column: 1 / -1; } .portada .n-marco n-accion { margin: 0; } .portada n-accion ::ng-deep a { padding-inline: 14px; }
@@ -10,6 +10,10 @@
 h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.022em; }
 .portada p { line-height: 1.4; } .portada .desde { margin-top: 4px; } .desde b { font-size: 1.25em; margin-inline: .08em; }
 .portada n-accion { display: block; margin-top: 10px; } .portada n-accion ::ng-deep a { min-height: 46px; }
+/* Los cuatro motivos, con icono de línea: dos por fila en celular, una fila en computadora. */
+.motivos { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px 14px; padding: 14px var(--n-margen); background: var(--n-papel); }
+.motivos li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; align-items: start; } .motivos svg { width: 24px; height: 24px; margin-top: 1px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.motivos p { font-size: var(--n-t-minimo); line-height: 1.35; } .motivos b { display: block; font-weight: 600; font-size: .875rem; }
 .sigue { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; background: var(--n-papel); }
 
 /* Celular: las ocho a la vista en dos filas, sin nada escondido al costado. */
@@ -21,16 +25,17 @@ h1 { font-size: 1.75rem; line-height: 1.12; font-weight: 600; letter-spacing: -.
 .productos { padding-top: 12px; } .productos .n-titulo { margin-bottom: 8px; } .pc { display: none; }
 .mas n-accion { display: block; } .mas n-accion ::ng-deep a { width: 100%; }
 
-/* Tres categorías con foto grande: una pausa entre la lista y los datos. */
+.otros { margin-block: 36px 16px; } .productos n-envio { margin-bottom: 14px; text-align: center; }
+
+/* Cuatro categorías con el producto en uso: una pausa entre la lista y los datos. */
 .vitrina { display: grid; grid-template-columns: 1fr 1fr; gap: 18px var(--n-hueco); margin-top: var(--n-aire); }
-.vitrina a { color: inherit; text-decoration: none; } .vitrina a:first-child { grid-column: 1 / -1; }
-.vitrina n-imagen { aspect-ratio: 4 / 5; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); } .vitrina a:first-child n-imagen { aspect-ratio: 5 / 4; }
+.vitrina a { color: inherit; text-decoration: none; }
+.vitrina n-imagen { aspect-ratio: 1; border-radius: var(--n-radio); overflow: hidden; background: var(--n-foto); }
 .vitrina span { display: block; margin-top: 10px; font-size: 1.0625rem; line-height: 1.35; font-weight: 600; } .vitrina a:hover span { text-decoration: underline; text-underline-offset: .25em; }
 
-.como { display: grid; gap: 40px var(--n-hueco); margin-top: var(--n-aire); padding-block: clamp(36px, 5.6vw, 80px); background: var(--n-papel); --linea: #d9d0c4; }
+.como { margin-top: var(--n-aire); padding-block: clamp(36px, 5.6vw, 80px); background: var(--n-papel); --linea: #d9d0c4; }
 ol { list-style: none; padding: 0; margin-top: 16px; } ol li { display: grid; grid-template-columns: 32px 1fr; padding-block: 14px; border-top: 1px solid var(--linea); } ol li:last-child { border-bottom: 1px solid var(--linea); }
 ol b { font-weight: 600; font-size: 1.0625rem; line-height: 1.4; } ol h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.4; } ol p { font-size: var(--n-t-chico); line-height: 1.45; }
-.ejemplo { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: center; margin-block: 16px 14px; } .ejemplo n-imagen { aspect-ratio: 4 / 5; border-radius: var(--n-radio); overflow: hidden; } .ejemplo p { margin-bottom: 8px; }
 
 .negocio { display: grid; gap: 20px var(--n-hueco); } .negocio n-imagen { aspect-ratio: 5 / 4; border-radius: var(--n-radio); overflow: hidden; }
 .dice p { margin: 6px 0 16px; }
@@ -43,10 +48,10 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
 .dudas { display: grid; gap: 16px var(--n-hueco); } .dudas .n-cuerpo { margin-top: 6px; } .todas { margin-top: 8px; }
 
 /* Celular: los productos se presentan solos; el título queda para el lector de pantalla. */
-@media (max-width: 700px) { .mas-ancho { display: none; } .productos h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 700px) { .mas-ancho { display: none; } .productos > .n-titulo h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (min-width: 701px) {
   .categorias ul { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-  .vitrina { grid-template-columns: 2fr 1fr 1fr; } .vitrina a:first-child { grid-column: auto; } .vitrina n-imagen, .vitrina a:first-child n-imagen { aspect-ratio: auto; height: clamp(260px, 31vw, 500px); }
+  .vitrina { grid-template-columns: repeat(4, 1fr); }
   .portada { height: clamp(264px, 30vw, 480px); }
   .portada div { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; height: 100%; padding-top: 0; width: 42%; max-width: 640px; }
   h1 { font-size: clamp(1.75rem, 3.1vw, 3rem); line-height: 1.08; max-width: 9em; } .portada .desde { margin-top: 10px; } .portada n-accion { margin-top: 16px; } .portada n-accion ::ng-deep a { min-height: 52px; }
@@ -56,8 +61,9 @@ tbody a { display: block; min-height: 44px; padding-block: 10px; color: inherit;
   .categorias ul { gap: var(--n-hueco); padding-top: 28px; } .categorias a { font-size: var(--n-t-chico); } .categorias n-imagen { aspect-ratio: 1; margin-bottom: 10px; }
   .productos { padding-top: 44px; } .productos .n-titulo { margin-bottom: 20px; } .pc { display: inline-flex; }
   .mas { display: flex; justify-content: center; }
-  .como { grid-template-columns: 1fr 1fr; } .como > div { max-width: 580px; width: 100%; } .baja { margin-left: auto; }
-  ol, .ejemplo { margin-top: 26px; } ol li { padding-block: 18px; } .ejemplo { grid-template-columns: 176px 1fr; gap: 28px; }
+  .motivos { grid-template-columns: repeat(4, auto); justify-content: space-between; padding-block: 20px; } .motivos p { font-size: .875rem; } .motivos b { font-size: 1rem; } .motivos li { grid-template-columns: 28px 1fr; gap: 12px; } .motivos svg { width: 28px; height: 28px; }
+  .otros { margin-block: 72px 20px; }
+  ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--n-hueco); margin-top: 24px; } ol li, ol li:last-child { border-bottom: 0; padding-block: 18px 0; }
   .negocio { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; } .negocio n-imagen { grid-column: 1 / 5; } .dice { grid-column: 5 / 8; padding-left: 24px; } .dice p { margin: 12px 0 24px; } table { grid-column: 8 / 13; margin-left: 32px; width: auto; }
   td { width: 84px; } td { padding-block: 12px; }
   .dudas { grid-template-columns: 1fr 1fr; } .dudas > div:first-child { max-width: 420px; }

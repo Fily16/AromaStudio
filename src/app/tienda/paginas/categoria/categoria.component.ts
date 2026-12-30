@@ -6,6 +6,8 @@ import { CatalogoService, ListadoCatalogo } from '../../nucleo/catalogo.service'
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad } from '../../nucleo/filtros';
+import { PielService } from '../../nucleo/piel.service';
+import { RutinasService } from '../../nucleo/rutinas';
 import { plural } from '../../nucleo/texto';
 import { BotonComponent, ConfianzaComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
 import { BarraListaComponent } from '../catalogo/partes/barra-lista.component';
@@ -15,13 +17,14 @@ import { FranjaPerfumesComponent } from '../catalogo/partes/franja-perfumes.comp
 import { ListaBellezaComponent } from '../catalogo/partes/lista-belleza.component';
 import { ListaPerfumesComponent } from '../catalogo/partes/lista-perfumes.component';
 import { PacksComponent } from '../catalogo/partes/packs.component';
+import { RutinaComponent } from '../rutinas/partes/rutina.component';
 
 /** Categoría: nombre, cuántos hay y su lista. En Perfumes, además, cómo se piden hoy y las promociones. */
 @Component({
   selector: 'n-categoria',
   imports: [
     BarraListaComponent, BotonComponent, CompararComponent, ConfianzaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, MigasComponent,
-    PacksComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink,
+    PacksComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink, RutinaComponent,
   ],
   providers: [ListadoCatalogo],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -40,6 +43,12 @@ export class CategoriaComponent {
   protected readonly otrasSeccion = computed(() => this.contenido.seccion('categoria', 'otras'));
   protected readonly otras = computed(() => this.catalogo.categorias().filter((c) => c.slug !== this.slug()));
   protected readonly migas = computed(() => [{ texto: 'Productos', ruta: '/catalogo' }, { texto: this.actual()?.nombre ?? '' }]);
+
+  private rutinas = inject(RutinasService);
+  private piel = inject(PielService);
+  /** Después de la lista, con qué se usa. Con una piel puesta ya salió la suya dentro de la lista larga. */
+  protected readonly rutina = computed(() => (this.dePerfumes() ? null : this.rutinas.deCategoria(this.slug(), this.piel.piel())));
+  protected readonly tituloRutina = computed(() => this.rutinas.t('en_categoria'));
 
   /** Se ordena todo antes de cortar por tandas: si no, lo de hoy quedaría repartido. */
   protected readonly productos = computed(() => (this.dePerfumes()

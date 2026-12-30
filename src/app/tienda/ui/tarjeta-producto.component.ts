@@ -9,11 +9,18 @@ import { ImagenComponent } from './imagen.component';
 import { precioDeHoy } from './precio-hoy';
 import { PrecioComponent } from './precio.component';
 
+/** «Todo tipo de piel», «Piel grasa, normal y mixta»; '' si la ficha no lo dice. */
+export function pielEnTarjeta(piel: string[]): string {
+  if (piel.includes('todo tipo')) return 'Todo tipo de piel';
+  return piel.length ? `Piel ${piel.join(', ').replace(/, ([^,]*)$/, ' y $1')}` : '';
+}
+
 /**
  * Producto en una lista (belleza o perfume). Va dentro de `.n-estante`, que comparte sus filas para que el precio y el
  * botón queden alineados entre tarjetas.
  *   <div class="n-estante">@for (v of lista; track v.clave) { <n-tarjeta [producto]="v" /> }</div>
- * En belleza manda qué es y para qué sirve, en español; el nombre del envase va debajo, en gris.
+ * En belleza manda qué es, para qué sirve y para qué piel; el nombre del envase va debajo, en gris. Cada dato tiene su fila,
+ * a la misma altura en todas, para comparar de un vistazo. La segunda foto sale al pasar el cursor o deslizar con el dedo.
  */
 @Component({
   selector: 'n-tarjeta',
@@ -23,57 +30,69 @@ import { PrecioComponent } from './precio.component';
     @let v = producto();
     <article data-tarjeta>
       <div class="foto" (pointerenter)="mira($event)">
-        <a [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true">
+        <a [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true" (scroll)="desliza($event)">
           @if (v.foto; as f) { <n-imagen data-viaja [imagen]="f" alt="" encaje="cubrir" [tamanos]="tamanos" [prioridad]="prioridad()" /> }
-          @if (cerca() && segunda(); as s) { <n-imagen class="otra" [imagen]="s" alt="" encaje="cubrir" [tamanos]="tamanos" /> }
+          @if (segunda(); as s) { <span class="otra">@if (cerca()) { <n-imagen [imagen]="s" alt="" encaje="cubrir" [tamanos]="tamanos" /> }</span> }
           @if (!v.foto) { <n-imagen data-viaja class="sola" [imagen]="v.imagen" alt="" apoyo="50% 100%" [prioridad]="prioridad()" /> }
         </a>
         @if (v.esNuevo) { <span class="nuevo">Nuevo</span> }
+        @if (segunda()) { <span class="puntos" [class.dos]="enSegunda()" aria-hidden="true"><i></i><i></i></span> }
         <n-favorito [producto]="v" />
       </div>
-      <div class="datos">
-        <h3><a [routerLink]="v.ruta" nViaja>
-          @if (v.belleza) { <span class="tipo">{{ v.tipoProducto }}</span> @if (v.paraQueCorto) { <span class="sirve">{{ v.paraQueCorto }}</span> } <span class="nombre">{{ v.nombreCorto }}</span> }
-          @else { <span class="tipo">{{ v.nombreCorto }}</span> }
+      <h3><a [routerLink]="v.ruta" nViaja>
+          <span class="tipo">{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</span>
+          @if (v.belleza && v.paraQueCorto) { <span class="sirve">{{ v.paraQueCorto }}</span> }
+          @if (piel(); as x) { <span class="piel">{{ x }}</span> }
+          <span class="nombre">{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}</span>
         </a></h3>
-        <p>{{ v.marca }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}</p>
-        @if (aviso(); as a) { <p class="aviso">{{ a }}</p> }
-      </div>
       <n-precio [precio]="precio()" />
       <n-comprar [producto]="v" />
     </article>
   `,
   styles: `
-    :host { display: grid; grid-row: span 4; grid-template-rows: subgrid; padding-bottom: clamp(26px, 3.4vw, 48px); }
+    :host { display: grid; grid-row: span 7; grid-template-rows: subgrid; padding-bottom: clamp(26px, 3.4vw, 48px); }
     article { display: grid; grid-row: 1 / -1; grid-template-rows: subgrid; }
     .foto { position: relative; background: var(--n-foto); border-radius: var(--n-radio); aspect-ratio: 4 / 5; overflow: hidden; }
     .foto a { position: absolute; inset: 0; } .foto n-imagen { height: 100%; }
     /* Sin foto propia: el recorte, a la misma altura que en las demás. Multiplicar borra el blanco de las fotos del panel. */
     .foto .sola { position: absolute; inset: 12% 14% 9%; height: auto; mix-blend-mode: multiply; }
-    .foto .otra { position: absolute; inset: 0; opacity: 0; transition: opacity var(--n-medio) var(--n-salida); } .foto:hover .otra { opacity: 1; }
+    .otra { position: absolute; inset: 0; opacity: 0; background: var(--n-foto); transition: opacity var(--n-medio) var(--n-salida); } .puntos { display: none; }
+    @media (hover: hover) { .foto:hover .otra:not(:empty) { opacity: 1; } }
+    /* Con el dedo: la foto se desliza a un costado; dos puntos lo avisan. */
+    @media (hover: none) {
+      .foto a { display: flex; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .foto a::-webkit-scrollbar { display: none; }
+      .foto a > :not(.sola) { flex: 0 0 100%; scroll-snap-align: start; } .otra { position: static; opacity: 1; }
+      .puntos { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; justify-content: center; gap: 5px; pointer-events: none; } .puntos i { width: 6px; height: 6px; border-radius: 50%; background: var(--n-tinta); opacity: .25; } .puntos:not(.dos) i:first-child, .puntos.dos i:last-child { opacity: .8; }
+    }
     n-favorito { position: absolute; top: 0; right: 0; }
     .nuevo { position: absolute; top: 10px; left: 10px; padding: 3px 7px; background: #fff; font-size: .75rem; line-height: 1.35; font-weight: 600; border-radius: var(--n-radio); }
-    .datos { padding-top: 10px; }
-    h3 { font-size: 1rem; line-height: 1.3; font-weight: 400; } /* 44 px para tocar, aunque el nombre ocupe una línea. */
-    h3 a { display: block; padding: 10px 0 14px; margin: -10px 0 -14px; color: inherit; text-decoration: none; }
-    .tipo { display: block; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
-    .sirve, .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve + .nombre { margin-top: 1px; color: var(--n-gris); }
-    p { margin-top: 3px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); } .tam { white-space: nowrap; } .aviso { color: inherit; }
+    h3 { grid-row: span 4; font-size: 1rem; line-height: 1.3; font-weight: 400; } h3 a { color: inherit; text-decoration: none; } h3 a, h3 span:not(.tam) { display: block; }
+    /* Con sitio para tres o más por fila, cada dato va a la misma altura en todas. */
+    @media (min-width: 720px) { h3, h3 a { display: grid; grid-template-rows: subgrid; } h3 a { grid-row: span 4; } }
+    .tipo { grid-row: 1; padding-top: 10px; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
+    .sirve, .piel { font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve { grid-row: 2; } .piel { grid-row: 3; }
+    .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
     n-precio { padding-top: 10px; align-self: end; } n-comprar { padding-top: 12px; }
-    @media (min-width: 1000px) { .datos { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .nombre { font-size: .9375rem; } p { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
+    @media (min-width: 1000px) { .tipo { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .piel { font-size: .9375rem; } .nombre { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
   `,
 })
 export class TarjetaProductoComponent {
   readonly producto = input.required<VistaProducto>();
   /** Solo en las que se ven sin bajar. */
   readonly prioridad = input(false);
-  /** Textura o uso, al pasar el cursor. No se pide hasta entonces; en celular esas fotos están en la ficha. */
+  /** Textura o uso. No se pide hasta pasar el cursor o empezar a deslizar. */
   protected readonly segunda = computed(() => { const v = this.producto(); return (v.foto && v.belleza?.galeria[0]) || null; });
-  private piel = inject(PielService);
-  /** Solo a quien dijo tener piel sensible. */
-  protected readonly aviso = computed(() => (this.piel.piel() === 'sensible' && this.producto().belleza?.avisoSensible) || '');
+  private tuPiel = inject(PielService);
+  /** Para qué piel, si su ficha lo dice y «para qué sirve» no lo dijo ya. A quien tiene piel sensible, antes el aviso de la marca. */
+  protected readonly piel = computed(() => {
+    const v = this.producto(), b = v.belleza;
+    if (!b) return '';
+    return (this.tuPiel.piel() === 'sensible' && b.avisoSensible) || (/\bpiel\b/i.test(v.paraQueCorto) ? '' : pielEnTarjeta(b.piel));
+  });
   protected readonly cerca = signal(false);
+  protected readonly enSegunda = signal(false);
+  protected desliza(ev: Event) { const e = ev.target as HTMLElement; if (e.scrollLeft > 2) this.cerca.set(true); this.enSegunda.set(e.scrollLeft > e.clientWidth / 2); }
   protected mira(ev: PointerEvent) { if (ev.pointerType === 'mouse') this.cerca.set(true); }
   protected readonly precio = computed(() => precioDeHoy(this.producto()));
   protected readonly tamanos = '(max-width: 719px) 46vw, (max-width: 999px) 31vw, 320px';

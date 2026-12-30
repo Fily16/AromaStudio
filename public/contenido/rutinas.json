@@ -1,0 +1,95 @@
+{
+  "seo": {
+    "titulo": "Rutinas armadas | Nurevia",
+    "descripcion": "Rutinas de 2 o 3 productos de belleza según lo que buscas: poros y sebo, manchas, líneas finas, piel sensible o un regalo. En Lima pagas al recibir."
+  },
+  "textos": {
+    "titulo": "Rutinas armadas",
+    "texto": "Elige lo que buscas. Son 2 o 3 productos para usar juntos, y puedes quitar el que no quieras.",
+    "elige": "¿Qué buscas?",
+    "ver_todas": "Ver todas las rutinas",
+    "en_lista": "Rutina armada para {piel}",
+    "en_categoria": "Para usar juntos: ",
+    "quitar": "Quitar",
+    "poner": "Poner",
+    "total": "Total de {n} productos",
+    "total_uno": "Total de 1 producto",
+    "agregar": "Agregar los {n}",
+    "agregar_uno": "Agregar 1 producto",
+    "agregar_resto": "Agregar los {n} que faltan",
+    "agregar_resto_uno": "Agregar el que falta",
+    "en_bolsa": "Ya están en tu bolsa",
+    "ver_bolsa": "Ver bolsa",
+    "pago": "En Lima pagas al recibir; a provincia, antes del envío.",
+    "pago_lima": "Pagas al recibir.",
+    "pago_antes": "Se paga antes del envío.",
+    "gratis_lima": "Envío gratis a {n} distritos de Lima y Callao.",
+    "gratis_destino": "Envío gratis a {destino}.",
+    "falta_destino": "Te faltan {falta} para el envío gratis a {destino}.",
+    "envio_aparte": "Envío aparte, aprox. {rango}.",
+    "envio_general": "Envío aparte."
+  },
+  "rutinas": [
+    {
+      "slug": "poros-y-sebo",
+      "nombre": "Poros y sebo",
+      "texto": "Para limpiar el exceso de sebo, disimular los poros y protegerte con acabado mate.",
+      "nota": "La mascarilla se usa hasta 2 veces por semana con piel grasa y 1 vez con piel mixta.",
+      "productos": [
+        { "slug": "skin1004-poremizing-deep-cleansing-foam", "uso": "Limpia impurezas y exceso de sebo." },
+        { "slug": "skin1004-poremizing-clay-stick-mask", "uso": "1 o 2 veces por semana. Ayuda a disimular los poros." },
+        { "slug": "beautyofjoseon-matte-sun-stick", "uso": "Último paso de la mañana. Controla el sebo." }
+      ]
+    },
+    {
+      "slug": "limpiar-y-proteger",
+      "nombre": "Limpiar y proteger",
+      "texto": "Un limpiador que retira el maquillaje y el protector solar, y un protector para cada mañana.",
+      "productos": [
+        { "slug": "skin1004-light-cleansing-oil", "uso": "Disuelve maquillaje, protector solar y sebo." },
+        { "slug": "beautyofjoseon-relief-sun", "uso": "Último paso de la mañana. Hidrata sin sensación pegajosa." }
+      ]
+    },
+    {
+      "slug": "manchas-y-tono",
+      "nombre": "Manchas y tono",
+      "texto": "Un sérum para manchas y tono desigual, con el protector solar que su marca pide de día.",
+      "productos": [
+        { "slug": "anua-niacinamide-txa-serum", "uso": "Mañana y noche, antes de la crema." },
+        { "slug": "celimax-pore-dark-spot-sunscreen", "uso": "De día, como último paso. De la línea para poros y manchas." }
+      ]
+    },
+    {
+      "slug": "lineas-finas",
+      "nombre": "Líneas finas",
+      "texto": "Retinal de noche, una crema que calma y protector solar a la mañana siguiente.",
+      "nota": "Si nunca usaste retinol o retinal, empieza noche por medio las dos primeras semanas. De día, usa siempre protector solar.",
+      "productos": [
+        { "slug": "celimax-retinal-shot-booster", "uso": "De noche. Para arrugas y poros dilatados." },
+        { "slug": "dralthea-345-relief-cream", "uso": "Después del booster. Calma e hidrata." },
+        { "slug": "beautyofjoseon-relief-sun", "uso": "A la mañana siguiente, como último paso." }
+      ]
+    },
+    {
+      "slug": "piel-sensible",
+      "nombre": "Piel sensible",
+      "texto": "Una crema en gel que calma e hidrata, y un protector solar para todo tipo de piel.",
+      "para": "sensible",
+      "productos": [
+        { "slug": "skin1004-centella-soothing-cream", "uso": "Indicada para piel normal y sensible." },
+        { "slug": "skin1004-hyalu-cica-sun-serum", "uso": "De día, como último paso. SPF50+ PA++++." }
+      ]
+    },
+    {
+      "slug": "para-regalar",
+      "nombre": "Para regalar",
+      "texto": "No hace falta saber su tipo de piel: los dos son para todo tipo de piel.",
+      "para": "regalo",
+      "enlace": { "texto": "Ver regalos de un solo producto, hasta S/ 100", "destino": "/catalogo?piel=todo-tipo&max=100" },
+      "productos": [
+        { "slug": "beautyofjoseon-rice-milk", "uso": "Tónico que hidrata. Se usa después de limpiar el rostro." },
+        { "slug": "beautyofjoseon-relief-sun", "uso": "Protector solar en crema ligera, para cada mañana." }
+      ]
+    }
+  ]
+}

@@ -23,6 +23,9 @@ import { PielService, frasePiel } from '../nucleo/piel.service';
         @for (o of piel.opciones(); track o.slug) {
           <button type="button" [attr.aria-pressed]="piel.piel() === o.slug" (click)="elegir(o.slug)"><i aria-hidden="true"></i><span><b>{{ o.nombre }}</b>{{ o.ayuda }}</span></button>
         }
+        @if (s().textos['guia_titulo']; as g) {
+          <details><summary>{{ g }}</summary><ol>@for (k of ['guia_1', 'guia_2', 'guia_3']; track k) { <li>{{ s().textos[k] }}</li> }</ol><p>{{ s().textos['guia_nota'] }}</p></details>
+        }
         <p>{{ s().texto }}</p>
         @if (s().textos['regalo']; as r) { <a routerLink="/catalogo" [queryParams]="{ piel: 'todo-tipo' }" (click)="abierto.set(false)">{{ r }} <u>{{ s().textos['regalo_ver'] }}</u></a> }
       </div>
@@ -30,11 +33,12 @@ import { PielService, frasePiel } from '../nucleo/piel.service';
   `,
   styles: `
     :host { display: block; }
-    .panel { position: absolute; z-index: 45; left: var(--n-margen); right: var(--n-margen); top: calc(100% + 4px); padding: 8px 16px 14px; background: #fff; border: 1px solid var(--n-tinta); border-radius: var(--n-radio); }
+    .panel { position: absolute; z-index: 45; left: var(--n-margen); right: var(--n-margen); top: calc(100% + 4px); max-height: calc(100dvh - 190px); overflow-y: auto; padding: 8px 16px 14px; background: #fff; border: 1px solid var(--n-tinta); border-radius: var(--n-radio); }
     .panel button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--n-linea); background: none; color: inherit; font: 400 var(--n-t-chico)/1.35 var(--n-letra); text-align: left; cursor: pointer; }
     b { display: block; font-weight: 600; font-size: 1rem; } i { flex: none; width: 18px; height: 18px; border: 1px solid var(--n-tinta); border-radius: 50%; } [aria-pressed='true'] i { border-width: 6px; }
     .panel button:hover b { text-decoration: underline; text-underline-offset: .2em; }
     a { display: block; margin-top: 10px; padding-block: 11px; border-top: 1px solid var(--n-linea); color: inherit; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: none; } u { text-decoration-thickness: 1px; text-underline-offset: .25em; }
+    summary { padding-block: 12px; font-size: var(--n-t-chico); line-height: 1.4; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; } details { border-bottom: 1px solid var(--n-linea); } details[open] { padding-bottom: 14px; } ol { padding-left: 1.2em; font-size: var(--n-t-chico); line-height: 1.45; } li + li { margin-top: 6px; } details p { margin-top: 8px; }
     p { margin-top: 12px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); }
     @media (min-width: 720px) { :host { position: relative; } .panel { left: 0; right: auto; width: 340px; } }
   `,

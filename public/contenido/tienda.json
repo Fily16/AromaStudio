@@ -30,6 +30,10 @@
       "destino": "/catalogo"
     },
     {
+      "texto": "Rutinas",
+      "destino": "/rutinas"
+    },
+    {
       "texto": "Protección solar",
       "destino": "/categoria/proteccion-solar"
     },
@@ -226,8 +230,14 @@
         {
           "id": "portada",
           "visible": true,
-          "titulo": "Productos de belleza",
-          "texto": "Productos originales. En Lima pagas al recibir. A provincia enviamos por Shalom.",
+          "titulo": "Productos de belleza originales",
+          "texto": "Protectores solares, sérums, cremas y limpiadores.",
+          "items": [
+            { "id": "recibir", "titulo": "Pagas al recibir", "texto": "en Lima y Callao" },
+            { "id": "envios", "titulo": "Envíos a todo el Perú", "texto": "por Shalom" },
+            { "id": "original", "titulo": "Originales", "texto": "o te devolvemos tu dinero" },
+            { "id": "entregados", "titulo": "", "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú" }
+          ],
           "acciones": [
             {
               "texto": "Ver productos",
@@ -281,64 +291,10 @@
           "titulo": "Categorías en foto",
           "texto": "",
           "items": [
-            {
-              "id": "sol",
-              "titulo": "",
-              "texto": "",
-              "enlace": {
-                "texto": "Protección solar",
-                "destino": "/categoria/proteccion-solar"
-              },
-              "imagen": {
-                "src": "contenido/img/editorial/rutina-sol-lima-1400.webp",
-                "alt": "Mujer al sol de la tarde frente al mar en el malecón de Lima",
-                "ancho": 1400,
-                "alto": 1050,
-                "anchos": [
-                  780,
-                  1400
-                ],
-                "foco": "60% 20%"
-              }
-            },
-            {
-              "id": "cremas",
-              "titulo": "",
-              "texto": "",
-              "enlace": {
-                "texto": "Cremas",
-                "destino": "/categoria/cremas"
-              },
-              "imagen": {
-                "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-4-800.webp",
-                "alt": "Una mano toma crema del frasco",
-                "ancho": 800,
-                "alto": 800,
-                "anchos": [
-                  480,
-                  800
-                ]
-              }
-            },
-            {
-              "id": "tonicos",
-              "titulo": "",
-              "texto": "",
-              "enlace": {
-                "texto": "Tónicos",
-                "destino": "/categoria/tonicos"
-              },
-              "imagen": {
-                "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-3-800.webp",
-                "alt": "Tónico servido en la palma de la mano",
-                "ancho": 800,
-                "alto": 800,
-                "anchos": [
-                  480,
-                  800
-                ]
-              }
-            }
+            { "id": "sol", "titulo": "", "texto": "", "enlace": { "texto": "Protección solar", "destino": "/categoria/proteccion-solar" }, "imagen": { "src": "contenido/img/productos/tocobo-cotton-soft-sun-stick/galeria-3-955.webp", "alt": "Dos manos abren una barra de protector solar", "ancho": 955, "alto": 955, "anchos": [480, 955] } },
+            { "id": "cremas", "titulo": "", "texto": "", "enlace": { "texto": "Cremas", "destino": "/categoria/cremas" }, "imagen": { "src": "contenido/img/productos/beautyofjoseon-dynasty-cream/galeria-4-800.webp", "alt": "Una mano toma crema del frasco", "ancho": 800, "alto": 800, "anchos": [480, 800] } },
+            { "id": "tonicos", "titulo": "", "texto": "", "enlace": { "texto": "Tónicos", "destino": "/categoria/tonicos" }, "imagen": { "src": "contenido/img/productos/beautyofjoseon-rice-milk/galeria-3-800.webp", "alt": "Tónico servido en la palma de la mano", "ancho": 800, "alto": 800, "anchos": [480, 800] } },
+            { "id": "limpieza", "titulo": "", "texto": "", "enlace": { "texto": "Limpieza", "destino": "/categoria/limpieza" }, "imagen": { "src": "contenido/img/productos/skin1004-light-cleansing-oil/galeria-2-1000.webp", "alt": "Aceite limpiador junto a una ventana", "ancho": 1000, "alto": 1000, "anchos": [480, 1000] } }
           ]
         },
         {
@@ -350,7 +306,7 @@
             {
               "id": "elige",
               "titulo": "Agrega lo que quieras",
-              "texto": "Desde 1 unidad. Puedes mezclar productos."
+              "texto": "Desde 1 unidad y mezclando productos. Desde 6 de belleza baja el precio de todos; desde 12, más."
             },
             {
               "id": "pide",
@@ -509,6 +465,12 @@
             "regalo": "¿Es para regalar y no sabes su piel?",
             "regalo_ver": "Ver los que son para todo tipo de piel",
             "regalo_corto": "¿Es un regalo?",
+            "regalo_tope": "Hasta S/ 100",
+            "guia_titulo": "¿No sabes cuál es? Míralo en 30 minutos",
+            "guia_1": "Lávate el rostro, sécalo y no te pongas nada.",
+            "guia_2": "Espera 30 minutos y mírate de cerca, con buena luz.",
+            "guia_3": "Brilla en todo el rostro: grasa. Solo en frente y nariz: mixta. Se siente tirante: seca. Nada de eso: normal.",
+            "guia_nota": "Sensible es la que arde o se irrita con facilidad, y puede ser también grasa o seca.",
             "omitir": "Prefiero no decirlo",
             "cambiar": "Cambiar",
             "quitar": "Quitar"

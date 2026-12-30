@@ -33,6 +33,8 @@ export const routes: Routes = [
   { path: 'categoria/:slug', loadComponent: () => import('./tienda/paginas/categoria/categoria.component').then(m => m.CategoriaComponent) },
   { path: 'marca/:slug', loadComponent: () => import('./tienda/paginas/marca/marca.component').then(m => m.MarcaComponent) },
   { path: 'belleza/:slug', loadComponent: () => import('./tienda/paginas/producto-belleza/producto-belleza.component').then(m => m.ProductoBellezaComponent) },
+  { path: 'rutinas', loadComponent: () => import('./tienda/paginas/rutinas/rutinas.component').then(m => m.RutinasComponent) },
+  { path: 'rutina', redirectTo: '/rutinas', pathMatch: 'full' },
   { path: 'favoritos', loadComponent: () => import('./tienda/paginas/favoritos/favoritos.component').then(m => m.FavoritosComponent) },
   { path: 'mayorista', loadComponent: () => import('./tienda/paginas/mayorista/mayorista.component').then(m => m.MayoristaComponent) },
   { path: 'nosotros', loadComponent: () => import('./tienda/paginas/nosotros/nosotros.component').then(m => m.NosotrosComponent) },
@@ -41,7 +43,7 @@ export const routes: Routes = [
   { path: 'contacto', loadComponent: () => import('./tienda/paginas/contacto/contacto.component').then(m => m.ContactoComponent) },
   { path: 'libro-de-reclamaciones', loadComponent: () => import('./tienda/paginas/libro-reclamaciones/libro-reclamaciones.component').then(m => m.LibroReclamacionesComponent) },
   /* Páginas que ya no existen: los enlaces viejos llevan a la lista de productos. */
-  ...['arma-tu-caja', 'rutina', 'texturas', 'ingredientes', 'marcas', 'comparar']
+  ...['arma-tu-caja', 'texturas', 'ingredientes', 'marcas', 'comparar']
     .map((path) => ({ path, redirectTo: '/catalogo', pathMatch: 'full' as const })),
   {
     path: 'ingrediente/:slug',

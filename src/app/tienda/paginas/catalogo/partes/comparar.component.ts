@@ -3,6 +3,12 @@ import { RouterLink } from '@angular/router';
 import { VistaProducto } from '../../../nucleo/modelos';
 import { paraPiel } from '../../frase';
 
+/** «S/ 1.48 por ml», para comparar envases distintos; '' si el tamaño no se entiende. */
+export function porMedida({ precio, tamano }: Pick<VistaProducto, 'precio' | 'tamano'>): string {
+  const m = /^(\d+(?:[.,]\d+)?)\s*(ml|g)$/i.exec(tamano.trim()), n = m ? parseFloat(m[1].replace(',', '.')) : 0;
+  return n && precio.valor ? `S/\u00a0${(precio.valor / n).toFixed(2)} por ${m![2].toLowerCase()}` : '';
+}
+
 /** «¿Cuál elegir?»: los de una categoría, uno por renglón, con lo que los separa. Todo sale de sus fichas (belleza.json → distinto). */
 @Component({
   selector: 'n-comparar',
@@ -15,7 +21,7 @@ import { paraPiel } from '../../frase';
           <a [routerLink]="v.ruta"><b>{{ v.tipoProducto }}</b><span>{{ v.marca }} {{ v.nombreCorto }}</span></a>
           <p>{{ v.belleza!.distinto }}</p>
           <p class="piel">{{ piel(v) }}</p>
-          <p class="precio"><b>{{ v.precio.texto }}</b><span>{{ v.tamano }}</span></p>
+          <p class="precio"><b>{{ v.precio.texto }}</b><span>{{ v.tamano }}</span><span>{{ porMedida(v) }}</span></p>
         </li>
       }
     </ul>
@@ -34,5 +40,6 @@ import { paraPiel } from '../../frase';
 })
 export class CompararComponent {
   readonly productos = input.required<VistaProducto[]>();
+  protected readonly porMedida = porMedida;
   protected piel(v: VistaProducto) { return paraPiel(v.belleza?.piel ?? []) || 'Su ficha no dice para qué piel'; }
 }

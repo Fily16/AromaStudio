@@ -9,18 +9,19 @@ import { eventoVerPagina } from '../../nucleo/eventos';
 import { ImagenEditable } from '../../nucleo/modelos';
 import { plural, soles } from '../../nucleo/texto';
 import { VistosService } from '../../nucleo/vistos.service';
-import { AcordeonComponent, EnvioComponent, EscalaComponent, ImagenComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { AcordeonComponent, EnvioComponent, ImagenComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { EligeRutinaComponent } from '../rutinas/partes/elige-rutina.component';
 import { AccionComponent } from '../servicio-comun/accion.component';
 
 const FOTO_NEGOCIOS: ImagenEditable = { src: 'contenido/img/categorias/negocios-320.webp', alt: '', ancho: 320, alto: 320, anchos: [320] };
 
 /**
- * Inicio: qué se vende y desde cuánto, categorías, y enseguida productos con precio. Después, cómo se compra, para negocios,
- * perfumes y dudas. Las secciones, su orden y sus textos salen de tienda.json → paginas.inicio.
+ * Inicio: qué se vende y desde cuánto, por qué confiar, categorías, y enseguida productos con precio. Después, rutinas
+ * armadas, más productos, cómo se compra, para negocios, perfumes y dudas. Las secciones, su orden y sus textos salen de tienda.json → paginas.inicio.
  */
 @Component({
   selector: 'n-inicio',
-  imports: [AccionComponent, AcordeonComponent, EnvioComponent, EscalaComponent, ImagenComponent, RouterLink, TarjetaProductoComponent],
+  imports: [AccionComponent, AcordeonComponent, EligeRutinaComponent, EnvioComponent, ImagenComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inicio.component.html',
   styleUrl: './inicio.component.css',
@@ -44,6 +45,12 @@ export class InicioComponent {
     return precios.length && despues !== undefined ? { antes, precio: soles(Math.min(...precios)), despues } : null;
   });
 
+  /** Sin título, se destaca el principio de la frase: «90 pedidos entregados» en Lima y… */
+  protected readonly motivos = computed(() => this.s('portada').items.map((i) => {
+    const m = i.titulo ? null : /^(.+?) (en .+)$/.exec(i.texto);
+    return m ? { ...i, titulo: m[1], texto: m[2] } : i;
+  }));
+
   protected readonly categorias = computed(() => this.catalogo.categorias().filter((c) => c.imagen));
   private readonly nombresMenu = computed(() => new Map(this.contenido.tienda().menu.map((e) => [e.destino, e.texto])));
   /** El nombre corto del menú: «Sérums», no «Sérums y ampollas». */
@@ -58,12 +65,6 @@ export class InicioComponent {
     const elegidos = this.s('productos').productos;
     const slugs = elegidos.length ? elegidos : surtido(this.catalogo.paraBolsa().map((v) => v.belleza!), 8).map((p) => p.slug);
     return slugs.map((s) => this.catalogo.bellezaPorSlug(s)).filter((v) => v !== null);
-  });
-  protected readonly ejemplo = computed(() => this.productos()[0] ?? null);
-  /** Sin marcar cuál rige: aquí es un ejemplo, no el pedido de la persona. */
-  protected readonly escala = computed(() => {
-    const p = this.ejemplo()?.belleza?.precios, t = this.s('como-comprar').textos;
-    return p ? ([[1, p.unidad ?? p.caja6], [6, p.caja6], [12, p.caja12]] as const).map(([desde, precio]) => ({ desde, etiqueta: t[`escala_${desde}`] ?? '', texto: soles(precio), vigente: false })) : [];
   });
   protected readonly deNegocio = computed(() => this.productos().slice(0, 4));
   /** Los que se pueden pedir hoy. */

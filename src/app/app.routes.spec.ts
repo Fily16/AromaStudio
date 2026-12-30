@@ -12,7 +12,7 @@ const sinPaginas = routes.map((r) => (r.loadComponent ? { ...r, loadComponent: u
 
 describe('direcciones que ya no existen', () => {
   it.each([
-    ['/arma-tu-caja', '/catalogo'], ['/rutina', '/catalogo'], ['/texturas', '/catalogo'], ['/ingredientes', '/catalogo'],
+    ['/arma-tu-caja', '/catalogo'], ['/rutina', '/rutinas'], ['/texturas', '/catalogo'], ['/ingredientes', '/catalogo'],
     ['/marcas', '/catalogo'], ['/comparar', '/catalogo'], ['/ingrediente/centella-asiatica', '/catalogo?ingrediente=centella-asiatica'],
     ['/checkout', '/cart'], ['/admin/no-existe', '/'],
   ])('%s lleva a %s', async (vieja, nueva) => {
