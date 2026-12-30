@@ -32,3 +32,4 @@ export * from './otras-tiendas.component';
 export * from './guia-piel.component';
 export * from './medios-pago.component';
 export * from './opiniones.component';
+export * from './para-empezar.component';

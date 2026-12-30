@@ -5,13 +5,13 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { RutinasService } from '../../nucleo/rutinas';
 import { soles } from '../../nucleo/texto';
-import { usarSeo } from '../../ui';
+import { ParaEmpezarComponent, usarSeo } from '../../ui';
 import { RutinaComponent } from './partes/rutina.component';
 
 /** Todas las rutinas armadas, con un índice para ir directo a la que se busca. Contenido: contenido/rutinas.json. */
 @Component({
   selector: 'n-rutinas',
-  imports: [RutinaComponent],
+  imports: [ParaEmpezarComponent, RutinaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="n-marco cabeza">
@@ -19,12 +19,13 @@ import { RutinaComponent } from './partes/rutina.component';
       <p class="n-cuerpo">{{ r.t('texto') }}</p>
       <div class="indice" role="group" [attr.aria-label]="r.t('elige')">@for (x of r.todas(); track x.slug) { <button type="button" class="n-filtro" (click)="ir(x.slug)">{{ x.nombre }} <small>{{ dinero(x.total) }}</small></button> }</div>
     </div>
+    <n-para-empezar plegado class="n-marco ayuda" />
     @for (x of r.todas(); track x.slug; let primera = $first) { <section class="n-marco" [id]="x.slug" [attr.aria-label]="x.nombre"><n-rutina [rutina]="x" [nivel]="2" [prioridad]="primera" /></section> }
   `,
   styles: `
     :host { display: block; } .cabeza { padding-top: clamp(14px, 2.4vw, 32px); } .cabeza p { margin-top: 8px; }
     .n-filtro { display: block; text-align: center; } small { display: block; font-size: var(--n-t-minimo); font-weight: 400; } .indice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; } .n-filtro { white-space: normal; padding: 6px 8px; min-height: 48px; text-wrap: balance; }
-    section { padding-top: clamp(40px, 5vw, 72px); }
+    .ayuda { padding-top: 16px; } section { padding-top: clamp(40px, 5vw, 72px); }
     @media (min-width: 720px) { .indice { display: flex; flex-wrap: wrap; } .n-filtro { padding-inline: 18px; } }
   `,
 })

@@ -1,12 +1,14 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, effect, inject, input, viewChild } from '@angular/core';
 import { DISTRITOS_LIMA } from '../../../../data/distritos-lima';
+import { CatalogoService, ListadoCatalogo } from '../../../nucleo/catalogo.service';
+import { elegir } from '../../../nucleo/elegir';
 import { EnvioService, PROVINCIA } from '../../../nucleo/envio.service';
 import { ContenidoService } from '../../../nucleo/contenido.service';
 import { VistaProducto } from '../../../nucleo/modelos';
 import { NO_SE, PielService, rangoPiel } from '../../../nucleo/piel.service';
 import { RutinasService } from '../../../nucleo/rutinas';
-import { DosPreguntasComponent, TarjetaProductoComponent } from '../../../ui';
+import { DosPreguntasComponent, ParaEmpezarComponent, TarjetaProductoComponent } from '../../../ui';
 import { RutinaComponent } from '../../rutinas/partes/rutina.component';
 
 /** Dónde acaba lo indicado para esa piel. -1 si no hay corte que mostrar. */
@@ -23,10 +25,11 @@ const SUELTOS = 8;
 /** Lista de belleza. Con «Tu piel» puesta, dice dónde empiezan los que no son para esa piel: están todos, solo cambia el orden. */
 @Component({
   selector: 'n-lista-belleza',
-  imports: [DosPreguntasComponent, NgTemplateOutlet, RutinaComponent, TarjetaProductoComponent],
+  imports: [DosPreguntasComponent, NgTemplateOutlet, ParaEmpezarComponent, RutinaComponent, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (guia() && noSabe()) {
+    @if (ayuda()) { <n-para-empezar class="n-marco" [plegado]="!indecisa()" [categoria]="categoria()" /> }
+    @else if (guia() && noSabe()) {
       <div class="n-marco"><div class="guia"><h3>{{ t()['dos_lista'] }}</h3><n-dos-preguntas (listo)="enfocar()" /></div></div>
     }
     <div class="n-estante" tabindex="-1">
@@ -39,7 +42,7 @@ const SUELTOS = 8;
     </div>
     <ng-template #armada>@if (rutina(); as r) { <div class="guia armada"><n-rutina chica [rutina]="r" [titulo]="tituloRutina()" /></div> }</ng-template>
   `,
-  styles: `.guia { margin-bottom: 16px; padding: 12px; background: var(--n-papel); border-radius: var(--n-radio); } .armada { grid-column: 1 / -1; margin-block: 8px 24px; } .n-estante:focus { outline: none; } h3 { margin-bottom: 8px; font-size: 1rem; font-weight: 600; line-height: 1.3; } @media (min-width: 720px) { .guia { padding: 16px 20px; margin-bottom: 24px; } } .grupo { grid-column: 1 / -1; padding-block: 18px 16px; border-top: 1px solid var(--n-linea); }`,
+  styles: `n-para-empezar { scroll-margin-top: 62px; } .guia { margin-bottom: 16px; padding: 12px; background: var(--n-papel); border-radius: var(--n-radio); } .armada { grid-column: 1 / -1; margin-block: 8px 24px; } .n-estante:focus { outline: none; } h3 { margin-bottom: 8px; font-size: 1rem; font-weight: 600; line-height: 1.3; } @media (min-width: 720px) { .guia { padding: 16px 20px; margin-bottom: 24px; } } .grupo { grid-column: 1 / -1; padding-block: 18px 16px; border-top: 1px solid var(--n-linea); }`,
 })
 export class ListaBellezaComponent {
   readonly productos = input.required<VistaProducto[]>();
@@ -65,6 +68,22 @@ export class ListaBellezaComponent {
   readonly categoria = input('');
   protected readonly sueltos = SUELTOS;
   protected readonly noSabe = computed(() => this.piel.piel() === NO_SE);
+  /** Eligió «No lo sé» o supo su piel con las 2 preguntas: ve de frente un producto. Los demás, un renglón plegado, y solo en la lista de todo. */
+  protected readonly indecisa = computed(() => this.noSabe() || (!!this.piel.piel() && this.piel.guiada()));
+  private catalogo = inject(CatalogoService);
+  private listado = inject(ListadoCatalogo, { optional: true });
+  protected readonly ayuda = computed(() => this.contenido.palanca('ayudaElegir') && this.guia() && !this.listado?.filtros().texto.trim()
+    && (this.categoria() ? this.indecisa() && !!elegir(this.catalogo.belleza(), this.piel.piel(), this.categoria(), true) : true));
+  private empezar = viewChild(ParaEmpezarComponent);
+  /** Acaba de responder: se le lleva a su producto. Si ya venía con la piel guardada, la página no se mueve. */
+  private readonly alResponder = (() => {
+    let antes: string | null = null;
+    return effect(() => {
+      const ahora = (this.ayuda() && this.indecisa() && this.piel.piel()) || '';
+      if (antes !== null && ahora && ahora !== antes) afterNextRender(() => this.empezar()?.subir(), { injector: this.injector });
+      antes = ahora;
+    });
+  })();
   protected readonly rutina = computed(() => (this.guia() ? this.rutinas.enLista(this.piel.piel(), this.categoria()) : null));
   /** Tras responder, el foco pasa a los productos, ya ordenados para esa piel. */
   protected enfocar() { afterNextRender(() => this.el.querySelector<HTMLElement>('.n-estante')?.focus({ preventScroll: true }), { injector: this.injector }); }

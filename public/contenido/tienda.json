@@ -3,7 +3,8 @@
     "provinciaAdelanto": false,
     "clientesReales": false,
     "regalo": false,
-    "compararPrecio": false
+    "compararPrecio": false,
+    "ayudaElegir": false
   },
   "marca": {
     "nombre": "Nurevia",
@@ -554,6 +555,34 @@
             "omitir": "Prefiero no decirlo",
             "cambiar": "Cambiar",
             "quitar": "Quitar"
+          }
+        },
+        {
+          "id": "elegir",
+          "visible": true,
+          "titulo": "",
+          "texto": "",
+          "items": [
+            { "id": "proteccion-solar", "titulo": "Protegerme del sol", "texto": "" },
+            { "id": "limpieza", "titulo": "Limpiar mi rostro", "texto": "" },
+            { "id": "cremas", "titulo": "Hidratar", "texto": "" },
+            { "id": "serums", "titulo": "Tono desigual", "texto": "" }
+          ],
+          "textos": {
+            "abrir": "¿No sabes cuál elegir?",
+            "abrir_mas": "Te decimos uno, aunque no sepas tu piel",
+            "titulo": "Empieza con este",
+            "metas": "¿Qué quieres hacer?",
+            "sirve_todas": "Sirve para todo tipo de piel: no hace falta saber la tuya.",
+            "sirve": "Sirve para {piel}.",
+            "menor": "Es el de menor precio en belleza.",
+            "total_destino": "{total} con envío a {destino}",
+            "total_general": "Con envío: {lima} en Lima, {provincia} a provincia",
+            "barato": "Más barato:",
+            "otro": "Otra opción:",
+            "ver_bolsa": "Ver bolsa y confirmar",
+            "marca": "Si no sabes, empieza con este",
+            "tu_piel": "¿Quieres uno para tu piel? Responde 2 preguntas"
           }
         },
         {

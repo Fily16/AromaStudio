@@ -27,6 +27,7 @@
     }
     @case ('productos') {
       <section class="productos">
+        <n-para-empezar plegado class="n-marco" />
         <div class="n-titulo"><div><h2 class="n-t2">{{ s.titulo }}</h2></div>@for (a of s.acciones; track a.texto) { <a class="n-enlace pc" [routerLink]="a.destino">{{ a.texto }}</a> }</div>
         <div class="n-estante">@for (v of productos().slice(0, 4); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 2" /> }</div>
         <ng-container [ngTemplateOutlet]="entrega" />

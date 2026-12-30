@@ -17,6 +17,9 @@ export class PielService {
   /** null = todavía no respondió · '' = omitió o la quitó. */
   private readonly guardada = signal<string | null>(null);
 
+  /** La supo por las 2 preguntas en esta visita: aún no sabe qué producto llevar. */
+  readonly guiada = signal(false);
+
   readonly opciones = computed(() => this.contenido.tienda().pieles);
   readonly respondida = computed(() => this.guardada() !== null);
   private readonly opcion = computed(() => this.opciones().find((o) => o.slug === this.guardada()) ?? null);
@@ -31,7 +34,7 @@ export class PielService {
   }
 
   elegir(slug: string): void { if (slug === NO_SE || this.opciones().some((o) => o.slug === slug)) this.fijar(slug); }
-  quitar(): void { this.fijar(''); }
+  quitar(): void { this.guiada.set(false); this.fijar(''); }
   omitir(): void { this.fijar(''); }
 
   private fijar(piel: string): void { this.guardada.set(piel); guardar(CLAVE, { piel }); }

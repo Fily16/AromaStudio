@@ -200,7 +200,7 @@ export interface RedSocial {
 }
 
 /** Cambios que se prenden y apagan en tienda.json. Apagado, la tienda queda como antes de tenerlo. */
-export type Palanca = 'provinciaAdelanto' | 'clientesReales' | 'regalo' | 'compararPrecio';
+export type Palanca = 'provinciaAdelanto' | 'clientesReales' | 'regalo' | 'compararPrecio' | 'ayudaElegir';
 
 export interface ContenidoTienda {
   palancas: Record<Palanca, boolean>;

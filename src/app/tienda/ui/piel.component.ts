@@ -25,7 +25,7 @@ export class DosPreguntasComponent {
   protected readonly t = computed(() => this.contenido.seccion('catalogo', 'piel').textos);
   protected readonly noIrrita = signal(false);
   protected readonly brillo = computed(() => ['grasa', 'mixta', 'seca', 'normal'].map((slug) => ({ slug, dice: this.t()[`dos_${slug}`] })).filter((o) => o.dice));
-  protected elegir(slug: string) { this.piel.elegir(slug); this.listo.emit(); }
+  protected elegir(slug: string) { this.piel.elegir(slug); this.piel.guiada.set(true); this.listo.emit(); }
 }
 
 /**
