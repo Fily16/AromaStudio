@@ -1,3 +1,4 @@
+import { EnvioService } from '../../nucleo/envio.service';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationSkipped, Router } from '@angular/router';
@@ -42,6 +43,14 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     return s;
   };
   const enviarForm = async (veces = 1) => { for (let i = 0; i < veces; i++) el.querySelector('form')!.dispatchEvent(new Event('submit')); await pintar(); };
+
+  it('la barra de abajo suma el envío cuando ya hay destino', async () => {
+    await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1));
+    const barra = () => el.querySelector('n-barra-compra')!.textContent!.replace(/\s+/g, ' ');
+    expect(barra()).toContain('S/ 64 1 unidad, sin envío');
+    TestBed.inject(EnvioService).elegir('Lince'); await pintar();
+    expect(barra()).toContain('S/ 79 1 unidad, con envío');
+  });
 
   it('solo belleza: datos, un solo registro aunque se toque dos veces, código, pago y WhatsApp', async () => {
     const respuesta = new Subject<Order>(), crear = vi.fn((_: unknown): Observable<Order> => respuesta);
