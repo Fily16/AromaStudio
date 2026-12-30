@@ -66,11 +66,13 @@ describe('belleza.json', () => {
     for (const p of productos) {
       expect(p.tipoProducto, p.slug).toMatch(/^\p{Lu}/u);
       const ficha = normalizar([p.nombre, p.modoUso, ...p.datos, ...p.ingredientes, p.categoria.replace('-', ' '), p.textura, p.paso].join(' '));
-      const ajenas = normalizar(`${p.tipoProducto} ${p.paraQue} ${p.paraQueCorto} ${p.distinto}`).split(/[^a-z0-9+]+/).filter((w) => w.length > 3 && !libres.has(w) && !ficha.includes(raiz(w)));
+      const ajenas = normalizar(`${p.tipoProducto} ${p.paraQue} ${p.paraQueCorto} ${p.distinto} ${p.seSiente} ${p.usoCorto}`).split(/[^a-z0-9+]+/).filter((w) => w.length > 3 && !libres.has(w) && !ficha.includes(raiz(w)));
       expect(ajenas, p.slug).toEqual([]);
       expect(p.paraQue.length, p.slug).toBeLessThanOrEqual(110);
       // La de la tarjeta entra en una línea o dos, y no promete más que la larga.
       expect(p.paraQueCorto.length, p.slug).toBeLessThanOrEqual(28);
+      // Arriba en la ficha: cómo se usa, siempre y en corto; qué se siente, solo si la ficha lo dice.
+      expect([!!p.usoCorto, p.usoCorto.length <= 130, p.seSiente.length <= 60], p.slug).toEqual([true, true, true]);
       expect(!!p.paraQueCorto, p.slug).toBe(!!p.paraQue);
       // «¿Cuál elegir?»: donde hay dos o más, cada uno dice en qué se diferencia, y ninguno repite a otro.
       const suyos = productos.filter((o) => o.categoria === p.categoria);

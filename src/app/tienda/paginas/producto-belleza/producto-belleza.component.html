@@ -6,7 +6,7 @@
       <div class="fotos" [class.sola]="fotos().length < 2">
         <ul class="pista" #pista tabindex="0" aria-label="Fotos del producto" (scroll)="deslizo($event)">
           @for (f of fotos(); track f.src; let i = $index) {
-            <li [class.vista]="foto() === i"><n-imagen class="grande" [style.view-transition-name]="foto() === i ? 'n-producto' : null" [imagen]="f" [encaje]="p.foto || i ? 'cubrir' : 'contener'" [prioridad]="!i" tamanos="(max-width: 719px) 80vw, 50vw" /></li>
+            <li [class.vista]="foto() === i"><n-imagen class="grande" [style.view-transition-name]="foto() === i ? 'n-producto' : null" [imagen]="f" [encaje]="p.foto || i ? 'cubrir' : 'contener'" [apoyo]="i ? '50% 50%' : '50% 80%'" [prioridad]="!i" tamanos="(max-width: 719px) 80vw, 50vw" /></li>
           }
         </ul>
         @if (fotos().length > 1) {
@@ -21,8 +21,7 @@
       <div class="datos">
         <p class="marca"><a [routerLink]="['/marca', p.marcaSlug]">{{ p.marca }}</a></p>
         <h1>{{ b.tipoProducto }}<span>{{ p.nombreCorto }}@if (p.tamano) {, {{ p.tamano }}}</span></h1>
-        @if (b.paraQue) { <p class="sirve">{{ b.paraQue }}</p> }
-        @if (s('piel').visible && piel()) { <p class="piel">{{ piel() }}</p> }
+        @if (meSirve().length) { <dl class="me-sirve">@for (x of meSirve(); track x.que) { <div><dt>{{ x.que }}</dt><dd>{{ x.dice }}</dd></div> }</dl> }
 
         @if (p.estado === 'consultar') {
           <div class="consultar" #comprar><p>{{ t('consultar_nota') }}</p><n-comprar [producto]="p" grande /></div>
@@ -40,7 +39,7 @@
         @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
 
         <div class="detalles">
-          @if (s('datos').visible && b.datos.length) { <n-acordeon [titulo]="s('datos').titulo" [chico]="true" [abierto]="true"><ul>@for (d of b.datos; track d) { <li>{{ d }}</li> }</ul></n-acordeon> }
+          @if (s('datos').visible && b.datos.length) { <n-acordeon [titulo]="s('datos').titulo" [chico]="true"><ul>@for (d of b.datos; track d) { <li>{{ d }}</li> }</ul></n-acordeon> }
           @if (s('uso').visible && b.modoUso) { <n-acordeon [titulo]="s('uso').titulo" [chico]="true">{{ b.modoUso }}</n-acordeon> }
           @if (s('ingredientes').visible && ingredientes().length) {
             <n-acordeon titulo="Ingredientes principales" [chico]="true"><ul>

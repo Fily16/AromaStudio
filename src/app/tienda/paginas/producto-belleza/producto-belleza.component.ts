@@ -14,10 +14,10 @@ import {
   TarjetaProductoComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
-import { paraPiel } from '../frase';
+import { pielCorta } from '../frase';
 import { enlazarIngredientes } from './ingredientes';
 
-/** Ficha de belleza: foto, qué es, para qué y para qué piel, los tres precios, agregar y el envío. Debajo, plegado, lo que dice la marca. */
+/** Ficha de belleza: foto, qué es, si me sirve (piel, para qué, qué se siente, cómo se usa), los tres precios, agregar y el envío. Debajo, plegado, lo que dice la marca. */
 @Component({
   selector: 'n-producto-belleza',
   imports: [
@@ -69,9 +69,13 @@ export class ProductoBellezaComponent {
   protected readonly compraALaVista = aLaVista(this.compraEl);
 
   protected readonly ingredientes = computed(() => { const b = this.b(); return b ? enlazarIngredientes(b, this.catalogo.ingredientes()) : []; });
-  protected readonly piel = computed(() => {
-    const b = this.b(), aviso = this.pielElegida.piel() === 'sensible' && b?.avisoSensible;
-    return aviso ? `${paraPiel(b.piel)}. ${aviso}` : paraPiel(b?.piel ?? [], this.pielElegida.nombre());
+  /** «¿Me sirve?», antes del precio: piel, para qué, qué se siente y cómo se usa. Lo que la ficha no dice no tiene renglón. */
+  protected readonly meSirve = computed(() => {
+    const b = this.b();
+    if (!b) return [];
+    const piel = !this.s('piel').visible ? '' : b.avisoSensible ? `${pielCorta(b.piel)}. ${b.avisoSensible}` : pielCorta(b.piel, this.pielElegida.nombre());
+    return [[this.t('fila_piel', 'Piel'), piel], [this.t('fila_para', 'Para qué'), b.paraQue], [this.t('fila_siente', 'Se siente'), b.seSiente], [this.t('fila_uso', 'Se usa'), b.usoCorto]]
+      .filter(([, dice]) => dice).map(([que, dice]) => ({ que, dice }));
   });
   protected readonly contenido = computed(() => {
     const v = this.v(), b = this.b();

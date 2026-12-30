@@ -596,6 +596,10 @@
             "consultar": "Consultar precio por WhatsApp",
             "consultar_nota": "El precio de este producto se da por WhatsApp.",
             "duda": "Preguntar por WhatsApp",
+          "fila_piel": "Piel",
+          "fila_para": "Para qué",
+          "fila_siente": "Se siente",
+          "fila_uso": "Se usa",
             "rutina": "Agregar todos"
           }
         },
@@ -1082,7 +1086,9 @@
             "enviando": "Registrando tu pedido",
             "volver": "Volver a mi bolsa",
             "cobro": "Confirmar no te cobra. Luego nos escribes por WhatsApp, te decimos el total exacto y pagas por Yape, Plin, transferencia o tarjeta.",
-            "quien_compra": "Quién compra",
+            "barra_con_envio": "aprox. con envío",
+          "barra_cobro": "Confirmar no te cobra",
+          "quien_compra": "Quién compra",
             "quien_recibe": "Quién recibe",
             "lima_nota": "Por inDrive. La dirección se coordina por WhatsApp. No pedimos DNI.",
             "provincia_nota": "Lo recoges en la agencia Shalom que elijas. El envío sube si llevas más cantidad.",

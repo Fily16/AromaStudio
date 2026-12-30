@@ -72,6 +72,10 @@ export interface ProductoBelleza {
   /** Aclara una marca que trae la lista («* Alérgenos…»). '' casi siempre. */
   ingredientesNota: string;
   modoUso: string | null;
+  /** Lo mismo que `modoUso` en una línea, para arriba en la ficha; '' = no se pinta. */
+  usoCorto: string;
+  /** Qué se siente al ponérselo (acabado, textura), solo si `datos` o `modoUso` lo dicen; '' = no se pinta. */
+  seSiente: string;
   /** Cuánto dura después de abrirlo («12 meses»); '' = no se halló y no se muestra. */
   duracionAbierto: string;
   /**

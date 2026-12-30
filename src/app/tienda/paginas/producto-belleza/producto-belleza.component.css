@@ -1,3 +1,7 @@
+/* «¿Me sirve?»: cuatro renglones cortos, antes del precio. */
+.me-sirve { margin-top: 12px; display: grid; gap: 4px; line-height: 1.4; }
+.me-sirve div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 0 8px; } .me-sirve dt { color: var(--n-gris); } .me-sirve dd { text-wrap: pretty; }
+@media (max-width: 719px) { .me-sirve { font-size: var(--n-t-chico); } .fotos .grande { aspect-ratio: 1; } n-migas { display: none; } .ficha { padding-top: 12px; } } /* ceden ese alto: lo de arriba no crece */
 .completa { font-size: var(--n-t-chico); line-height: 1.55; overflow-wrap: anywhere; } .completa + .n-nota, .detalles ul + .n-nota { margin-top: 10px; }
 .consultar { margin-top: 18px; display: grid; gap: 12px; }
 /* Celular, dos columnas: con 3 productos el último dejaba un hueco. */

@@ -22,7 +22,7 @@ describe('CatalogoService: lista única', () => {
     expect(c.productos().length).toBe(20); // el 2 no tiene precio: no se muestra
     expect(c.bellezaPorSlug('tocobo-cica-cooling-sun-stick')).toMatchObject({
       ruta: ['/belleza', 'tocobo-cica-cooling-sun-stick'], estado: 'disponible', comprable: true,
-      tipoProducto: 'Protector solar en barra', paraQue: 'Protección solar SPF50+ PA++++ con efecto refrescante.',
+      tipoProducto: 'Protector solar en barra', paraQue: 'Protección solar SPF50+ PA++++.',
       precio: { valor: 64, texto: 'S/ 64', explicacion: 'por unidad', nota: 'S/ 59 cada uno desde 6', lineas: [{ valor: 64 }, { valor: 59 }, { valor: 54 }] }, accion: { tipo: 'agregar', texto: 'Agregar', habilitada: true },
     });
     expect(c.perfumePorId(1)).toMatchObject({ ruta: ['/producto', 1], estado: 'inmediata', tipoProducto: 'Perfume', precio: { valor: 105, nota: '' }, categoria: 'perfumes' });

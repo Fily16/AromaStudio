@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Promotion } from '../../../models/api.models';
 import { VistaProducto } from '../../nucleo/modelos';
 import { ahorroDelPack, fechaLarga } from '../promocion/promocion.component';
-import { enFrase, olor, paraPiel } from '../frase';
+import { enFrase, olor, paraPiel, pielCorta } from '../frase';
 
 describe('Ficha de perfume: frase', () => {
   it('une como se habla, con «e» antes de sonido i', () => {
@@ -26,6 +26,7 @@ describe('Ficha de perfume: frase', () => {
     expect(paraPiel(['todo tipo'], 'Piel seca')).toBe('Para todo tipo de piel, también piel seca');
     expect(paraPiel(['grasa'], 'Piel seca')).toBe('Para piel grasa');
     expect(paraPiel([], 'Piel seca')).toBe('');
+    expect([pielCorta(['todo tipo'], 'Piel seca'), pielCorta(['grasa', 'normal', 'mixta'], 'Piel seca'), pielCorta([])]).toEqual(['Todo tipo, también seca', 'Grasa, normal y mixta', '']);
   });
 });
 

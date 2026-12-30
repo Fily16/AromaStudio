@@ -66,12 +66,20 @@
           <button type="submit" class="n-enlace" [disabled]="s.enviando()">{{ td['reintentar'] }}</button>
         </div>
       } @else {
-        <button nBoton ancho class="principal" type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : s.sinRegistro() ? td['reintentar'] : td['confirmar'] }}</button>
+        <button nBoton ancho class="principal" #principal type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : s.sinRegistro() ? td['reintentar'] : td['confirmar'] }}</button>
         @if (s.sinRegistro() && !s.enviando()) { <button nBoton="linea" ancho class="otra" type="button" (click)="s.enviarSinCodigo()">{{ td['sin_codigo'] }}</button> }
         <n-si-algo class="nota" />
         <n-vende class="nota" />
         <p class="nota">{{ td['recordar'] }}</p>
       }
     </div>
+    <n-barra-compra [visible]="barra()">
+      <p [class.falta]="s.error()">
+        @if (s.error(); as e) { <b>{{ e }}</b> } @else {
+          <b class="n-cifra">{{ envio.sumadoA(ahora().total) || soles(ahora().total) }}</b>{{ envio.rango() ? td['barra_con_envio'] : cierre()['sin_envio'] }}<br>{{ td['barra_cobro'] }}
+        }
+      </p>
+      <button nBoton type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : td['confirmar'] }}</button>
+    </n-barra-compra>
   </form>
 </section>

@@ -12,3 +12,4 @@ legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
 .principal ~ .nota { margin-top: 10px; }
 .alerta b { display: block; font-weight: 600; } .otra { margin-top: 10px; }
 .previos { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 8px; } .envio { display: grid; gap: 12px; } .envio .n-enlace { justify-self: center; }
+n-barra-compra p { font-size: var(--n-t-minimo); line-height: 1.3; } n-barra-compra b { display: block; font-size: 1.0625rem; } n-barra-compra .falta b { font-size: var(--n-t-chico); color: var(--n-aviso); } n-barra-compra button { flex: none; }

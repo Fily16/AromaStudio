@@ -1,17 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, output, signal, viewChild } from '@angular/core';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { EnvioService } from '../../nucleo/envio.service';
 import { datosRecordados } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { montosEnteros, soles } from '../../nucleo/texto';
-import { BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent } from '../../ui';
+import { BarraCompraComponent, BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent } from '../../ui';
+import { aLaVista } from '../a-la-vista';
 import { AgenciaShalomComponent } from './agencia-shalom.component';
 
 /** Segundo paso, para belleza y perfumes: nombre, celular y entrega. El estado vive en PedidoStore, que da la página. */
 @Component({
   selector: 'n-datos-pedido',
-  imports: [NgTemplateOutlet, AgenciaShalomComponent, BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent],
+  imports: [NgTemplateOutlet, AgenciaShalomComponent, BarraCompraComponent, BotonComponent, DestinoComponent, SiAlgoComponent, VendeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datos-pedido.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './datos-pedido.component.css'],
@@ -44,6 +45,25 @@ export class DatosPedidoComponent {
 
   /** Recibe otra persona. Si no, el nombre y el celular son los de quien compra y solo falta el DNI. */
   protected readonly otro = this.s.recibeOtro;
+
+  /** Celular: «Confirmar pedido» siempre a la vista. La barra sale si el botón de la página no se ve, y se quita con el teclado abierto. */
+  private readonly principal = viewChild<string, ElementRef<HTMLElement>>('principal', { read: ElementRef });
+  private readonly principalALaVista = aLaVista(this.principal);
+  private readonly teclado = signal(false);
+  protected readonly barra = computed(() => !!this.principal() && !this.principalALaVista() && !this.s.sinRegistro() && !this.teclado());
+
+  constructor() {
+    const vv = globalThis.visualViewport;
+    if (!vv) return;
+    let alto = vv.height, ancho = vv.width;
+    const mirar = () => {
+      if (vv.width !== ancho) { ancho = vv.width; alto = vv.height; } // giró el teléfono
+      alto = Math.max(alto, vv.height);
+      this.teclado.set(alto - vv.height > 140);
+    };
+    vv.addEventListener('resize', mirar);
+    inject(DestroyRef).onDestroy(() => vv.removeEventListener('resize', mirar));
+  }
 
   protected olvidar() { this.s.olvidarDatos(); this.recordados.set(false); }
   protected yaEnvie() { this.s.terminarSinCodigo(); this.enviado.emit(); }

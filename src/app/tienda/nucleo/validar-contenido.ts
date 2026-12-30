@@ -117,7 +117,7 @@ export function leerBelleza(json: unknown): { productos: ProductoBelleza[]; avis
       datos: textos(p['datos']), piel: pieles(p['piel']), ingredientes: textos(p['ingredientes']),
       ingredientesSlugs: textos(p['ingredientesSlugs']),
       ingredientesCompletos: dato(p['ingredientesCompletos']), ingredientesNota: dato(p['ingredientesNota']),
-      modoUso: dato(p['modoUso']) || null, duracionAbierto: dato(p['duracionAbierto']),
+      modoUso: dato(p['modoUso']) || null, usoCorto: dato(p['usoCorto']), seSiente: dato(p['seSiente']), duracionAbierto: dato(p['duracionAbierto']),
       venta: pide || !baja ? 'consultar' : 'directa',
       precios: { unidad, caja6, caja12 },
       visible: bool(p['visible'], true), orden: num(p['orden'], i + 1),

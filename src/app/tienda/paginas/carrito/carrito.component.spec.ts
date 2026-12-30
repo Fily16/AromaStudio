@@ -96,6 +96,22 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     await tocar('Continuar');
     expect([el.querySelector<HTMLInputElement>('input[name=name]')!.value, el.querySelector<HTMLSelectElement>('select[name=destino]')!.value, texto().includes('tu última compra')]).toEqual(['Ana', 'Lince', false]);
   });
+  it('celular: si el botón no se ve, la barra lo tiene, con el total; si falta un dato, lo dice y lleva ahí', async () => {
+    let avisar = (_: number) => {};
+    vi.stubGlobal('IntersectionObserver', class { constructor(cb: (e: unknown[]) => void) { avisar = (r) => cb([{ intersectionRatio: r, isIntersecting: r > 0, boundingClientRect: { top: 900 } }]); } observe() {} disconnect() {} });
+    const crear = vi.fn((_: unknown) => new Subject<Order>());
+    await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });
+    await tocar('Continuar'); avisar(0); await pintar();
+    const barra = () => el.querySelector<HTMLElement>('n-barra-compra')!, dice = () => barra().textContent!.replace(/\s+/g, ' ');
+    expect([barra().hasAttribute('data-visible'), dice().includes('S/ 64'), dice().includes('Confirmar no te cobra')]).toEqual([true, true, true]);
+    barra().querySelector('button')!.click(); await pintar();
+    expect([dice().includes('Completa tu nombre'), document.activeElement === el.querySelector('input[name=name]'), crear.mock.calls.length]).toEqual([true, true, 0]);
+    const s = f.debugElement.injector.get(PedidoStore); s.error.set(''); s.nombre.set('Ana'); s.celular.set('987654321'); s.distrito.set('Lince'); await pintar();
+    expect(dice()).toContain('S/ 74 a S/ 79aprox. con envío');
+    barra().querySelector('button')!.click(); await pintar();
+    expect(crear.mock.calls.length).toBe(1);
+    avisar(1); await pintar(); expect(barra().hasAttribute('inert')).toBe(true);
+  });
   it('la tienda no responde: lo dice, deja reintentar y salir por WhatsApp sin código', async () => {
     const crear = vi.fn(() => throwError(() => ({ status: 503 })));
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });
