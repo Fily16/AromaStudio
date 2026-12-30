@@ -49,7 +49,16 @@ describe('ficha de belleza: «¿me sirve?» antes del precio', () => {
   it('computadora: debajo de la foto grande van las dos que siguen, y cambian con ella', () => {
     const { el, f } = ficha('tocobo-cotton-soft-sun-stick'), van = () => [...el.querySelectorAll('.pista li')].map((l) => l.className);
     expect(van()).toEqual(['vista', 'sigue', 'sigue', '', '']);
-    el.querySelectorAll<HTMLButtonElement>('.fotos button')[4].click(); f.detectChanges(); expect(van()).toEqual(['sigue', 'sigue', '', '', 'vista']);
+    el.querySelectorAll<HTMLButtonElement>('.fotos [aria-pressed]')[4].click(); f.detectChanges(); expect(van()).toEqual(['sigue', 'sigue', '', '', 'vista']);
+  });
+  it('tocar una foto la abre en grande; al cerrar, la ficha queda en la que se veía', () => {
+    const { el, f } = ficha('tocobo-cotton-soft-sun-stick'), visor = () => el.querySelector('n-visor-fotos')!;
+    expect([visor().querySelector('img'), el.querySelectorAll('.pista .ampliar').length]).toEqual([null, 5]);
+    el.querySelector<HTMLButtonElement>('.pista .ampliar')!.click(); f.detectChanges();
+    expect(visor().querySelector('img')!.getAttribute('src')).toBe('contenido/img/tarjetas/tocobo-cotton-soft-sun-stick-1000.webp');
+    visor().querySelector<HTMLButtonElement>('[aria-label="Foto siguiente"]')!.click(); f.detectChanges();
+    visor().querySelector<HTMLButtonElement>('[aria-label="Cerrar"]')!.click(); f.detectChanges();
+    expect([visor().querySelector('img'), el.querySelectorAll('.pista li')[1].className]).toEqual([null, 'vista']);
   });
   it('en los 5 que la tienen, la foto en la mano va en segundo lugar', () => {
     for (const x of ['tocobo-cotton-soft-sun-stick', 'skin1004-centella-soothing-cream', 'beautyofjoseon-rice-milk', 'dralthea-345-relief-cream', 'beautyofjoseon-dynasty-cream'])
