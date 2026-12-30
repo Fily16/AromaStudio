@@ -163,6 +163,16 @@ describe('OrdersComponent: productos de belleza', () => {
     expect(cobro('CONSOLIDADO', 7)).toBe('Cobrar al recibir (solo la belleza)S/ 207.00 (envío S/ 15 incluido)');
   });
 
+  it('si paga antes, el total con su envío; sin el dato del servidor, solo el total', () => {
+    const antes = { ...order(8, 'AS-0008', 'Sol', [[YARA, 1]]), channel: 'STOCK', totalPen: 346, payOnDelivery: false } as Order;
+    const { fixture, cmp, el } = setup([antes]);
+    cmp.channelTab.set('STOCK'); cmp.expandedOrders.set(new Set([8]));
+    const totales = (x: object) => { cmp.orders.set([{ ...antes, ...x } as Order]); fixture.detectChanges(); return [...el.querySelectorAll('.ord-detail-total')].slice(1).map((d) => d.textContent!.replace(/\s+/g, ' ').trim()); };
+    expect(totales({ shippingPen: 20 })).toEqual(['Total con envío S/ 346.00 + envío S/ 20 = S/ 366.00']);
+    expect(totales({ shippingPen: 0, freeShipping: true })).toEqual(['Total con envío S/ 346.00, envío gratis']);
+    expect([totales({ shippingPen: null }), totales({})]).toEqual([[], []]);
+  });
+
   it('«Pedir opinión» sale solo en pedidos terminados y abre el WhatsApp del cliente con su enlace', () => {
     const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
     const base2 = { paymentStatus: 'PAGADO', clientPhone: '+51 955 444 333' };

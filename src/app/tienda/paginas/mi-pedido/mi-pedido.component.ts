@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, untracked, viewChild } from '@angular/core';
 import { waLink } from '../../../shared/whatsapp.util';
-import { Product } from '../../../models/api.models';
+import { Order, Product } from '../../../models/api.models';
 import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { EditarPedidoStore } from '../../nucleo/editar-pedido.store';
-import { envioDelServidor } from '../../nucleo/pedido-guardado';
-import { soles } from '../../nucleo/texto';
+import { EnvioService, PROVINCIA } from '../../nucleo/envio.service';
+import { PerfumesService } from '../../nucleo/perfumes.service';
+import { destinoGuardado, envioDelServidor } from '../../nucleo/pedido-guardado';
+import { montosEnteros, soles } from '../../nucleo/texto';
 import { AvisosService, BotonComponent, CantidadComponent, HojaDirective, ImagenComponent, usarSeo } from '../../ui';
 import { RenglonComponent } from '../carrito/renglon.component';
 import { UltimoPedidoComponent } from './ultimo-pedido.component';
@@ -26,6 +28,8 @@ export class MiPedidoComponent {
   private avisos = inject(AvisosService);
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
+  private envios = inject(EnvioService);
+  private perfumes = inject(PerfumesService);
   protected readonly soles = soles;
   protected readonly buscar = computed(() => this.contenido.seccion('mi-pedido', 'buscar'));
   protected readonly editar = computed(() => this.contenido.seccion('mi-pedido', 'editar').textos);
@@ -41,6 +45,19 @@ export class MiPedidoComponent {
   protected readonly alRecibir = computed(() => !!this.s.pedido()?.payOnDelivery);
   /** El envío que calculó el servidor para el pedido guardado; con cambios sin guardar o gratis, no se dice. */
   protected readonly envio = computed(() => (this.s.pedido()?.freeShipping || (this.s.paso() === 'editar' && this.hayCambios()) ? null : envioDelServidor(this.s.pedido())));
+  /**
+   * A provincia con más unidades de las que cubre el precio fijo, el servidor manda el envío en null: «desde S/ 20».
+   * Si la respuesta no dice a dónde va ni lo sabe este navegador, se dice con «Si va a provincia».
+   */
+  protected readonly envioDesde = computed(() => {
+    const o = this.s.pedido() as (Order & { shippingPen?: number | null }) | null;
+    if (!o || o.shippingPen !== null || o.freeShipping || (this.s.paso() === 'editar' && this.hayCambios())) return '';
+    const enPack = (id: number | null) => Math.max(1, this.perfumes.promociones().find((x) => x.id === id)?.items.length ?? 1);
+    const unidades = [...o.items, ...(o.beautyItems ?? [])].reduce((t, x) => t + x.quantity, 0) + (o.promos ?? []).reduce((t, x) => t + x.quantity * enPack(x.promotionId), 0);
+    const c = this.envios.costoDe(PROVINCIA, unidades), va = o.deliveryMethod || destinoGuardado(o.orderCode);
+    if (c?.clase !== 'desde' || va === 'LIMA' || (!va && o.payOnDelivery)) return '';
+    return montosEnteros(this.editar()[va ? 'envio_desde' : 'envio_desde_provincia'].replace('{monto}', this.envios.sumadoA(0, c)));
+  });
   protected readonly totalBelleza = computed(() => this.deBelleza().reduce((t, b) => t + b.subtotalPen, 0));
   protected readonly llevaPerfumes = computed(() => !!(this.s.pedido()?.items.length || this.s.packs().length));
   protected readonly cambiarBelleza = computed(() => waLink(this.belleza().textos['cambiar_mensaje'].replace('{codigo}', this.s.pedido()?.orderCode ?? '')));

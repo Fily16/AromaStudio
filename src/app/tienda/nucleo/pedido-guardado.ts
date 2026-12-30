@@ -154,6 +154,11 @@ export function guardarPedido(p: PedidoGuardado, quedan: number): void {
   const belleza = p.belleza && { ...p.belleza, avance: null, renglones: p.belleza.renglones.map(({ producto: x, ...r }) => ({ ...r, producto: { slug: x.slug, marca: x.marca, nombre: x.nombre, nombreCorto: x.nombreCorto, tamano: x.tamano } })) };
   guardar(CLAVE_LISTO, { quedan, pedido: { ...p, belleza } });
 }
+/** A dónde iba ese pedido, si es el que quedó en este navegador; '' si no se sabe. */
+export function destinoGuardado(codigo: string): 'LIMA' | 'SHALOM' | '' {
+  const p = (leerGuardado(CLAVE_LISTO) as { pedido?: Partial<PedidoGuardado> } | null)?.pedido, tipo = p?.codigo === codigo ? p.entrega?.tipo : '';
+  return tipo === 'LIMA' || tipo === 'SHALOM' ? tipo : '';
+}
 export const olvidarPedido = (): void => borrarGuardado(CLAVE_LISTO);
 
 export function pedidoGuardado(quedan: number, producto: (slug: string) => ProductoBelleza | null): PedidoGuardado | null {

@@ -27,6 +27,7 @@
         <p class="apoyo" role="status">{{ s.mensaje() }}</p>
         <p class="total"><span>Nuevo total sin envío</span><strong>{{ soles(p.totalPen) }}</strong></p>
         @if (envio(); as e) { <p class="apoyo">Envío {{ soles(e) }} · Nuevo total con envío {{ soles(p.totalPen + e) }}</p> }
+        @if (envioDesde(); as x) { <p class="apoyo">{{ x }}</p> }
         <div class="acciones"><a nBoton [href]="avisoWhatsapp()" target="_blank" rel="noopener">{{ listo().textos['whatsapp'] }}</a></div>
       </div>
     } @else {
@@ -79,6 +80,7 @@
             }
             @if (alRecibir()) { <div class="fila"><dt>{{ llevaPerfumes() && !s.esStock() ? 'Al recibir: belleza y su envío' : 'Pago' }}</dt><dd>{{ llevaPerfumes() && !s.esStock() ? soles(totalBelleza() + (envio() ?? 0)) + (s.pedido()?.freeShipping || envio() ? '' : ' + envío') : 'Al recibir' }}</dd></div> }
           </dl>
+          @if (envioDesde(); as x) { <p class="nota">{{ x }}</p> }
           <div role="alert">@if (s.error(); as e) { <p class="alerta">{{ e }}</p> }</div>
           @if (!s.bloqueado() && llevaPerfumes()) {
             <button nBoton ancho class="principal" type="button" [disabled]="s.cargando() || !hayCambios() || s.vacio()" (click)="s.guardar()">{{ s.cargando() ? te['guardando'] : te['guardar'] }}</button>

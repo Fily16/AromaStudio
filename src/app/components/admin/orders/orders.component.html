@@ -679,6 +679,12 @@
                   <span>Total ({{ orderUnits(o) }} uds@if (o.promos?.length) { · {{ o.promos!.length }} promo(s) })</span>
                   <b>S/ {{ (o.totalPen || 0) | number:'1.2-2' }}</b>
                 </div>
+                @if (!o.payOnDelivery && shippingPen(o) !== null) {
+                  <div class="ord-detail-total">
+                    <span>Total con envío</span>
+                    <b>@if (o.freeShipping) { S/ {{ (o.totalPen || 0) | number:'1.2-2' }}, envío gratis } @else { S/ {{ (o.totalPen || 0) | number:'1.2-2' }} + envío S/ {{ shippingPen(o) }} = S/ {{ (o.totalPen || 0) + shippingPen(o)! | number:'1.2-2' }} }</b>
+                  </div>
+                }
                 @if (o.payOnDelivery) {
                   <div class="ord-detail-total">
                     <span>Cobrar al recibir{{ o.channel === 'STOCK' ? '' : ' (solo la belleza)' }}</span>

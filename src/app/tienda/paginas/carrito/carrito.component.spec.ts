@@ -293,6 +293,19 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
       f.destroy(); el.remove(); TestBed.resetTestingModule();
     }
   });
+  it('mi pedido, provincia con más de 5 unidades: «desde», y si no se sabe a dónde va, no lo da por hecho', async () => {
+    const UNO = { id: 1, slug: SOL, productName: 'Tocobo', unitPricePen: 59 };
+    const FIJO = 'Envío desde S/ 20, lo confirmamos por WhatsApp.', SI = 'Si va a provincia: envío desde S/ 20, lo confirmamos por WhatsApp.';
+    for (const [n, extra, dice] of [[6, { deliveryMethod: 'SHALOM' }, FIJO], [6, {}, SI], [5, { deliveryMethod: 'SHALOM' }, ''], [6, { deliveryMethod: 'LIMA' }, ''], [6, { payOnDelivery: true }, ''], [6, { shippingPen: undefined }, '']] as [number, object, string][]) {
+      const pedido = { orderCode: 'AS-0008', channel: 'STOCK', totalPen: n * 59, items: [], promos: [], beautyItems: [{ ...UNO, quantity: n, subtotalPen: n * 59 }], freeShipping: false, shippingPen: null, ...extra } as unknown as Order;
+      await montarPagina(MiPedidoComponent, () => {}, { api: { getOrderByCode: () => of(pedido) } });
+      const s = f.debugElement.injector.get(EditarPedidoStore); s.codigo.set('AS-0008'); s.celular.set('987654321'); s.buscar(); await pintar();
+      const nota = [...el.querySelectorAll('.resumen .nota')].map((x) => x.textContent!.replace(/\s+/g, ' ').trim()).find((x) => x.includes('confirmamos')) ?? '';
+      expect([n, extra, nota]).toEqual([n, extra, dice]);
+      f.destroy(); el.remove(); TestBed.resetTestingModule();
+    }
+    await montarPagina(MiPedidoComponent);
+  });
   it('datos: al sumar a otro pedido no anuncia un total con envío que no es el final', async () => {
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1));
     const s = await aDatos(); expect(texto()).toContain('Total con envíoS/ 79');

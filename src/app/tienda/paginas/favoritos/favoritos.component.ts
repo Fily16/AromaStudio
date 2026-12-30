@@ -1,8 +1,12 @@
-import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BolsaService } from '../../nucleo/bolsa.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
+import { VistaProducto } from '../../nucleo/modelos';
+import { CartService } from '../../../services/cart.service';
+import { MINIMO_ENCARGO } from '../../nucleo/perfumes';
+import { plural } from '../../nucleo/texto';
 import { listaEnTexto } from '../../nucleo/lista-guardada';
 import { FavoritosService } from '../../nucleo/favoritos.service';
 import { AvisosService, BotonComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
@@ -20,6 +24,7 @@ export class FavoritosComponent {
   private avisos = inject(AvisosService);
   private catalogo = inject(CatalogoService);
   private bolsa = inject(BolsaService);
+  private cart = inject(CartService);
   private doc = inject(DOCUMENT);
   private contenido = inject(ContenidoService);
   protected readonly lista = computed(() => this.contenido.seccion('favoritos', 'lista'));
@@ -27,8 +32,12 @@ export class FavoritosComponent {
   protected readonly productos = this.favoritos.productos;
   /** Los perfumes guardados aparecen cuando responde el servidor: mientras tanto no se dice «vacío». */
   protected readonly esperando = computed(() => !this.productos().length && this.favoritos.pendientes() && this.catalogo.estadoPerfumes() === 'cargando');
-  /** Los de belleza que todavía no están en la bolsa. */
-  protected readonly paraBolsa = computed(() => this.productos().filter((v) => v.estado === 'disponible' && !this.bolsa.cantidadDe(v)));
+  /** Los que todavía no están en la bolsa. */
+  private readonly faltan = computed(() => this.productos().filter((v) => !this.bolsa.cantidadDe(v)));
+  /** Con más de uno por agregar, y si alguno se puede. */
+  protected readonly hayParaBolsa = computed(() => this.faltan().length > 1 && this.faltan().some((v) => !this.porQueNo(v)));
+  /** Lo que no entró al tocar «Agregar todos», con su motivo. */
+  protected readonly fuera = signal('');
 
   constructor() { usarSeo('favoritos'); }
 
@@ -43,6 +52,22 @@ export class FavoritosComponent {
   }
 
   protected todosABolsa() {
-    this.avisos.mostrar(this.bolsa.belleza.agregarVarios(this.paraBolsa().map((v) => v.belleza!.slug)), { texto: 'Ver bolsa', ruta: '/cart' });
+    const no = new Map<string, string[]>();
+    const antes = this.faltan(), puestos = antes.filter((v) => !this.porQueNo(v) && this.bolsa.agregar(v).ok).length;
+    // El motivo se mira al final: depende de lo que ya quedó en la bolsa.
+    for (const v of antes.filter((x) => !this.bolsa.cantidadDe(x))) { const motivo = this.porQueNo(v) || this.t('no_ahora'); no.set(motivo, [...(no.get(motivo) ?? []), v.nombreCorto]); }
+    this.fuera.set(no.size ? `${this.t('no_agregados')} ${[...no].map(([motivo, van]) => `${van.join(', ')} (${motivo})`).join('; ')}.` : '');
+    if (puestos) this.avisos.mostrar({ ok: true, mensaje: `${plural(puestos, 'producto agregado', 'productos agregados')} a tu bolsa.` }, { texto: 'Ver bolsa', ruta: '/cart' });
   }
+  /** '' si se puede agregar ahora. Un pedido lleva perfumes en stock o por encargo, no los dos. */
+  private porQueNo(v: VistaProducto): string {
+    if (v.accion.tipo === 'consultar') return this.t('no_precio');
+    if (v.accion.tipo === 'esperar') return this.t('no_cerrado');
+    if (!v.perfume) return v.accion.habilitada ? '' : this.t('no_ahora');
+    const op = v.canales.find((c) => c.disponible), lleva = this.cart.catalogType();
+    if (!op || !v.accion.habilitada) return this.t('no_ahora');
+    if (op.canal === 'CONSOLIDADO') return lleva === 'CONSOLIDADO' ? '' : lleva === 'STOCK' ? this.t('no_encargo_aparte') : this.t('no_encargo').replace('{n}', String(MINIMO_ENCARGO));
+    return lleva === 'CONSOLIDADO' ? this.t('no_stock_aparte') : '';
+  }
+  private t(clave: string) { return this.lista().textos[clave] ?? ''; }
 }
