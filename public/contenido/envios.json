@@ -1,7 +1,6 @@
 {
-  "_nota": "Costos APROXIMADOS del envío. Se editan aquí: «desde» y «hasta» en soles, y qué distritos van en cada rango (el nombre, igual que en el selector). Un distrito que no esté en ningún rango dice «se confirma por WhatsApp». Provincia lo dijo el dueño el 29/12/2026: Shalom, 20 soles, según la cantidad. Si cambias un monto, cambia también los textos de envío de tienda.json: una prueba avisa si no coinciden.",
-  "_fuentes": "inDrive no publica tarifas. Los rangos cubren lo que publican otros para un paquete chico en Lima, redondeado hacia arriba. JN Courier (jul 2026): 10, 12, 14, 16 y 18 según distrito. Esencia Prohibida (jul 2026): 10 estándar, 12 a 15 intermedia (Chorrillos 15), 18 a 30 alejados (Lurín 30). Conciencia Saludable: 7 a 12, y 16 en Chosica, Chaclacayo y Santa Rosa. Medijazo: 10, 11 y 13. Sin dato: Ancón, Cieneguilla, Pucusana, Punta Hermosa, Punta Negra, San Bartolo y Santa María del Mar.",
   "provincia": { "desde": 20, "hasta": 20 },
+  "plazo": { "lima": "", "provincia": "" },
   "rangos": [
     {
       "desde": 10,

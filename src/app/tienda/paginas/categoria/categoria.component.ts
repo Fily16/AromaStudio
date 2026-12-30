@@ -7,7 +7,7 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad } from '../../nucleo/filtros';
 import { plural } from '../../nucleo/texto';
-import { BotonComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
+import { BotonComponent, EnvioListaComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
 import { BarraListaComponent } from '../catalogo/partes/barra-lista.component';
 import { hoyPrimero } from '../catalogo/partes/estante';
 import { FranjaPerfumesComponent } from '../catalogo/partes/franja-perfumes.component';
@@ -19,7 +19,7 @@ import { PacksComponent } from '../catalogo/partes/packs.component';
 @Component({
   selector: 'n-categoria',
   imports: [
-    BarraListaComponent, BotonComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, MigasComponent,
+    BarraListaComponent, BotonComponent, EnvioListaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, MigasComponent,
     PacksComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink,
   ],
   providers: [ListadoCatalogo],

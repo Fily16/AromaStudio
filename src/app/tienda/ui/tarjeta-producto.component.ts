@@ -52,7 +52,8 @@ import { PrecioComponent } from './precio.component';
     n-favorito { position: absolute; top: 0; right: 0; }
     .nuevo { position: absolute; top: 10px; left: 10px; padding: 3px 7px; background: #fff; font-size: .75rem; line-height: 1.35; font-weight: 600; border-radius: var(--n-radio); }
     .datos { padding-top: 10px; }
-    h3 { font-size: 1rem; line-height: 1.3; font-weight: 400; } h3 a { display: block; color: inherit; text-decoration: none; }
+    h3 { font-size: 1rem; line-height: 1.3; font-weight: 400; } /* 44 px para tocar, aunque el nombre ocupe una línea. */
+    h3 a { display: block; padding: 10px 0 14px; margin: -10px 0 -14px; color: inherit; text-decoration: none; }
     .tipo { display: block; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
     .sirve, .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve + .nombre { margin-top: 1px; color: var(--n-gris); }
     p { margin-top: 3px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); } .tam { white-space: nowrap; }

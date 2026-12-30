@@ -24,12 +24,13 @@ import { montosEnteros } from '../nucleo/texto';
         }
       </select>
     </label>
-    <div role="status">
+    <div role="status" [class.con-plazo]="e.plazo()">
       @if (!e.destino()) { <p>{{ t('envio', '') }}</p> }
       @else if (e.rango()) {
         <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() + ', por inDrive' }}: aprox. {{ e.rango() }}.</b> @if (e.aProvincia()) { {{ t('envio_sube', 'Sube si llevas más cantidad.') }} }</p>
         @if (suma(); as s) { <p>Total {{ s.de }} con envío: aprox. <b>{{ e.sumadoA(s.total) }}</b>.</p> }
       } @else { <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() }}:</b> {{ t('envio_confirmar', 'se confirma por WhatsApp.') }}</p> }
+      @if (e.plazo(); as d) { <p>En cuántos días llega: {{ d }}</p> }
       <p class="nota">{{ t('envio_exacto', 'Te confirmamos el monto exacto antes de pagar.') }}</p>
     </div>
   `,
@@ -39,7 +40,7 @@ import { montosEnteros } from '../nucleo/texto';
     select { width: 100%; height: 48px; padding: 0 40px 0 14px; border: 1px solid var(--n-borde); border-radius: var(--n-radio); background: #fff; color: var(--n-tinta); font: 400 1rem/1.2 var(--n-letra); appearance: none; text-overflow: ellipsis;
       background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 6px 6px; background-position: calc(100% - 21px) 21px, calc(100% - 15px) 21px; background-repeat: no-repeat; }
     /* Alto parejo: elegir no mueve lo de abajo. */
-    div { margin-top: 8px; min-height: 5.8em; } p { text-wrap: pretty; } b { font-weight: 600; font-variant-numeric: tabular-nums; } .nota { color: var(--n-gris); font-size: .875rem; }
+    div { margin-top: 8px; min-height: 5.8em; } .con-plazo { min-height: 7.3em; } p { text-wrap: pretty; } b { font-weight: 600; font-variant-numeric: tabular-nums; } .nota { color: var(--n-gris); font-size: .875rem; }
   `,
 })
 export class DestinoComponent {
@@ -55,6 +56,19 @@ export class DestinoComponent {
   protected readonly provincia = PROVINCIA;
   protected readonly grupos = [{ nombre: 'Lima', distritos: DISTRITOS_LIMA.slice(0, 43) }, { nombre: 'Callao', distritos: DISTRITOS_LIMA.slice(43) }];
   protected t(clave: string, respaldo: string) { return montosEnteros(this.contenido.t(clave, respaldo)); }
+}
+
+/** Arriba de una lista: cuánto cuesta el envío al destino ya elegido, una sola vez. Sin destino no ocupa espacio. */
+@Component({
+  selector: 'n-envio-lista',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `@if (e.destino()) { <p>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() }}: {{ e.rango() ? 'aprox. ' + e.rango() + '.' : confirmar() }}</p> }`,
+  styles: `:host { display: block; } p { padding-bottom: 12px; font-size: var(--n-t-chico); line-height: 1.4; }`,
+})
+export class EnvioListaComponent {
+  protected readonly e = inject(EnvioService);
+  private contenido = inject(ContenidoService);
+  protected readonly confirmar = computed(() => this.contenido.t('envio_confirmar', 'se confirma por WhatsApp.'));
 }
 
 /** El envío en dos palabras, para la barra de abajo: el del destino elegido o, antes, entre cuánto y cuánto está. */

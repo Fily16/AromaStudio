@@ -3,6 +3,7 @@
   <p class="cuantos" role="status">{{ cuantos() }}</p>
 </div>
 <n-barra-lista [conPiel]="!enPerfumes() && !lista.verPromociones()" (filtros)="filtrosAbiertos.set(true)" />
+<n-envio-lista class="n-marco" />
 @if (!enPerfumes() && belleza().length) { <n-piel-puesta class="n-marco puestos-piel" /> }
 @if (lista.etiquetas().length) { <div class="puestos n-marco"><n-filtros-activos /></div> }
 

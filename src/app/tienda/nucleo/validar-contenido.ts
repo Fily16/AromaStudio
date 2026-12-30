@@ -193,6 +193,8 @@ function seccion(o: Obj, d?: Seccion): Seccion {
     items: lista(o['items'], d?.items ?? [], 'id', item),
     productos: textos(o['productos'], d?.productos ?? []),
   };
+  // «solo_con_texto»: espera un dato del dueño; se enciende sola al escribir su texto.
+  if (o['solo_con_texto'] === true && !s.texto.trim()) s.visible = false;
   const pendiente = texto(o['pendiente'], d?.pendiente);
   // Una sección marcada como pendiente nunca se muestra, aunque alguien le ponga visible:true sin completarla.
   return pendiente ? { ...s, pendiente, visible: false } : s;

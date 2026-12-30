@@ -10,6 +10,7 @@
   @if (!lista.verPromociones() && (!dePerfumes() || catalogo.estadoPerfumes() !== 'error')) {
     <n-barra-lista [conPiel]="!dePerfumes()" (filtros)="filtrosAbiertos.set(true)" />
   }
+  <n-envio-lista class="n-marco" />
   @if (!dePerfumes()) { <n-piel-puesta class="n-marco puestos-piel" /> }
   @if (lista.etiquetas().length && !soloEntrega()) { <div class="n-marco puestos"><n-filtros-activos /></div> }
 

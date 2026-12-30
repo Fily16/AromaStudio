@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, of, timeout } from 'rxjs';
 import { DISTRITOS_LIMA, distritoEscrito } from '../../data/distritos-lima';
-import { provincia, rangos } from '../../../../public/contenido/envios.json';
+import { plazo, provincia, rangos } from '../../../../public/contenido/envios.json';
 import { alCambiarEnOtraPestana, guardar, leerGuardado } from './almacen';
 import { soles } from './texto';
 
@@ -10,7 +10,7 @@ const CLAVE = 'nurevia_destino_v1';
 export const PROVINCIA = 'provincia';
 
 export interface CostoEnvio { desde: number; hasta: number }
-interface Costos { provincia: CostoEnvio | null; distritos: Map<string, CostoEnvio> }
+interface Costos { provincia: CostoEnvio | null; distritos: Map<string, CostoEnvio>; plazo: { lima: string; provincia: string } }
 
 const costo = (v: unknown): CostoEnvio | null => {
   const { desde, hasta } = (v ?? {}) as Partial<CostoEnvio>;
@@ -18,12 +18,13 @@ const costo = (v: unknown): CostoEnvio | null => {
 };
 /** Lee `contenido/envios.json` sin confiar en él. Un distrito mal escrito o sin rango queda «por confirmar». */
 export function leerCostos(json: unknown): Costos {
-  const j = (json ?? {}) as { provincia?: unknown; rangos?: unknown }, distritos = new Map<string, CostoEnvio>();
+  const j = (json ?? {}) as { provincia?: unknown; rangos?: unknown; plazo?: unknown }, distritos = new Map<string, CostoEnvio>();
   for (const r of Array.isArray(j.rangos) ? j.rangos : []) {
     const c = costo(r), suyos = (r as { distritos?: unknown } | null)?.distritos;
     if (c && Array.isArray(suyos)) for (const d of suyos) if (typeof d === 'string') distritos.set(distritoEscrito(d), c);
   }
-  return { provincia: costo(j.provincia), distritos };
+  const dias = (j.plazo ?? {}) as Record<string, unknown>, dicho = (k: string) => (typeof dias[k] === 'string' ? dias[k].trim() : '');
+  return { provincia: costo(j.provincia), distritos, plazo: { lima: dicho('lima'), provincia: dicho('provincia') } };
 }
 
 /**
@@ -32,7 +33,7 @@ export function leerCostos(json: unknown): Costos {
  */
 @Injectable({ providedIn: 'root' })
 export class EnvioService {
-  private readonly costos = signal(leerCostos({ provincia, rangos }));
+  private readonly costos = signal(leerCostos({ provincia, rangos, plazo }));
   private readonly elegido = signal('');
   /** Un distrito de la lista, `PROVINCIA`, o '' si no se sabe. */
   readonly destino = this.elegido.asReadonly();
@@ -41,6 +42,8 @@ export class EnvioService {
   readonly costo = computed(() => this.costoDe(this.destino()));
   /** «S/ 10 a S/ 15», «S/ 20» o ''. */
   readonly rango = computed(() => this.sumadoA(0));
+  /** En cuántos días llega al destino elegido. '' mientras el dueño no lo diga en envios.json. */
+  readonly plazo = computed(() => (!this.destino() ? '' : this.costos().plazo[this.aProvincia() ? 'provincia' : 'lima']));
 
   constructor() {
     this.leer();

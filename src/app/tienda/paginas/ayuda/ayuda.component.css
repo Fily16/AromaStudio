@@ -1,6 +1,6 @@
 .busca { max-width: 620px; margin-top: 18px; } .conteo:not(:empty) { margin-top: 10px; }
 .halladas { max-width: 760px; margin-top: 14px; }
-nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 10px; } nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--n-t-chico); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; color: inherit; } nav a:hover { text-decoration-thickness: 2px; }
+nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 10px; } nav a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-size: var(--n-t-chico); text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 1px; color: inherit; } nav a:hover { text-decoration-thickness: 2px; }
 .bloque { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--n-linea); scroll-margin-top: calc(var(--n-encabezado-h) + 16px); }
 .bloque > div { margin-top: 10px; max-width: 68ch; line-height: 1.5; }
 .bloque p + p, .bloque p + h3, .bloque h3 + p { margin-top: 6px; } .bloque p + h3, .tema + h3 { margin-top: 18px; }

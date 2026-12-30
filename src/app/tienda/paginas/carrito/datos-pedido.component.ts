@@ -4,13 +4,13 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { EnvioService } from '../../nucleo/envio.service';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { montosEnteros, soles } from '../../nucleo/texto';
-import { BotonComponent } from '../../ui';
+import { BotonComponent, SiAlgoComponent, SinCobroComponent } from '../../ui';
 import { AgenciaShalomComponent } from './agencia-shalom.component';
 
 /** Segundo paso, para belleza y perfumes: nombre, celular y entrega. El estado vive en PedidoStore, que da la página. */
 @Component({
   selector: 'n-datos-pedido',
-  imports: [AgenciaShalomComponent, BotonComponent],
+  imports: [AgenciaShalomComponent, BotonComponent, SiAlgoComponent, SinCobroComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datos-pedido.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './datos-pedido.component.css'],

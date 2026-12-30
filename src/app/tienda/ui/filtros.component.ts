@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, model } from '@angular/core';
-import { FiltroLista, FiltrosCatalogo } from '../nucleo/filtros';
+import { FiltroLista, FiltrosCatalogo, ORDENES } from '../nucleo/filtros';
 import { ListadoCatalogo, OpcionFaceta } from '../nucleo/catalogo.service';
 import { leerPrecio } from '../nucleo/texto';
 import { BotonComponent } from './boton.component';
@@ -23,6 +23,10 @@ interface Grupo { campo: FiltroLista; titulo: string; opciones: OpcionFaceta[]; 
       @if (abierto()) {
         <header><h2 class="n-t3">Filtros</h2><button type="button" class="n-enlace" (click)="abierto.set(false)">Cerrar</button></header>
         <div class="cuerpo">
+          <div class="tipo orden" role="group" aria-label="Ordenar por">
+            <p>Ordenar por</p>
+            @for (o of ordenes; track o.valor) { <button type="button" class="n-filtro" [attr.aria-pressed]="f().orden === o.valor" (click)="l.cambiar({ orden: o.valor })">{{ o.texto }}</button> }
+          </div>
           @if (!soloPerfumes()) {
             <div class="tipo" role="group" aria-label="Tipo de producto">
               @for (o of tipos; track o.valor) { <button type="button" class="n-filtro" [attr.aria-pressed]="f().tipo === o.valor" (click)="l.cambiar({ tipo: o.valor })">{{ o.texto }}</button> }
@@ -72,7 +76,7 @@ interface Grupo { campo: FiltroLista; titulo: string; opciones: OpcionFaceta[]; 
     footer { border: 0; border-top: 1px solid var(--n-linea); padding-block: 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
     .n-enlace:disabled { color: var(--n-gris); text-decoration: none; cursor: default; }
     .cuerpo { overflow-y: auto; padding: 16px 20px 32px; overscroll-behavior: contain; }
-    .opciones, .tipo { display: flex; flex-wrap: wrap; gap: 8px; } .tipo { padding-bottom: 16px; }
+    .opciones, .tipo { display: flex; flex-wrap: wrap; gap: 8px; } .tipo { padding-bottom: 16px; } .orden p { flex-basis: 100%; font-weight: 600; } @media (min-width: 720px) { .orden { display: none; } }
     label { display: block; font-size: var(--n-t-chico); } input { margin-top: 4px; }
     .precio { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .nota { margin-top: 16px; }
   `,
@@ -87,6 +91,7 @@ export class PanelFiltrosComponent {
   protected readonly f = this.l.filtros;
   protected readonly conPerfumes = computed(() => this.soloPerfumes() || this.f().tipo === 'perfume');
 
+  protected readonly ordenes = ORDENES;
   protected readonly tipos: { valor: FiltrosCatalogo['tipo']; texto: string }[] = [{ valor: 'todo', texto: 'Todo' }, { valor: 'belleza', texto: 'Cuidado de la piel' }, { valor: 'perfume', texto: 'Perfumes' }];
   protected readonly generos: { valor: NonNullable<FiltrosCatalogo['genero']>; texto: string }[] = [{ valor: 'women', texto: 'Mujer' }, { valor: 'men', texto: 'Hombre' }, { valor: 'unisex', texto: 'Unisex' }];
   protected readonly ocasiones: { valor: NonNullable<FiltrosCatalogo['ocasion']>; texto: string }[] = [{ valor: 'dia', texto: 'Día' }, { valor: 'noche', texto: 'Noche' }, { valor: 'versatil', texto: 'Versátil' }];

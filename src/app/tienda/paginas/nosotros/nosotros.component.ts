@@ -42,7 +42,7 @@ import { AccionComponent } from '../servicio-comun/accion.component';
     .foto { margin-top: 24px; aspect-ratio: 4 / 3; overflow: hidden; }
     section { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--n-linea); } section > div { margin-top: 10px; max-width: 62ch; line-height: 1.5; }
     h3 + p { margin-top: 2px; } p + h3 { margin-top: 18px; }
-    .marcas { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; } .marcas a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
+    .marcas { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 8px; } .marcas a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; }
     @media (min-width: 900px) { .foto { aspect-ratio: 24 / 9; margin-top: 32px; } section { display: grid; grid-template-columns: 4fr 8fr; gap: 24px; } section > div, .marcas { margin-top: 0; } }
   `,
 })

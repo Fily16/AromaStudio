@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Promotion } from '../../../models/api.models';
 import { VistaProducto } from '../../nucleo/modelos';
 import { ahorroDelPack, fechaLarga } from '../promocion/promocion.component';
-import { enFrase, paraPiel } from '../frase';
+import { enFrase, olor, paraPiel } from '../frase';
 
 describe('Ficha de perfume: frase', () => {
   it('une como se habla, con «e» antes de sonido i', () => {
@@ -11,6 +11,13 @@ describe('Ficha de perfume: frase', () => {
     expect(enFrase(['jengibre', 'limón', 'menta'])).toBe('jengibre, limón y menta');
     expect(enFrase(['otoño', 'invierno'])).toBe('otoño e invierno');
     expect(enFrase(['agua', 'hielo'])).toBe('agua y hielo');
+  });
+  it('dice a qué huele solo con las notas que hay', () => {
+    const n = (...x: string[]) => x.map((nombre) => ({ nombre }));
+    expect(olor(n('Limón', 'Piña', 'Bergamota', 'Menta'), n('Rosa'), n('Almizcle', 'Vainilla'))).toBe('Huele a limón, piña y bergamota al inicio; después, a almizcle y vainilla.');
+    expect(olor(n('Limón'), n('Rosa'), [])).toBe('Huele a limón al inicio; después, a rosa.');
+    expect(olor([], [], n('Oud'))).toBe('Huele a oud.');
+    expect(olor([], [], [])).toBe('');
   });
   it('dice para qué piel es solo si la ficha lo trae', () => {
     expect(paraPiel(['todo tipo'])).toBe('Para todo tipo de piel');

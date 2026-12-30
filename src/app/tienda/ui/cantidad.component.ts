@@ -21,7 +21,7 @@ import { despejar } from './despejar';
     </button>
   `,
   styles: `
-    :host { display: inline-flex; align-items: stretch; height: 44px; border: 1px solid var(--n-tinta); border-radius: var(--n-radio); background: #fff; color: var(--n-tinta); }
+    :host { display: inline-flex; align-items: stretch; height: 44px; outline: 1px solid var(--n-tinta); outline-offset: -1px; border-radius: var(--n-radio); background: #fff; color: var(--n-tinta); }
     :host([data-alto]) { height: 52px; }
     :host([data-ancho]) { display: flex; width: 100%; justify-content: space-between; }
     button { display: grid; place-items: center; width: 44px; border: 0; background: none; color: inherit; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }

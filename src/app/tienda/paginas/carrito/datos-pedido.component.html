@@ -2,7 +2,7 @@
 <section class="hoja">
   <button type="button" class="n-enlace volver" (click)="s.volverABolsa()">{{ td['volver'] }}</button>
   <h1 class="n-t1" tabindex="-1">{{ datos().titulo }}</h1>
-  <p class="apoyo">{{ datos().texto }}</p>
+  <n-sin-cobro class="apoyo" />
   @if (s.perfumesEsperan(); as e) { <p class="alerta">{{ e }} {{ cierre()['solo_belleza'] }}</p> }
   @if (recordados()) { <p class="nota previos">{{ td['recordados'] }} <button type="button" class="n-enlace" (click)="olvidar()">{{ td['olvidar'] }}</button></p> }
   <form class="dos" novalidate (submit)="confirmar($event)" (input)="s.error.set('')">
@@ -52,6 +52,7 @@
           <div class="fila"><dt>{{ dos() ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>
         }
       </dl>
+      <n-si-algo />
       <div role="alert">
         @if (s.error(); as e) { <p class="alerta">{{ e }}</p> }
         @if (s.sinRegistro() && !s.sinCodigoAbierto()) { <p class="alerta"><b>{{ td['sin_registro'] }}</b>{{ s.pudoRegistrarse() ? td['pudo_registrarse'] : td['sin_registro_nota'] }}</p> }
@@ -67,7 +68,7 @@
       } @else {
         <button nBoton ancho class="principal" type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : s.sinRegistro() ? td['reintentar'] : td['confirmar'] }}</button>
         @if (s.sinRegistro() && !s.enviando()) { <button nBoton="linea" ancho class="otra" type="button" (click)="s.enviarSinCodigo()">{{ td['sin_codigo'] }}</button> }
-        <p class="nota">{{ td['nota'] }} {{ td['monto'] }} {{ td['recordar'] }}</p>
+        <p class="nota">{{ td['recordar'] }}</p>
       }
     </div>
   </form>

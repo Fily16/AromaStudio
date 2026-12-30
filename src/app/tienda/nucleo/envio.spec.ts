@@ -3,11 +3,12 @@ import BELLEZA from '../../../../public/contenido/belleza.json';
 import ENVIOS from '../../../../public/contenido/envios.json';
 import TIENDA from '../../../../public/contenido/tienda.json';
 import { DISTRITOS_LIMA } from '../../data/distritos-lima';
-import { DestinoComponent } from '../ui/destino.component';
+import { DestinoComponent, EnvioListaComponent } from '../ui/destino.component';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { EnvioService, PROVINCIA, leerCostos } from './envio.service';
 import { PedidoStore } from './pedido.store';
 import { montar } from './pruebas.ayuda';
+import { leerTienda } from './validar-contenido';
 
 const SOL = 'tocobo-cica-cooling-sun-stick';
 const textos = (v: unknown): string[] => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(textos) : []);
@@ -35,11 +36,11 @@ describe('costo de envío', () => {
     expect([...todos, ...textos(BELLEZA)].filter((x) => /contra ?entrega|contraentrega/i.test(x))).toEqual([]);
   });
   it('el pago dice lo mismo en la ficha, la bolsa y la ayuda', () => {
-    const pago = TIENDA.textos.pago;
-    expect(pago).toMatch(/^Yape, Plin y todos los medios de pago\. Pagas después de confirmar/);
-    const iguales = textos(TIENDA).filter((x) => x.startsWith(pago));
-    expect(iguales.length).toBe(4);
-    expect(textos(TIENDA).filter((x) => /todos los medios de pago/.test(x) && !/^Yape, Plin y/.test(x))).toEqual([]);
+    const { pago, sin_cobro } = TIENDA.textos, { paginas } = leerTienda(TIENDA).tienda;
+    expect([pago, sin_cobro]).toEqual(['Yape, Plin, transferencia, tarjeta y los demás medios de pago.', 'Confirmar no te cobra. Primero te decimos el total con envío.']);
+    expect(textos(TIENDA).filter((x) => /medios de pago/i.test(x) && x.length > 40 && !x.startsWith(pago))).toEqual([]);
+    expect(paginas.ayuda.secciones.find((s) => s.id === 'pago')!.texto).toContain(`${pago} ${sin_cobro}`);
+    expect(paginas.bolsa.secciones.find((s) => s.id === 'cierre')!.textos['nota']).toBe(sin_cobro);
   });
   it('un archivo dañado no rompe nada y un distrito desconocido queda por confirmar', () => {
     for (const x of [null, 5, {}, { rangos: 'x' }, { rangos: [null, { desde: 20, hasta: 10, distritos: ['Lince'] }, { desde: 1, hasta: 2 }] }]) expect(leerCostos(x).distritos.size).toBe(0);
@@ -76,6 +77,22 @@ describe('costo de envío', () => {
     expect(elegir('Ancón')).toContain('Envío a Ancón: se confirma por WhatsApp.');
     TestBed.inject(BolsaBellezaService).fijar(SOL, 2);
     expect(elegir(PROVINCIA)).toBe('Envío por Shalom: aprox. S/ 20. Sube si llevas más cantidad. Total de tu bolsa con envío: aprox. S/ 148. Te confirmamos el monto exacto antes de pagar.');
+  });
+  it('sin destino, la lista no dice nada; con destino, el envío una sola vez', () => {
+    montar();
+    const f = TestBed.createComponent(EnvioListaComponent), e = TestBed.inject(EnvioService), ver = () => { f.detectChanges(); return f.nativeElement.textContent.trim(); };
+    expect(ver()).toBe('');
+    e.elegir('Lince'); expect(ver()).toBe('Envío a Lince: aprox. S/ 10 a S/ 15.');
+    e.elegir('Ancón'); expect(ver()).toBe('Envío a Ancón: se confirma por WhatsApp.');
+  });
+  it('lo que falta del dueño no se ve; al escribirlo, aparece solo', () => {
+    expect([ENVIOS.plazo, Object.keys(ENVIOS).filter((k) => k.startsWith('_'))]).toEqual([{ lima: '', provincia: '' }, []]);
+    const { tienda } = leerTienda(TIENDA), ver = (t: typeof tienda) => [t.paginas.ayuda.secciones.find((s) => s.id === 'si-algo-sale-mal')!.visible, t.paginas.nosotros.secciones.find((s) => s.id === 'equipo')!.visible];
+    expect(ver(tienda)).toEqual([false, false]);
+    const lleno = structuredClone(TIENDA) as typeof TIENDA;
+    for (const s of [...lleno.paginas.ayuda.secciones, ...lleno.paginas.nosotros.secciones]) if (s.id === 'si-algo-sale-mal' || s.id === 'equipo') s.texto = 'Dato de prueba.';
+    expect(ver(leerTienda(lleno).tienda)).toEqual([true, true]);
+    expect(leerCostos({ plazo: { lima: ' dato ', provincia: 5 } }).plazo).toEqual({ lima: 'dato', provincia: '' });
   });
   it('«manchas» solo donde la marca o el nombre oficial lo dicen', () => {
     expect(BELLEZA.productos.filter((p) => /mancha/i.test(JSON.stringify([p.paraQue, p.paraQueCorto, p.datos]))).map((p) => p.slug)).toEqual(['celimax-pore-dark-spot-sunscreen', 'anua-niacinamide-txa-serum']);

@@ -5,7 +5,7 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad, FILTROS_VACIOS } from '../../nucleo/filtros';
 import { plural } from '../../nucleo/texto';
-import { BotonComponent, FiltrosActivosComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
+import { BotonComponent, EnvioListaComponent, FiltrosActivosComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
 import { BarraListaComponent } from './partes/barra-lista.component';
 import { hoyPrimero } from './partes/estante';
 import { FranjaPerfumesComponent } from './partes/franja-perfumes.component';
@@ -21,7 +21,7 @@ const MUESTRA = 4;
 @Component({
   selector: 'n-catalogo',
   imports: [
-    BarraListaComponent, BotonComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, PacksComponent,
+    BarraListaComponent, BotonComponent, EnvioListaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, PacksComponent,
     PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink,
   ],
   providers: [ListadoCatalogo],

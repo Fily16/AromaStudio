@@ -159,7 +159,8 @@
     "envio_sube": "Sube si llevas más cantidad.",
     "envio_confirmar": "se confirma por WhatsApp.",
     "envio_exacto": "Te confirmamos el monto exacto antes de pagar.",
-    "pago": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío.",
+    "pago": "Yape, Plin, transferencia, tarjeta y los demás medios de pago.",
+    "sin_cobro": "Confirmar no te cobra. Primero te decimos el total con envío.",
     "dudas": "¿Dudas antes de pedir? Aquí nos encuentras:",
     "franja_perfumes": "Perfumes con entrega inmediata, desde 1 unidad.",
     "pie_quien": "Productos de belleza y perfumes, para uso personal y para negocios.",
@@ -339,7 +340,7 @@
             {
               "id": "coordina",
               "titulo": "Coordina el pago por WhatsApp",
-              "texto": "Yape, Plin y todos los medios de pago."
+              "texto": "Yape, Plin, transferencia, tarjeta y los demás medios de pago."
             }
           ],
           "acciones": [
@@ -412,7 +413,7 @@
             {
               "id": "pago",
               "titulo": "¿Cómo pago?",
-              "texto": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío. En la página no se cobra nada."
+              "texto": "Yape, Plin, transferencia, tarjeta y los demás medios de pago. Confirmar no te cobra. Primero te decimos el total con envío."
             },
             {
               "id": "lima",
@@ -582,7 +583,7 @@
           "texto": "",
           "textos": {
             "tu_precio": "Tu precio ahora",
-            "cuenta": "Cuenta el total de productos de belleza de tu bolsa, aunque sean distintos.",
+            "cuenta": "",
             "mezcla": "Puedes combinarlo con cualquier otro producto de belleza.",
             "entrega": "Está en Lima, listo para enviar por inDrive o, a provincia, por Shalom.",
             "consultar": "Consultar precio por WhatsApp",
@@ -1047,10 +1048,10 @@
           "titulo": "",
           "texto": "",
           "textos": {
-            "nota": "Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.",
+            "nota": "Confirmar no te cobra. Primero te decimos el total con envío.",
             "continuar": "Continuar",
-            "nota_junto": "Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.",
-            "nota_perfumes": "Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.",
+            "nota_junto": "Confirmar no te cobra. Primero te decimos el total con envío.",
+            "nota_perfumes": "Confirmar no te cobra. Primero te decimos el total con envío.",
             "volviendo": "Estamos trayendo los perfumes de tu pedido.",
             "solo_belleza": "Por ahora se pide solo la belleza; los perfumes se quedan en tu bolsa.",
             "entrega": "Lima: entrega inmediata, los productos ya están aquí. Provincia: por Shalom.",
@@ -1068,7 +1069,7 @@
           "id": "datos",
           "visible": true,
           "titulo": "Tus datos",
-          "texto": "Con esto registramos tu pedido y te damos un código.",
+          "texto": "",
           "textos": {
             "confirmar": "Confirmar pedido",
             "enviando": "Registrando tu pedido",
@@ -1081,8 +1082,6 @@
             "sumar_nota": "Usa el mismo celular de ese pedido.",
             "nombre": "Nombre completo",
             "celular": "Celular con WhatsApp",
-            "nota": "Aquí no pagas.",
-            "monto": "Te decimos el monto exacto por WhatsApp antes de pagar.",
             "recordar": "Estos datos se guardan en este dispositivo para tu próxima compra, menos el DNI.",
             "sin_registro": "No pudimos registrar tu pedido",
             "sin_registro_nota": "Revisa tu conexión e inténtalo otra vez, o envíanos el pedido por WhatsApp: llega completo, pero sin código.",
@@ -1128,7 +1127,7 @@
           "id": "como-pagar",
           "visible": true,
           "titulo": "Cómo pagar",
-          "texto": "Yape, Plin y todos los medios de pago. Escríbenos por WhatsApp y te decimos el total exacto con envío."
+          "texto": "Yape, Plin, transferencia, tarjeta y los demás medios de pago. Escríbenos por WhatsApp y te decimos el total exacto con envío."
         },
         {
           "id": "yape",
@@ -1205,7 +1204,7 @@
             {
               "id": "coordina",
               "titulo": "Coordina el pago por WhatsApp",
-              "texto": "Yape, Plin y todos los medios de pago."
+              "texto": "Yape, Plin, transferencia, tarjeta y los demás medios de pago."
             }
           ]
         },
@@ -1334,7 +1333,8 @@
         },
         {
           "id": "equipo",
-          "visible": false,
+          "visible": true,
+          "solo_con_texto": true,
           "titulo": "Quiénes somos",
           "texto": ""
         }
@@ -1378,7 +1378,7 @@
             {
               "id": "coordina",
               "titulo": "Coordina el pago por WhatsApp",
-              "texto": "Yape, Plin y todos los medios de pago. En la página no se cobra nada."
+              "texto": "Yape, Plin, transferencia, tarjeta y los demás medios de pago. Confirmar no te cobra. Primero te decimos el total con envío."
             }
           ]
         },
@@ -1414,7 +1414,7 @@
           "id": "pago",
           "visible": true,
           "titulo": "Pago",
-          "texto": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío. En la página no se cobra nada ni se pide tu tarjeta.",
+          "texto": "Yape, Plin, transferencia, tarjeta y los demás medios de pago. Confirmar no te cobra. Primero te decimos el total con envío. El pago se coordina por WhatsApp.",
           "textos": {
             "encargo": "Los perfumes por encargo se separan con S/ 20 por unidad y el resto se paga cuando llegan."
           }
@@ -1430,6 +1430,13 @@
           "titulo": "Productos originales y comprobante",
           "texto": "",
           "visible": false
+        },
+        {
+          "id": "si-algo-sale-mal",
+          "visible": true,
+          "solo_con_texto": true,
+          "titulo": "Si algo sale mal",
+          "texto": ""
         },
         {
           "id": "consolidado",
@@ -2339,7 +2346,7 @@
       "id": "pago",
       "tema": "comprar",
       "pregunta": "¿Cómo pago?",
-      "respuesta": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío. En la página no se cobra nada.",
+      "respuesta": "Yape, Plin, transferencia, tarjeta y los demás medios de pago. Confirmar no te cobra. Primero te decimos el total con envío.",
       "visible": true
     },
     {

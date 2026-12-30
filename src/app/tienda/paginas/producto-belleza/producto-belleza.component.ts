@@ -10,7 +10,7 @@ import { VistaProducto } from '../../nucleo/modelos';
 import { PielService } from '../../nucleo/piel.service';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
-  AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+  AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, SiAlgoComponent, SinCobroComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
   TarjetaProductoComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -21,7 +21,7 @@ import { enlazarIngredientes } from './ingredientes';
 @Component({
   selector: 'n-producto-belleza',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, SiAlgoComponent, SinCobroComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
     RouterLink, TarjetaProductoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

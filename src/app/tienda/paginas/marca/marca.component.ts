@@ -6,14 +6,14 @@ import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { plural } from '../../nucleo/texto';
-import { BotonComponent, MigasComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { BotonComponent, EnvioListaComponent, MigasComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 
 const POR_TANDA = 24;
 
 /** Productos de una marca. */
 @Component({
   selector: 'n-marca',
-  imports: [BotonComponent, MigasComponent, RouterLink, TarjetaProductoComponent],
+  imports: [BotonComponent, EnvioListaComponent, MigasComponent, RouterLink, TarjetaProductoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (actual(); as m) {
@@ -23,6 +23,7 @@ const POR_TANDA = 24;
         <p class="cuantos">{{ plural(m.total, 'producto', 'productos') }}</p>
         @if (m.texto) { <p class="sobre">{{ m.texto }}</p> }
       </div>
+      <n-envio-lista class="n-marco" />
       <h2 class="n-solo-lector">Productos</h2>
       <div class="n-estante lista">@for (v of lista().slice(0, hasta()); track v.clave; let i = $index) { <n-tarjeta [producto]="v" [prioridad]="i < 4" /> }</div>
       @if (lista().length > hasta()) { <div class="mas"><span class="n-nota">Viste {{ hasta() }} de {{ lista().length }}</span><button nBoton="linea" type="button" (click)="hasta.set(hasta() + tanda)">Ver más</button></div> }

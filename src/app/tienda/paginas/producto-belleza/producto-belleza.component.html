@@ -28,14 +28,16 @@
           <div class="consultar" #comprar><p>{{ t('consultar_nota') }}</p><n-comprar [producto]="p" grande /></div>
         } @else {
           <n-escala [filas]="escala()" [ahora]="t('tu_precio', 'Tu precio ahora')" />
-          <p class="n-nota cuenta">{{ t('cuenta') }}</p>
+          @if (t('cuenta'); as x) { <p class="n-nota cuenta">{{ x }}</p> }
           <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
+          <n-sin-cobro />
         }
         <n-destino [precio]="p.precio.valor" />
         <ul class="sabe">
           @if (t('entrega')) { <li>{{ t('entrega') }}</li> }
           @if (pago(); as x) { <li>{{ x }}</li> }
         </ul>
+        <n-si-algo />
         @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
 
         <div class="detalles">

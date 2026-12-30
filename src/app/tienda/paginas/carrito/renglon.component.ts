@@ -38,7 +38,7 @@ import { ImagenComponent } from '../../ui';
     p, h3 { margin: 0; }
     .chico { font-size: .875rem; line-height: 1.35; color: var(--n-gris); }
     h3 { font-family: var(--n-letra); font-size: 1rem; line-height: 1.3; font-weight: 400; }
-    h3 a { display: block; color: inherit; text-decoration: none; } .tipo { display: block; font-weight: 600; letter-spacing: -.005em; } .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 2px; }
+    h3 a { display: block; padding-block: 2px; margin-block: -2px; color: inherit; text-decoration: none; } .tipo { display: block; font-weight: 600; letter-spacing: -.005em; } .nombre { display: block; font-size: .875rem; line-height: 1.35; margin-top: 2px; }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
     .cu { font-size: .875rem; line-height: 1.4; margin-top: 2px; font-variant-numeric: tabular-nums; } s { color: var(--n-gris); margin-right: 3px; }
     .mandos { display: flex; align-items: center; gap: 4px 12px; flex-wrap: wrap; }

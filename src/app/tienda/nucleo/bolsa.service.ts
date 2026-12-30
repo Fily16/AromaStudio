@@ -99,7 +99,7 @@ export class BolsaService {
       total: this.belleza.total() + (soloBelleza ? 0 : this.cart.totalPen()),
       listo: !falta || (soloBelleza && (!volviendo || this.memoria.fallo())),
       boton: t['continuar'] || 'Continuar',
-      nota: t['nota'] || 'Te pedimos tus datos, registramos tu pedido y te damos un código. Aquí no pagas.',
+      nota: t['nota'] || 'Confirmar no te cobra. Primero te decimos el total con envío.',
     };
   });
   /** Hay belleza Y perfumes: un solo cierre (`cierre()`), pero listas separadas porque el precio de 6 y 12 cuenta solo belleza. */

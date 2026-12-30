@@ -11,17 +11,17 @@ import { CanalPerfume, ImagenEditable, VistaProducto } from '../../nucleo/modelo
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import {
-  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, SiAlgoComponent, SinCobroComponent, FavoritoComponent, ImagenComponent, MigasComponent,
   TarjetaProductoComponent, plazoCorto, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
-import { enFrase } from '../frase';
+import { enFrase, olor } from '../frase';
 
 /** Ficha de perfume: qué es, cómo se puede pedir hoy y a cuánto, agregar y el envío. Debajo, a qué huele. */
 @Component({
   selector: 'n-perfume',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, SiAlgoComponent, SinCobroComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink,
     TarjetaProductoComponent,
   ],
   providers: [FichaPerfumeStore],
@@ -82,6 +82,8 @@ export class PerfumeComponent {
       { id: 'fondo', nombre: 'Fondo', que: t['fondo'] || 'Lo que se queda en la piel', notas: p.fondo },
     ].filter((c) => c.notas.length);
   });
+  /** A qué huele, junto al nombre. */
+  protected readonly olor = computed(() => { const p = this.s.perfil(); return olor(p.salida, p.corazon, p.fondo); });
   /** Una frase, no una fila de etiquetas. Ocasión y estación se deducen de las notas: se dice «sugerido». */
   protected readonly perfilFrase = computed(() => {
     const p = this.s.perfil();

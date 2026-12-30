@@ -8,6 +8,10 @@ import { PASOS } from './validar-contenido';
 /** Filtros, orden y dirección de la página del catálogo. Todo puro: fácil de probar. */
 
 export type OrdenCatalogo = 'relevancia' | 'precio-asc' | 'precio-desc' | 'nuevos' | 'nombre';
+export const ORDENES: { valor: OrdenCatalogo; texto: string }[] = [
+  { valor: 'relevancia', texto: 'Destacados' }, { valor: 'precio-asc', texto: 'Menor precio' }, { valor: 'precio-desc', texto: 'Mayor precio' },
+  { valor: 'nuevos', texto: 'Novedades' }, { valor: 'nombre', texto: 'Nombre A-Z' },
+];
 export type Disponibilidad = 'todas' | 'inmediata' | 'encargo' | 'promos';
 export type Genero = 'men' | 'women' | 'unisex';
 

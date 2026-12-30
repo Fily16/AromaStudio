@@ -20,7 +20,8 @@
         <div class="datos">
           <p class="marca"><a [routerLink]="['/marca', v.marcaSlug]">{{ v.marca }}</a></p>
           <h1>{{ v.nombreCorto }}<span>Perfume{{ genero() ? ' ' + genero().toLowerCase() : '' }}@if (v.tamano) {, {{ v.tamano }}}</span></h1>
-          @if (perfilFrase().familia; as f) { <p class="sirve">Familia olfativa: {{ f.nombre.toLowerCase() }}.</p> }
+          @if (olor(); as o) { <p class="sirve">{{ o }}</p> }
+          @if (perfilFrase().familia; as f) { <p [class]="olor() ? 'familia' : 'sirve'">Familia olfativa: {{ f.nombre.toLowerCase() }}.</p> }
 
           @if (s.variantes().length) {
             <div class="tamanos" role="group" aria-label="Presentación">
@@ -53,6 +54,7 @@
                 <button nBoton ancho type="button" (click)="agregar()">{{ textoBoton() }}</button>
                 <n-favorito [producto]="v" />
               </div>
+              <n-sin-cobro />
             } @else {
               <div class="espera">
                 <button nBoton ancho type="button" (click)="avisame(v)">{{ titulos().compra['avisame'] || 'Avísame por WhatsApp cuando abra' }}</button>
@@ -65,10 +67,10 @@
           <ul class="sabe">
             <li>{{ pago() }}</li>
           </ul>
+          <n-si-algo />
           @if (s.puedeComprar()) { <button type="button" class="n-enlace preguntar" (click)="preguntar(v)">Preguntar por WhatsApp</button> }
 
           <div class="detalles">
-            @if (s.producto()?.description; as d) { <n-acordeon titulo="Descripción" [chico]="true" [abierto]="true">{{ d }}</n-acordeon> }
             @if (capas().length && titulos().notas.visible) {
               <n-acordeon [titulo]="titulos().notas.titulo || 'A qué huele'" [chico]="true" [abierto]="true">
                 <dl class="notas">
@@ -80,6 +82,7 @@
                 @if (perfilFrase().para) { <p>{{ perfilFrase().para }} Es una sugerencia a partir de sus notas.</p> }
               </n-acordeon>
             }
+            @if (s.producto()?.description; as d) { <n-acordeon titulo="Descripción" [chico]="true" [abierto]="true">{{ d }}</n-acordeon> }
           </div>
         </div>
       </section>
