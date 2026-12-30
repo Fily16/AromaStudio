@@ -13,6 +13,7 @@
   @if (recordados()) { <p class="nota previos">{{ td['recordados'] }} <button type="button" class="n-enlace" (click)="olvidar()">{{ td['olvidar'] }}</button></p> }
   <form class="dos" novalidate (submit)="confirmar($event)" (input)="s.error.set('')">
     <div class="campos">
+      <p class="nota obligan">{{ td['obligatorios'] }}</p>
       <fieldset>
         <legend>{{ td['quien_compra'] }}</legend>
         <label class="campo"><span>{{ td['nombre'] }}</span><input type="text" name="name" autocomplete="name" required [value]="s.nombre()" (input)="s.nombre.set($any($event.target).value)"></label>

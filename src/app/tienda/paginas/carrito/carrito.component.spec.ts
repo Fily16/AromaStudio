@@ -234,6 +234,20 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     await tocar('Enviar por WhatsApp');
     expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('*Pago:* belleza y su envío al recibir; perfumes por encargo, antes');
   });
+  it('«Tus datos» dice qué es obligatorio, y es lo que valida: todo lo que se escribe o elige, ninguna casilla', async () => {
+    await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1));
+    await tocar('Continuar');
+    const s = f.debugElement.injector.get(PedidoStore);
+    expect(texto()).toContain('Todos los campos son obligatorios.');
+    const mal = () => [...el.querySelectorAll<HTMLInputElement>('n-datos-pedido :is(input, select)')].filter((x) => x.required !== (x.type !== 'checkbox' && x.type !== 'radio')).map((x) => x.name || x.type);
+    expect(mal()).toEqual([]);
+    TestBed.inject(EnvioService).elegir('provincia'); s.sumarAPedido.set(true); await pintar();
+    s.cambiarQuienRecibe(true); await pintar(); expect(mal()).toEqual([]);
+    s.sumarAPedido.set(false); s.cambiarQuienRecibe(false); await pintar();
+    expect(s.revisar()).toContain('nombre'); s.nombre.set('Ana'); expect(s.revisar()).toContain('WhatsApp'); s.celular.set('987654321');
+    expect(s.revisar()).toContain('agencia'); s.elegirDepartamento('Cusco'); s.agencia.set(SHALOM_AGENCIES.find((a) => a.departamento === 'Cusco')!);
+    expect(s.revisar()).toContain('DNI'); s.recibeDni.set('12345678'); expect(s.revisar()).toBe('');
+  });
   it('sin destino no hay nada marcado: lo dice y lleva ahí el foco; se elige en un solo campo', async () => {
     const crear = vi.fn((_: unknown) => new Subject<Order>());
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });

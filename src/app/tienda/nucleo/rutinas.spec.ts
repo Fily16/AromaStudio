@@ -149,6 +149,6 @@ describe('comparar en la lista', () => {
   it('dice la piel como la ficha y el precio por ml o gramo', () => {
     expect([['todo tipo'], ['grasa', 'normal', 'mixta'], ['seca', 'mixta'], []].map(pielEnTarjeta)).toEqual(['Todo tipo de piel', 'Piel grasa, normal y mixta', 'Piel seca y mixta', '']);
     const de = (valor: number | null, tamano: string) => porMedida({ precio: { valor } as never, tamano }).replace(/\u00a0/g, ' ');
-    expect([de(74, '50 ml'), de(64, '18 g'), de(null, '50 ml'), de(74, '')]).toEqual(['S/ 148.00 por 100 ml', 'S/ 35.56 por 10 g', '', '']);
+    expect([de(74, '50 ml'), de(64, '18 g'), de(null, '50 ml'), de(74, '')]).toEqual(['S/ 14.80 por 10 ml', 'S/ 35.56 por 10 g', '', '']);
   });
 });

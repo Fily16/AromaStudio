@@ -1,6 +1,7 @@
 .volver { margin-bottom: 6px; }
 form { margin-top: 18px; } .campos { max-width: 600px; }
 fieldset { display: grid; gap: 14px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.obligan { margin-block: -8px; }
 legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
 .campo span small { margin-left: 4px; } .destino .nota { margin-top: 6px; }
 .opcion { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: var(--n-t-chico); line-height: 1.4; }

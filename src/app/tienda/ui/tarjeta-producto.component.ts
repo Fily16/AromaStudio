@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Product } from '../../models/api.models';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { conRetinoide } from '../nucleo/filtros';
 import { VistaProducto } from '../nucleo/modelos';
-import { generoTexto } from '../nucleo/perfumes';
-import { RegaloService } from '../nucleo/regalo.service';
+import { generoTexto, perfilOlfativo } from '../nucleo/perfumes';
 import { PielService } from '../nucleo/piel.service';
 import { ViajaDirective } from '../movimiento/transicion';
+import { enFrase } from '../paginas/frase';
 import { ComprarComponent } from './comprar.component';
 import { FavoritoComponent } from './guardar.component';
 import { ImagenComponent } from './imagen.component';
@@ -21,12 +22,25 @@ export function pielEnTarjeta(piel: string[]): string {
   return piel.length ? `Piel ${piel.join(', ').replace(/, ([^,]*)$/, ' y $1')}` : '';
 }
 
+/** «mango y coco»: las dos primeras notas, en el orden en que las dice su ficha; '' si no trae ninguna. */
+export function notasEnTarjeta(p: Product): string {
+  const { salida, corazon, fondo } = perfilOlfativo(p);
+  return enFrase([...new Set([...salida, ...(fondo.length ? fondo : corazon)].map((n) => n.nombre.toLowerCase()))].slice(0, 2));
+}
+/**
+ * «Para ella», «Para él» o «Unisex»; '' si no se sabe. El servidor pone `unisex` a todo perfume del que no conoce el género: solo
+ * se dice si también lo dice el tipo que trae del proveedor («Unisex EDP»).
+ */
+export function paraQuienEnTarjeta({ category: c, type }: Pick<Product, 'category' | 'type'>): string {
+  return c === 'men' || c === 'women' || (c === 'unisex' && /\bunisex\b/i.test(type ?? '')) ? generoTexto(c) : '';
+}
+
 /**
  * Producto en una lista (belleza o perfume). Va dentro de `.n-estante`, que comparte sus filas para que el precio y el
  * botón queden alineados entre tarjetas.
  *   <div class="n-estante">@for (v of lista; track v.clave) { <n-tarjeta [producto]="v" /> }</div>
- * En belleza manda qué es, para qué sirve y para qué piel; el nombre del envase va debajo, en gris. Cada dato tiene su fila,
- * a la misma altura en todas, para comparar de un vistazo. La segunda foto sale al pasar el cursor o deslizar con el dedo.
+ * En belleza manda qué es, para qué sirve y para qué piel; el nombre del envase va debajo, en gris. En perfumes, el nombre y a qué
+ * huele; debajo, la marca, el tamaño y para quién. Cada dato tiene su fila, a la misma altura en todas, para comparar de un vistazo. La segunda foto sale al pasar el cursor o deslizar con el dedo.
  */
 @Component({
   selector: 'n-tarjeta',
@@ -48,10 +62,10 @@ export function pielEnTarjeta(piel: string[]): string {
       <h3><a [routerLink]="v.ruta" nViaja>
           <span class="tipo">{{ v.belleza ? v.tipoProducto : v.nombreCorto }}</span>
           @if (v.belleza && v.paraQueCorto) { <span class="sirve">{{ v.paraQueCorto }}</span> }
-          @if (paraQuien(); as x) { <span class="sirve">{{ x }}</span> }
+          @if (huele(); as x) { <span class="sirve">{{ x }}</span> }
           @if (retinol(); as x) { <span class="piel">{{ x }}</span> }
           @if (piel(); as x) { <span class="piel">{{ x }}</span> }
-          <span class="nombre">@if (v.tamano) {<span class="tam primero">{{ v.tamano }} · </span>}{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam ultimo"> · {{ v.tamano }}</span>}</span>
+          <span class="nombre">{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}@if (paraQuien(); as x) {<span class="tam quien"> · {{ x }}</span>}</span>
         </a></h3>
       <div class="hoy"><n-precio [precio]="precio()" /><n-otras-tiendas-corto [producto]="v" />@if (conEnvio() || sumado(); as x) { <p>{{ x }}</p> }</div>
       <n-comprar [producto]="v" />
@@ -64,6 +78,8 @@ export function pielEnTarjeta(piel: string[]): string {
     .foto a { position: absolute; inset: 0; } .foto n-imagen { height: 100%; }
     /* Sin foto propia: el recorte, a la misma altura que en las demás. Multiplicar borra el blanco de las fotos del panel. */
     .foto .sola { position: absolute; inset: 12% 14% 9%; height: auto; mix-blend-mode: multiply; }
+    /* Perfumes: el renglón de a qué huele sale del aire alrededor del frasco, que no se achica. En una fila con belleza, la foto se iguala. */
+    .foto.frasco { width: 100%; aspect-ratio: 17 / 20; align-self: stretch; } .frasco .sola { inset: 9% 14% 7%; }
     .otra { position: absolute; inset: 0; opacity: 0; background: var(--n-foto); transition: opacity var(--n-medio) var(--n-salida); } .puntos { display: none; }
     @media (hover: hover) { .foto:hover .otra:not(:empty) { opacity: 1; } }
     /* Con el dedo: la foto se desliza a un costado; dos puntos lo avisan. */
@@ -79,14 +95,17 @@ export function pielEnTarjeta(piel: string[]): string {
     @media (min-width: 720px) { h3, h3 a { display: grid; grid-template-rows: subgrid; } h3 a { grid-row: span 4; } }
     .tipo { grid-row: 1; padding-top: 10px; font-weight: 600; letter-spacing: -.005em; text-wrap: balance; }
     .sirve, .piel { font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve { grid-row: 2; } .piel { grid-row: 3; }
-    .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; } .primero { display: none; }
+    .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; } .quien { color: var(--n-tinta); }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
     .hoy { padding-top: 10px; } .hoy p { margin-top: 3px; font-size: .875rem; line-height: 1.35; font-weight: 600; } n-comprar { padding-top: 12px; }
-    /* Celular: más productos por pantalla. Se recorta la pared de la foto, no el envase; el nombre va en un renglón, con el tamaño primero. */
+    /* Celular: más productos por pantalla. Se recorta la pared de la foto, no el envase; el nombre va entero: su segundo renglón
+       sale de los espacios y de la pared, no baja el precio. */
     @media (max-width: 719px) {
-      :host { padding-bottom: 18px; } .foto { aspect-ratio: 10 / 11; } .foto n-imagen:not(.sola) ::ng-deep img { object-position: 50% 66% !important; }
-      .tipo { padding-top: 8px; line-height: 1.25; } .sirve, .piel { margin-top: 1px; font-size: .8125rem; } .nombre { margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .primero { display: inline; } .ultimo { display: none; } .hoy { padding-top: 5px; } n-comprar { padding-top: 8px; }
+      :host { padding-bottom: 18px; } .foto { aspect-ratio: 20 / 21; } .foto n-imagen:not(.sola) ::ng-deep img { object-position: 50% 66% !important; }
+      .foto.frasco { aspect-ratio: 1; } .frasco .sola { inset: 7% 14% 5%; }
+      .tipo { padding-top: 6px; line-height: 1.25; } .sirve, .piel { margin-top: 0; font-size: .8125rem; line-height: 1.3; } .nombre { margin-top: 0; line-height: 1.3; }
+      .sirve, .piel, .nombre { letter-spacing: -.015em; }
+      .hoy { padding-top: 2px; } n-comprar { padding-top: 8px; }
     }
     /* En computadora el precio se ve sin bajar. */
     @media (min-width: 1000px) { .foto.baja { aspect-ratio: 9 / 10; } .foto.baja.frasco { aspect-ratio: 5 / 4; } }
@@ -104,10 +123,10 @@ export class TarjetaProductoComponent {
   protected readonly segunda = computed(() => { const v = this.producto(); return (v.foto && v.belleza?.galeria[0]) || null; });
   private tuPiel = inject(PielService);
   private contenido = inject(ContenidoService);
-  private regalo = inject(RegaloService);
   protected readonly simple = computed(() => this.contenido.palanca('destinoSimple'));
-  /** Perfumes: «Para ella», «Para él» o «Unisex», solo si su ficha lo dice. (tienda.json → palancas.regalo o destinoSimple) */
-  protected readonly paraQuien = computed(() => { const p = this.producto().perfume, c = p?.category; return (!!this.regalo.precio() || this.simple()) && !this.producto().belleza && !!c && ['men', 'women', 'unisex'].includes(c) ? generoTexto(c) : ''; });
+  /** Perfumes: a qué huele y para quién, si su ficha lo dice. Ya viene en la lista: no se pide nada por tarjeta. */
+  protected readonly huele = computed(() => { const p = this.producto().perfume, notas = p ? notasEnTarjeta(p) : ''; return notas && this.contenido.t('tarjeta_huele', '', { notas }); });
+  protected readonly paraQuien = computed(() => { const p = this.producto().perfume; return p ? paraQuienEnTarjeta(p) : ''; });
   private condiciones = inject(CondicionesService);
   /** «Lleva retinol», antes de entrar: a quien regala lo frenaba enterarse al final. Solo donde la ficha no dice para qué piel es. (interruptor `vuelta3`) */
   protected readonly retinol = computed(() => {
