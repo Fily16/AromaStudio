@@ -40,7 +40,7 @@ describe('bolsa con una sola unidad: un compañero, una vez', () => {
   it('bajo «Continuar», cuándo y con qué se paga, en una frase', () => {
     montar(); const e = TestBed.inject(EnvioService), f = TestBed.createComponent(MediosPagoComponent);
     const dice = (d: string, pago = 'stock') => { e.elegir(d); f.componentRef.setInput('pago', pago); f.detectChanges(); return f.nativeElement.textContent; };
-    expect(dice('Lince')).toBe('Pagas al recibir con Yape, Plin o transferencia.');
+    expect(dice('Lince')).toBe('Pagas al recibir con Yape, Plin o transferencia; o antes, con tarjeta.');
     expect([dice(PROVINCIA), dice('Ancón'), dice(PROVINCIA, 'mixto')]).toEqual(Array(3).fill('Pagas antes del envío con Yape, Plin, transferencia o tarjeta.'));
     expect(dice('')).toBe('En Lima pagas al recibir; a provincia, antes del envío.');
     expect(dice('Lince', 'encargo')).toContain('adelanto'); expect(dice('Lince', 'mixto')).toContain('La belleza y su envío, al recibir.');

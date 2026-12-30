@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { SHALOM_AGENCIES } from '../../../data/shalom-agencies';
 import { ConsolidadoStateService } from '../../../services/consolidado-state.service';
 import { waLink } from '../../../shared/whatsapp.util';
+import { BorradorPedidoService } from '../../nucleo/borrador-pedido.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { TemaPregunta } from '../../nucleo/modelos';
-import { AcordeonComponent, BotonComponent, plazoCorto, usarSeo } from '../../ui';
+import { AcordeonComponent, BarraCompraComponent, BotonComponent, plazoCorto, usarSeo } from '../../ui';
 import { AccionComponent } from '../servicio-comun/accion.component';
 import { cuentaAgencias, ubicarAgencias } from '../../nucleo/agencias';
 import { buscarPreguntas } from './buscar';
@@ -17,7 +18,7 @@ const CORTAS = 6;
 /** Ayuda: buscador, cómo comprar, entrega, pago, consolidado y preguntas. Lo legal del pie también vive aquí, cuando esté escrito. */
 @Component({
   selector: 'n-ayuda',
-  imports: [AccionComponent, AcordeonComponent, BotonComponent, RouterLink],
+  imports: [AccionComponent, AcordeonComponent, BarraCompraComponent, BotonComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './ayuda.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './ayuda.component.css'],
@@ -25,6 +26,8 @@ const CORTAS = 6;
 export class AyudaComponent {
   private contenido = inject(ContenidoService);
   protected readonly cs = inject(ConsolidadoStateService);
+  /** Vino desde «Tus datos»: un toque y sigue donde estaba. */
+  protected readonly pedido = inject(BorradorPedidoService);
 
   protected readonly secciones = computed(() => this.contenido.secciones('ayuda'));
   /** El pie enlaza a /ayuda#<id>. */

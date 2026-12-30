@@ -9,3 +9,4 @@ ol { counter-reset: p; } ol li { counter-increment: p; position: relative; paddi
 .agencias ul { margin-top: 10px; border-bottom: 1px solid var(--n-linea); } .agencias li { padding-block: 10px; border-top: 1px solid var(--n-linea); font-size: var(--n-t-chico); line-height: 1.4; } .agencias li b { display: block; font-weight: 600; } .agencias li span { color: var(--n-gris); }
 .estado { margin-top: 10px; } .tema { margin-top: 6px; } .largo { white-space: pre-line; }
 @media (min-width: 900px) { .bloque { display: grid; grid-template-columns: 4fr 8fr; gap: 24px; margin-top: 44px; padding-top: 32px; } .bloque > div { margin-top: 3px; } }
+n-barra-compra a { flex: none; white-space: nowrap; }
