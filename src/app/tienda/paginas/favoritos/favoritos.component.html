@@ -1,10 +1,10 @@
 @if (productos().length) {
   <div class="cab n-marco">
     <div><h1 class="n-t1">{{ lista().titulo }}</h1><p class="nota">{{ lista().texto }}</p></div>
-    @if (paraBolsa().length > 1) { <button nBoton="linea" chico type="button" (click)="todosABolsa()">{{ lista().textos['agregar_todos'] }}</button> }
+    @if (paraBolsa().length > 1) { <button nBoton type="button" (click)="todosABolsa()">{{ lista().textos['agregar_todos'] }}</button> }
   </div>
   <div class="n-marco llevar">
-    <a nBoton [href]="wa()" target="_blank" rel="noopener">{{ lista().textos['whatsapp'] }}</a>
+    <a nBoton="linea" [href]="wa()" target="_blank" rel="noopener">{{ lista().textos['whatsapp'] }}</a>
     <button nBoton="linea" type="button" (click)="compartir()">{{ lista().textos['compartir'] }}</button>
     <p class="nota">{{ lista().textos['whatsapp_nota'] }}</p>
   </div>
