@@ -389,7 +389,8 @@ export class PedidoStore {
     this.vaciarPedido(p);
     guardarPedido(p, this.bolsa.unidades());
     this.pedido.set(p);
-    eventoPedidoCreado(o.totalPen);
+    // Al sumar a un pedido, la venta es solo lo agregado: el resto ya se contó.
+    eventoPedidoCreado(foto.sumado ? foto.totalEnviado + (belleza?.total ?? 0) : o.totalPen);
     this.sumarAPedido.set(false); this.codigoExistente.set(''); this.regalo.es.set(false);
     this.fase.set('listo');
   }
