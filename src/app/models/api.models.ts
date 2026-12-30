@@ -104,6 +104,8 @@ export interface Order {
   channel?: string | null;        // CONSOLIDADO | STOCK
   promos?: OrderPromo[];          // líneas de promoción (packs)
   beautyItems?: OrderBeautyItem[]; // productos de belleza (falta en servidores viejos)
+  payOnDelivery?: boolean;         // la belleza y su envío se pagan al recibir (Lima y Callao)
+  freeShipping?: boolean;          // el envío lo paga la tienda; lo calcula el servidor
   detailsChanged?: boolean;        // al reintentar una compra ya registrada: los datos de entrega guardados son otros
 }
 
@@ -312,6 +314,7 @@ export interface OrderRequest {
   items: { productId: number; quantity: number; unitPricePen: number }[];
   promotions?: { promotionId: number; quantity: number }[];
   beautyItems?: { slug: string; quantity: number }[]; // sin precio: lo pone el servidor
+  payOnDelivery?: boolean;    // paga al recibir: solo belleza en Lima y Callao; si no cumple, el servidor responde 400
   requestKey?: string;        // clave del intento: reintentar con la misma no crea otro pedido
   deliveryMethod?: string;
   shippingName?: string;

@@ -53,13 +53,13 @@ function allocation(): AllocationResponse {
   };
 }
 
-function setup() {
+function setup(orders: Order[] = [ANA, LUIS]) {
   const api: Partial<ApiService> = {
     getSellers: () => of([]),
     getPromotions: () => of([]),
     getConfig: () => of([]),
     getConsolidados: () => of([{ id: 5, status: 'CERRADO' } as Consolidado]),
-    getConsolidadoOrders: () => of([ANA, LUIS]),
+    getConsolidadoOrders: () => of(orders),
     getNsoSummary: () => of(summary()),
     getNsoIndex: () => of(INDEX),
     getNsoPendingCount: () => of({ pending: 0 }),
@@ -125,5 +125,44 @@ describe('OrdersComponent: «No se puede importar»', () => {
     expect(chips[0].textContent).toContain('Sin NSO');
     expect(cmp.nsoHidden(YARA.id)).toBe(false);
     expect(cmp.nsoHidden(KHAMRAH.id)).toBe(true);
+  });
+});
+
+describe('OrdersComponent: productos de belleza', () => {
+  const SOL = { id: 90, slug: 'sol', productName: 'Tocobo Sun Stick (18 g)', unitPricePen: 64, quantity: 3, subtotalPen: 192 };
+  const base = { totalPen: 192, depositAmountPen: 0, remainingPen: 192, beautyItems: [SOL], deliveryMethod: 'LIMA', shippingAddress: 'Miraflores' };
+  const fila = (el: HTMLElement, code: string) => [...el.querySelectorAll('tbody tr')].find((r) => r.textContent!.includes(code))!;
+
+  it('muestra renglones, unidades, distrito, pago al recibir y envío gratis', () => {
+    const sola = { ...order(3, 'AS-0003', 'Eva', []), ...base, channel: 'STOCK', paymentStatus: 'VERIFICADO', payOnDelivery: true, freeShipping: true } as Order;
+    const { fixture, cmp, el } = setup([ANA, sola]);
+    cmp.channelTab.set('STOCK');
+    cmp.toggleOrderDetail(sola.id);
+    fixture.detectChanges();
+    const f = fila(el, 'AS-0003').textContent!;
+    for (const x of ['Lima · Miraflores', 'Paga al recibir', 'Envío gratis']) expect(f).toContain(x);
+    expect([cmp.orderUnits(sola), cmp.kpiUnits()]).toEqual([3, 3]);
+    const detalle = el.querySelector('.ord-detail-tr')!.textContent!.replace(/\s+/g, ' ');
+    for (const x of ['Tocobo Sun Stick (18 g)', 'x3', 'S/ 192.00', 'Total (3 uds)', 'Cobrar al recibirS/ 192.00, envío gratis']) expect(detalle).toContain(x);
+    expect(detalle).not.toContain('Ganancia');
+  });
+
+  it('un pedido sin belleza se ve igual que siempre', () => {
+    const { fixture, cmp, el } = setup([{ ...ANA, deliveryMethod: 'LIMA', shippingAddress: null } as Order]);
+    cmp.toggleOrderDetail(ANA.id);
+    fixture.detectChanges();
+    expect(fila(el, 'AS-0001').querySelector('.adm-pill')!.textContent).toBe('Lima');
+    expect(el.querySelector('.ord-tag, .ord-beauty-line')).toBeNull();
+    expect(el.querySelector('.ord-detail-tr')!.textContent).toContain('Ganancia de este pedido');
+  });
+
+  it('«A devolver» de un pedido mixto pagado no incluye la belleza', () => {
+    const mixto = { ...ANA, ...base, id: 4, orderCode: 'AS-0004', totalPen: 492, paymentStatus: 'PAGADO' } as Order;
+    const separado = { ...mixto, id: 5, orderCode: 'AS-0005', paymentStatus: 'SEPARADO', depositAmountPen: 60 } as Order;
+    const { cmp } = setup([mixto, separado, { ...LUIS, paymentStatus: 'PAGADO' }]);
+    cmp.refundFilter.set('ALL');
+    expect(cmp.refundTargets().map((t) => t.paidPen)).toEqual([300, 60, 300]);
+    expect(cmp.refundMessage(cmp.refundTargets()[0])).toContain('S/ 300 (pago completo de los perfumes)');
+    expect(cmp.refundMessage(cmp.refundTargets()[2])).toContain('S/ 300 (pago completo)');
   });
 });

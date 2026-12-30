@@ -164,6 +164,8 @@
 /* Línea de promoción en el detalle */
 .ord-promo-line { grid-template-columns: 70px 1fr auto auto auto; background: color-mix(in srgb, var(--a-accent, #6d28d9) 5%, transparent); border-radius: 8px; padding: 8px; }
 .ord-promo-tag { font-size: .6rem; font-weight: 800; letter-spacing: .06em; color: #fff; background: var(--a-accent, #6d28d9); padding: 3px 6px; border-radius: 5px; text-align: center; }
+.ord-beauty-line { grid-template-columns: 70px 1fr auto auto auto; }
+.ord-tag { margin-top: 4px; }
 .ord-promo-perfumes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .ord-promo-chip { display: inline-flex; align-items: center; gap: 4px; font-size: .72rem; background: var(--a-surface-2); border-radius: 999px; padding: 2px 8px 2px 2px; }
 .ord-promo-chip img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }

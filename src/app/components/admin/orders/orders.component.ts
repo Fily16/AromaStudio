@@ -239,7 +239,7 @@ Lamentamos los inconvenientes y agradecemos mucho su comprensión. 🙏`;
   private refundBase = computed(() => this.acceptedOrders().map(o => ({
     order: o,
     paidPen: (o.paymentStatus === 'PAGADO' || o.paymentStatus === 'VERIFICADO')
-      ? (o.totalPen || 0) : (o.depositAmountPen || 0),
+      ? (o.totalPen || 0) - this.beautyTotal(o) : (o.depositAmountPen || 0), // este aviso es de perfumes: la belleza sí se entrega
     fullyPaid: o.paymentStatus === 'PAGADO' || o.paymentStatus === 'VERIFICADO',
     units: o.items.reduce((s, i) => s + (i.quantity || 0), 0),
   })));
@@ -298,7 +298,7 @@ Lamentamos los inconvenientes y agradecemos mucho su comprensión. 🙏`;
       .join('\n') || '—';
     const monto = `S/ ${t.paidPen}`;
     const linePago = t.fullyPaid
-      ? `💵 Monto pagado: ${monto} (pago completo)`
+      ? `💵 Monto pagado: ${monto} (${this.beautyTotal(o) ? 'pago completo de los perfumes' : 'pago completo'})`
       : `💵 Separación pagada: ${monto}`;
     return `Hola ${o.clientName} 👋 (pedido ${o.orderCode})
 
@@ -450,7 +450,7 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
   kpiTotal = computed(() => this.statOrders().length);
   kpiLima = computed(() => this.statOrders().filter(o => o.deliveryMethod === 'LIMA').length);
   kpiProvincia = computed(() => this.statOrders().filter(o => this.isShalom(o)).length);
-  kpiUnits = computed(() => this.statOrders().reduce((s, o) => s + o.items.reduce((a, i) => a + (i.quantity || 0), 0), 0));
+  kpiUnits = computed(() => this.statOrders().reduce((s, o) => s + this.orderUnits(o), 0));
   // Ganancia (en vivo, robusta): Σ por pedido de (precio − costo puesto en Perú) + ganancia de promos.
   // Igual en consolidado y stock; coincide con la ganancia mostrada en el detalle de cada pedido.
   kpiProfit = computed(() =>
@@ -983,7 +983,9 @@ De esta manera podremos procesar todos los pedidos de forma ordenada y garantiza
       PAGADO: 'blue', VERIFICADO: 'green', RECHAZADO: 'red'
     } as Record<string, string>)[s] || 'gray';
   }
-  orderUnits(o: Order): number { return o.items.reduce((a, i) => a + (i.quantity || 0), 0); }
+  /** Perfumes y productos de belleza. */
+  orderUnits(o: Order): number { return [...o.items, ...(o.beautyItems ?? [])].reduce((a, i) => a + (i.quantity || 0), 0); }
+  beautyTotal(o: Order): number { return (o.beautyItems ?? []).reduce((s, b) => s + (b.subtotalPen || 0), 0); }
 
   // --- Picking ---
   togglePicked(it: OrderItem) {

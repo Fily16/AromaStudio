@@ -580,9 +580,11 @@
               <div style="color:var(--a-faint);font-size:.8rem">{{ o.clientPhone }}</div>
             </td>
             <td>
-              @if (o.deliveryMethod === 'LIMA') { <span class="adm-pill">Lima</span> }
+              @if (o.deliveryMethod === 'LIMA') { <span class="adm-pill">Lima{{ o.shippingAddress?.trim() ? ' · ' + o.shippingAddress : '' }}</span> }
               @else if (isShalom(o)) { <span class="adm-pill">Provincia</span> }
               @else { <span style="color:var(--a-faint)">—</span> }
+              @if (o.payOnDelivery) { <div class="ord-tag"><span class="adm-st amber">Paga al recibir</span></div> }
+              @if (o.freeShipping) { <div class="ord-tag"><span class="adm-st green">Envío gratis</span></div> }
             </td>
             <td>@if (o.attendedBy) { {{ o.attendedBy }} } @else { <span style="color:var(--a-faint)">Sin asignar</span> }</td>
             <td><span [class]="'adm-st ' + statusClass(o.paymentStatus)">{{ statusLabel(o.paymentStatus) }}</span></td>
@@ -653,15 +655,33 @@
                       <div class="num"><b>S/ {{ (op.subtotalPen || 0) | number:'1.2-2' }}</b></div>
                     </div>
                   }
+
+                  @for (b of (o.beautyItems || []); track b.id) {
+                    <div class="ord-detail-item ord-beauty-line">
+                      <div class="ord-promo-tag">BELLEZA</div>
+                      <div class="ord-detail-info"><b>{{ b.productName }}</b></div>
+                      <div class="ord-detail-qty">x{{ b.quantity }}</div>
+                      <div class="num">S/ {{ b.unitPricePen | number:'1.2-2' }}</div>
+                      <div class="num"><b>S/ {{ b.subtotalPen | number:'1.2-2' }}</b></div>
+                    </div>
+                  }
                 </div>
                 <div class="ord-detail-total">
                   <span>Total ({{ orderUnits(o) }} uds@if (o.promos?.length) { · {{ o.promos!.length }} promo(s) })</span>
                   <b>S/ {{ (o.totalPen || 0) | number:'1.2-2' }}</b>
                 </div>
-                <div class="ord-detail-gain">
-                  <span>Ganancia de este pedido</span>
-                  <b>+ S/ {{ orderProfit(o) | number:'1.0-0' }}</b>
-                </div>
+                @if (o.payOnDelivery) {
+                  <div class="ord-detail-total">
+                    <span>Cobrar al recibir{{ o.items.length || o.promos?.length ? ' (solo la belleza)' : '' }}</span>
+                    <b>S/ {{ beautyTotal(o) | number:'1.2-2' }}{{ o.freeShipping ? ', envío gratis' : ' + envío' }}</b>
+                  </div>
+                }
+                @if (o.items.length || o.promos?.length) {
+                  <div class="ord-detail-gain">
+                    <span>{{ o.beautyItems?.length ? 'Ganancia de los perfumes' : 'Ganancia de este pedido' }}</span>
+                    <b>+ S/ {{ orderProfit(o) | number:'1.0-0' }}</b>
+                  </div>
+                }
 
                 @if (isShalom(o)) {
                   <div class="ord-shalom">

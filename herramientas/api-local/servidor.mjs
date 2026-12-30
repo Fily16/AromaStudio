@@ -17,6 +17,9 @@ const stockReal = leer('stock.json');
 const consolidadoReal = leer('consolidado.json');
 // Mismos precios que cobra el servidor: los dos salen de belleza.json.
 const belleza = new Map(JSON.parse(readFileSync(join(aqui, '../../public/contenido/belleza.json'), 'utf8')).productos.filter((p) => p.visible).map((p) => [p.slug, p]));
+const envios = JSON.parse(readFileSync(join(aqui, '../../public/contenido/envios.json'), 'utf8'));
+const llano = (t) => (t ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const gratisDesde = new Map(envios.rangos.flatMap((x) => x.distritos.map((d) => [llano(d), x.gratisDesde ?? Infinity])));
 const inicial = { consolidado: 'cerrado', stock: 'real', promos: 'no', fallo: 'no', lento: '0', pedido: 'normal' };
 let esc = { ...inicial };
 const pedidos = new Map();
@@ -63,8 +66,23 @@ function armarBelleza(pedidos, previos = []) {
   });
 }
 
+/** Igual que DeliveryRates del servidor: `pide` es lo que marcó el cliente; sin decirlo, conserva lo que tenía. */
+function reparto({ beautyItems, deliveryMethod, shippingAddress }, pide, tenia) {
+  const lima = deliveryMethod === 'LIMA', desde = lima ? gratisDesde.get(llano(shippingAddress)) : undefined, hay = beautyItems.length > 0;
+  if (pide) {
+    if (!envios.pagoAlRecibir) throw 'El pago al recibir no está disponible por ahora. Elige pagar antes del envío.';
+    if (!hay) throw 'El pago al recibir es solo para productos de belleza.';
+    if (!lima) throw 'El pago al recibir es solo en Lima y Callao. A provincia se paga antes del envío.';
+    if (desde === undefined) throw 'En ese distrito no hay pago al recibir. Revisa el distrito o elige pagar antes del envío.';
+  }
+  return {
+    payOnDelivery: !!(pide ?? tenia) && !!envios.pagoAlRecibir && hay && desde !== undefined,
+    freeShipping: hay && desde !== undefined && beautyItems.reduce((s, x) => s + x.subtotalPen, 0) >= desde,
+  };
+}
+
 /** Sin sesión, el servidor solo devuelve esto: nada de celular, DNI, dirección ni agencia. */
-const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'createdAt', 'clientName', 'detailsChanged'];
+const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'payOnDelivery', 'freeShipping', 'createdAt', 'clientName', 'detailsChanged'];
 const publico = (o) => Object.fromEntries(PUBLICO.filter((k) => k in o).map((k) => [k, o[k]]));
 
 /** POST /orders: pedido nuevo o «sumar a mi pedido». Los perfumes se suman línea por línea, como el servidor. */
@@ -72,7 +90,7 @@ function registrar(b) {
   if (b.requestKey && porClave.has(b.requestKey)) {
     const o = pedidos.get(porClave.get(b.requestKey));
     const igual = (k) => o[k] == null || o[k].replace(/\s+/g, '') === (b[k] ?? '').replace(/\s+/g, '');
-    return { ...o, detailsChanged: !['clientPhone', 'deliveryMethod', ...(b.deliveryMethod === 'LIMA' ? ['shippingAddress'] : ['shippingAgency', 'shippingName', 'shippingPhone', 'shippingDni'])].every(igual) };
+    return { ...o, detailsChanged: !['clientPhone', 'deliveryMethod', ...(b.deliveryMethod === 'LIMA' ? ['shippingAddress'] : ['shippingAgency', 'shippingName', 'shippingPhone', 'shippingDni'])].every(igual) || (b.payOnDelivery != null && b.payOnDelivery !== o.payOnDelivery) };
   }
   const soloBelleza = !!b.beautyItems?.length && !b.items?.length && !b.promotions?.length;
   const previo = b.existingOrderCode ? pedidos.get(b.existingOrderCode) : null;
@@ -85,8 +103,9 @@ function registrar(b) {
   const beautyItems = armarBelleza(b.beautyItems, previo?.beautyItems);
   const items = [...(previo?.items ?? []).map((i) => ({ productId: i.product.id, quantity: i.quantity, unitPricePen: i.unitPricePen }))];
   for (const i of b.items ?? []) { const ya = items.find((x) => x.productId === i.productId); if (ya) ya.quantity += i.quantity; else items.push({ ...i }); }
-  const { requestKey, existingOrderCode, ...datos } = b;
+  const { requestKey, existingOrderCode, payOnDelivery, ...datos } = b;
   const o = armarPedido({ ...datos, channel, items, promotions: [...(previo?.promos ?? []), ...(b.promotions ?? [])] }, previo, beautyItems);
+  Object.assign(o, reparto(o, payOnDelivery, previo?.payOnDelivery));
   pedidos.set(o.orderCode, o);
   if (requestKey) porClave.set(requestKey, o.orderCode);
   return o;
@@ -155,7 +174,7 @@ createServer(async (req, res) => {
   }
   if (req.method === 'PUT' && r === '/orders/edit-by-client') { const previo = pedidos.get(b.existingOrderCode);
     if (!previo) return enviar(404, { message: 'Pedido no encontrado' });
-    const { requestKey, beautyItems, ...datos } = b; // la belleza no se edita por aquí
+    const { requestKey, beautyItems, payOnDelivery, ...datos } = b; // la belleza no se edita por aquí
     const o = armarPedido({ ...datos, channel: previo.channel, promotions: previo.promos }, previo); pedidos.set(o.orderCode, o); return enviar(200, publico(o)); }
   enviar(404, { message: `La API local no tiene ${req.method} ${r}` });
 }).listen(PUERTO, '127.0.0.1', () => console.log(`API local de prueba en http://localhost:${PUERTO}/api`));
