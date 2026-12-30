@@ -45,7 +45,7 @@ describe('palancas', () => {
 
   it('en el archivo van prendidas las que ganaron en las pruebas; apagadas no cambian ni un texto', () => {
     const { tienda } = leerTienda(TIENDA);
-    expect(tienda.palancas).toEqual({ provinciaAdelanto: true, clientesReales: false, regalo: false, compararPrecio: true, ayudaElegir: true, sinSalir: false, fechaLlegada: true, vuelta3: true, destinoSimple: true });
+    expect(tienda.palancas).toEqual({ provinciaAdelanto: true, clientesReales: false, regalo: false, compararPrecio: true, ayudaElegir: true, sinSalir: false, fechaLlegada: true, vuelta3: true, destinoSimple: false });
     const apagada = { ...tienda, palancas: Object.fromEntries(Object.keys(tienda.palancas).map((k) => [k, false])) as typeof tienda.palancas };
     expect(conPalancas(apagada)).toBe(apagada);
   });

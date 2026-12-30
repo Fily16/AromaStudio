@@ -8,7 +8,7 @@
     "sinSalir": false,
     "fechaLlegada": true,
     "vuelta3": true,
-    "destinoSimple": true
+    "destinoSimple": false
   },
   "empaqueRegalo": 10,
   "siPalanca": {
