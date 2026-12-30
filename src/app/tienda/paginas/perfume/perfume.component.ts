@@ -10,8 +10,9 @@ import { FichaPerfumeStore } from '../../nucleo/ficha-perfume.store';
 import { CanalPerfume, ImagenEditable, VistaProducto } from '../../nucleo/modelos';
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
+import { claveTiendas } from '../../nucleo/tiendas';
 import {
-  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompararPrecioComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent,
   OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent, plazoCorto, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -21,7 +22,7 @@ import { enFrase, olor } from '../frase';
 @Component({
   selector: 'n-perfume',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, RouterLink,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompararPrecioComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent, RouterLink,
     OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent,
   ],
   providers: [FichaPerfumeStore],
@@ -36,7 +37,7 @@ export class PerfumeComponent {
   private contenido = inject(ContenidoService);
   private avisos = inject(AvisosService);
   private cs = inject(ConsolidadoStateService);
-  protected readonly soles = soles;
+  protected readonly soles = soles; protected readonly claveTiendas = claveTiendas;
   protected readonly separacion = SEPARACION_POR_UNIDAD;
 
   protected readonly titulos = computed(() => ({

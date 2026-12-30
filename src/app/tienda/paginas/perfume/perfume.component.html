@@ -47,6 +47,7 @@
             @if (plazo(); as p) { <p>{{ p.texto }} <time role="timer" aria-live="off">{{ p.reloj }}</time></p> }
           </div>
 
+          @if (!porEncargo()) { <n-otras-tiendas [slug]="claveTiendas(v)" [precio]="s.precio()" /> }
           <div #comprar>
             @if (s.puedeComprar()) {
               <div class="comprar con-cantidad">
@@ -64,6 +65,7 @@
           @if (bolsa.cantidadDe(v); as n) { <p class="ya">Tienes {{ n }} en tu bolsa. <a class="n-enlace" routerLink="/cart">Ver bolsa</a></p> }
           <n-compromisos [pago]="porEncargo() ? 'encargo' : 'stock'" [precio]="porEncargo() ? null : s.precio()" />
           <n-destino [encargo]="porEncargo()" [precio]="porEncargo() ? null : s.precio()" />
+          @if (!porEncargo()) { <n-comparar-precio [clave]="claveTiendas(v)" [precio]="s.precio()" [tamano]="v.tamano" /> }
           <n-regalo />
 
           <div class="detalles">

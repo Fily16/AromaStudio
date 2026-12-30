@@ -19,6 +19,7 @@ import {
   FILTROS_VACIOS, FiltroLista, FiltrosCatalogo, VistaIndexada, contarActivos, filtrar, filtrosAUrl, filtrosDesdeUrl,
 } from './filtros';
 import { aSlug, normalizar, soles } from './texto';
+import { ventaja } from './tiendas';
 import { imagenRespaldo } from './validar-contenido';
 
 /** Códigos de barras comparables: solo dígitos y sin ceros delante ('0880…' = '880…'). */
@@ -67,7 +68,7 @@ export class CatalogoService {
     return this.perfumesSvc.perfumes()
       .filter((p) => !cruzados.has(p.id))
       .map((p) => this.vistaPerfume(p))
-      .sort((a, b) => Number(b.comprable) - Number(a.comprable));
+      .sort((a, b) => Number(b.comprable) - Number(a.comprable) || this.masVentaja(b) - this.masVentaja(a));
   });
   /** Todo: primero belleza (en su orden) y luego perfumes, los comprables antes. */
   readonly productos = computed<VistaIndexada[]>(() => [...this.belleza(), ...this.perfumes()]);
@@ -82,12 +83,14 @@ export class CatalogoService {
     return slugs.map((s) => this.bellezaPorSlug(s)).filter((v) => v !== null);
   });
 
+  /** Entre los perfumes en stock, primero los que más ventaja sacan frente a otras tiendas. (interruptor `compararPrecio`) */
+  private masVentaja(v: VistaProducto): number { return this.contenido.palanca('compararPrecio') ? ventaja(v) : 0; }
   readonly destacadosPerfumes = computed(() => {
     const c = this.contenido.tienda().perfumes;
     const ids = perfumesDestacados(this.perfumesSvc.perfumes(), {
       ...c, comprable: (p) => this.perfumesSvc.comprable(p), max: 12,
     }).map((p) => `perfume:${p.id}`);
-    return ids.map((k) => this.porClave().get(k)).filter((v): v is VistaIndexada => !!v);
+    return ids.map((k) => this.porClave().get(k)).filter((v): v is VistaIndexada => !!v).sort((a, b) => this.masVentaja(b) - this.masVentaja(a));
   });
   readonly perfumesNuevos = computed(() => {
     const fuera = this.contenido.tienda().perfumes.noDestacar;

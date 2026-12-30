@@ -8,6 +8,7 @@ import { elegir } from '../nucleo/elegir';
 import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
 import { VistaProducto } from '../nucleo/modelos';
 import { NO_SE, PielService } from '../nucleo/piel.service';
+import { RegaloService } from '../nucleo/regalo.service';
 import { rellenar } from '../nucleo/texto';
 import { BotonComponent } from './boton.component';
 import { ComprarComponent } from './comprar.component';
@@ -18,7 +19,7 @@ import { DosPreguntasComponent } from './piel.component';
 /**
  * Para quien no sabe cuál llevar: UN producto con su motivo, su total con envío y su botón, y otro más barato. Con `plegado`
  * es un solo renglón que se abre al tocarlo. La piel no se vuelve a preguntar: usa la ya elegida o, sin ella, lo que sirve a todas.
- * Interruptor: tienda.json → palancas.ayudaElegir. Textos: tienda.json → catalogo/elegir.
+ * No sale a quien está comprando un regalo. Interruptor: tienda.json → palancas.ayudaElegir. Textos: tienda.json → catalogo/elegir.
  *   <n-para-empezar plegado />                portada y rutinas
  *   <n-para-empezar categoria="cremas" />     dentro de una categoría: solo de ahí
  */
@@ -89,7 +90,8 @@ export class ParaEmpezarComponent {
   private catalogo = inject(CatalogoService);
   private contenido = inject(ContenidoService);
   private envio = inject(EnvioService);
-  protected readonly prendida = computed(() => this.contenido.palanca('ayudaElegir'));
+  private regalo = inject(RegaloService);
+  protected readonly prendida = computed(() => this.contenido.palanca('ayudaElegir') && !this.regalo.paraOtro());
   protected readonly abierta = linkedSignal(() => !this.plegado());
   private el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private injector = inject(Injector);

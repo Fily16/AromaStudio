@@ -4,6 +4,7 @@ import { CatalogoService, ListadoCatalogo } from '../../nucleo/catalogo.service'
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad, FILTROS_VACIOS } from '../../nucleo/filtros';
+import { RegaloService } from '../../nucleo/regalo.service';
 import { plural } from '../../nucleo/texto';
 import { BotonComponent, ConfianzaComponent, FiltrosActivosComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
 import { BarraListaComponent } from './partes/barra-lista.component';
@@ -92,13 +93,15 @@ export class CatalogoComponent {
   protected readonly vacio = computed(() =>
     !this.lista.verPromociones() && !this.lista.total() && (this.soloBelleza() || this.catalogo.estadoPerfumes() === 'listo'));
 
+  private paraRegalar = inject(RegaloService);
+
   constructor() {
     usarSeo('catalogo');
     this.lista.conectarUrl();
     eventoVerPagina('Catálogo');
     let primera = true;
     effect(() => {
-      this.f();
+      if (this.f().todaPiel) untracked(() => this.paraRegalar.busca.set(true));
       if (primera) { primera = false; return; }
       untracked(() => { this.tandaB.set(1); this.tandaP.set(1); });
     });

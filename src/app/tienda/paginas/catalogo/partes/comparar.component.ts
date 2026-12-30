@@ -4,6 +4,7 @@ import { ContenidoService } from '../../../nucleo/contenido.service';
 import { elegir } from '../../../nucleo/elegir';
 import { porMedida as medida } from '../../../nucleo/medida';
 import { VistaProducto } from '../../../nucleo/modelos';
+import { RegaloService } from '../../../nucleo/regalo.service';
 import { PielService } from '../../../nucleo/piel.service';
 import { paraPiel } from '../../frase';
 
@@ -43,8 +44,9 @@ export class CompararComponent {
   readonly productos = input.required<VistaProducto[]>();
   private contenido = inject(ContenidoService);
   private tuPiel = inject(PielService);
+  private regalo = inject(RegaloService);
   /** El que se recomienda de esta categoría a quien no sabe cuál; '' si está apagado o ninguno sirve a todas las pieles. (palancas.ayudaElegir) */
-  protected readonly empieza = computed(() => (this.contenido.palanca('ayudaElegir') && elegir(this.productos(), this.tuPiel.piel(), this.productos()[0]?.categoria ?? '', true)?.v.clave) || '');
+  protected readonly empieza = computed(() => (this.contenido.palanca('ayudaElegir') && !this.regalo.paraOtro() && elegir(this.productos(), this.tuPiel.piel(), this.productos()[0]?.categoria ?? '', true)?.v.clave) || '');
   protected readonly marca = computed(() => this.contenido.seccion('catalogo', 'elegir').textos['marca'] ?? '');
   protected readonly porMedida = porMedida;
   protected piel(v: VistaProducto) { return paraPiel(v.belleza?.piel ?? []) || 'Su ficha no dice para qué piel'; }

@@ -1,46 +1,57 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { CostosEnvioService } from '../nucleo/costos-envio';
 import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
-import { compararTiendas, leerTiendas } from '../nucleo/mercado';
-import { ProductoBelleza } from '../nucleo/modelos';
+import { compararTiendas } from '../nucleo/mercado';
 import { porMedida } from '../nucleo/medida';
 import { montosEnteros, soles } from '../nucleo/texto';
-import TIENDAS from '../../../../public/contenido/precios-tiendas.json';
-
-export const tiendas = leerTiendas(TIENDAS);
+import { conclusion, tiendas } from '../nucleo/tiendas';
 
 /**
- * Para quien compara antes de pagar: lo que buscaría en otra parte, aquí. Puesto en su casa, precio por medida, entre amigas, lo que
- * cobran otras tiendas y qué incluye comprar aquí. Donde otros suelen cobrar menos no se compara. (interruptor `compararPrecio`; textos.comparar_*)
+ * Para quien compara antes de pagar. A la vista, lo justo: la conclusión, el total puesto en su casa y qué incluye. Donde afuera suele costar
+ * menos no hay titular: el rango va al final, con los avisos a un toque. Plegado, los avisos por
+ * tienda con su fecha, el precio por medida y lo que sale entre 6. (interruptor `compararPrecio`; textos.comparar_*)
+ *   <n-comparar-precio [clave]="b.slug" [precio]="66" [seis]="61" [tamano]="b.tamano" />
  */
 @Component({
   selector: 'n-comparar-precio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (filas(); as l) {
+    @if (prendida()) {
       <section id="comparar" aria-labelledby="t-comparar">
         <h2 class="n-t3" id="t-comparar">{{ t('comparar_titulo') }}</h2>
-        <dl>
-          @if (l.casa.length) { <div><dt>{{ t('comparar_casa') }}</dt><dd>@for (d of l.casa; track $index) { <p>{{ d }}</p> }</dd></div> }
-          @if (otras(); as r) {
-            <div><dt>{{ t('comparar_otras') }}</dt><dd>
-              <p>{{ r.dice }}</p>
-              <ul>@for (x of r.tiendas; track x.nombre) { <li><span>{{ x.nombre || t('comparar_en_linea') }} <small>({{ x.avisos }} {{ x.avisos === 1 ? 'aviso' : 'avisos' }})</small></span><span>{{ x.precio }}</span></li> }</ul>
-              <p class="n-nota">{{ r.nota }}</p>
-            </dd></div>
-          }
-          @for (x of l.resto; track x.que) { <div><dt>{{ x.que }}</dt><dd>@for (d of x.dice; track $index) { <p>{{ d }}</p> }</dd></div> }
-          <div><dt>{{ t('comparar_aqui') }}</dt><dd><p>{{ incluye() }}</p></dd></div>
-        </dl>
+        @if (dice() && otras()!.clase !== 'rango') { <p class="dice destaca">{{ dice() }}</p> }
+        @if (casa(); as x) { <p>{{ x }}</p> }
+        <p>{{ incluye() }}</p>
+        @if (otras()?.clase === 'rango') { <p class="dice">{{ dice() }}</p> }
+        @if (otras() || mas().length) {
+          <details [open]="abierto()" (toggle)="abierto.set($any($event.target).open)">
+            <summary>{{ otras() ? t(otras()!.avisos === 1 ? 'comparar_ver_uno' : 'comparar_ver', { n: otras()!.avisos }) : t('comparar_ver_mas') }}</summary>
+            @if (otras(); as r) {
+              @if (r.puestos.length) {
+                <h3>{{ t('comparar_puestos') }}</h3>
+                <ul>@for (x of r.puestos; track $index) { <li><span>{{ x.nombre || t('comparar_en_linea') }}@if (x.plazo) { <small> · {{ x.plazo }}</small> }</span><span>@if (x.envio) { {{ dinero(x.precio) }} + {{ dinero(x.envio) }} = } @else { {{ t('comparar_gratis') }} · }<b> {{ dinero(x.precio + x.envio) }}</b></span></li> }</ul>
+              }
+              <h3>{{ t(r.avisos === 1 ? 'comparar_tabla_uno' : 'comparar_tabla') }}</h3>
+              <ul>@for (x of r.tiendas; track x.nombre) { <li><span>{{ x.nombre || t('comparar_en_linea') }}@if (x.avisos > 1) { <small> ({{ x.avisos }} avisos)</small> }</span><span>{{ dinero(x.medio) }}</span></li> }</ul>
+              @if (r.avisos > 1) { <p>{{ t('comparar_rango', { de: dinero(r.de), a: dinero(r.a), medio: dinero(r.medio) }) }}</p> }
+              <p class="n-nota">{{ t(r.avisos === 1 ? 'comparar_nota_uno' : 'comparar_nota', { n: r.avisos, fecha: r.fecha }) }} {{ r.sinTamano ? t(r.sinTamano === 1 ? 'comparar_sin_tamano_uno' : 'comparar_sin_tamano', { n: r.sinTamano }) : '' }}</p>
+            }
+            @for (x of mas(); track x.que) { <h3>{{ x.que }}</h3><p>{{ x.dice }}</p> }
+          </details>
+        }
       </section>
     }
   `,
   styles: `
-    :host { display: block; margin-top: 22px; } :host:empty { display: none; } section { scroll-margin-top: calc(var(--n-encabezado-h) + 16px); }
-    dl { margin-top: 8px; font-size: var(--n-t-chico); line-height: 1.45; } dl > div { padding-block: 10px; border-top: 1px solid var(--n-linea); } dt { font-weight: 600; } dd { margin-top: 2px; font-variant-numeric: tabular-nums; } p { text-wrap: pretty; }
-    ul { list-style: none; margin: 6px 0; padding: 0; } li { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; } li span + span { flex: none; } small { color: var(--n-gris); font-size: .875rem; }
+    :host { display: block; margin-top: 22px; } :host:empty { display: none; } section { scroll-margin-top: calc(var(--n-encabezado-h) + 16px); font-size: var(--n-t-chico); line-height: 1.45; font-variant-numeric: tabular-nums; }
+    p { margin-top: 6px; text-wrap: pretty; } .destaca { font-weight: 600; } h3 { margin-top: 12px; font-size: inherit; font-weight: 600; line-height: inherit; }
+    summary { width: fit-content; padding-block: 11px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .25em; cursor: pointer; } summary + h3 { margin-top: 0; } details[open] { padding-bottom: 12px; border-bottom: 1px solid var(--n-linea); }
+    ul { list-style: none; margin: 4px 0; padding: 0; } li { display: flex; justify-content: space-between; gap: 12px; padding-block: 3px; } li > span + span { flex: none; } small { color: var(--n-gris); font-size: .875rem; }
   `,
 })
 export class CompararPrecioComponent {
@@ -48,34 +59,38 @@ export class CompararPrecioComponent {
   private envio = inject(EnvioService);
   private costos = inject(CostosEnvioService).costos;
   private condiciones = inject(CondicionesService);
-  readonly producto = input.required<ProductoBelleza>();
+  /** La de `claveTiendas`. */
+  readonly clave = input.required<string>();
+  /** El de 1 unidad. */
+  readonly precio = input.required<number | null>();
+  readonly tamano = input('');
+  /** El de cada una llevando 6; los perfumes no tienen. */
+  readonly seis = input<number | null>(null);
+  protected readonly dinero = soles;
 
-  protected readonly filas = computed(() => {
-    const b = this.producto(), { unidad, caja6: seis } = b.precios;
-    if (!this.contenido.palanca('compararPrecio') || !unidad) return null;
-    const casa = this.envio.destino() ? [] : this.enCasa(unidad), medida = porMedida(unidad, b.tamano);
-    const seisDice = seis && seis < unidad ? [this.t('comparar_seis_dice', { precio: soles(seis), ahorro: soles(unidad - seis), total: soles(6 * (unidad - seis)) }), this.seisGratis(6 * seis)] : [];
-    const resto = [{ que: this.t('comparar_seis'), dice: seisDice }, { que: this.t('comparar_medida'), dice: [medida] }].map((x) => ({ ...x, dice: x.dice.filter(Boolean) })).filter((x) => x.dice.length);
-    return { casa: casa.filter(Boolean), resto };
+  private readonly ancla = toSignal(inject(ActivatedRoute).fragment ?? of(null), { initialValue: null });
+  /** «Ver los 16 avisos», junto al precio, lo trae aquí ya abierto. */
+  protected readonly abierto = linkedSignal(() => { this.clave(); return this.ancla() === 'comparar'; });
+
+  protected readonly prendida = computed(() => this.contenido.palanca('compararPrecio') && !!this.precio());
+  protected readonly otras = computed(() => compararTiendas(tiendas, this.clave(), this.precio(), new Date()));
+  protected readonly dice = computed(() => { const r = this.otras(); return r ? this.t(...conclusion(r, this.precio()!)) : ''; });
+  /** Sin destino elegido, el total en Lima y a provincia. Con destino, la cuenta la hace `n-destino`, justo arriba. */
+  protected readonly casa = computed(() => {
+    const { distritos, provincia } = this.costos(), lima = [...distritos.values()], precio = this.precio();
+    if (this.envio.destino() || !precio || !lima.length || !provincia) return '';
+    return this.t('comparar_casa', { de: soles(precio + Math.min(...lima.map((c) => c.desde))), a: soles(precio + Math.max(...lima.map((c) => c.hasta))), provincia: soles(precio + provincia.desde) });
+  });
+  protected readonly mas = computed(() => {
+    const uno = this.precio(), seis = this.seis();
+    const entre = uno && seis && seis < uno ? [this.t('comparar_seis_dice', { precio: soles(seis), ahorro: soles(uno - seis), total: soles(6 * (uno - seis)) }), this.seisGratis(6 * seis)].join(' ').trim() : '';
+    return [{ que: this.t('comparar_seis'), dice: entre }, { que: this.t('comparar_medida'), dice: montosEnteros(porMedida(uno, this.tamano())) }].filter((x) => x.dice);
   });
   /** Entre 6, en Lima el envío sale gratis. Solo si llega al monto del destino o, sin destino, al de cualquier distrito. */
   private seisGratis(total: number): string {
     const d = this.envio.destino(), montos = d ? [this.condiciones.gratisDesde()] : [...this.costos().distritos.values()].map((c) => c.gratisDesde);
     return montos.length && montos.every((m) => m && total >= m) ? this.t(d ? 'comparar_seis_gratis' : 'comparar_seis_gratis_lima') : '';
   }
-  /** Sin destino elegido: la cuenta entera para el distrito más barato de Lima y para provincia. Con destino la hace `n-destino`. */
-  private enCasa(precio: number): string[] {
-    const { distritos, provincia } = this.costos(), lima = [...distritos.values()].map((c) => c.desde), menos = Math.min(...lima), mas = Math.max(...[...distritos.values()].map((c) => c.hasta));
-    const v = (envio: number) => ({ precio: soles(precio), envio: soles(envio), total: soles(precio + envio) });
-    return [lima.length ? this.t('comparar_casa_lima', { ...v(menos), mas: soles(precio + mas) }) : '', provincia ? this.t('comparar_casa_provincia', v(provincia.desde)) : ''];
-  }
-  protected readonly otras = computed(() => {
-    const b = this.producto(), r = compararTiendas(tiendas, b.slug, b.precios.unidad, new Date());
-    return r && {
-      dice: this.t('comparar_mitad', { monto: soles(r.mediana) }), nota: this.t('comparar_nota', { n: r.avisos, fecha: r.fecha }),
-      tiendas: r.tiendas.map((x) => ({ nombre: x.nombre, avisos: x.avisos, precio: montosEnteros(x.de === x.a ? soles(x.de) : `${soles(x.de)} a ${soles(x.a)}`) })),
-    };
-  });
   protected readonly incluye = computed(() => {
     const d = this.envio.destino(), dias = this.envio.dias(d || 'Lima');
     return this.t(!d ? 'comparar_incluye' : d === PROVINCIA ? 'comparar_incluye_provincia' : this.envio.alRecibir(d) ? 'comparar_incluye_recibir' : 'comparar_incluye_antes', { dias });
