@@ -8,14 +8,14 @@ import { CondicionesService } from '../../nucleo/condiciones.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerProducto } from '../../nucleo/eventos';
 import { rangoRegalo } from '../../nucleo/filtros';
-import { VistaProducto } from '../../nucleo/modelos';
+import { ImagenEditable, VistaProducto } from '../../nucleo/modelos';
 import { PielService } from '../../nucleo/piel.service';
 import { RegaloService } from '../../nucleo/regalo.service';
 import { RutinasService, conRetinoide } from '../../nucleo/rutinas';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
   AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, ClientesComponent, CompararPrecioComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
-  TarjetaProductoComponent, usarSeo,
+  TarjetaProductoComponent, VisorFotosComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
 import { enFrase, pielCorta } from '../frase';
@@ -27,7 +27,7 @@ import { enlazarIngredientes } from './ingredientes';
   selector: 'n-producto-belleza',
   imports: [
     AcordeonComponent, BarraCompraComponent, BotonComponent, ClientesComponent, CompararPrecioComponent, ComprarComponent, CompromisosComponent, DestinoComponent, EnvioCortoComponent, EnvioYPagoComponent, FavoritoComponent, GuiaPielComponent, ImagenComponent, MigasComponent, OpinionesComponent, OpinionesCortoComponent, OtrasTiendasComponent, RegaloComponent, TramosComponent,
-    RouterLink, RutinaComponent, TarjetaProductoComponent,
+    RouterLink, RutinaComponent, TarjetaProductoComponent, VisorFotosComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './producto-belleza.component.html',
@@ -64,6 +64,12 @@ export class ProductoBellezaComponent {
     this.foto.set(i);
     const p = this.pista()?.nativeElement, li = p?.children[i] as HTMLElement | undefined;
     if (p && li) p.scrollLeft = li.offsetLeft;
+  }
+  protected ampliar(f: ImagenEditable) { return `${this.textos.t('foto_ampliar', 'Ver la foto en grande')}: ${f.alt}`; }
+  /** Al cerrar la foto grande, la ficha queda en la que se estaba viendo, con el foco en ella. */
+  protected volver(i: number) {
+    if (i !== this.foto()) this.verFoto(i);
+    afterNextRender(() => this.pista()?.nativeElement.children[i]?.querySelector('button')?.focus({ preventScroll: true }), { injector: this.injector });
   }
   /** Celular: la foto que quedó a la vista al deslizar. */
   protected deslizo(ev: Event) {

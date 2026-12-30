@@ -16,7 +16,13 @@
     @if (s.vista(); as v) {
       <div class="n-marco"><n-migas [pasos]="migas()" /></div>
       <section class="ficha n-marco">
-        <div class="fotos sola"><div class="grande"><n-imagen style="view-transition-name: n-producto" [imagen]="v.imagen" apoyo="50% 100%" prioridad tamanos="(max-width: 719px) 90vw, 50vw" />@if (v.esNuevo) { <span class="nuevo">Nuevo</span> }</div></div>
+        <div class="fotos sola">
+          <button type="button" class="ampliar" #ampliar [disabled]="!fotoGrande().length" [attr.aria-label]="t('foto_ampliar', 'Ver la foto en grande') + ': ' + v.imagen.alt" (click)="visor.abrir(0)">
+            <span class="grande"><n-imagen style="view-transition-name: n-producto" [imagen]="v.imagen" apoyo="50% 100%" prioridad tamanos="(max-width: 719px) 90vw, 50vw" />@if (v.esNuevo) { <span class="nuevo">Nuevo</span> }</span>
+            @if (fotoGrande().length) { <span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.200 15.200 20 20M10.500 7.500v6M7.500 10.500h6" /></svg></span> }
+          </button>
+          <n-visor-fotos #visor [fotos]="fotoGrande()" (cerrado)="ampliar.focus({ preventScroll: true })" />
+        </div>
         <div class="datos">
           <p class="marca"><a [routerLink]="['/marca', v.marcaSlug]">{{ v.marca }}</a><n-opiniones-corto [productId]="s.producto()?.id" /></p>
           <h1>{{ v.nombreCorto }}<span>Perfume{{ genero() ? ' ' + genero().toLowerCase() : '' }}@if (v.tamano) {, {{ v.tamano }}}</span></h1>

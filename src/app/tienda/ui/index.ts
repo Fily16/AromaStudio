@@ -36,3 +36,4 @@ export * from './opiniones.component';
 export * from './para-empezar.component';
 export * from './clientes.component';
 export * from './comparar-precio.component';
+export * from './visor-fotos.component';

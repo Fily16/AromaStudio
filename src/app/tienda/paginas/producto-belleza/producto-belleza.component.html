@@ -6,7 +6,7 @@
       <div class="fotos" [class.sola]="fotos().length < 2">
         <ul class="pista" #pista tabindex="0" aria-label="Fotos del producto" (scroll)="deslizo($event)">
           @for (f of fotos(); track f.src; let i = $index) {
-            <li [class.vista]="foto() === i" [class.sigue]="siguen().includes(i)"><n-imagen class="grande" [style.view-transition-name]="foto() === i ? 'n-producto' : null" [imagen]="f" [encaje]="p.foto || i ? 'cubrir' : 'contener'" [apoyo]="i ? '50% 50%' : '50% 80%'" [prioridad]="!i" tamanos="(max-width: 719px) 80vw, 50vw" /></li>
+            <li [class.vista]="foto() === i" [class.sigue]="siguen().includes(i)"><button type="button" class="ampliar" [attr.aria-label]="ampliar(f)" (click)="visor.abrir(i)"><n-imagen class="grande" [style.view-transition-name]="foto() === i ? 'n-producto' : null" [imagen]="f" [encaje]="p.foto || i ? 'cubrir' : 'contener'" [apoyo]="i ? '50% 50%' : '50% 80%'" [prioridad]="!i" tamanos="(max-width: 719px) 80vw, 50vw" /><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.200 15.200 20 20M10.500 7.500v6M7.500 10.500h6" /></svg></span></button></li>
           }
         </ul>
         @if (fotos().length > 1) {
@@ -16,6 +16,7 @@
             }
           </ul>
         }
+        <n-visor-fotos #visor [fotos]="fotos()" (cerrado)="volver($event)" />
       </div>
 
       <div class="datos">

@@ -440,7 +440,17 @@
     "sigue_aqui": "Tu pedido sigue aquí",
     "elige_categoria": "Elige por categoría",
     "negocios_corto": "Negocios",
-    "vistos": "Vistos recientemente"
+    "vistos": "Vistos recientemente",
+    "foto_ampliar": "Ver la foto en grande",
+    "foto_foto": "Foto",
+    "foto_de": "de",
+    "foto_anterior": "Foto anterior",
+    "foto_siguiente": "Foto siguiente",
+    "foto_acercar": "Acercar",
+    "foto_alejar": "Alejar",
+    "foto_cerrar": "Cerrar",
+    "foto_ayuda_dedo": "Toca dos veces o usa dos dedos para acercar",
+    "foto_ayuda_raton": "Haz clic en la foto para acercar"
   },
   "paginas": {
     "inicio": {

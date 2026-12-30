@@ -11,9 +11,10 @@ import { CanalPerfume, ImagenEditable, VistaProducto } from '../../nucleo/modelo
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import { claveTiendas } from '../../nucleo/tiendas';
+import { IMAGEN_RESPALDO } from '../../nucleo/validar-contenido';
 import {
   AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompararPrecioComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent,
-  OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent, plazoCorto, usarSeo,
+  OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent, VisorFotosComponent, plazoCorto, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
 import { enFrase, olor } from '../frase';
@@ -23,7 +24,7 @@ import { enFrase, olor } from '../frase';
   selector: 'n-perfume',
   imports: [
     AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompararPrecioComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, OtrasTiendasComponent, RouterLink,
-    OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent,
+    OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent, VisorFotosComponent,
   ],
   providers: [FichaPerfumeStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -109,6 +110,14 @@ export class PerfumeComponent {
     const id = this.id(), r = this.contenido.tienda().perfumes.recortes[id];
     return r ? { src: `contenido/img/perfumes/${id}.webp`, srcMovil: `contenido/img/perfumes/${id}-m.webp`, alt: '', ancho: r.ancho, alto: r.alto } : null;
   });
+
+  /** La foto para verla en grande. Las propias traen una copia mayor sobre blanco (`<id>-blanco.webp`); las del panel, la suya. Sin foto, nada. */
+  protected readonly fotoGrande = computed<ImagenEditable[]>(() => {
+    const f = this.s.vista()?.imagen;
+    if (!f || f.src === IMAGEN_RESPALDO) return [];
+    return [{ ...f, src: f.src.replace(/^(contenido\/img\/perfumes\/\d+)\.webp$/, '$1-blanco.webp'), srcMovil: f.src }];
+  });
+  protected t(clave: string, respaldo: string) { return this.contenido.t(clave, respaldo); }
 
   private boton = viewChild<ElementRef<HTMLElement>>('comprar');
   protected readonly botonALaVista = aLaVista(this.boton);

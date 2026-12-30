@@ -8,6 +8,10 @@
 .fotos > ul { list-style: none; padding: 0; position: absolute; inset: 0 0 0 auto; width: 60px; display: grid; grid-auto-rows: minmax(0, 75px); gap: 8px; }
 .fotos button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: var(--n-foto); border-radius: var(--n-radio); overflow: hidden; cursor: pointer; }
 .fotos button n-imagen { display: block; height: 100%; }
+/* La foto principal es un botón: tocarla la abre en grande. La lupa lo dice desde la esquina. */
+.fotos .ampliar { position: relative; height: auto; font: inherit; color: inherit; text-align: left; cursor: zoom-in; -webkit-tap-highlight-color: transparent; } .fotos .ampliar:disabled { cursor: default; } .fotos .ampliar n-imagen.grande { height: auto; }
+.ampliar:focus-visible { outline-offset: -2px; }
+.lupa { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffffffd9; pointer-events: none; } .lupa svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
 .fotos [aria-pressed='true'] { box-shadow: inset 0 0 0 1px var(--n-tinta); } .fotos [aria-pressed='true'] n-imagen { transform: scale(.9); }
 
 .marca a { display: inline-block; padding: 13px 12px; margin: -13px -12px; color: var(--n-gris); font-size: var(--n-t-chico); text-decoration: none; } .marca a:hover { text-decoration: underline; text-underline-offset: .25em; }
