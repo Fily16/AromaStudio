@@ -31,11 +31,11 @@ import { montosEnteros, soles } from '../nucleo/texto';
       @if (!e.destino()) { <p>{{ belleza() ? t('envio_belleza', '') : t('envio', '') }}</p> }
       @else {
         <dl>
-          <div><dt>Envío{{ e.aProvincia() ? ' por Shalom' : ' por inDrive' }}</dt><dd>{{ c.gratis() ? 'Gratis' : e.rango() ? 'aprox. ' + e.rango() : t('envio_confirmar', 'Se confirma por WhatsApp') }}</dd></div>
+          <div><dt>Envío{{ e.aProvincia() ? ' por Shalom' : ' por inDrive' }}</dt><dd>{{ c.gratis() ? 'Gratis' : e.rango() ? e.aprox() + e.rango() : t('envio_confirmar', 'Se confirma por WhatsApp') }}</dd></div>
           @if (dias(); as x) { <div><dt>Llega en</dt><dd>{{ x }}</dd></div> }
-          @if (suma(); as s) { @if (e.rango()) { <div class="total"><dt>Total {{ s.de }}</dt><dd>{{ c.gratis() ? dinero(s.total) : 'aprox. ' + e.sumadoA(s.total) }}</dd></div> } }
+          @if (suma(); as s) { @if (e.rango()) { <div class="total"><dt>Total {{ s.de }}</dt><dd>{{ c.gratis() ? dinero(s.total) : e.aprox() + e.sumadoA(s.total) }}</dd></div> } }
         </dl>
-        @if (e.aProvincia()) { <p>{{ t('envio_sube', 'Sube si llevas más cantidad.') }}</p> }
+        @if (e.aProvincia()) { <p>{{ sube() }}</p> }
         @if (paraGratis(); as x) { <p>{{ x }}</p> }
       }
     </div> }
@@ -78,6 +78,8 @@ export class DestinoComponent {
     const v = { falta: soles(this.c.faltan()), destino: this.e.destino(), monto: soles(this.c.gratisDesde()) };
     return this.c.faltan() ? this.contenido.t('envio_gratis_falta', '', v) : this.contenido.t('envio_gratis_desde', '', v);
   });
+  /** A provincia: hasta cuántas unidades vale el precio o, si se pasó, que se confirma. */
+  protected readonly sube = computed(() => { const n = this.e.hastaUnidades(); return !n ? this.t('envio_sube', '') : this.e.costo()?.clase === 'desde' ? this.contenido.t('envio_pasado', '', { n: n + 1 }) : this.contenido.t('envio_hasta', '', { n }); });
   protected readonly provincia = PROVINCIA;
   protected readonly grupos = [{ nombre: 'Lima', distritos: DISTRITOS_LIMA.slice(0, 43) }, { nombre: 'Callao', distritos: DISTRITOS_LIMA.slice(43) }];
   protected t(clave: string, respaldo: string) { return montosEnteros(this.contenido.t(clave, respaldo)); }

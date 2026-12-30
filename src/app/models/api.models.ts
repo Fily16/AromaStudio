@@ -341,6 +341,23 @@ export interface FunnelCount {
   total: number;
 }
 
+/** Opinión de un comprador, como la ve el panel (GET /admin/reviews). */
+export interface BuyerReview {
+  id: number;
+  orderCode: string;
+  productSlug: string | null;
+  productId: number | null;
+  rating: number;
+  text: string;
+  name: string;
+  place: string | null;
+  bought: string;
+  createdAt: string;
+  status: 'PENDIENTE' | 'PUBLICADA' | 'OCULTA';
+  hideReason: 'INSULTOS' | 'DATOS_PERSONALES' | 'NO_ES_DE_LA_COMPRA' | null;
+  reply: string | null;
+}
+
 export interface ProfitReport {
   granularity: string;
   periods: ProfitPeriod[];

@@ -52,11 +52,7 @@ export class InicioComponent {
 
   /** Lima y provincia con el mismo peso: cómo se paga, cuándo llega, cuánto cuesta y qué pasa si falla. Cada « · » del texto es un renglón. */
   protected readonly motivos = computed(() => this.s('portada').items.map((i) => {
-    const e = this.envio, lima = DISTRITOS_LIMA.flatMap((d) => e.costoDe(d) ?? []);
-    const texto = montosEnteros(rellenar(i.texto, {
-      dias_lima: e.dias(DISTRITOS_LIMA[0]), dias_provincia: e.dias(PROVINCIA), costo_provincia: e.sumadoA(0, e.costoDe(PROVINCIA)),
-      costo_lima: lima.length ? e.sumadoA(0, { desde: Math.min(...lima.map((c) => c.desde)), hasta: Math.max(...lima.map((c) => c.hasta)), gratisDesde: 0 }) : '',
-    }));
+    const texto = montosEnteros(rellenar(i.texto, { dias_lima: this.envio.dias(DISTRITOS_LIMA[0]), dias_provincia: this.envio.dias(PROVINCIA) }));
     const m = i.titulo ? null : /^(.+?) (en .+)$/.exec(texto);
     return { id: i.id, titulo: m ? m[1] : i.titulo, dice: (m ? m[2] : texto).split(' · ').filter(Boolean) };
   }));

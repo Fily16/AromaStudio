@@ -6,6 +6,7 @@ import { ViajaDirective } from '../movimiento/transicion';
 import { ComprarComponent } from './comprar.component';
 import { FavoritoComponent } from './guardar.component';
 import { ImagenComponent } from './imagen.component';
+import { OtrasTiendasCortoComponent } from './otras-tiendas.component';
 import { precioDeHoy } from './precio-hoy';
 import { PrecioComponent } from './precio.component';
 
@@ -24,7 +25,7 @@ export function pielEnTarjeta(piel: string[]): string {
  */
 @Component({
   selector: 'n-tarjeta',
-  imports: [RouterLink, ViajaDirective, ComprarComponent, FavoritoComponent, ImagenComponent, PrecioComponent],
+  imports: [RouterLink, ViajaDirective, ComprarComponent, FavoritoComponent, ImagenComponent, OtrasTiendasCortoComponent, PrecioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let v = producto();
@@ -45,7 +46,7 @@ export function pielEnTarjeta(piel: string[]): string {
           @if (piel(); as x) { <span class="piel">{{ x }}</span> }
           <span class="nombre">@if (v.tamano) {<span class="tam primero">{{ v.tamano }} · </span>}{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam ultimo"> · {{ v.tamano }}</span>}</span>
         </a></h3>
-      <div class="hoy"><n-precio [precio]="precio()" />@if (conEnvio(); as x) { <p>{{ x }}</p> }</div>
+      <div class="hoy"><n-precio [precio]="precio()" />@if (v.belleza; as b) { <n-otras-tiendas-corto [slug]="b.slug" [precio]="b.precios.unidad" /> }@if (conEnvio(); as x) { <p>{{ x }}</p> }</div>
       <n-comprar [producto]="v" />
     </article>
   `,
@@ -73,7 +74,7 @@ export function pielEnTarjeta(piel: string[]): string {
     .sirve, .piel { font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve { grid-row: 2; } .piel { grid-row: 3; }
     .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; } .primero { display: none; }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
-    .hoy { padding-top: 10px; align-self: end; } .hoy p { margin-top: 3px; font-size: .875rem; line-height: 1.35; font-weight: 600; } n-comprar { padding-top: 12px; }
+    .hoy { padding-top: 10px; } .hoy p { margin-top: 3px; font-size: .875rem; line-height: 1.35; font-weight: 600; } n-comprar { padding-top: 12px; }
     /* Celular: más productos por pantalla. Se recorta la pared de la foto, no el envase; el nombre va en un renglón, con el tamaño primero. */
     @media (max-width: 719px) {
       :host { padding-bottom: 18px; } .foto { aspect-ratio: 10 / 11; } .foto n-imagen:not(.sola) ::ng-deep img { object-position: 50% 66% !important; }

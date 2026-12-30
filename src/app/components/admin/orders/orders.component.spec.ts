@@ -159,6 +159,23 @@ describe('OrdersComponent: productos de belleza', () => {
     expect(cobro('CONSOLIDADO', 7)).toBe('Cobrar al recibir (solo la belleza)S/ 192.00 + envío');
   });
 
+  it('«Pedir opinión» sale solo en pedidos terminados y abre el WhatsApp del cliente con su enlace', () => {
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(null);
+    const base2 = { paymentStatus: 'PAGADO', clientPhone: '+51 955 444 333' };
+    const lista = [{ ...order(1, 'AS-0001', 'Ana Pérez', [[YARA, 1]]), ...base2 }, { ...order(2, 'AS-0002', 'Luis', [[YARA, 1]]), ...base2, paymentStatus: 'PENDIENTE_RESTO' },
+      { ...order(3, 'AS-0003', 'Eva', [[YARA, 1]]), ...base2, clientPhone: 'ADMIN' }] as Order[];
+    const { el } = setup(lista);
+    const botones = [...el.querySelectorAll('button')].filter((b) => b.textContent!.includes('Pedir opinión'));
+    expect(botones.length).toBe(1);
+    expect(abrir).not.toHaveBeenCalled();
+    botones[0].click();
+    const url = new URL(abrir.mock.calls[0][0] as string);
+    expect(url.pathname).toBe('/51955444333');
+    expect(url.searchParams.get('text')).toContain('Hola Ana,');
+    expect(url.searchParams.get('text')).toContain('https://aromastudiope.com/opinar?codigo=AS-0001\n');
+    abrir.mockRestore();
+  });
+
   it('un pedido sin belleza se ve igual que siempre', () => {
     const { fixture, cmp, el } = setup([{ ...ANA, deliveryMethod: 'LIMA', shippingAddress: null } as Order]);
     cmp.toggleOrderDetail(ANA.id);

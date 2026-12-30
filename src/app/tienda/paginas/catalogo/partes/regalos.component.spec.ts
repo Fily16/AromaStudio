@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ListadoCatalogo } from '../../../nucleo/catalogo.service';
 import { EnvioService } from '../../../nucleo/envio.service';
-import { montar } from '../../../nucleo/pruebas.ayuda';
+import { montar, precioFijo } from '../../../nucleo/pruebas.ayuda';
 import { ListaBellezaComponent } from './lista-belleza.component';
 import { RegalosComponent } from './regalos.component';
 
@@ -23,8 +23,10 @@ describe('regalos', () => {
     const f = TestBed.createComponent(ListaBellezaComponent), el: HTMLElement = f.nativeElement;
     f.componentRef.setInput('productos', l.resultados()); f.componentRef.setInput('conEnvio', true); f.detectChanges();
     const dice = () => limpio(el.querySelector('.hoy p')!);
-    expect(dice()).toBe('S/ 74 a S/ 94 con envío');
-    TestBed.inject(EnvioService).elegir('Los Olivos'); f.detectChanges(); expect(dice()).toBe('S/ 76 a S/ 82 con envío');
+    expect(dice()).toBe('S/ 79 a S/ 94 con envío');
+    TestBed.inject(EnvioService).elegir('Los Olivos'); f.detectChanges(); expect(dice()).toBe('S/ 82 con envío');
+    precioFijo(false); f.detectChanges(); expect(dice()).toBe('aprox. S/ 76 a S/ 82 con envío');
+    precioFijo(true);
     f.componentRef.setInput('conEnvio', false); f.detectChanges(); expect(el.querySelector('.hoy p')).toBeNull();
   });
 });

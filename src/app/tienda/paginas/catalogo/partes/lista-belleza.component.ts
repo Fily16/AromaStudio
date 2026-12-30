@@ -38,12 +38,13 @@ export class ListaBellezaComponent {
   readonly conEnvio = input(false);
   private envio = inject(EnvioService);
   private readonly general = computed(() => {
-    const c = [...DISTRITOS_LIMA, PROVINCIA].flatMap((d) => this.envio.costoDe(d) ?? []);
+    const c = [...DISTRITOS_LIMA, PROVINCIA].flatMap((d) => this.envio.costoDe(d, 1) ?? []);
     return c.length ? { desde: Math.min(...c.map((x) => x.desde)), hasta: Math.max(...c.map((x) => x.hasta)), gratisDesde: 0 } : null;
   });
   protected sumado(v: VistaProducto): string {
-    const x = this.conEnvio() && v.precio.valor !== null ? this.envio.sumadoA(v.precio.valor, this.envio.costo() ?? (this.envio.destino() ? null : this.general())) : '';
-    return x && `${x} con envío`;
+    if (!this.conEnvio() || v.precio.valor === null) return '';
+    const d = this.envio.destino(), c = d ? this.envio.costoDe(d, 1) : this.general(), x = this.envio.sumadoA(v.precio.valor, c);
+    return x && `${d ? this.envio.aprox(c) : ''}${x} con envío`;
   }
   private piel = inject(PielService);
   private contenido = inject(ContenidoService);

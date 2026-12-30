@@ -60,7 +60,7 @@ describe('rutinas.json', () => {
     e.elegir('Ancón');
     expect(s.fraseEnvio(500)).toBe('');
     e.elegir(PROVINCIA);
-    expect(sin(s.fraseEnvio(500))).toBe('Envío aparte, aprox. S/ 20.');
+    expect(sin(s.fraseEnvio(500))).toBe('Envío aparte, S/ 20.');
   });
 });
 
@@ -106,9 +106,9 @@ describe('portada, ficha y bolsa dicen lo mismo', () => {
     const t = TIENDA.textos, i = TIENDA.paginas.inicio.secciones.find((s) => s.id === 'portada')!.items!, de = (id: string) => i.find((x) => x.id === id)!;
     expect([de('original').titulo, `${de('entregados').texto}.`]).toEqual([t.sello_original, t.entregados]);
     expect(de('lima').texto.split(' · ').filter((x) => [t.sello_recibir, t.sello_mal].includes(x))).toHaveLength(2);
-    expect(de('provincia').texto.split(' · ')).toContain(t.sello_mal_provincia);
+    expect(t.sello_mal_provincia.startsWith(de('provincia').texto.split(' · ').at(-1)!)).toBe(true);
     // El mismo peso: tantos renglones para Lima como para provincia.
-    expect(de('provincia').texto.split(' · ')).toHaveLength(de('lima').texto.split(' · ').length);
+    expect([de('lima'), de('provincia')].map((x) => x.texto.split(' · ').length)).toEqual([4, 4]);
   });
   it('el regalo ofrece primero los sueltos, y el retinal avisa del embarazo', () => {
     montar();

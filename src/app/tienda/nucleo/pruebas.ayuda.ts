@@ -7,7 +7,9 @@ import { Observable, of } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { ConsolidadoStateService } from '../../services/consolidado-state.service';
 import { Product, Promotion } from '../../models/api.models';
+import ENVIOS from '../../../../public/contenido/envios.json';
 import { ContenidoService } from './contenido.service';
+import { CostosEnvioService, leerCostos } from './costos-envio';
 
 /** Montaje común de las pruebas del núcleo (solo lo usan los *.spec.ts). */
 export function perfume(id: number, extra: Partial<Product> = {}): Product {
@@ -27,6 +29,9 @@ export function pack(id: number, productIds: number[], stockQty = 2): Promotion 
 export function enConsulta(slug: string): void {
   TestBed.inject(ContenidoService)['todos'].update((l) => l.map((p) => (p.slug === slug ? { ...p, venta: 'consultar' as const, precios: { ...p.precios, unidad: null } } : p)));
 }
+
+/** Con el interruptor `precioFijo` de envios.json en ese valor, esté como esté el archivo. `montar()` lo enciende. */
+export function precioFijo(si: boolean): void { TestBed.inject(CostosEnvioService).costos.set(leerCostos({ ...ENVIOS, precioFijo: si })); }
 
 export interface Montaje { productos?: Observable<Product[]>; stock?: Record<number, number>; promos?: Promotion[]; api?: Partial<ApiService>; abierto?: boolean; consolidado?: Partial<ConsolidadoStateService>; providers?: (Provider | EnvironmentProviders)[] }
 
@@ -50,5 +55,7 @@ export function montar(m: Montaje = {}) {
       ...(m.providers ?? []),
     ],
   });
-  return { abierto, http: TestBed.inject(HttpTestingController) };
+  const http = TestBed.inject(HttpTestingController);
+  precioFijo(true);
+  return { abierto, http };
 }

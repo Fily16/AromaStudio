@@ -273,7 +273,7 @@ export class PedidoStore {
       clientName: this.nombre().trim(), clientPhone: this.celular().trim(),
       channel: conPerfumes ? this.cart.catalogType() || 'CONSOLIDADO' : 'STOCK', deliveryMethod: this.entrega(),
       shippingName: shalom ? quien.nombre : '', shippingDni: shalom ? this.recibeDni().trim() : '', shippingPhone: shalom ? quien.celular : '',
-      shippingAddress: a ? `Shalom ${[a.nombre, a.direccion].filter(Boolean).join(' - ')}` : shalom ? '' : distritoEscrito(this.distrito()),
+      shippingAddress: a ? `Shalom ${[a.nombre, a.direccion].filter(Boolean).join(' - ')}`.slice(0, 255) : shalom ? '' : distritoEscrito(this.distrito()),
       shippingDepartment: a?.departamento ?? '', shippingAgency: a?.nombre ?? '',
       items: conPerfumes ? this.cart.getOrderItems() : [], promotions: conPerfumes ? this.cart.getPromoLines() : [],
     };
@@ -288,6 +288,12 @@ export class PedidoStore {
   private fotoReventa(p: Product): string | null {
     const src = this.catalogo.desdePerfume(p).imagen.src;
     return src.startsWith('contenido/img/perfumes/') ? new URL(src, document.baseURI).href : p.imageUrl;
+  }
+
+  /** Con precio fijo, el pedido lleva el monto de su envío; no si es gratis o se suma a otro pedido, que ya tenía el suyo. */
+  private envioFijo(): Pick<PedidoGuardado, 'envio'> {
+    const c = this.envio.costoDe(this.entrega() === 'SHALOM' ? PROVINCIA : valido(this.distrito()));
+    return c?.clase && !this.envioGratis() && !this.sumarAPedido() ? { envio: { monto: c.desde, ...(c.clase === 'desde' ? { desde: true } : {}) } } : {};
   }
 
   /** Copia fija de lo que se va a pedir, con los precios que muestra la bolsa. */
@@ -310,7 +316,7 @@ export class PedidoStore {
       cliente: { nombre: this.nombre().trim(), celular: this.celular().trim() },
       entrega: { tipo: this.entrega() || 'LIMA', nombre: shalom ? quien.nombre : '', telefono: shalom ? quien.celular : '',
         destino: shalom ? [this.agencia()?.departamento, this.agencia()?.nombre].filter(Boolean).join(' - ') : distritoEscrito(this.distrito()) },
-      cambioPrecio: false, cambioDatos: false, intentoPrevio: false, alRecibir: this.pagaAlRecibir(), envioGratis: this.envioGratis(), regalo: this.regalo.es(),
+      cambioPrecio: false, cambioDatos: false, intentoPrevio: false, alRecibir: this.pagaAlRecibir(), envioGratis: this.envioGratis(), regalo: this.regalo.es(), ...this.envioFijo(),
     };
   }
 

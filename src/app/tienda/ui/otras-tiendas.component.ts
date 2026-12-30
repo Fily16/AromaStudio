@@ -25,3 +25,17 @@ export class OtrasTiendasComponent {
     return r && { dice: montosEnteros(this.contenido.t('otras_tiendas', '', { monto: soles(r.mediana) })), vistos: this.contenido.t('otras_tiendas_vistos', '', { n: r.avisos, fecha: r.fecha }) };
   });
 }
+
+/** Lo mismo en un renglón, para la tarjeta de una lista: «Otras tiendas: S/ 90». Con la misma regla y la misma caducidad. (textos.otras_tiendas_corto) */
+@Component({
+  selector: 'n-otras-tiendas-corto',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `{{ texto() }}`,
+  styles: `:host { display: block; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); } :host:empty { display: none; } @media (min-width: 1000px) { :host { font-size: .875rem; } }`,
+})
+export class OtrasTiendasCortoComponent {
+  readonly slug = input.required<string>();
+  readonly precio = input.required<number | null>();
+  private contenido = inject(ContenidoService);
+  protected readonly texto = computed(() => { const r = referenciaMercado(mercado, this.slug(), this.precio(), new Date()); return r ? montosEnteros(this.contenido.t('otras_tiendas_corto', '', { monto: soles(r.mediana) })) : ''; });
+}

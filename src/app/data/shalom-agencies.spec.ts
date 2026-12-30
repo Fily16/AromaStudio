@@ -1,17 +1,22 @@
 import { SHALOM_AGENCIES, SHALOM_DEPARTMENTS } from './shalom-agencies';
 
 const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-const deptos = new Map([...SHALOM_DEPARTMENTS, 'Ayacucho'].map((d) => [norm(d), d]));
+const deptos = new Map(SHALOM_DEPARTMENTS.map((d) => [norm(d), d]));
 
 describe('Agencias Shalom', () => {
   it('cada departamento tiene agencias y cada agencia, un departamento de la lista', () => {
     expect([...new Set(SHALOM_AGENCIES.map((a) => a.departamento))].sort()).toEqual([...SHALOM_DEPARTMENTS].sort());
     expect([...SHALOM_DEPARTMENTS].sort((a, b) => a.localeCompare(b, 'es'))).toEqual(SHALOM_DEPARTMENTS);
-    expect(SHALOM_AGENCIES.length).toBe(296);
+    expect(SHALOM_AGENCIES.length).toBe(513);
   });
   it('dentro de un departamento no se repite el nombre (el carrito busca por nombre)', () => {
     const claves = SHALOM_AGENCIES.map((a) => `${a.departamento}|${a.nombre}`);
     expect(new Set(claves).size).toBe(claves.length);
+  });
+  it('el nombre dice de qué distrito o provincia es: en el pedido solo queda «departamento - nombre»', () => {
+    const l = (t: string) => ` ${norm(t).replace(/[^a-z0-9]+/g, ' ').trim()} `;
+    expect(SHALOM_AGENCIES.filter((a) => !l(a.nombre).includes(l(a.distrito!)) && !l(a.nombre).includes(l(a.provincia!)) && !/Pucallpa|Quillabamba|Cerro de Pasco|Pichanaki/.test(a.nombre)).map((a) => a.nombre)).toEqual([]);
+    expect(Math.max(...SHALOM_AGENCIES.map((a) => a.nombre.length))).toBeLessThan(90);
   });
   it('si la dirección termina en un departamento («…, distrito - provincia - departamento, Ref. …»), es el mismo', () => {
     let revisadas = 0;
@@ -24,13 +29,10 @@ describe('Agencias Shalom', () => {
     expect(mal).toEqual([]);
     expect(revisadas).toBeGreaterThan(120);
   });
-  it('las que no lo dicen al final de la dirección siguen en su departamento real', () => {
-    const real: Record<string, string> = {
-      Abancay: 'Apurímac', Ambo: 'Huánuco', 'Bagua Grande': 'Amazonas', 'Cajamarca Co': 'Cajamarca', Celendin: 'Cajamarca', 'Cruz\u00a0de Motupe': 'Lima',
-      Cutervo: 'Cajamarca', 'Iquitos Co Jr. Pablo Rossell': 'Loreto', Jicamarca: 'Lima', 'La Oroya': 'Junín', 'Los Organos': 'Piura', 'Miraflores Arequipa': 'Arequipa',
-      'Nueva Cajamarca': 'San Martín', 'Nuevo Lurin': 'Lima', Paijan: 'La Libertad', 'San Antonio': 'Moquegua', 'Sicuani Co Ovalo San Andres': 'Cusco',
-      'Av Socabaya - Los Toritos': 'Arequipa', Tuman: 'Lambayeque', 'Av. Lampa': 'Puno', 'Aahh Santa Rosa Piura': 'Piura', 'Mi Peru': 'Callao',
-    };
-    for (const [nombre, d] of Object.entries(real)) expect(SHALOM_AGENCIES.filter((a) => a.nombre === nombre).map((a) => a.departamento), nombre).toEqual([d]);
+  it('nombres legibles: ni todo en mayúsculas, ni teléfonos, ni agencias de prueba, y todas con distrito y provincia', () => {
+    for (const a of SHALOM_AGENCIES) {
+      const t = `${a.nombre} | ${a.direccion}`;
+      expect([t, /\p{Ll}/u.test(a.nombre) && /\p{Ll}/u.test(a.direccion), !!a.distrito && !!a.provincia, /\b9\d{2}[ -]?\d{3}[ -]?\d{3}\b|prueba|por definir|\\u/i.test(t)]).toEqual([t, true, true, false]);
+    }
   });
 });

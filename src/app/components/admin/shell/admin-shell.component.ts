@@ -43,6 +43,13 @@ import { NsoStateService } from '../../../services/nso-state.service';
                 <span class="adm-nav-badge">{{ pendingReviews() }}</span>
               }
             </a>
+            <a routerLink="/admin/opiniones" routerLinkActive="active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/></svg>
+              Opiniones
+              @if (pendingOpinions() > 0) {
+                <span class="adm-nav-badge">{{ pendingOpinions() }}</span>
+              }
+            </a>
             <a routerLink="/admin/nso" routerLinkActive="active" title="Notificación Sanitaria: qué perfumes se pueden vender e importar">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
               NSO
@@ -94,6 +101,8 @@ export class AdminShellComponent {
   menuOpen = signal(false);
   consolidado = signal<number | null>(null);
   pendingReviews = signal(0);
+  /** Opiniones de compradores por publicar. */
+  pendingOpinions = signal(0);
 
   constructor() {
     this.api.getActiveConsolidado().subscribe({
@@ -103,6 +112,10 @@ export class AdminShellComponent {
     // Badge de la cola de revisión (posibles duplicados esperando decisión)
     this.api.getPendingReviewCount().subscribe({
       next: (r) => this.pendingReviews.set(r?.pending ?? 0),
+      error: () => {}
+    });
+    this.api.getPendingBuyerReviews().subscribe({
+      next: (r) => this.pendingOpinions.set(r?.pending ?? 0),
       error: () => {}
     });
     // Badge NSO: perfumes con un NSO parecido esperando que la dueña confirme

@@ -228,6 +228,21 @@ Lamentamos los inconvenientes y agradecemos mucho su comprensión. 🙏`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
+  /** Pedido terminado (pagado o aceptado) de un cliente con celular: recién ahí se le pide su opinión. */
+  canAskReview = (o: Order) => (o.paymentStatus === 'PAGADO' || o.paymentStatus === 'VERIFICADO') && (o.clientPhone || '').replace(/\D/g, '').length >= 9;
+  /** Abre el WhatsApp del cliente con el mensaje escrito; lo envía la persona del panel. */
+  askReview(o: Order) {
+    this.openClientWhatsapp(o.clientPhone,
+`Hola ${o.clientName.trim().split(/\s+/)[0]}, te escribimos de Nurevia por tu pedido ${o.orderCode}.
+
+¿Cómo te fue con tu compra? Cuéntanos la verdad, buena o mala: les sirve a otras personas y a nosotros para mejorar.
+
+Se escribe en un minuto aquí:
+https://aromastudiope.com/opinar?codigo=${encodeURIComponent(o.orderCode)}
+
+Solo te pedirá el celular con el que compraste. Gracias.`);
+  }
+
   // ===== Aviso masivo de devolución (imprevisto de stock: se devuelve la separación) =====
   showRefundBlast = signal(false);
   /** Pedidos ya avisados; se guarda en el navegador para no perder el avance si recargas. */

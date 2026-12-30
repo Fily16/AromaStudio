@@ -1,7 +1,8 @@
 // API local de prueba para la tienda: copia de los datos PÚBLICOS, sin tocar producción.
 // Uso: node herramientas/api-local/servidor.mjs   (y en otra terminal: npx ng serve -c local)
-// Escenarios: GET http://localhost:8099/__escenario?consolidado=abierto|programado|cerrado&stock=real|mucho&promos=si|no&fallo=si|no&lento=0..60000&pedido=normal|mudo
+// Escenarios: GET http://localhost:8099/__escenario?consolidado=abierto|programado|cerrado&stock=real|mucho&promos=si|no&fallo=si|no&lento=0..60000&pedido=normal|mudo&entregado=si|no
 //   pedido=mudo: el pedido SÍ se registra pero la respuesta se pierde (para probar que reintentar no duplica).
+//   entregado=si: todos los pedidos de prueba cuentan como entregados (para poder opinar).
 // PUERTO=8100 node … para tener otra copia sin tocar la de siempre.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
@@ -20,14 +21,51 @@ const belleza = new Map(JSON.parse(readFileSync(join(aqui, '../../public/conteni
 const envios = JSON.parse(readFileSync(join(aqui, '../../public/contenido/envios.json'), 'utf8'));
 const llano = (t) => (t ?? '').toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const gratisDesde = new Map(envios.rangos.flatMap((x) => x.distritos.map((d) => [llano(d), x.gratisDesde ?? Infinity])));
-const inicial = { consolidado: 'cerrado', stock: 'real', promos: 'no', fallo: 'no', lento: '0', pedido: 'normal' };
+const inicial = { consolidado: 'cerrado', stock: 'real', promos: 'no', fallo: 'no', lento: '0', pedido: 'normal', entregado: 'no' };
 let esc = { ...inicial };
 const pedidos = new Map();
 const porClave = new Map(); // requestKey -> código
 let n = 9000;
 const hojas = new Map(); // Libro de Reclamaciones: requestKey -> { code, createdAt }. No guarda lo que se escribe.
 const camino = new Map(); // Contador del camino a la compra: solo fecha, paso y equipo.
+const opiniones = []; // Arranca vacía a propósito: nunca poner opiniones de ejemplo.
 const HORA = 3600e3;
+const nueve = (t) => String(t ?? '').replace(/\D/g, '').slice(-9);
+const mayus = (w) => w[0].toUpperCase() + w.slice(1).toLowerCase();
+/** Igual que ReviewService del servidor: «Ana María Pérez Soto» -> «Ana P.». */
+const nombreCorto = (t) => { const w = (t ?? '').split(/[^\p{L}\p{M}'-]+/u).filter((x) => /\p{L}/u.test(x) && !/^(de|del|la|las|los|y)$/i.test(x));
+  return !w.length ? '' : w.length === 1 ? mayus(w[0]) : `${mayus(w[0])} ${mayus(w[w.length >= 4 ? 2 : 1])[0]}.`; };
+const publicadas = (vale) => {
+  const l = opiniones.filter((x) => x.status === 'PUBLICADA' && vale(x)).reverse();
+  return { average: l.length ? Math.round(l.reduce((s, x) => s + x.rating, 0) / l.length * 10) / 10 : null, count: l.length,
+    stars: Object.fromEntries([5, 4, 3, 2, 1].map((s) => [s, l.filter((x) => x.rating === s).length])),
+    reviews: l.slice(0, 100).map(({ id, name, place, createdAt, bought, rating, text, reply, productSlug, productId }) =>
+      ({ id, name, place, month: createdAt.slice(0, 7), bought, rating, text, reply, productSlug, productId })) };
+};
+/** Devuelve [código, cuerpo] con las mismas reglas del servidor (sin límite de intentos). */
+function opinar(b) {
+  const mal = (field, message) => [400, { field, message }], text = (b.text ?? '').replace(/\s+/g, ' ').trim();
+  if (!Number.isInteger(b.rating) || b.rating < 1 || b.rating > 5) return mal('rating', 'Elige de 1 a 5 estrellas.');
+  if (text.length < 10) return mal('text', 'Cuéntanos un poco más: mínimo 10 letras.');
+  if (text.length > 600) return mal('text', 'Tu opinión es muy larga: máximo 600 letras.');
+  if (!b.orderCode?.trim()) return mal('orderCode', 'Escribe el código de tu pedido.');
+  if (!nueve(b.phone)) return mal('phone', 'Escribe el celular con el que compraste.');
+  const o = pedidos.get(b.orderCode.trim().toUpperCase());
+  if (!o || nueve(o.clientPhone) !== nueve(b.phone)) return [404, { message: 'No encontramos un pedido con esos datos.' }];
+  if (!['PAGADO', 'VERIFICADO'].includes(estado(o))) return [409, { code: 'NO_ENTREGADO', message: 'Podrás dejar tu opinión cuando tu pedido esté entregado y pagado.' }];
+  const linea = b.productSlug ? o.beautyItems.find((x) => x.slug === b.productSlug) : b.productId ? o.items.find((x) => x.product?.id === b.productId) : null;
+  if ((b.productSlug || b.productId) && !linea) return mal(b.productSlug ? 'productSlug' : 'productId', 'Ese producto no está en tu pedido.');
+  const de = (x) => x.productName ?? x.promoName ?? `${x.product.brand} ${x.product.name}`;
+  const todo = [...o.beautyItems, ...o.items, ...o.promos].map(de), productSlug = b.productSlug || null, productId = (!productSlug && b.productId) || null;
+  const vieja = opiniones.find((x) => x.orderCode === o.orderCode && x.productSlug === productSlug && x.productId === productId);
+  if (vieja && vieja.rating === b.rating && vieja.text === text) return [200, { status: vieja.status }];
+  if (vieja) return [409, { code: 'YA_OPINO', message: 'Ya recibimos tu opinión sobre esta compra. Gracias.' }];
+  opiniones.push({ id: opiniones.length + 1, orderCode: o.orderCode, productSlug, productId, rating: b.rating, text, status: 'PENDIENTE', hideReason: null, reply: null,
+    name: nombreCorto(b.displayName) || nombreCorto(o.clientName) || 'Cliente', place: o.deliveryMethod === 'LIMA' ? 'Lima' : o.shippingDepartment || null,
+    bought: linea ? de(linea) : todo[0] + (todo.length > 1 ? ` y ${todo.length - 1} más` : ''), createdAt: new Date().toISOString() });
+  return [200, { status: 'PENDIENTE' }];
+}
+const estado = (o) => (esc.entregado === 'si' ? 'VERIFICADO' : o.paymentStatus);
 
 const stock = () => esc.stock === 'mucho'
   ? Object.fromEntries(productos.filter((p) => p.stockPricePen).map((p, i) => [p.id, (i % 7) + 1])) : stockReal;
@@ -84,7 +122,7 @@ function reparto({ channel, beautyItems, deliveryMethod, shippingAddress }, pide
 
 /** Sin sesión, el servidor solo devuelve esto: nada de celular, DNI, dirección ni agencia. */
 const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'payOnDelivery', 'freeShipping', 'createdAt', 'clientName', 'detailsChanged'];
-const publico = (o) => Object.fromEntries(PUBLICO.filter((k) => k in o).map((k) => [k, o[k]]));
+const publico = (o) => Object.fromEntries(PUBLICO.filter((k) => k in o).map((k) => [k, k === 'paymentStatus' ? estado(o) : o[k]]));
 
 /** POST /orders: pedido nuevo o «sumar a mi pedido». Los perfumes se suman línea por línea, como el servidor. */
 function registrar(b) {
@@ -143,6 +181,11 @@ createServer(async (req, res) => {
   const lim = +(u.searchParams.get('limit') ?? 8);
   if (req.method === 'GET') {
     let m;
+    if (r === '/reviews/store') return enviar(200, publicadas(() => true));
+    if (r === '/reviews') { const slug = u.searchParams.get('slug'), id = +u.searchParams.get('productId');
+      return slug || id ? enviar(200, publicadas((x) => (slug ? x.productSlug === slug : x.productId === id))) : enviar(400, { message: 'Falta el producto.' }); }
+    if (r === '/admin/reviews') return enviar(200, [...opiniones].reverse());
+    if (r === '/admin/reviews/pending-count') return enviar(200, { pending: opiniones.filter((x) => x.status === 'PENDIENTE').length });
     if (r === '/admin/funnel') return enviar(200, [...camino.values()]);
     if (r === '/products') return enviar(200, productos);
     if (r === '/products/suggest') return enviar(200, buscar(u.searchParams.get('q') ?? '').slice(0, lim));
@@ -160,6 +203,15 @@ createServer(async (req, res) => {
       // Como el servidor en su segunda etapa: el celular es obligatorio. Aquí no hay límite de intentos.
       if (!cel(req.headers['x-order-phone'])) return enviar(400, { message: 'Se requiere el celular del pedido.' });
       return o && cel(o.clientPhone) === cel(req.headers['x-order-phone']) ? enviar(200, publico(o)) : enviar(404, { message: 'No encontramos un pedido con esos datos.' }); }
+  }
+  if (req.method === 'POST' && r === '/reviews') return enviar(...opinar(b));
+  const mod = req.method === 'POST' && r.match(/^\/admin\/reviews\/(\d+)\/(publish|hide|reply)$/);
+  if (mod) {
+    const x = opiniones.find((y) => y.id === +mod[1]);
+    if (!x) return enviar(404, { message: 'Esa opinión ya no existe.' });
+    if (mod[2] === 'hide' && !['INSULTOS', 'DATOS_PERSONALES', 'NO_ES_DE_LA_COMPRA'].includes(b.reason)) return enviar(400, { field: 'reason', message: 'Elige el motivo para ocultarla.' });
+    Object.assign(x, mod[2] === 'reply' ? { reply: b.text?.trim() || null } : mod[2] === 'hide' ? { status: 'OCULTA', hideReason: b.reason } : { status: 'PUBLICADA', hideReason: null });
+    return enviar(200, x);
   }
   if (req.method === 'POST' && r === '/funnel') {
     const step = u.searchParams.get('paso'), device = u.searchParams.get('equipo');

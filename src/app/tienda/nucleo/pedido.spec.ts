@@ -12,7 +12,7 @@ import { FichaPerfumeStore, PromocionStore } from './ficha-perfume.store';
 import { PedidoGuardado, mensajePedido } from './pedido-guardado';
 import { ESPERA_MS, PedidoStore } from './pedido.store';
 import { ApplicationRef, signal } from '@angular/core';
-import { Montaje, montar, pack, perfume } from './pruebas.ayuda';
+import { Montaje, montar, pack, perfume, precioFijo } from './pruebas.ayuda';
 
 const MSG = '«Lattafa Khamrah» ya no está disponible. Retíralo de tu pedido para continuar.';
 const falla = (ids: number[]) => throwError(() => new HttpErrorResponse({ status: 400, error: { message: MSG, unavailableProductIds: ids } }));
@@ -299,6 +299,26 @@ describe('un solo pedido registrado', () => {
     expect([w.fase(), w.pedido(), w.nombre()]).toEqual(['bolsa', null, 'Ana']);
     w.olvidarDatos();
     expect([recargar().nombre(), w.agencia()]).toEqual(['', null]);
+  });
+  it('con precio fijo, el mensaje dice el envío y el total, y el pedido guarda ese monto; con rangos, el total sin envío y nada más', () => {
+    const dice = (s: PedidoStore) => s.mensajeWhatsApp().replace(/\u00a0/g, ' ');
+    for (const [fijo, distrito] of [[true, 'Lince'], [false, 'Lince'], [true, 'Ancón']] as const) {
+      const { s } = armar(() => of(orden({ totalPen: 64, beautyItems: [renglon(1, 64)] })), { perfumes: 0, belleza: 1 }); precioFijo(fijo);
+      s.entrega.set('LIMA'); s.distrito.set(distrito); s.confirmar();
+      const p = s.pedido()!, va = fijo && distrito === 'Lince';
+      expect([fijo, distrito, dice(s).includes('*Envío:* S/ 15'), dice(s).includes('*Total con envío:* S/ 79'), p.envio]).toEqual([fijo, distrito, va, va, va ? { monto: 15 } : undefined]);
+      TestBed.resetTestingModule();
+    }
+  });
+  it('un pedido hecho con la lista vieja de agencias se sigue viendo igual; para el próximo, si su agencia ya no está, se vuelve a elegir', () => {
+    const { s } = armar(() => of(orden({ totalPen: 459, beautyItems: [renglon(6, 59)] })));
+    s.entrega.set('SHALOM'); s.recibeDni.set('45678912'); s.agencia.set({ nombre: 'Huaraz', direccion: 'Una dirección de antes', departamento: 'Ancash' }); s.departamento.set('Ancash');
+    s.confirmar();
+    const v = recargar();
+    expect([v.fase(), v.mensajeWhatsApp().includes('Destino: Ancash - Huaraz'), v.agencia(), v.departamento()]).toEqual(['listo', true, null, 'Ancash']);
+    TestBed.inject(BolsaBellezaService).fijar(TOCOBO, 1);
+    const w = recargar(); w.recibeDni.set('45678912');
+    expect([w.entrega(), w.revisar()]).toEqual(['SHALOM', 'Elige tu agencia Shalom, o toca «No veo mi agencia».']);
   });
   it('lo guardado dañado no rompe la página', () => {
     localStorage.setItem('nurevia_pedido_v1', '{"quedan":0,"pedido":{"codigo":"AS-1","lineas":3}}');

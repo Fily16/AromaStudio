@@ -8,7 +8,8 @@ import { CompromisosComponent, EnvioYPagoComponent } from '../ui/compromiso.comp
 import { EnvioGratisComponent } from '../ui/envio-gratis.component';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { CondicionesService, envioGratis } from './condiciones.service';
-import { EnvioService, PROVINCIA, leerCostos } from './envio.service';
+import { leerCostos } from './costos-envio';
+import { EnvioService, PROVINCIA } from './envio.service';
 import { PedidoStore } from './pedido.store';
 import { RegaloService } from './regalo.service';
 import { montar, perfume } from './pruebas.ayuda';
@@ -69,10 +70,10 @@ describe('envío gratis y pago al recibir', () => {
     f.componentRef.setInput('precio', 64); f.componentRef.setInput('belleza', true); corto.componentRef.setInput('belleza', true);
     const limpio = (x: { detectChanges(): void; nativeElement: HTMLElement }, q = '') => { x.detectChanges(); return (q ? x.nativeElement.querySelector(q)! : x.nativeElement).textContent!.replace(/[\s\u00a0]+/g, ' ').trim(); };
     const dice = () => limpio(f, '[role=status]');
-    expect([dice() === 'Lima: aprox. S/ 10 a S/ 30, gratis desde S/ 149 según distrito. Provincia: aprox. S/ 20.', !dice().includes('Llega'), limpio(corto)]).toEqual([true, true, 'envío desde S/ 10']);
+    expect([dice() === 'Lima: S/ 15, S/ 18 o S/ 30, gratis desde S/ 149 según distrito. Provincia: S/ 20 hasta 5 unidades.', !dice().includes('Llega'), limpio(corto)]).toEqual([true, true, 'envío desde S/ 15']);
     e.elegir('Lince');
-    for (const x of ['Envío por inDriveaprox. S/ 10 a S/ 15', 'Llega en1 a 2 días', 'Total de 1 unidad con envíoaprox. S/ 74 a S/ 79', 'Gratis desde S/ 149 en productos de belleza.']) expect(dice()).toContain(x);
-    expect(limpio(corto)).toBe('envío S/ 10 a S/ 15');
+    for (const x of ['Envío por inDriveS/ 15', 'Llega en1 a 2 días', 'Total de 1 unidad con envíoS/ 79', 'Gratis desde S/ 149 en productos de belleza.']) expect(dice()).toContain(x);
+    expect(limpio(corto)).toBe('envío S/ 15');
     b.fijar(SOL, 2); expect(dice()).toContain('Te faltan S/ 21 para el envío gratis a Lince.');
     b.fijar(FOAM, 1); expect([dice(), limpio(corto)]).toEqual(['Envío por inDriveGratisLlega en1 a 2 díasTotal con envíoS/ 211', 'envío gratis']);
     e.elegir('Ancón'); expect([dice().includes('ratis'), dice().includes('Llega en1 a 2 días desde el pago')]).toEqual([false, true]);

@@ -1,49 +1,48 @@
 import { ShalomAgency } from '../../data/shalom-agencies';
 
 /**
- * Buscar una agencia Shalom por como la gente llama a su ciudad, no por el nombre de la agencia:
- * «Pucallpa» figura como Callería y Manantay. Sin tildes y con hasta una letra equivocada.
+ * Buscar una agencia Shalom por como la gente llama a su ciudad: su distrito, su provincia, su departamento o el nombre
+ * común («Pucallpa» figura como Callería, en Coronel Portillo). Sin tildes y con hasta una letra equivocada.
  */
 
-/** Ciudad o departamento → [departamento, lo que dicen sus agencias, lo que dicen las de al lado]. Sin lo segundo, la lista no tiene ninguna ahí. */
-type Lugar = readonly [departamento: string, en?: string, cerca?: string];
-const LUGARES: Record<string, Lugar> = {
-  // Capitales de departamento.
-  Chachapoyas: ['Amazonas', '', 'pedro ruiz'], Huaraz: ['Ancash', 'huaraz'], Abancay: ['Apurímac', 'abancay'], Arequipa: ['Arequipa', 'arequipa'],
-  Ayacucho: ['Ayacucho'], Cajamarca: ['Cajamarca', 'cajamarca co'], Callao: ['Callao', 'callao'], Cusco: ['Cusco', 'cusco'], Huancavelica: ['Huancavelica', 'huancavelica'],
-  Huánuco: ['Huánuco', '', 'ambo'], Ica: ['Ica', 'ica av|ica urb|grau con marcavelica|tinguina|parcona'], Huancayo: ['Junín', 'huancayo'], Trujillo: ['La Libertad', 'trujillo'],
-  Chiclayo: ['Lambayeque', 'chiclayo'], Lima: ['Lima'], Iquitos: ['Loreto', 'iquitos|maynas'], 'Puerto Maldonado': ['Madre de Dios', 'tambopata tambopata|pto maldonado|las piedras'],
-  Moquegua: ['Moquegua', 'moquegua'], 'Cerro de Pasco': ['Pasco'], Piura: ['Piura', 'piura piura|santa rosa piura|castilla piura|26 de octubre|105 piura'], Puno: ['Puno', 'puno puno|incas puno|salcedo puno'],
-  Moyobamba: ['San Martín', '', 'nueva cajamarca|rioja'], Tacna: ['Tacna', 'tacna'], Tumbes: ['Tumbes', 'tumbes'], Pucallpa: ['Ucayali', 'coronel portillo'],
-  // Departamentos que no se llaman como su capital.
-  Amazonas: ['Amazonas'], Ancash: ['Ancash'], Apurímac: ['Apurímac'], Junín: ['Junín'], 'La Libertad': ['La Libertad'], Lambayeque: ['Lambayeque', 'lambayeque centro'], Loreto: ['Loreto'],
-  'Madre de Dios': ['Madre de Dios'], Pasco: ['Pasco'], 'San Martín': ['San Martín'], Ucayali: ['Ucayali'],
-  // Ciudades y provincias.
-  Tarapoto: ['San Martín', '', 'picota|bellavista'], Juanjuí: ['San Martín', '', 'saposoa|bellavista'], Rioja: ['San Martín', 'rioja', 'nueva cajamarca'], Yurimaguas: ['Loreto'],
-  Jaén: ['Cajamarca', 'jaen'], Cajabamba: ['Cajamarca', '', 'cajamarca co'], Bagua: ['Amazonas', 'bagua'], Utcubamba: ['Amazonas', 'bagua grande'],
-  Chimbote: ['Ancash', 'chimbote|santa elvira|los pescadores'], Santa: ['Ancash', 'chimbote|santa elvira|los pescadores'], Huarmey: ['Ancash', '', 'casma'],
-  Barranca: ['Lima', 'barranca'], Huacho: ['Lima', 'huacho', 'huaura'], Cañete: ['Lima', '', 'mala'], 'San Vicente de Cañete': ['Lima', '', 'mala'], Huaral: ['Lima', 'huaral'],
-  Chincha: ['Ica', '', 'pisco'], 'Chincha Alta': ['Ica', '', 'pisco'], Pisco: ['Ica', 'pisco pisco|pisco ica'], Nasca: ['Ica', 'nasca|nazca'], Marcona: ['Ica', 'marcona'],
-  Camaná: ['Arequipa', '', 'majes'], Mollendo: ['Arequipa', '', 'matarani'], Islay: ['Arequipa', 'islay'], 'El Pedregal': ['Arequipa', 'majes'], Majes: ['Arequipa', 'majes'], Ilo: ['Moquegua'],
-  Juliaca: ['Puno', 'san roman'], 'San Román': ['Puno', 'san roman'], Ilave: ['Puno', '', 'puno puno'], Ayaviri: ['Puno', '', 'azangaro'], Quillabamba: ['Cusco'], 'La Convención': ['Cusco'],
-  Urubamba: ['Cusco', 'urubamba', 'calca'], Yauri: ['Cusco', 'espinar'], Canchis: ['Cusco', 'sicuani|canchis'],
-  Paita: ['Piura', '', 'piura piura'], Sullana: ['Piura', 'sullana piura'], Talara: ['Piura', '', 'el alto|los organos|mancora'], Chulucanas: ['Piura', '', 'tambo grande'], Tambogrande: ['Piura', 'tambo grande'], Ayabaca: ['Piura', '', 'paimas'],
-  Chepén: ['La Libertad', '', 'guadalupe|pacasmayo'], Huamachuco: ['La Libertad', '', 'otuzco'], 'Casa Grande': ['La Libertad', '', 'paijan'], Ascope: ['La Libertad', '', 'paijan'], Huanchaco: ['La Libertad', 'huanchaco', 'trujillo'],
-  Motupe: ['Lambayeque', '', 'olmos'], Jauja: ['Junín', '', 'huancayo'], Satipo: ['Junín', 'satipo'], Chanchamayo: ['Junín', 'chanchamayo'], 'Tingo María': ['Huánuco', 'tingo maria'], Huanta: ['Ayacucho'],
-  'La Merced': ['Junín', 'la merced chanchamayo'], Tarma: ['Junín', 'tarma'], 'La Oroya': ['Junín', 'la oroya'], Oxapampa: ['Pasco', 'oxapampa'], Andahuaylas: ['Apurímac', 'andahuaylas'], Sicuani: ['Cusco', 'sicuani'], Calca: ['Cusco', 'calca'],
-  Máncora: ['Piura', 'mancora'], Sechura: ['Piura', 'sechura'], Huancabamba: ['Piura', 'huancabamba'], Chota: ['Cajamarca', 'chota'], Cutervo: ['Cajamarca', 'cutervo'], Celendín: ['Cajamarca', 'celendin'], Bambamarca: ['Cajamarca', 'bambamarca'],
-  Tocache: ['San Martín', 'tocache'], 'Nueva Cajamarca': ['San Martín', 'nueva cajamarca'], Bellavista: ['San Martín', 'san martin bellavista'], Picota: ['San Martín', 'picota'], Ferreñafe: ['Lambayeque', 'ferrenafe'], Olmos: ['Lambayeque', 'olmos'],
-  Pacasmayo: ['La Libertad', 'pacasmayo'], Virú: ['La Libertad', 'viru'], Otuzco: ['La Libertad', 'otuzco'], Casma: ['Ancash', 'casma'], Caraz: ['Ancash', 'caraz'], Desaguadero: ['Puno', 'desaguadero'], Azángaro: ['Puno', 'azangaro'],
+/** Ciudades que no se llaman como su distrito ni su provincia, o que son más que su distrito → [provincia, distrito que va primero]. */
+const LUGARES: Record<string, readonly [provincia: string, distrito?: string]> = {
+  Pucallpa: ['Coronel Portillo', 'Callería'], 'Puerto Maldonado': ['Tambopata'], Iquitos: ['Maynas', 'Iquitos'], 'Cerro de Pasco': ['Pasco', 'Chaupimarca'], Moquegua: ['Mariscal Nieto', 'Moquegua'],
+  Tarapoto: ['San Martín', 'Tarapoto'], Chimbote: ['Santa', 'Chimbote'], Juliaca: ['San Román', 'Juliaca'], Ayacucho: ['Huamanga', 'Ayacucho'], 'Tingo María': ['Leoncio Prado', 'Rupa Rupa'],
+  Cañete: ['Cañete', 'San Vicente de Cañete'], Chincha: ['Chincha', 'Chincha Alta'], Nasca: ['Nazca', 'Nazca'], Quillabamba: ['La Convención', 'Santa Ana'], 'La Merced': ['Chanchamayo', 'La Merced'], Bagua: ['Bagua', 'Bagua'], Espinar: ['Espinar'], Sicuani: ['Canchis', 'Sicuani'],
+  Huamachuco: ['Sánchez Carrión', 'Huamachuco'], Talara: ['Talara', 'Pariñas'], 'La Oroya': ['Yauli', 'La Oroya'],
 };
 /** Otras formas de escribirlas. */
 const TAMBIEN: Record<string, string> = {
-  cuzco: 'Cusco', huamanga: 'Ayacucho', 'pto maldonado': 'Puerto Maldonado', 'cerro pasco': 'Cerro de Pasco', 'nuevo chimbote': 'Chimbote', nazca: 'Nasca', 'san juan de marcona': 'Marcona', pedregal: 'El Pedregal',
-  calleria: 'Pucallpa', 'coronel portillo': 'Pucallpa', tambopata: 'Puerto Maldonado', maynas: 'Iquitos', 'cerro de pasco pasco': 'Cerro de Pasco', 'leoncio prado': 'Tingo María', espinar: 'Yauri',
+  cuzco: 'Cusco', huamanga: 'Ayacucho', 'pto maldonado': 'Puerto Maldonado', 'cerro pasco': 'Cerro de Pasco', nazca: 'Nasca', 'san juan de marcona': 'Marcona', pedregal: 'Majes', 'el pedregal': 'Majes', 'coronel portillo': 'Pucallpa',
+  tambopata: 'Puerto Maldonado', maynas: 'Iquitos', 'leoncio prado': 'Tingo María', yauri: 'Espinar', 'la convencion': 'Quillabamba', 'chincha alta': 'Chincha', tambogrande: 'Tambo Grande', 'pedro ruiz': 'Jazán', pichanaki: 'Bajo Pichanaqui', pichanaqui: 'Bajo Pichanaqui',
+  'san vicente': 'San Vicente de Cañete', vitarte: 'Ate', sjl: 'San Juan de Lurigancho', sjm: 'San Juan de Miraflores', smp: 'San Martín de Porres', surco: 'Santiago de Surco', cercado: 'Cercado de Lima',
+};
+/** Provincias donde la lista no tiene agencia, con su capital si se llama distinto: se ven las de su departamento. */
+const SIN_AGENCIA: Record<string, string> = {
+  Amazonas: 'Condorcanqui, Rodríguez de Mendoza', Ancash: 'Aija, Antonio Raymondi, Asunción, Bolognesi, Chiquián, Corongo, Mariscal Luzuriaga, Ocros, Pallasca, Cabana, Pomabamba, Recuay, Sihuas', Apurímac: 'Antabamba, Aymaraes, Chalhuanca, Chincheros, Grau, Chuquibambilla',
+  Arequipa: 'Condesuyos, Chuquibamba, La Unión de Arequipa, Cotahuasi', Ayacucho: 'Cangallo, Huanca Sancos, La Mar, Lucanas, Puquio, Parinacochas, Coracora, Paucar del Sara Sara, Pausa, Querobamba, Fajardo, Huancapi, Vilcas Huamán', Cajamarca: 'Santa Cruz de Succhabamba',
+  Cusco: 'Acomayo, Canas, Yanaoca, Paruro, Paucartambo', Huancavelica: 'Acobamba, Angaraes, Lircay, Castrovirreyna, Churcampa, Huaytará, Tayacaja, Pampas', Huánuco: 'Dos de Mayo, Huacaybamba, Huamalíes, Llata, Lauricocha, Marañón, Pachitea, Panao, Puerto Inca, Yarowilca',
+  Ica: 'Palpa', Junín: 'Junín', 'La Libertad': 'Bolívar, Gran Chimú, Cascas, Julcán, Pataz, Tayabamba, Santiago de Chuco', Lima: 'Cajatambo, Canta, Yauyos', Loreto: 'Datem del Marañón, Loreto, Nauta, Mariscal Castilla, Caballococha, Requena, Contamana', 'Madre de Dios': 'Manú',
+  Moquegua: 'Omate', Pasco: 'Daniel Alcides Carrión, Yanahuanca', Puno: 'Carabaya, Macusani, Huancané, Lampa, Moho, San Antonio de Putina, Putina, Sandia, Yunguyo', Tacna: 'Candarave, Jorge Basadre, Locumba, Tarata', Ucayali: 'Atalaya, Purús',
 };
 
 export const llano = (t: string): string => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const CLAVES = new Map([...Object.keys(LUGARES).map((n) => [llano(n), n] as const), ...Object.entries(TAMBIEN)]);
-export const CIUDADES: readonly string[] = Object.keys(LUGARES);
+
+/** Todo lo que se reconoce como lugar: `departamento` solo si la lista no tiene agencia ahí. */
+interface Lugar { nombre: string; departamento?: string }
+let deLista: readonly ShalomAgency[] = [], claves = new Map<string, Lugar>();
+function lugares(lista: readonly ShalomAgency[]): Map<string, Lugar> {
+  if (lista === deLista) return claves;
+  const m = new Map<string, Lugar>(), van = (n: string, departamento?: string) => { const k = llano(n); if (k && !m.has(k)) m.set(k, { nombre: n, departamento }); };
+  Object.keys(LUGARES).forEach((n) => van(n));
+  for (const campo of ['departamento', 'provincia', 'distrito'] as const) for (const a of lista) van(a[campo] ?? '');
+  for (const [k, n] of Object.entries(TAMBIEN)) m.set(k, { nombre: n });
+  for (const [d, l] of Object.entries(SIN_AGENCIA)) for (const n of l.split(', ')) van(n, d);
+  deLista = lista;
+  return (claves = m);
+}
+export const ciudades = (lista: readonly ShalomAgency[]): string[] => [...new Set([...lugares(lista).values()].map((l) => l.nombre))];
 
 /** Una letra de más, de menos, cambiada o dos en desorden. */
 export function casiIgual(a: string, b: string): boolean {
@@ -64,44 +63,43 @@ export interface HallazgoAgencias {
   hay: boolean;
 }
 
-function lugarDe(q: string): string {
-  const exacto = CLAVES.get(q);
-  if (exacto) return exacto;
-  // A medio escribir: solo si no puede ser otra.
-  if (q.length >= 4) { const van = new Set([...CLAVES].filter(([k]) => k.startsWith(q)).map(([, n]) => n)); if (van.size === 1) return [...van][0]; }
-  return '';
+/** Con el nombre completo o, a medio escribir, solo si no puede ser otro. */
+function lugarDe(m: Map<string, Lugar>, q: string): Lugar | undefined {
+  if (m.has(q) || q.length < 4) return m.get(q);
+  const van = [...m].filter(([k]) => k.startsWith(q)).map(([, l]) => l);
+  return new Set(van.map((l) => l.nombre)).size === 1 ? van[0] : undefined;
 }
-/** «agencia Pucallpa», «Tarapoto San Martín»: la ciudad más larga que se nombra; con una letra equivocada, al final. */
-function lugarDentro(q: string): string {
-  const dentro = [...CLAVES].filter(([k]) => k.length > 3 && ` ${q} `.includes(` ${k} `)).sort((a, b) => b[0].length - a[0].length);
-  // «Tarapoto San Martín»: manda la ciudad, no el departamento.
-  const ciudad = dentro.find(([, n]) => LUGARES[n][0] !== n) ?? dentro[0];
-  return ciudad?.[1] ?? '';
+/** «agencia Pucallpa», «Tarapoto San Martín»: la ciudad más larga que se nombra; el departamento, si no hay ciudad. */
+function lugarDentro(m: Map<string, Lugar>, q: string, departamentos: ReadonlySet<string>): Lugar | undefined {
+  const dentro = [...m].filter(([k]) => k.length > 3 && ` ${q} `.includes(` ${k} `)).sort((a, b) => b[0].length - a[0].length).map(([, l]) => l);
+  return dentro.find((l) => !departamentos.has(l.nombre)) ?? dentro[0];
 }
-const lugarParecido = (q: string) => (q.length < 5 ? '' : [...CLAVES].find(([k]) => casiIgual(k, q))?.[1] ?? '');
+const lugarParecido = (m: Map<string, Lugar>, q: string) => (q.length < 5 ? undefined : [...m].find(([k]) => casiIgual(k, q))?.[1]);
 
 export function ubicarAgencias(lista: readonly ShalomAgency[], consulta: string): HallazgoAgencias {
   const q = llano(consulta), nada: HallazgoAgencias = { halladas: [], ciudad: '', departamento: '', hay: false };
   if (q.length < 2) return nada;
-  const enLugar = (n: string): HallazgoAgencias => {
-    const [departamento, en, cerca] = LUGARES[n], suyas = lista.filter((a) => a.departamento === departamento);
-    const con = (frases?: string) => (frases ? suyas.filter((a) => { const t = ` ${llano(`${a.nombre} ${a.direccion}`)} `; return frases.split('|').some((f) => t.includes(` ${f} `)); }) : []);
-    const esDepartamento = llano(n) === llano(departamento), ahi = esDepartamento && !en ? (cerca || !suyas.length ? [] : suyas) : con(en);
-    const primero = ahi.length ? ahi : con(cerca);
-    // Un departamento trae todas; una ciudad con agencia, solo las suyas; sin agencia, las de su departamento.
-    const resto = esDepartamento || !ahi.length ? suyas.filter((a) => !primero.includes(a)) : [];
-    return { halladas: [...primero, ...resto], ciudad: n, departamento, hay: ahi.length > 0 };
+  const m = lugares(lista);
+  const enLugar = ({ nombre: n, departamento }: Lugar): HallazgoAgencias => {
+    if (departamento) return { halladas: lista.filter((a) => a.departamento === departamento), ciudad: n, departamento, hay: false };
+    const [provincia, distrito] = LUGARES[n] ?? [n, n];
+    // Primero su distrito; después el resto de su provincia, los distritos que se llaman igual y su departamento.
+    const nivel = (a: ShalomAgency) => (a.provincia === provincia ? (a.distrito === distrito ? 0 : 1) : a.distrito === n ? 2 : a.departamento === n ? 3 : 4);
+    const halladas = lista.map((a) => [nivel(a), a] as const).filter(([v]) => v < 4).sort((a, b) => a[0] - b[0]).map(([, a]) => a);
+    return { halladas, ciudad: n, departamento: halladas[0]?.departamento ?? '', hay: halladas.length > 0 };
   };
   const general = (igual: (palabra: string, clave: string) => boolean): HallazgoAgencias => {
-    const claves = q.split(' '), dice = (t: string) => { const p = llano(t).split(' '); return claves.every((c) => p.some((x) => igual(x, c))); };
-    const van = lista.filter((a) => dice(`${a.nombre} ${a.direccion}`)), porNombre = van.filter((a) => dice(a.nombre));
-    return { ...nada, halladas: [...porNombre, ...van.filter((a) => !porNombre.includes(a))], hay: van.length > 0 };
+    const palabras = q.split(' '), dice = (t: string) => { const p = llano(t).split(' '); return palabras.every((c) => p.some((x) => igual(x, c))); };
+    const van = lista.filter((a) => dice(`${a.nombre} ${a.distrito} ${a.provincia} ${a.departamento} ${a.direccion}`)), porNombre = new Set(van.filter((a) => dice(`${a.nombre} ${a.distrito} ${a.provincia}`)));
+    return { ...nada, halladas: [...porNombre, ...van.filter((a) => !porNombre.has(a))], hay: van.length > 0 };
   };
-  const lugar = lugarDe(q);
+  // «Pucallpa Ucayali»: la ciudad, con su departamento detrás.
+  const suyo = lista.map((a) => ` ${llano(a.departamento)}`).find((d) => q.endsWith(d) && lugarDe(m, q.slice(0, -d.length)));
+  const lugar = lugarDe(m, q) ?? (suyo && lugarDe(m, q.slice(0, -suyo.length)));
   if (lugar) return enLugar(lugar);
   const directas = general((x, c) => x.startsWith(c));
   if (directas.hay) return directas;
-  const otro = lugarDentro(q) || lugarParecido(q);
+  const otro = lugarDentro(m, q, new Set(lista.map((a) => a.departamento))) ?? lugarParecido(m, q);
   return otro ? enLugar(otro) : general((x, c) => x.startsWith(c) || (c.length >= 5 && casiIgual(x, c)));
 }
 
@@ -117,6 +115,6 @@ export function cuentaAgencias(h: HallazgoAgencias, texto: string, t: (clave: st
 const PENDIENTE = ' (agencia por coordinar)';
 export const agenciaPorCoordinar = (lugar: string, departamento = ''): ShalomAgency => ({ nombre: lugar.replace(/[\s*_~`<>]+/g, ' ').trim().slice(0, 80) + PENDIENTE, direccion: '', departamento });
 export const estaPorCoordinar = (a: { nombre: string } | null | undefined): boolean => !!a?.nombre.endsWith(PENDIENTE);
-/** La que quedó guardada en este navegador. */
+/** La que quedó guardada en este navegador, aunque la lista nueva le haya puesto tildes, puntos o la ciudad delante. null: ya no está y se vuelve a elegir. */
 export const recordarAgencia = (lista: readonly ShalomAgency[], nombre: string, departamento: string): ShalomAgency | null =>
-  lista.find((a) => a.nombre === nombre && a.departamento === departamento) ?? (nombre.length > PENDIENTE.length && nombre.endsWith(PENDIENTE) ? { nombre, direccion: '', departamento } : null);
+  lista.find((a) => a.departamento === departamento && [a.nombre, a.nombre.replace(/^[^:]+: /, '')].some((n) => llano(n) === llano(nombre))) ?? (nombre.length > PENDIENTE.length && nombre.endsWith(PENDIENTE) ? { nombre, direccion: '', departamento } : null);

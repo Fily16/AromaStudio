@@ -25,7 +25,7 @@ const CORTAS = 6;
       @if (visibles().length) {
         <ul class="agencias">
           @for (a of visibles(); track a.departamento + a.nombre) {
-            <li><button type="button" (click)="elegir(a)"><b>{{ a.nombre }}</b>{{ a.direccion }}</button></li>
+            <li><button type="button" (click)="elegir(a)"><b>{{ a.nombre }}</b>{{ varios() ? a.departamento + '. ' : '' }}{{ a.direccion }}</button></li>
           }
         </ul>
         @if (halladas().length > visibles().length) { <button type="button" class="n-enlace ver" (click)="todas.set(true)">Ver las {{ halladas().length }}</button> }
@@ -61,6 +61,8 @@ export class AgenciaShalomComponent {
   protected readonly todas = signal(false);
   private readonly hallazgo = computed(() => ubicarAgencias(SHALOM_AGENCIES, this.texto()));
   protected readonly halladas = computed(() => this.hallazgo().halladas);
+  /** «Miraflores» está en Lima y en Arequipa: se dice cuál es cuál. */
+  protected readonly varios = computed(() => this.halladas().some((a) => a.departamento !== this.halladas()[0].departamento));
   protected readonly libre = signal(false);
   protected readonly lugar = signal('');
   protected readonly porCoordinar = computed(() => estaPorCoordinar(this.s.agencia()));

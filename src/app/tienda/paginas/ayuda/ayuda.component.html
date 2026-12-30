@@ -39,7 +39,7 @@
                 <input type="search" autocomplete="off" [placeholder]="s.textos['lugar']" [value]="lugar()" (input)="escribirLugar($any($event.target).value)"></label>
               <p class="nota" role="status">{{ conteo() }}</p>
               @if (visibles().length) {
-                <ul>@for (a of visibles(); track $index) { <li><b>{{ a.nombre }}</b><span>{{ a.direccion }}</span></li> }</ul>
+                <ul>@for (a of visibles(); track $index) { <li><b>{{ a.nombre }}</b><span>{{ a.departamento === agencias()[0].departamento && a.departamento === agencias().at(-1)!.departamento ? '' : a.departamento + '. ' }}{{ a.direccion }}</span></li> }</ul>
                 @if (agencias().length > visibles().length) { <button class="n-enlace" type="button" (click)="todas.set(true)">Ver las {{ agencias().length }}</button> }
               }
             </div>
