@@ -134,7 +134,7 @@ function envioDe(o) {
 }
 
 /** Sin sesión, el servidor solo devuelve esto: nada de celular, DNI, dirección ni agencia. */
-const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'payOnDelivery', 'freeShipping', 'shippingPen', 'createdAt', 'clientName', 'detailsChanged'];
+const PUBLICO = ['id', 'orderCode', 'channel', 'paymentStatus', 'totalPen', 'depositAmountPen', 'remainingPen', 'items', 'promos', 'beautyItems', 'payOnDelivery', 'freeShipping', 'shippingPen', 'createdAt', 'clientName', 'deliveryMethod', 'detailsChanged'];
 const publico = (o) => Object.fromEntries(PUBLICO.filter((k) => k in o).map((k) => [k, k === 'paymentStatus' ? estado(o) : o[k]]));
 
 /** Igual que OrderRequestCheck del servidor. */
