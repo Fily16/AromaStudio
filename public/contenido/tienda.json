@@ -158,13 +158,14 @@
     "envio": "Envío aparte. Lima: aprox. S/ 10 a S/ 30, según distrito. Provincia: aprox. S/ 20.",
     "envio_corto": "envío aprox. S/ 10 a S/ 30",
     "envio_pregunta": "¿A dónde te lo enviamos?",
-    "envio_elige": "Elige tu distrito o provincia",
-    "envio_provincia": "Provincia, por Shalom",
+    "envio_elige": "Provincia o tu distrito de Lima",
+    "envio_provincia": "Provincia (Arequipa, Ica, Cusco…), por Shalom",
     "envio_sube": "Sube si llevas más cantidad.",
     "envio_confirmar": "se confirma por WhatsApp.",
     "envio_exacto": "Te confirmamos el monto exacto antes de pagar.",
     "pago": "Yape, Plin, transferencia, tarjeta y los demás medios de pago.",
     "sin_cobro": "Confirmar no te cobra. Primero te decimos el total con envío.",
+    "sin_cobro_corto": "Confirmar no te cobra.",
     "dudas": "¿Dudas antes de pedir? Aquí nos encuentras:",
     "franja_perfumes": "Perfumes en stock, desde 1 unidad.",
     "pie_quien": "Productos de belleza y perfumes, para uso personal y para negocios.",
@@ -485,6 +486,9 @@
           "titulo": "Tu piel",
           "texto": "Pone primero lo indicado para tu piel. No esconde ningún producto.",
           "textos": {
+            "regalo": "¿Es para regalar y no sabes su piel?",
+            "regalo_ver": "Ver los que son para todo tipo de piel",
+            "regalo_corto": "¿Es un regalo?",
             "omitir": "Prefiero no decirlo",
             "cambiar": "Cambiar",
             "quitar": "Quitar"
@@ -537,6 +541,7 @@
           "textos": {
             "fichas": "Productos",
             "ficha": "Producto",
+            "comparar": "¿Cuál elegir?",
             "no_existe": "Esta categoría no existe"
           }
         },
@@ -1453,6 +1458,7 @@
           "texto": "Si tu pedido llega dañado, equivocado o no llega, te lo cambiamos o te devolvemos el dinero, y el envío de ese cambio lo pagamos nosotros. Avísanos por WhatsApp dentro de los 7 días de recibirlo, con una foto y tu código de pedido. Si no llegó, basta con tu código. Esto no reduce los derechos que te da la ley.",
           "textos": {
             "corto": "Si llega dañado, equivocado o no llega, te lo cambiamos o te devolvemos el dinero.",
+            "lista": "Si llega dañado, te lo cambiamos o te devolvemos el dinero.",
             "ver": "Ver cómo"
           },
           "acciones": [

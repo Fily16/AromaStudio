@@ -82,7 +82,7 @@ export class ProductoBellezaComponent {
     if (!v) return [];
     const ya = new Set([v.clave]);
     const tomar = (l: VistaProducto[]) => { const r = l.filter((x) => !ya.has(x.clave)).slice(0, 4); if (r.length > 1) r.forEach((x) => ya.add(x.clave)); return r; };
-    const suyos = this.catalogo.belleza().filter((x) => x.clave !== v.clave);
+    const suyos = this.catalogo.belleza().filter((x) => x.clave !== v.clave && x.estado !== 'consultar');
     const mismos = suyos.filter((x) => x.categoria === v.categoria), marca = suyos.filter((x) => x.marcaSlug === v.marcaSlug);
     return [
       { id: 'rutina', titulo: this.s('rutina').titulo, productos: tomar(this.catalogo.complementos(v)) },

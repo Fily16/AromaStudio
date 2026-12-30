@@ -8,7 +8,7 @@ import {
 import { Consulta, crearDiccionario, interpretar } from './consulta';
 import { ContenidoService } from './contenido.service';
 import { PerfumesService } from './perfumes.service';
-import { PielService } from './piel.service';
+import { EfectoPiel, PielService, rangoPiel } from './piel.service';
 import {
   AccionProducto, CategoriaVista, EstadoCompra, ImagenEditable, IngredienteVista, MarcaVista, OpcionCanal,
   PasoEditable, PrecioVista, ProductoBelleza, TexturaVista, VistaProducto,
@@ -57,7 +57,9 @@ export class CatalogoService {
 
   readonly belleza = computed<VistaIndexada[]>(() => {
     const cruces = this.cruces();
-    return this.contenido.belleza().map((b) => this.vistaBelleza(b, cruces.get(b.slug) ?? null));
+    // Lo que todavía no tiene precio va al final, en todas partes.
+    return this.contenido.belleza().map((b) => this.vistaBelleza(b, cruces.get(b.slug) ?? null))
+      .sort((a, b) => Number(a.precio.valor === null) - Number(b.precio.valor === null));
   });
   readonly perfumes = computed<VistaIndexada[]>(() => {
     const cruzados = new Set([...this.cruces().values()].map((p) => p.id));
@@ -195,7 +197,8 @@ export class CatalogoService {
   }
 
   private mejores(nota: (o: VistaIndexada) => number, max: number): VistaIndexada[] {
-    return this.productos().map((o, i) => ({ o, i, n: nota(o) })).filter((x) => x.n > 0)
+    // Se recomienda lo que se puede pedir: sin precio, no.
+    return this.productos().map((o, i) => ({ o, i, n: o.estado === 'consultar' ? 0 : nota(o) })).filter((x) => x.n > 0)
       .sort((a, b) => b.n - a.n || a.i - b.i).slice(0, max).map((x) => x.o);
   }
 
@@ -342,6 +345,14 @@ export class ListadoCatalogo {
   private readonly texto = computed(() => this.efectivos().texto);
   private readonly consulta = computed(() => this.catalogo.interpretar(this.texto()));
   readonly resultados = computed(() => filtrar(this.catalogo.productos(), this.efectivos(), this.consulta(), this.piel.piel()));
+  /** Qué cambia «Tu piel» en la belleza de esta lista. null sin piel elegida. */
+  readonly efectoPiel = computed<EfectoPiel | null>(() => {
+    const piel = this.piel.piel();
+    if (!piel) return null;
+    const de = (l: VistaIndexada[]) => l.filter((v) => v.belleza), sirve = (v: VistaIndexada) => rangoPiel(v.belleza, piel) < 2;
+    const con = de(this.resultados()), sin = de(filtrar(this.catalogo.productos(), this.efectivos(), this.consulta())), sirven = con.filter(sirve).length;
+    return { sirven, total: con.length, primero: con.slice(0, sirven).every(sirve), cambia: con.some((v, i) => v !== sin[i]), propio: this.efectivos().orden !== 'relevancia' };
+  });
   readonly total = computed(() => this.resultados().length);
   readonly mostrados = computed(() => this.resultados().slice(0, this.visibles()));
   readonly hayMas = computed(() => this.visibles() < this.total());
@@ -438,6 +449,7 @@ export class ListadoCatalogo {
     const poner = (grupo: string, nombre: string, parcial: Partial<FiltrosCatalogo>) =>
       out.push({ grupo, nombre, quitar: () => this.cambiar(parcial) });
     if (f.tipo !== 'todo') poner('tipo', f.tipo === 'belleza' ? 'Belleza' : 'Perfumes', { tipo: 'todo' });
+    if (f.todaPiel) poner('piel', 'Para todo tipo de piel', { todaPiel: false });
     if (f.genero) poner('genero', generoTexto(f.genero), { genero: null });
     if (f.ocasion) poner('ocasion', { dia: 'Día', noche: 'Noche', versatil: 'Versátil' }[f.ocasion], { ocasion: null });
     if (f.disponibilidad !== 'todas') {

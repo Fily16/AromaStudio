@@ -50,6 +50,14 @@ export class EnvioService {
     return d ? `Llega en ${d} desde que confirmas el pago.` : !destino && lima && lejos ? `Llega en ${lima} a Lima y en ${lejos} a provincia, desde que confirmas el pago.` : '';
   }
 
+  /** Para una lista, muy corto: «Llega en 1 a 2 días en Lima y 2 a 5 a provincia desde tu pago» o, con destino, su envío. */
+  readonly enLista = computed(() => {
+    const d = this.destino(), { lima, provincia: lejos } = this.costos().plazo, dias = this.dias(d);
+    if (!d) return lima && lejos ? `Llega en ${lima} en Lima y ${lejos.replace(/ días?$/, '')} a provincia desde tu pago.` : '';
+    const a = `Envío ${this.aProvincia() ? 'por Shalom' : 'a ' + d}`;
+    return `${a}: ${[this.rango() && 'aprox. ' + this.rango(), dias && `en ${dias} desde tu pago`].filter(Boolean).join(', ') || 'se confirma por WhatsApp'}.`;
+  });
+
   constructor() {
     this.leer();
     alCambiarEnOtraPestana(CLAVE, () => this.leer());

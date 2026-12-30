@@ -2,17 +2,21 @@
   <div class="n-marco cabeza">
     <n-migas [pasos]="migas()" />
     <h1 class="n-t1">{{ c.nombre }}</h1>
-    <p class="cuantos" role="status">{{ cuantos() }}</p>
+    <div class="cuantos"><p role="status">{{ cuantos() }}</p>
+      @if (comparables().length > 1) { <button type="button" class="n-enlace" [attr.aria-expanded]="comparando()" aria-controls="comparar" (click)="comparando.set(!comparando())">{{ textos()['comparar'] || '¿Cuál elegir?' }}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg></button> }
+    </div>
     @if (c.texto && !dePerfumes()) { <p class="sobre">{{ c.texto }}</p> }
   </div>
+
+  @if (comparando() && comparables().length > 1) { <n-comparar id="comparar" class="n-marco" [productos]="comparables()" /> }
 
   @if (dePerfumes()) { <n-franja-perfumes [disponibilidad]="lista.filtros().disponibilidad" (elegir)="entrega($event)" /> }
   @if (!lista.verPromociones() && (!dePerfumes() || catalogo.estadoPerfumes() !== 'error')) {
     <n-barra-lista [conPiel]="!dePerfumes()" (filtros)="filtrosAbiertos.set(true)" />
   }
-  <n-envio-lista class="n-marco" />
   @if (!dePerfumes()) { <n-piel-puesta class="n-marco puestos-piel" /> }
   @if (lista.etiquetas().length && !soloEntrega()) { <div class="n-marco puestos"><n-filtros-activos /></div> }
+  @if (!dePerfumes() || catalogo.estadoPerfumes() !== 'error') { <n-confianza class="n-marco" [stock]="dePerfumes()" /> }
 
   @if (lista.verPromociones()) {
     <section class="n-marco promos"><h2 class="n-solo-lector">Promociones</h2><n-packs [promos]="catalogo.promociones()" /></section>

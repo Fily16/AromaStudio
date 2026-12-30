@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -7,8 +7,9 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad } from '../../nucleo/filtros';
 import { plural } from '../../nucleo/texto';
-import { BotonComponent, EnvioListaComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
+import { BotonComponent, ConfianzaComponent, FiltrosActivosComponent, MigasComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
 import { BarraListaComponent } from '../catalogo/partes/barra-lista.component';
+import { CompararComponent } from '../catalogo/partes/comparar.component';
 import { hoyPrimero } from '../catalogo/partes/estante';
 import { FranjaPerfumesComponent } from '../catalogo/partes/franja-perfumes.component';
 import { ListaBellezaComponent } from '../catalogo/partes/lista-belleza.component';
@@ -19,7 +20,7 @@ import { PacksComponent } from '../catalogo/partes/packs.component';
 @Component({
   selector: 'n-categoria',
   imports: [
-    BarraListaComponent, BotonComponent, EnvioListaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, MigasComponent,
+    BarraListaComponent, BotonComponent, CompararComponent, ConfianzaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, MigasComponent,
     PacksComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink,
   ],
   providers: [ListadoCatalogo],
@@ -54,6 +55,9 @@ export class CategoriaComponent {
   protected readonly soloEntrega = computed(() => this.dePerfumes() && this.lista.activos() === 1 && this.lista.filtros().disponibilidad !== 'todas');
 
   protected readonly filtrosAbiertos = signal(false);
+  /** «¿Cuál elegir?»: cerrado al llegar a cada categoría. Solo belleza: sus fichas dicen piel y en qué se diferencian. */
+  protected readonly comparando = linkedSignal(() => { this.slug(); return false; });
+  protected readonly comparables = computed(() => (this.dePerfumes() ? [] : this.lista.resultados().filter((v) => v.belleza?.distinto)));
 
   constructor() {
     usarSeo('categoria', () => this.actual()?.nombre ?? '');

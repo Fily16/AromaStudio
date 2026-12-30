@@ -2,7 +2,9 @@
 :host { display: block; }
 .cabeza { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; padding-top: 14px; }
 .cabeza n-migas, .cabeza .sobre { flex-basis: 100%; }
-.cabeza .cuantos { color: var(--n-gris); font-size: var(--n-t-chico); }
+.cabeza .cuantos { display: flex; align-items: baseline; gap: 14px; color: var(--n-gris); font-size: var(--n-t-chico); }
+/* 44 px para tocar sin ocupar otro renglón. */
+.cuantos .n-enlace { margin-block: -12px; color: var(--n-tinta); }
 .cabeza .sobre { margin-top: 4px; max-width: 44em; }
 n-barra-lista { position: sticky; top: var(--n-encabezado-h); z-index: 40; background: #fff; }
 .puestos { padding-bottom: 14px; }

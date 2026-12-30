@@ -1,11 +1,11 @@
 <div class="n-marco cabeza">
   <h1 class="n-t1">{{ titulo() }}</h1>
-  <p class="cuantos" role="status">{{ cuantos() }}</p>
+  <div class="cuantos"><p role="status">{{ cuantos() }}</p>@if (regalo(); as r) { <a class="n-enlace" [routerLink]="[]" [queryParams]="{ piel: 'todo-tipo' }" [attr.aria-label]="r.dicho">{{ r.corto }}</a> }</div>
 </div>
 <n-barra-lista [conPiel]="!enPerfumes() && !lista.verPromociones()" (filtros)="filtrosAbiertos.set(true)" />
-<n-envio-lista class="n-marco" />
-@if (!enPerfumes() && belleza().length) { <n-piel-puesta class="n-marco puestos-piel" /> }
+@if (!enPerfumes() && !f().todaPiel && belleza().length) { <n-piel-puesta class="n-marco puestos-piel" /> }
 @if (lista.etiquetas().length) { <div class="puestos n-marco"><n-filtros-activos /></div> }
+<n-confianza class="n-marco" [stock]="enPerfumes() || lista.verPromociones()" />
 
 @if (lista.verPromociones()) {
   <section class="packs n-marco"><h2 class="n-t2">Promociones de perfumes</h2><n-packs [promos]="catalogo.promociones()" /></section>

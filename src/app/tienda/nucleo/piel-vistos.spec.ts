@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { ListadoCatalogo, CatalogoService } from './catalogo.service';
-import { filtrosAUrl } from './filtros';
-import { PielService, rangoPiel } from './piel.service';
+import { filtrosAUrl, filtrosDesdeUrl } from './filtros';
+import { PielService, frasePiel, rangoPiel } from './piel.service';
 import { VistosService } from './vistos.service';
 import { montar, perfume } from './pruebas.ayuda';
 
@@ -40,7 +40,8 @@ describe('PielService', () => {
     for (const { slug } of p.opciones()) {
       p.elegir(slug);
       expect([...claves()].sort(), slug).toEqual([...antes].sort());
-      const rangos = l.resultados().filter((v) => v.belleza).map((v) => rangoPiel(v.belleza, slug));
+      // La que no tiene precio va al final, sea cual sea la piel.
+      const rangos = l.resultados().filter((v) => v.belleza && v.comprable).map((v) => rangoPiel(v.belleza, slug));
       expect(rangos, slug).toEqual([...rangos].sort((a, b) => a - b));
       expect(rangos[0], slug).toBeLessThanOrEqual(1);
       expect(claves().at(-1)).toBe('perfume:1');
@@ -58,6 +59,41 @@ describe('PielService', () => {
     l.cambiar({ orden: 'relevancia' });
     p.quitar();
     expect(claves()).toEqual(antes);
+  });
+  it('dice cuántos sirven y, si la lista no cambió, por qué', () => {
+    montar({ productos: of([perfume(1)]), providers: [ListadoCatalogo] });
+    const l = TestBed.inject(ListadoCatalogo), p = TestBed.inject(PielService);
+    const dice = (cat: string, slug: string) => { l.base.set(cat ? { categorias: [cat] } : {}); p.elegir(slug); const x = l.efectoPiel(); return x && frasePiel(x, p.nombre().toLowerCase()); };
+    expect(l.efectoPiel()).toBeNull();
+    expect(dice('', 'seca')).toBe('14 de 19 sirven para piel seca y van primero.');
+    expect(dice('proteccion-solar', 'seca')).toBe('Los 6 sirven para piel seca: por eso la lista no cambia.');
+    expect(dice('cremas', 'sensible')).toBe('3 de 5 sirven para piel sensible y ya iban primero: por eso la lista no cambia.');
+    expect(dice('limpieza', 'mixta')).toBe('Los 2 sirven para piel mixta: por eso la lista no cambia.');
+    expect(dice('limpieza', 'seca')).toBe('1 de 2 sirve para piel seca y va primero.');
+    expect(dice('limpieza', 'sensible')).toBe('Ninguna de estas 2 fichas indica piel sensible.');
+    expect(dice('tonicos', 'grasa')).toBe('Sirve para piel grasa.');
+    l.cambiar({ orden: 'precio-asc' });
+    expect(dice('', 'seca')).toBe('14 de 19 sirven para piel seca. La lista sigue en el orden que elegiste.');
+    expect(dice('perfumes', 'seca')).toBe('');
+  });
+  it('regalo: solo lo marcado para todo tipo de piel, y se puede quitar', () => {
+    montar({ productos: of([perfume(1)]), providers: [ListadoCatalogo] });
+    const l = TestBed.inject(ListadoCatalogo);
+    l.cambiar({ todaPiel: true });
+    expect([l.total(), l.resultados().every((v) => v.belleza?.piel.includes('todo tipo'))]).toEqual([11, true]);
+    expect([filtrosAUrl(l.filtros()), filtrosDesdeUrl({ piel: 'todo-tipo' }).todaPiel, filtrosDesdeUrl({ piel: 'seca' }).todaPiel]).toEqual([{ piel: 'todo-tipo' }, true, false]);
+    expect([l.activos(), l.etiquetas().map((e) => e.nombre)]).toEqual([1, ['Para todo tipo de piel']]);
+    l.etiquetas()[0].quitar(); expect(l.activos()).toBe(0);
+  });
+  it('lo que no tiene precio va al final en cualquier orden y no se recomienda', () => {
+    montar({ providers: [ListadoCatalogo] });
+    const l = TestBed.inject(ListadoCatalogo), p = TestBed.inject(PielService), c = TestBed.inject(CatalogoService), MADECA = 'belleza:centellian24-madeca-cream-time-reverse';
+    for (const orden of ['relevancia', 'precio-asc', 'precio-desc', 'nuevos', 'nombre'] as const) for (const piel of ['sensible', 'seca']) {
+      p.elegir(piel); l.cambiar({ orden });
+      expect(l.resultados().at(-1)!.clave, orden + piel).toBe(MADECA);
+    }
+    expect(c.belleza().at(-1)!.clave).toBe(MADECA);
+    for (const v of c.belleza()) expect([...c.similares(v, 99), ...c.complementos(v, 9)].map((x) => x.clave), v.clave).not.toContain(MADECA);
   });
 });
 

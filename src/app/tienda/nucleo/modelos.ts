@@ -38,6 +38,8 @@ export interface ProductoBelleza {
   paraQue: string;
   /** Lo mismo en 2 a 5 palabras, para la tarjeta; '' = no se pinta. */
   paraQueCorto: string;
+  /** Lo que lo separa de los demás de su categoría, para «¿Cuál elegir?». Solo con palabras de su ficha; '' si no hace falta. */
+  distinto: string;
   /** '' cuando el tamaño no está confirmado: en ese caso no se muestra nada. */
   tamano: string;
   /** «SPF50+ PA++++»; '' si no es protector solar. */

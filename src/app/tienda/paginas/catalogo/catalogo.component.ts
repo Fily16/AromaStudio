@@ -5,7 +5,7 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
 import { Disponibilidad, FILTROS_VACIOS } from '../../nucleo/filtros';
 import { plural } from '../../nucleo/texto';
-import { BotonComponent, EnvioListaComponent, FiltrosActivosComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
+import { BotonComponent, ConfianzaComponent, FiltrosActivosComponent, PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, usarSeo } from '../../ui';
 import { BarraListaComponent } from './partes/barra-lista.component';
 import { hoyPrimero } from './partes/estante';
 import { FranjaPerfumesComponent } from './partes/franja-perfumes.component';
@@ -21,7 +21,7 @@ const MUESTRA = 4;
 @Component({
   selector: 'n-catalogo',
   imports: [
-    BarraListaComponent, BotonComponent, EnvioListaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, PacksComponent,
+    BarraListaComponent, BotonComponent, ConfianzaComponent, FiltrosActivosComponent, FranjaPerfumesComponent, ListaBellezaComponent, ListaPerfumesComponent, PacksComponent,
     PanelFiltrosComponent, PielPuestaComponent, PromocionesPerfumesComponent, RouterLink,
   ],
   providers: [ListadoCatalogo],
@@ -71,10 +71,16 @@ export class CatalogoComponent {
     return [b ? `${b} de belleza` : '', p ? plural(p, 'perfume', 'perfumes') : ''].filter(Boolean).join(' y ');
   });
 
+  /** «¿Es un regalo?», solo en la lista sin filtrar: lleva a lo que sirve para todo tipo de piel. */
+  protected readonly regalo = computed(() => {
+    const { regalo_ver: ver, regalo_corto: corto } = this.contenido.seccion('catalogo', 'piel').textos;
+    return ver && corto && !this.lista.activos() && !this.f().texto.trim() ? { corto, dicho: `${corto} ${ver}` } : null;
+  });
+
   /** ¿Los filtros puestos dejan fuera a los perfumes por definición? (un paso, un ingrediente, solo belleza…) */
   private readonly soloBelleza = computed(() => {
     const f = this.f();
-    return f.tipo === 'belleza' || !!f.pasos.length || !!f.ingredientes.length || !!f.texturas.length
+    return f.tipo === 'belleza' || !!f.pasos.length || !!f.ingredientes.length || !!f.texturas.length || f.todaPiel
       || (!!f.categorias.length && !f.categorias.includes('perfumes'));
   });
   protected readonly verPerfumes = computed(() =>

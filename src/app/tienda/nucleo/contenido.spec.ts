@@ -61,17 +61,21 @@ describe('belleza.json', () => {
     expect(p).toMatchObject({ duracionAbierto: '', ingredientesCompletos: '', ingredientesNota: '', tamano: '', proteccion: '', modoUso: null, piel: ['todo tipo', 'seca'] });
   });
   it('cada producto dice qué es, y para qué sirve solo con palabras de su ficha', () => {
-    const libres = new Set('para que con sin sirve ayuda pensado incluso sobre todo tipo uso diario'.split(' '));
+    const libres = new Set('para que con sin lleva sirve ayuda pensado incluso sobre todo tipo uso diario'.split(' '));
     const raiz = (w: string) => w.slice(0, Math.max(4, w.length - 3));
     for (const p of productos) {
       expect(p.tipoProducto, p.slug).toMatch(/^\p{Lu}/u);
       const ficha = normalizar([p.nombre, p.modoUso, ...p.datos, ...p.ingredientes, p.categoria.replace('-', ' '), p.textura, p.paso].join(' '));
-      const ajenas = normalizar(`${p.tipoProducto} ${p.paraQue} ${p.paraQueCorto}`).split(/[^a-z0-9+]+/).filter((w) => w.length > 3 && !libres.has(w) && !ficha.includes(raiz(w)));
+      const ajenas = normalizar(`${p.tipoProducto} ${p.paraQue} ${p.paraQueCorto} ${p.distinto}`).split(/[^a-z0-9+]+/).filter((w) => w.length > 3 && !libres.has(w) && !ficha.includes(raiz(w)));
       expect(ajenas, p.slug).toEqual([]);
       expect(p.paraQue.length, p.slug).toBeLessThanOrEqual(110);
       // La de la tarjeta entra en una línea o dos, y no promete más que la larga.
       expect(p.paraQueCorto.length, p.slug).toBeLessThanOrEqual(28);
       expect(!!p.paraQueCorto, p.slug).toBe(!!p.paraQue);
+      // «¿Cuál elegir?»: donde hay dos o más, cada uno dice en qué se diferencia, y ninguno repite a otro.
+      const suyos = productos.filter((o) => o.categoria === p.categoria);
+      expect([!!p.distinto, suyos.filter((o) => o.distinto === p.distinto).length], p.slug).toEqual([suyos.length > 1, 1]);
+      expect(p.distinto, p.slug).not.toMatch(/cura|elimina|trata|borra/i);
       expect(p.paraQueCorto, p.slug).not.toMatch(/cura|elimina|trata|borra/i);
     }
     expect(productos.filter((p) => !p.paraQue).map((p) => p.slug)).toEqual(['medicube-pdrn-collagen-capsule-cream']);

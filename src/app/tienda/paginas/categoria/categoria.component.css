@@ -1,2 +1,7 @@
+/* En celular el menú de arriba ya dice en qué categoría está y lleva a todas. */
+@media (max-width: 719px) { .cabeza n-migas { display: none; } }
+@media (max-width: 460px) { .cabeza .cuantos { flex-basis: 100%; } }
 n-franja-perfumes { margin-top: 12px; }
 .promos { padding-top: 20px; }
+/* Comparación abierta: la flecha apunta arriba. */
+.cuantos svg { width: 14px; height: 14px; margin-left: 6px; fill: none; stroke: currentColor; stroke-width: 1.5; } [aria-expanded='true'] svg { transform: rotate(180deg); }
