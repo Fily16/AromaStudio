@@ -6,6 +6,7 @@ import { ViajaDirective } from '../movimiento/transicion';
 import { ComprarComponent } from './comprar.component';
 import { FavoritoComponent } from './guardar.component';
 import { ImagenComponent } from './imagen.component';
+import { OtrasTiendasCortoComponent } from './otras-tiendas.component';
 import { precioDeHoy } from './precio-hoy';
 import { PrecioComponent } from './precio.component';
 
@@ -24,7 +25,7 @@ export function pielEnTarjeta(piel: string[]): string {
  */
 @Component({
   selector: 'n-tarjeta',
-  imports: [RouterLink, ViajaDirective, ComprarComponent, FavoritoComponent, ImagenComponent, PrecioComponent],
+  imports: [RouterLink, ViajaDirective, ComprarComponent, FavoritoComponent, ImagenComponent, OtrasTiendasCortoComponent, PrecioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let v = producto();
@@ -45,7 +46,7 @@ export function pielEnTarjeta(piel: string[]): string {
           @if (piel(); as x) { <span class="piel">{{ x }}</span> }
           <span class="nombre">{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam"> · {{ v.tamano }}</span>}</span>
         </a></h3>
-      <n-precio [precio]="precio()" />
+      <div class="precio"><n-precio [precio]="precio()" />@if (v.belleza; as b) { <n-otras-tiendas-corto [slug]="b.slug" [precio]="b.precios.unidad" /> }</div>
       <n-comprar [producto]="v" />
     </article>
   `,
@@ -73,8 +74,8 @@ export function pielEnTarjeta(piel: string[]): string {
     .sirve, .piel { font-size: .875rem; line-height: 1.35; margin-top: 3px; text-wrap: balance; } .sirve { grid-row: 2; } .piel { grid-row: 3; }
     .nombre { grid-row: 4; margin-top: 5px; font-size: var(--n-t-minimo); line-height: 1.4; color: var(--n-gris); text-wrap: pretty; } .tam { white-space: nowrap; }
     @media (hover: hover) { h3 a:hover .tipo { text-decoration: underline; text-underline-offset: .2em; } }
-    n-precio { padding-top: 10px; align-self: end; } n-comprar { padding-top: 12px; }
-    @media (min-width: 1000px) { .tipo { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .piel { font-size: .9375rem; } .nombre { font-size: .875rem; } n-precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
+    .precio { padding-top: 10px; } n-comprar { padding-top: 12px; }
+    @media (min-width: 1000px) { .tipo { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .piel { font-size: .9375rem; } .nombre { font-size: .875rem; } .precio { padding-top: 14px; } n-comprar { padding-top: 14px; } }
   `,
 })
 export class TarjetaProductoComponent {

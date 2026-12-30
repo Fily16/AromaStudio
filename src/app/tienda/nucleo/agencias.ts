@@ -115,6 +115,6 @@ export function cuentaAgencias(h: HallazgoAgencias, texto: string, t: (clave: st
 const PENDIENTE = ' (agencia por coordinar)';
 export const agenciaPorCoordinar = (lugar: string, departamento = ''): ShalomAgency => ({ nombre: lugar.replace(/[\s*_~`<>]+/g, ' ').trim().slice(0, 80) + PENDIENTE, direccion: '', departamento });
 export const estaPorCoordinar = (a: { nombre: string } | null | undefined): boolean => !!a?.nombre.endsWith(PENDIENTE);
-/** La que quedó guardada en este navegador, aunque la lista nueva le haya puesto tildes o puntos. null: ya no está y se vuelve a elegir. */
+/** La que quedó guardada en este navegador, aunque la lista nueva le haya puesto tildes, puntos o la ciudad delante. null: ya no está y se vuelve a elegir. */
 export const recordarAgencia = (lista: readonly ShalomAgency[], nombre: string, departamento: string): ShalomAgency | null =>
-  lista.find((a) => a.departamento === departamento && llano(a.nombre) === llano(nombre)) ?? (nombre.length > PENDIENTE.length && nombre.endsWith(PENDIENTE) ? { nombre, direccion: '', departamento } : null);
+  lista.find((a) => a.departamento === departamento && [a.nombre, a.nombre.replace(/^[^:]+: /, '')].some((n) => llano(n) === llano(nombre))) ?? (nombre.length > PENDIENTE.length && nombre.endsWith(PENDIENTE) ? { nombre, direccion: '', departamento } : null);

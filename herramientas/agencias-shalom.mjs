@@ -52,6 +52,11 @@ const filas = van.map((x) => ({
   departamento: departamento(x.departamento), provincia: lugar(x.provincia), distrito: lugar(x.zona),
   nombre: nombre(x.lugar_over), direccion: direccion(x.direccion), principal: x.ter_principal === 1,
 })).sort((a, b) => a.departamento.localeCompare(b.departamento, 'es') || a.provincia.localeCompare(b.provincia, 'es') || b.principal - a.principal || a.distrito.localeCompare(b.distrito, 'es') || a.nombre.localeCompare(b.nombre, 'es'));
+// En el pedido solo queda «Ancash - <nombre>»: si el nombre no dice de qué ciudad es, se le pone delante. «Huaraz: Av. 27 de Noviembre».
+const plano = (t) => ` ${sinTildes(t).toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim()} `;
+for (const f of filas) {
+  if (![f.distrito, f.provincia, 'Pucallpa', 'Quillabamba', 'Cerro de Pasco', 'Pichanaki'].some((l) => plano(f.nombre).includes(plano(l)))) f.nombre = `${f.distrito}: ${f.nombre}`;
+}
 // El pedido guarda departamento y nombre: dentro de un departamento no se repiten.
 const vistos = new Set();
 for (const f of filas) { if (vistos.has(`${f.departamento}|${f.nombre}`)) f.nombre += ` (${f.distrito})`; vistos.add(`${f.departamento}|${f.nombre}`); }

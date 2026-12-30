@@ -75,7 +75,8 @@ export class EnvioYPagoComponent {
       t(que === 'encargo' ? 'pago_encargo' : !puede ? 'pago_antes' : que === 'mixto' ? (d ? 'pago_mixto' : 'pago_mixto_general') : d ? 'pago_lima' : 'pago_general'),
       que === 'stock' ? this.envio.llega(d, puede) : '',
       this.belleza() && d !== PROVINCIA ? t('envio_gratis_regla') : '',
-      t('envio_exacto'),
+      // Con precio fijo solo queda algo por confirmar donde no hay tarifa o a provincia con muchas unidades.
+      d && this.envio.costo()?.clase === 'exacto' || !d && this.envio.hastaUnidades() ? '' : t('envio_exacto'),
     ].filter(Boolean);
   });
 }

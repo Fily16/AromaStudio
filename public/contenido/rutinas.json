@@ -29,7 +29,7 @@
     "gratis_lima": "Envío gratis a {n} distritos de Lima y Callao.",
     "gratis_destino": "Envío gratis a {destino}.",
     "falta_destino": "Te faltan {falta} para el envío gratis a {destino}.",
-    "envio_aparte": "Envío aparte, aprox. {rango}.",
+    "envio_aparte": "Envío aparte, {rango}.",
     "envio_general": "Envío aparte."
   },
   "rutinas": [

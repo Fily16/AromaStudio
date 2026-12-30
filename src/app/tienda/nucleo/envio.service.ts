@@ -1,49 +1,39 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { catchError, of, timeout } from 'rxjs';
 import { DISTRITOS_LIMA, distritoEscrito } from '../../data/distritos-lima';
-import { pagoAlRecibir, plazo, provincia, rangos } from '../../../../public/contenido/envios.json';
+import { CartService } from '../../services/cart.service';
 import { alCambiarEnOtraPestana, guardar, leerGuardado } from './almacen';
+import { BolsaBellezaService } from './bolsa-belleza.service';
+import { CostoEnvio, CostosEnvioService } from './costos-envio';
 import { soles } from './texto';
+
+export type { CostoEnvio } from './costos-envio';
 
 const CLAVE = 'nurevia_destino_v1';
 export const PROVINCIA = 'provincia';
 
-/** `gratisDesde`: total de belleza desde el que la tienda paga el envío; 0 = nunca. */
-export interface CostoEnvio { desde: number; hasta: number; gratisDesde: number }
-interface Costos { provincia: CostoEnvio | null; distritos: Map<string, CostoEnvio>; plazo: { lima: string; provincia: string }; pagoAlRecibir: boolean }
-
-const costo = (v: unknown): CostoEnvio | null => {
-  const { desde, hasta, gratisDesde: g } = (v ?? {}) as Partial<CostoEnvio>, gratisDesde = typeof g === 'number' && g > 0 && Number.isFinite(g) ? g : 0;
-  return typeof desde === 'number' && typeof hasta === 'number' && desde > 0 && hasta >= desde && Number.isFinite(hasta) ? { desde, hasta, gratisDesde } : null;
-};
-/** Lee `contenido/envios.json` sin confiar en él. Un distrito mal escrito o sin rango queda «por confirmar». */
-export function leerCostos(json: unknown): Costos {
-  const j = (json ?? {}) as { provincia?: unknown; rangos?: unknown; plazo?: unknown; pagoAlRecibir?: unknown }, distritos = new Map<string, CostoEnvio>();
-  for (const r of Array.isArray(j.rangos) ? j.rangos : []) {
-    const c = costo(r), suyos = (r as { distritos?: unknown } | null)?.distritos;
-    if (c && Array.isArray(suyos)) for (const d of suyos) if (typeof d === 'string') distritos.set(distritoEscrito(d), c);
-  }
-  const dias = (j.plazo ?? {}) as Record<string, unknown>, dicho = (k: string) => (typeof dias[k] === 'string' ? dias[k].trim() : '');
-  const lejos = costo(j.provincia);
-  // A provincia el envío se paga siempre, diga lo que diga el archivo.
-  return { provincia: lejos && { ...lejos, gratisDesde: 0 }, distritos, pagoAlRecibir: j.pagoAlRecibir === true, plazo: { lima: dicho('lima'), provincia: dicho('provincia') } };
-}
-
 /**
- * A dónde va el pedido y cuánto cuesta enviarlo, más o menos. Se pregunta una sola vez (ficha, bolsa o «Tus datos») y se
- * recuerda en este navegador. El monto es siempre aproximado: el exacto se confirma por WhatsApp antes de pagar.
+ * A dónde va el pedido y cuánto cuesta enviarlo. Se pregunta una sola vez (ficha, bolsa o «Tus datos») y se
+ * recuerda en este navegador. Con `precioFijo` en envios.json el
+ * monto es ese; sin él es un rango aproximado y el exacto se confirma por WhatsApp antes de pagar.
  */
 @Injectable({ providedIn: 'root' })
 export class EnvioService {
-  private readonly costos = signal(leerCostos({ provincia, rangos, plazo, pagoAlRecibir }));
+  private readonly costos = inject(CostosEnvioService).costos;
+  private belleza = inject(BolsaBellezaService);
+  private cart = inject(CartService);
   private readonly elegido = signal('');
   /** Un distrito de la lista, `PROVINCIA`, o '' si no se sabe. */
   readonly destino = this.elegido.asReadonly();
   readonly aProvincia = computed(() => this.destino() === PROVINCIA);
   /** null = sin destino, o un distrito del que no hay dato. */
   readonly costo = computed(() => this.costoDe(this.destino()));
-  /** «S/ 10 a S/ 15», «S/ 20» o ''. */
+  /** Lo que lleva la bolsa, perfumes incluidos: a provincia, el precio fijo vale hasta cierta cantidad. */
+  private readonly unidades = computed(() => this.belleza.unidades() + this.cart.cartItems().reduce((s, i) => s + i.quantity, 0) + this.cart.promoItems().reduce((s, p) => s + p.quantity * Math.max(1, p.promo.items.length), 0));
+  /** Hasta cuántas unidades vale el precio fijo de provincia; 0 = no hay precio fijo. */
+  readonly hastaUnidades = computed(() => (this.costos().fijo ? this.costos().hastaUnidades : 0));
+  /** «aprox. », delante del monto; '' si se sabe el precio. */
+  aprox(c = this.costo()): string { return c && !c.clase ? 'aprox. ' : ''; }
+  /** «S/ 15», «desde S/ 20», «S/ 10 a S/ 15» o ''. */
   readonly rango = computed(() => this.sumadoA(0));
   /** En ese destino la belleza se paga al recibir: distritos de Lima y Callao con tarifa. */
   alRecibir(destino: string): boolean { return destino !== PROVINCIA && this.costos().pagoAlRecibir && !!this.costoDe(destino); }
@@ -60,18 +50,12 @@ export class EnvioService {
   enLista(gratis = false): string {
     const d = this.destino(), { lima, provincia: lejos } = this.costos().plazo, dias = this.dias(d);
     if (!d) return lima && lejos ? `Lima ${lima}, provincia ${lejos.replace(/ días?$/, '')}.` : '';
-    return `${this.aProvincia() ? 'Provincia' : d}: ${[gratis ? 'envío gratis' : this.rango() && `envío aprox. ${this.rango()}`, dias].filter(Boolean).join(', ') || 'el envío se confirma por WhatsApp'}.`;
+    return `${this.aProvincia() ? 'Provincia' : d}: ${[gratis ? 'envío gratis' : this.rango() && `envío ${this.aprox()}${this.rango()}`, dias].filter(Boolean).join(', ') || 'el envío se confirma por WhatsApp'}.`;
   }
 
   constructor() {
     this.leer();
     alCambiarEnOtraPestana(CLAVE, () => this.leer());
-    const http = inject(HttpClient);
-    const pedir = () => http.get<unknown>('contenido/envios.json').pipe(timeout(10_000), catchError(() => of(null))).subscribe((j) => {
-      const c = leerCostos(j);
-      if (c.provincia && c.distritos.size) this.costos.set(c);
-    });
-    if (document.readyState === 'complete') pedir(); else addEventListener('load', pedir, { once: true });
   }
 
   elegir(destino: string): void {
@@ -80,10 +64,15 @@ export class EnvioService {
     this.elegido.set(d);
     guardar(CLAVE, { destino: d });
   }
-  costoDe(destino: string): CostoEnvio | null { return destino === PROVINCIA ? this.costos().provincia : this.costos().distritos.get(destino) ?? null; }
-  /** El total con el envío aproximado: «S/ 74 a S/ 79». '' si no se sabe. */
+  /** `unidades`: las del pedido; sin decirlo, las de la bolsa. Con precio fijo y más de las que cubre, a provincia es «desde». */
+  costoDe(destino: string, unidades = this.unidades()): CostoEnvio | null {
+    const { provincia: lejos, distritos, hastaUnidades } = this.costos();
+    if (destino !== PROVINCIA) return distritos.get(destino) ?? null;
+    return lejos?.clase && unidades > hastaUnidades ? { ...lejos, clase: 'desde' } : lejos;
+  }
+  /** El total con el envío: «S/ 79», «desde S/ 340» o «S/ 74 a S/ 79». '' si no se sabe. */
   sumadoA(total: number, c = this.costo()): string {
-    return !c ? '' : c.desde === c.hasta ? soles(total + c.desde) : `${soles(total + c.desde)} a ${soles(total + c.hasta)}`;
+    return !c ? '' : c.clase === 'desde' ? `desde ${soles(total + c.desde)}` : c.desde === c.hasta ? soles(total + c.desde) : `${soles(total + c.desde)} a ${soles(total + c.hasta)}`;
   }
 
   private leer(): void {

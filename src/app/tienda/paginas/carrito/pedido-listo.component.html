@@ -21,13 +21,17 @@
     }
     @if (p.cambioPrecio) { <p class="alerta" role="alert">{{ tl['cambio_precio'] }}</p> }
     <dl>
-      <div class="total"><dt>{{ p.envioGratis ? 'Total' : cierre()['total'] }}</dt><dd>{{ soles(p.totalEnviado + (p.belleza?.total ?? 0)) }}</dd></div>
+      @if (exacto(p); as x) {
+        <div class="fila"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(p.totalEnviado + (p.belleza?.total ?? 0)) }}</dd></div>
+        <div class="fila"><dt>{{ x.dt }}</dt><dd>{{ x.envio }}</dd></div>
+        <div class="total"><dt>Total con envío</dt><dd>{{ x.total }}</dd></div>
+      } @else { <div class="total"><dt>{{ p.envioGratis ? 'Total' : cierre()['total'] }}</dt><dd>{{ soles(p.totalEnviado + (p.belleza?.total ?? 0)) }}</dd></div> }
       @if (p.sumado) { <div class="fila"><dt>Con lo que ya tenías en {{ p.codigo }}</dt><dd>{{ soles(p.totalPedido) }}</dd></div> }
       @if (p.separacion) { <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(p.separacion) }}</dd></div> }
       @if (p.resto > 0) { <div class="fila"><dt>{{ p.alRecibir ? 'Resto de los perfumes' : p.belleza ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(p.resto - (p.alRecibir ? p.belleza?.total ?? 0 : 0)) }}</dd></div> }
     </dl>
 
-    <p class="nota">{{ costoEnvio(p) }}</p>
+    @if (costoEnvio(p); as x) { <p class="nota">{{ x }}</p> }
     @if (p.alRecibir) {
       <h2 class="n-t3 sub">{{ tl['recibir_titulo'] }}</h2>
       <p class="apoyo">{{ (!soloAlRecibir(p) ? tl['recibir_mixto'] : tl['recibir']).replace('{monto}', enLaPuerta(p)) }}</p>

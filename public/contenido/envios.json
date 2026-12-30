@@ -1,11 +1,13 @@
 {
-  "provincia": { "desde": 20, "hasta": 20 },
+  "precioFijo": true,
+  "provincia": { "desde": 20, "hasta": 20, "precio": 20, "hastaUnidades": 5 },
   "plazo": { "lima": "1 a 2 días", "provincia": "2 a 5 días" },
   "pagoAlRecibir": true,
   "rangos": [
     {
       "desde": 10,
       "hasta": 15,
+      "precio": 15,
       "gratisDesde": 149,
       "distritos": [
         "Ate", "Barranco", "Bellavista", "Breña", "Carmen de la Legua Reynoso", "Cercado de Lima", "El Agustino", "Jesús María",
@@ -16,6 +18,7 @@
     {
       "desde": 12,
       "hasta": 18,
+      "precio": 18,
       "gratisDesde": 149,
       "distritos": [
         "Callao", "Chorrillos", "Comas", "Independencia", "Los Olivos", "San Juan de Miraflores", "San Martín de Porres",
@@ -25,6 +28,7 @@
     {
       "desde": 14,
       "hasta": 30,
+      "precio": 30,
       "gratisDesde": 199,
       "distritos": [
         "Carabayllo", "Chaclacayo", "La Punta", "Lurigancho", "Lurín", "Mi Perú", "Pachacámac", "Puente Piedra", "Santa Rosa", "Ventanilla"

@@ -37,7 +37,7 @@ describe('ficha de belleza: «¿me sirve?» antes del precio', () => {
   });
   it('«¿No sabes qué piel tienes?» aparece solo cuando están escritos los pasos del filtro «Tu piel»', () => {
     const { el, f } = ficha('tocobo-cotton-soft-sun-stick'), c = TestBed.inject(ContenidoService);
-    const con = (textos: Record<string, string>) => { c.tienda.update((t) => ({ ...t, paginas: { ...t.paginas, catalogo: { ...t.paginas.catalogo, secciones: t.paginas.catalogo.secciones.map((x) => (x.id === 'piel' ? { ...x, textos } : x)) } } })); f.detectChanges(); return el.querySelector('n-guia-piel')!.textContent!.trim(); };
+    const con = (textos: Record<string, string>) => { c['cruda'].update((t) => ({ ...t, paginas: { ...t.paginas, catalogo: { ...t.paginas.catalogo, secciones: t.paginas.catalogo.secciones.map((x) => (x.id === 'piel' ? { ...x, textos } : x)) } } })); f.detectChanges(); return el.querySelector('n-guia-piel')!.textContent!.trim(); };
     expect(con({})).toBe('');
     expect(con({ guia_titulo: 'x', guia_1: 'Lávate.', guia_2: 'Espera.', guia_3: 'Mira.', guia_nota: 'Nota.' })).toBe('¿No sabes qué piel tienes?Lávate.Espera.Mira.Nota.');
     expect(el.querySelector<HTMLDetailsElement>('n-guia-piel details')!.open).toBe(false);

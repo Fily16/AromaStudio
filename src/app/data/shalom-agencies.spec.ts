@@ -13,6 +13,11 @@ describe('Agencias Shalom', () => {
     const claves = SHALOM_AGENCIES.map((a) => `${a.departamento}|${a.nombre}`);
     expect(new Set(claves).size).toBe(claves.length);
   });
+  it('el nombre dice de qué distrito o provincia es: en el pedido solo queda «departamento - nombre»', () => {
+    const l = (t: string) => ` ${norm(t).replace(/[^a-z0-9]+/g, ' ').trim()} `;
+    expect(SHALOM_AGENCIES.filter((a) => !l(a.nombre).includes(l(a.distrito!)) && !l(a.nombre).includes(l(a.provincia!)) && !/Pucallpa|Quillabamba|Cerro de Pasco|Pichanaki/.test(a.nombre)).map((a) => a.nombre)).toEqual([]);
+    expect(Math.max(...SHALOM_AGENCIES.map((a) => a.nombre.length))).toBeLessThan(90);
+  });
   it('si la dirección termina en un departamento («…, distrito - provincia - departamento, Ref. …»), es el mismo', () => {
     let revisadas = 0;
     const mal = SHALOM_AGENCIES.filter((a) => {

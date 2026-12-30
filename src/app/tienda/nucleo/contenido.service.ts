@@ -2,8 +2,9 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, forkJoin, map, of, retry, timeout } from 'rxjs';
 import { waLink } from '../../shared/whatsapp.util';
-import { Enlace, PaginaId, ProductoBelleza, Seccion } from './modelos';
+import { Enlace, PaginaId, ProductoBelleza, Seccion, ContenidoTienda } from './modelos';
 import { leerBelleza, leerTienda, seccionVacia } from './validar-contenido';
+import { CostosEnvioService, montosDeEnvio } from './costos-envio';
 import { rellenar } from './texto';
 // Copia de los mismos archivos hecha al compilar: la tienda pinta al instante y sirve de respaldo.
 import BELLEZA_COMPILADA from '../../../../public/contenido/belleza.json';
@@ -29,7 +30,11 @@ export interface DestinoEnlace {
 export class ContenidoService {
   private http = inject(HttpClient);
 
-  readonly tienda = signal(compilada);
+  private readonly cruda = signal(compilada);
+  private costos = inject(CostosEnvioService).costos;
+  /** Con los montos de `envios.json` en su lugar: «{envio_lima}» en los textos. */
+  readonly tienda = computed(() => this.conMontos(this.cruda()));
+  private readonly respaldo = computed(() => this.conMontos(compilada));
   private readonly todos = signal<ProductoBelleza[]>(bellezaCompilada);
   /** 'respaldo' = no se pudo leer alguno de los archivos publicados y se usa la copia compilada. */
   readonly estado = signal<'cargando' | 'listo' | 'respaldo'>('cargando');
@@ -56,7 +61,7 @@ export class ContenidoService {
       if (tienda.ok) {
         const r = leerTienda(tienda.json, compilada);
         avisos.push(...r.avisos);
-        if (JSON.stringify(r.tienda) !== JSON.stringify(this.tienda())) this.tienda.set(r.tienda);
+        if (JSON.stringify(r.tienda) !== JSON.stringify(this.cruda())) this.cruda.set(r.tienda);
       } else { completo = false; avisos.push('No se pudo leer tienda.json: se usa la copia compilada'); }
       const b = belleza.ok ? leerBelleza(belleza.json) : null;
       if (b?.productos.length) {
@@ -67,6 +72,12 @@ export class ContenidoService {
       this.estado.set(completo ? 'listo' : 'respaldo');
       if (avisos.length) console.warn('[contenido]\n' + avisos.join('\n'));
     });
+  }
+
+  private conMontos(t: ContenidoTienda): ContenidoTienda {
+    const montos = montosDeEnvio(this.costos(), { ...compilada.textos, ...t.textos });
+    const poner = (v: unknown): unknown => typeof v === 'string' ? (v.includes('{envio_') ? rellenar(v, montos) : v) : Array.isArray(v) ? v.map(poner) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, poner(x)])) : v;
+    return poner(t) as ContenidoTienda;
   }
 
   producto(slug: string | null | undefined): ProductoBelleza | null {
@@ -81,13 +92,13 @@ export class ContenidoService {
   /** Una sección aunque esté oculta o falte (nunca null: si no existe, viene vacía con visible:false). */
   seccion(pagina: PaginaId, id: string): Seccion {
     return this.tienda().paginas[pagina].secciones.find((s) => s.id === id)
-      ?? compilada.paginas[pagina].secciones.find((s) => s.id === id)
+      ?? this.respaldo().paginas[pagina].secciones.find((s) => s.id === id)
       ?? seccionVacia(id);
   }
 
   /** Texto común ('agregar_caja'). `respaldo` se usa si la clave no existe. */
   t(clave: string, respaldo = '', valores: Record<string, string | number> = {}): string {
-    return rellenar(this.tienda().textos[clave] ?? compilada.textos[clave] ?? respaldo, valores);
+    return rellenar(this.tienda().textos[clave] ?? this.respaldo().textos[clave] ?? respaldo, valores);
   }
 
   /** Título y descripción de la página para el navegador; `nombre` rellena '{nombre}' (sin él, los de «no encontrada»). */

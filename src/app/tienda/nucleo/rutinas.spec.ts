@@ -60,7 +60,7 @@ describe('rutinas.json', () => {
     e.elegir('Ancón');
     expect(s.fraseEnvio(500)).toBe('');
     e.elegir(PROVINCIA);
-    expect(sin(s.fraseEnvio(500))).toBe('Envío aparte, aprox. S/ 20.');
+    expect(sin(s.fraseEnvio(500))).toBe('Envío aparte, S/ 20.');
   });
 });
 

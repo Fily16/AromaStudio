@@ -119,6 +119,6 @@ export class RutinasService {
     if (destino !== PROVINCIA && costo?.gratisDesde) {
       return envioGratis(costo, total) ? this.t('gratis_destino', { destino }) : this.t('falta_destino', { destino, falta: soles(costo.gratisDesde - total) });
     }
-    return costo ? this.t('envio_aparte', { rango: this.envio.rango() }) : '';
+    return costo ? this.t('envio_aparte', { rango: this.envio.aprox() + this.envio.rango() }) : '';
   }
 }

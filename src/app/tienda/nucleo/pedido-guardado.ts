@@ -39,6 +39,8 @@ export interface PedidoGuardado {
   regalo?: boolean;
   /** El envío de la belleza lo paga la tienda. */
   envioGratis: boolean;
+  /** Con precio fijo: lo que cuesta su envío. `desde`: lleva tantas unidades que se confirma. */
+  envio?: { monto: number; desde?: boolean };
 }
 
 /** Lleva perfumes que se separan con un adelanto: no entran en lo que se paga al recibir. */
@@ -78,6 +80,7 @@ export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo 
     out.push('*Entrega:* Provincia (Shalom)', ...(dni ? [`DNI: ${limpio(dni)}`] : []), `Nombre: ${limpio(e.nombre)}`, `Destino: ${e.destino}`, `Teléfono: ${limpio(e.telefono)}`);
   } else out.push('*Entrega:* Lima (coordinar)', ...(e.destino ? [`Distrito: ${limpio(e.destino)}`] : []));
   if (p.envioGratis) out.push('*Envío:* gratis');
+  else if (p.envio) out.push(`*Envío:* ${p.envio.desde ? 'desde ' : ''}${s(p.envio.monto)}`, `*Total con envío:* ${p.envio.desde ? 'desde ' : ''}${s(p.totalEnviado + (b?.total ?? 0) + p.envio.monto)}`);
   if (b || p.canal === 'STOCK') out.push(`*Pago:* ${p.alRecibir ? (conEncargo(p) ? 'belleza y su envío al recibir; perfumes por encargo, antes' : 'al recibir') : 'antes del envío'}`);
   if (p.regalo) out.push('*Es un regalo:* lo recibe otra persona');
   return [...out, '', p.alRecibir && !conEncargo(p) ? 'Quiero coordinar la entrega. Gracias.' : 'Quiero coordinar el pago. Gracias.'].join('\n');
@@ -142,7 +145,7 @@ export function pedidoGuardado(quedan: number, producto: (slug: string) => Produ
     && !!p.cliente && typeof p.cliente.nombre === 'string' && typeof p.cliente.celular === 'string' && typeof p.entrega?.destino === 'string'
     && (p.belleza === null || (Array.isArray(p.belleza?.renglones) && n(p.belleza.total) && p.belleza.renglones.every((r) => r && n(r.cantidad) && n(r.subtotal) && n(r.precioUnidad) && typeof r.producto?.slug === 'string')));
   if (!sano) { olvidarPedido(); return null; }
-  return { ...p, alRecibir: p.alRecibir === true, envioGratis: p.envioGratis === true, belleza: p.belleza && { ...p.belleza, renglones: p.belleza.renglones.map((r) => ({ ...r, producto: { ...producto(r.producto.slug), ...r.producto } as ProductoBelleza })) } };
+  return { ...p, alRecibir: p.alRecibir === true, envioGratis: p.envioGratis === true, envio: typeof p.envio?.monto === 'number' ? { monto: p.envio.monto, ...(p.envio.desde === true ? { desde: true } : {}) } : undefined, belleza: p.belleza && { ...p.belleza, renglones: p.belleza.renglones.map((r) => ({ ...r, producto: { ...producto(r.producto.slug), ...r.producto } as ProductoBelleza })) } };
 }
 
 /* ── Belleza con los precios del servidor ── */

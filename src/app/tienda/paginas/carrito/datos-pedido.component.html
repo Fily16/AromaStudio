@@ -55,8 +55,8 @@
           <div class="total con-envio"><dt>Total con envío</dt><dd>{{ soles(ahora().total) }}</dd></div>
         } @else if (envio.rango(); as r) {
           <div class="fila"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div>
-          <div class="fila"><dt>Envío aprox. {{ envio.aProvincia() ? 'por Shalom' : 'a ' + envio.destino() }}</dt><dd>{{ r }}</dd></div>
-          <div class="total con-envio"><dt>Total aprox. con envío</dt><dd>{{ envio.sumadoA(ahora().total) }}</dd></div>
+          <div class="fila"><dt>Envío {{ envio.aprox() }}{{ envio.aProvincia() ? 'por Shalom' : 'a ' + envio.destino() }}</dt><dd>{{ r }}</dd></div>
+          <div class="total con-envio"><dt>Total {{ envio.aprox() }}con envío</dt><dd>{{ envio.sumadoA(ahora().total) }}</dd></div>
         } @else { <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div> }
         @if (s.separacion() && !s.soloBelleza()) {
           <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
@@ -90,7 +90,7 @@
     <n-barra-compra [visible]="barra()">
       <p [class.falta]="s.error()">
         @if (s.error(); as e) { <b>{{ e }}</b> } @else {
-          <b class="n-cifra">{{ (!s.envioGratis() && envio.sumadoA(ahora().total)) || soles(ahora().total) }}</b>{{ s.envioGratis() ? 'con envío gratis' : envio.rango() ? td['barra_con_envio'] : cierre()['sin_envio'] }}<br>{{ td['barra_cobro'] }}
+          <b class="n-cifra">{{ (!s.envioGratis() && envio.sumadoA(ahora().total)) || soles(ahora().total) }}</b>{{ s.envioGratis() ? 'con envío gratis' : envio.rango() ? envio.aprox() + td['barra_con_envio'] : cierre()['sin_envio'] }}<br>{{ td['barra_cobro'] }}
         }
       </p>
       <button nBoton type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : td['confirmar'] }}</button>
