@@ -188,7 +188,7 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     busca.value = 'huaraz'; busca.dispatchEvent(new Event('input')); await pintar();
     el.querySelector<HTMLButtonElement>('.agencias button')!.click(); await pintar();
     await enviarForm();
-    expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingAgency: 'Huaraz: Av. 27 de Noviembre CO', shippingDepartment: 'Ancash', shippingName: 'Ana', shippingPhone: '987654321', shippingDni: '12345678' });
+    expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingAgency: 'Huaraz: Av. 27 de Noviembre', shippingDepartment: 'Ancash', shippingName: 'Ana', shippingPhone: '987654321', shippingDni: '12345678' });
   });
   it('cambiar quién recibe vacía su DNI, nombre y celular, en los dos sentidos y aunque se vuelva a la bolsa', async () => {
     const crear = vi.fn((_: unknown) => new Subject<Order>());

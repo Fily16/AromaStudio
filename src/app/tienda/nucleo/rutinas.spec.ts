@@ -106,7 +106,7 @@ describe('portada, ficha y bolsa dicen lo mismo', () => {
     const t = TIENDA.textos, i = TIENDA.paginas.inicio.secciones.find((s) => s.id === 'portada')!.items!, de = (id: string) => i.find((x) => x.id === id)!;
     expect([de('original').titulo, `${de('entregados').texto}.`]).toEqual([t.sello_original, t.entregados]);
     expect(de('lima').texto.split(' · ').filter((x) => [t.sello_recibir, t.sello_mal].includes(x))).toHaveLength(2);
-    expect(t.sello_mal_provincia.startsWith(de('provincia').texto.split(' · ').at(-1)!)).toBe(true);
+    expect(de('provincia').texto.split(' · ')[0]).toBe(t.sello_mal_provincia);
     // El mismo peso: tantos renglones para Lima como para provincia.
     expect([de('lima'), de('provincia')].map((x) => x.texto.split(' · ').length)).toEqual([4, 4]);
   });

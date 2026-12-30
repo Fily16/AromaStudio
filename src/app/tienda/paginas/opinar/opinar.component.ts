@@ -38,7 +38,8 @@ export class OpinarComponent {
   protected readonly error = signal<{ texto: string; campo?: string } | null>(null);
   protected readonly preguntar = computed(() => waLink(`Hola, Nurevia. Quiero opinar de mi compra y no encuentro mi pedido ${this.codigo()}.`));
 
-  protected readonly entregado = computed(() => ['PAGADO', 'VERIFICADO'].includes(this.pedido()?.paymentStatus ?? ''));
+  /** La regla del servidor: pagado o, por encargo y sin pago al recibir, verificado. En los demás, «verificado» es solo que se aceptó. */
+  protected readonly entregado = computed(() => { const p = this.pedido(); return p?.paymentStatus === 'PAGADO' || (p?.paymentStatus === 'VERIFICADO' && p.channel !== 'STOCK' && !p.payOnDelivery); });
   /** Lo que ya se envió desde aquí no se ofrece otra vez. */
   private readonly hechas = signal<string[]>([]);
   protected readonly gracias = signal(false);

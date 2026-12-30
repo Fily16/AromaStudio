@@ -57,6 +57,13 @@ const plano = (t) => ` ${sinTildes(t).toLowerCase().replace(/[^a-z0-9ñ]+/g, ' '
 for (const f of filas) {
   if (![f.distrito, f.provincia, 'Pucallpa', 'Quillabamba', 'Cerro de Pasco', 'Pichanaki'].some((l) => plano(f.nombre).includes(plano(l)))) f.nombre = `${f.distrito}: ${f.nombre}`;
 }
+// «CO» es una sigla interna de Shalom que nadie más entiende: fuera. Donde era lo único que la distinguía, va su calle.
+const CALLE = { Abancay: 'Av. Panamericana', Mollendo: 'Mariscal Castilla', Ayacucho: 'Complejo Artesanal', Cajamarca: 'Av. Independencia', Jaén: 'Av. Pakammuros', Amarilis: 'Jr. Los Pinos', Sunampe: 'Panamericana Sur', 'Vista Alegre': 'Panamericana Sur', 'Nuevo Imperial': 'Fundo Santa Adela', Chorrillos: 'Av. Santa Anita', Moyobamba: 'Jr. 20 de Abril', 'Ica Subtanjalla': 'Panamericana Sur', 'San Martín Huacho': 'Prolongación San Martín' };
+for (const f of filas) {
+  const [antes, despues] = f.nombre.split(/ CO\b(?: - )? ?/);
+  if (despues === undefined) continue;
+  f.nombre = despues ? `${antes}${antes.includes(':') ? ',' : ':'} ${despues}` : CALLE[antes] ? `${antes}: ${CALLE[antes]}` : antes;
+}
 // El pedido guarda departamento y nombre: dentro de un departamento no se repiten.
 const vistos = new Set();
 for (const f of filas) { if (vistos.has(`${f.departamento}|${f.nombre}`)) f.nombre += ` (${f.distrito})`; vistos.add(`${f.departamento}|${f.nombre}`); }

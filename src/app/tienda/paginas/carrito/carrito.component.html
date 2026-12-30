@@ -105,10 +105,10 @@
             }
           </dl>
           <n-destino [encargo]="encargo()" [belleza]="!b.vacia()" />
-          <n-envio-gratis />
+          <n-companero />
           @if (c.falta) { <p class="falta" role="status">{{ c.falta }}@if (c.soloBelleza) { {{ tc['solo_belleza'] }} }</p> }
           <button nBoton ancho class="principal" type="button" data-principal [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
-          <n-medios-pago />
+          <n-medios-pago [pago]="quePaga()" />
           @if (c.listo) { <p class="nota">{{ c.nota }}</p> }
           <n-compromisos sinCobro [pago]="quePaga()" />
           <n-envio-y-pago [pago]="quePaga()" [belleza]="!b.vacia()" />

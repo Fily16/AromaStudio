@@ -38,6 +38,8 @@ describe('buscar agencia por ciudad', () => {
   });
   it('una agencia guardada con la lista vieja se reconoce aunque hoy lleve tildes; si ya no está, se vuelve a elegir', () => {
     const r = (n: string, d: string) => recordarAgencia(SHALOM_AGENCIES, n, d);
+    // La sigla «CO» ya no se muestra: se reconoce la guardada con ella, salvo si no decía cuál era; ahí se vuelve a elegir.
+    expect([SHALOM_AGENCIES.some((x) => / CO\b/.test(x.nombre)), r('Tarapoto CO Jr. Alfonso Ugarte', 'San Martín')?.nombre, r('Ayacucho CO', 'Ayacucho')]).toEqual([false, 'Tarapoto: Jr. Alfonso Ugarte', null]);
     expect([r('Celendin', 'Cajamarca')?.nombre, r('Calleria Av Saenz Peña', 'Ucayali')?.distrito, r('Huaraz', 'Ancash')]).toEqual(['Celendín', 'Callería', null]);
   });
 });

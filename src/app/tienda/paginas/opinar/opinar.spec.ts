@@ -10,7 +10,7 @@ import { OpinionesComponent } from '../../ui';
 import { OpinarComponent } from './opinar.component';
 
 const pedido = (extra: Partial<Order> = {}) => ({
-  orderCode: 'AS-0012', paymentStatus: 'VERIFICADO', beautyItems: [{ id: 1, slug: 'tocobo-x', productName: 'Tocobo X (19 g)' }],
+  orderCode: 'AS-0012', paymentStatus: 'PAGADO', beautyItems: [{ id: 1, slug: 'tocobo-x', productName: 'Tocobo X (19 g)' }],
   items: [{ product: { id: 7, brand: 'Lattafa', name: 'Asad' }, quantity: 1 }], ...extra,
 }) as unknown as Order;
 
@@ -35,8 +35,10 @@ describe('opinar: solo quien compró', () => {
     expect(p.el.querySelectorAll('input:checked').length).toBe(0);
   });
   it('sin entregar no deja opinar, y un pedido ajeno no dice qué falló', () => {
-    const a = abrir(of(pedido({ paymentStatus: 'SEPARADO' }))); a.entrar(); expect([a.h1(), !!a.el.querySelector('form')]).toEqual(['Todavía no', false]);
-    TestBed.resetTestingModule();
+    const dice = (x: Partial<Order>) => { const a = abrir(of(pedido(x))); a.entrar(); const h = a.h1(); TestBed.resetTestingModule(); return h; };
+    // «Verificado» en un pedido de tienda o que se paga al recibir es solo que se aceptó.
+    expect([dice({ paymentStatus: 'SEPARADO' }), dice({ paymentStatus: 'VERIFICADO', channel: 'STOCK' }), dice({ paymentStatus: 'VERIFICADO', channel: 'CONSOLIDADO', payOnDelivery: true })]).toEqual(['Todavía no', 'Todavía no', 'Todavía no']);
+    expect([dice({ paymentStatus: 'VERIFICADO', channel: 'CONSOLIDADO' }), dice({ channel: 'STOCK' })]).toEqual(['¿Cómo te fue?', '¿Cómo te fue?']);
     const b = abrir(throwError(() => new HttpErrorResponse({ status: 404 }))); b.entrar(); expect(b.el.textContent).toContain('No encontramos un pedido con esos datos.');
   });
   it('manda lo que pide el servidor, agradece y ofrece lo que falta; si ya opinó, deja de ofrecerlo', () => {
