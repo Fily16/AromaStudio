@@ -41,7 +41,7 @@ describe('precio según el total de unidades', () => {
     const b = abrir();
     b.agregar(TOCOBO, 3); b.agregar(ANUA, 2);
     expect([b.tramo(), b.total()]).toEqual([1, 3 * 64 + 2 * 116]);
-    expect(b.agregar(COTTON).mensaje).toBe('Agregado. Todo tu pedido bajó al precio de 6.');
+    expect(b.agregar(COTTON).mensaje).toBe('Agregaste Cotton Soft Sun Stick. Todo tu pedido bajó al precio de 6.');
     expect(b.renglones().map((r) => [r.producto.slug, r.cantidad, r.precioUnidad, r.subtotal])).toEqual([[TOCOBO, 3, 59, 177], [ANUA, 2, 108, 216], [COTTON, 1, 61, 61]]);
     expect(b.total()).toBe(177 + 216 + 61);
     expect(b.fijar(ANUA, 1).mensaje).toBe('Con menos de 6 vuelve el precio de 1 a 5.');

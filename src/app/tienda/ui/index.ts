@@ -21,3 +21,6 @@ export * from './tono.directive';
 export * from './seo';
 export * from './iconos';
 export * from './envio.component';
+export * from './destino.component';
+export * from './redes.component';
+export * from './despejar';

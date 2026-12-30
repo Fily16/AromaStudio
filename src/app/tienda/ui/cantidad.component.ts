@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, booleanAttribute, inject, input, output } from '@angular/core';
+import { despejar } from './despejar';
 
 /**
  * Menos, número y más. `(cambio)` da -1 o 1; `(fijar)` la cantidad escrita, si `editable`.
@@ -9,13 +10,13 @@ import { ChangeDetectionStrategy, Component, ElementRef, booleanAttribute, injec
   selector: 'n-cantidad',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" [disabled]="valor() <= minimo()" [attr.aria-label]="(valor() === 1 && !minimo() ? 'Quitar ' : 'Una unidad menos de ') + nombre()" (click)="cambio.emit(-1)">
+    <button type="button" [disabled]="valor() <= minimo()" [attr.aria-label]="(valor() === 1 && !minimo() ? 'Quitar ' : 'Una unidad menos de ') + nombre()" (click)="mover(-1)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 8h11" /></svg>
     </button>
     @if (editable()) {
       <input type="text" inputmode="numeric" maxlength="4" [value]="valor()" [attr.aria-label]="'Unidades de ' + nombre()" (focus)="$any($event.target).select()" (change)="escribir($event)">
     } @else { <output [attr.aria-label]="valor() + (valor() === 1 ? ' unidad' : ' unidades')">{{ valor() }}</output> }
-    <button type="button" data-mas [disabled]="maximo() !== null && valor() >= maximo()!" [attr.aria-label]="'Una unidad más de ' + nombre()" (click)="cambio.emit(1)">
+    <button type="button" data-mas [disabled]="maximo() !== null && valor() >= maximo()!" [attr.aria-label]="'Una unidad más de ' + nombre()" (click)="mover(1)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.500 8h11M8 2.500v11" /></svg>
     </button>
   `,
@@ -46,6 +47,7 @@ export class CantidadComponent {
   /** Para no perder el foco cuando esta pieza reemplaza al botón «Agregar». */
   enfocar(): void { this.el.querySelector<HTMLElement>('[data-mas]')?.focus({ preventScroll: true }); }
 
+  protected mover(d: 1 | -1) { this.cambio.emit(d); despejar(this.el); }
   protected escribir(ev: Event) {
     const campo = ev.target as HTMLInputElement;
     this.fijar.emit(parseInt(campo.value, 10));

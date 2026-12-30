@@ -151,7 +151,16 @@
   ],
   "textos": {
     "franja": "Compra desde 1 unidad. Desde 6, baja el precio.",
-    "envio": "Envío aparte. Lima: según distrito. Provincia: unos S/ 15.",
+    "envio": "Envío aparte. Lima: aprox. S/ 10 a S/ 30, según distrito. Provincia: aprox. S/ 20.",
+    "envio_corto": "envío aprox. S/ 10 a S/ 30",
+    "envio_pregunta": "¿A dónde te lo enviamos?",
+    "envio_elige": "Elige tu distrito o provincia",
+    "envio_provincia": "Provincia, por Shalom",
+    "envio_sube": "Sube si llevas más cantidad.",
+    "envio_confirmar": "se confirma por WhatsApp.",
+    "envio_exacto": "Te confirmamos el monto exacto antes de pagar.",
+    "pago": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío.",
+    "dudas": "¿Dudas antes de pedir? Aquí nos encuentras:",
     "franja_perfumes": "Perfumes con entrega inmediata, desde 1 unidad.",
     "pie_quien": "Productos de belleza y perfumes, para uso personal y para negocios.",
     "agregar": "Agregar",
@@ -330,7 +339,7 @@
             {
               "id": "coordina",
               "titulo": "Coordina el pago por WhatsApp",
-              "texto": "Aceptamos todos los medios de pago."
+              "texto": "Yape, Plin y todos los medios de pago."
             }
           ],
           "acciones": [
@@ -403,7 +412,7 @@
             {
               "id": "pago",
               "titulo": "¿Cómo pago?",
-              "texto": "Aceptamos todos los medios de pago. Se coordina por WhatsApp, después de confirmar tu pedido. En la página no se cobra nada."
+              "texto": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío. En la página no se cobra nada."
             },
             {
               "id": "lima",
@@ -418,7 +427,7 @@
             {
               "id": "costo-envio",
               "titulo": "¿Cuánto cuesta el envío?",
-              "texto": "El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar."
+              "texto": "El envío se paga aparte. Lima: por inDrive, aprox. S/ 10 a S/ 30 según tu distrito. Provincia: por Shalom, aprox. S/ 20; sube si llevas más cantidad. Te confirmamos el monto exacto antes de pagar."
             }
           ],
           "acciones": [
@@ -576,7 +585,6 @@
             "cuenta": "Cuenta el total de productos de belleza de tu bolsa, aunque sean distintos.",
             "mezcla": "Puedes combinarlo con cualquier otro producto de belleza.",
             "entrega": "Está en Lima, listo para enviar por inDrive o, a provincia, por Shalom.",
-            "pago": "Pides sin pagar: por WhatsApp te decimos el total con envío y recién ahí pagas. Aceptamos todos los medios de pago.",
             "consultar": "Consultar precio por WhatsApp",
             "consultar_nota": "El precio de este producto se da por WhatsApp.",
             "duda": "Preguntar por WhatsApp",
@@ -802,7 +810,7 @@
             {
               "id": "manchas",
               "titulo": "manchas, mancha, mancha oscura, manchas oscuras, melasma, paño, paños",
-              "texto": "dark spot | tono desigual | marcas"
+              "texto": "manchas | dark spot | tono desigual | marcas"
             },
             {
               "id": "acne",
@@ -1046,8 +1054,7 @@
             "volviendo": "Estamos trayendo los perfumes de tu pedido.",
             "solo_belleza": "Por ahora se pide solo la belleza; los perfumes se quedan en tu bolsa.",
             "entrega": "Lima: entrega inmediata, los productos ya están aquí. Provincia: por Shalom.",
-            "pago": "Aceptamos todos los medios de pago. Se coordina por WhatsApp; aquí no pagas.",
-            "costo_envio": "Se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
+            "costo_envio": "Se paga aparte. Lima: por inDrive, aprox. S/ 10 a S/ 30 según tu distrito. Provincia: por Shalom, aprox. S/ 20; sube si llevas más cantidad. Te confirmamos el monto exacto antes de pagar.",
             "medios_pago": "",
             "cambios": "",
             "comprobante": "",
@@ -1067,9 +1074,9 @@
             "enviando": "Registrando tu pedido",
             "volver": "Volver a mi bolsa",
             "lima": "Lima",
-            "lima_nota": "Por inDrive. Se paga aparte, según tu distrito.",
+            "lima_nota": "Por inDrive. Se paga aparte: aprox. S/ 10 a S/ 30, según tu distrito.",
             "provincia": "Provincia",
-            "provincia_nota": "Por Shalom, a la agencia que elijas. Se paga aparte, unos S/ 15.",
+            "provincia_nota": "Por Shalom, a la agencia que elijas. Se paga aparte: aprox. S/ 20; sube si llevas más cantidad.",
             "sumar": "Ya tengo un pedido y quiero agregarle esto",
             "sumar_nota": "Usa el mismo celular de ese pedido.",
             "nombre": "Nombre completo",
@@ -1121,7 +1128,7 @@
           "id": "como-pagar",
           "visible": true,
           "titulo": "Cómo pagar",
-          "texto": "Aceptamos todos los medios de pago. Escríbenos por WhatsApp y te decimos el total con envío."
+          "texto": "Yape, Plin y todos los medios de pago. Escríbenos por WhatsApp y te decimos el total exacto con envío."
         },
         {
           "id": "yape",
@@ -1169,7 +1176,7 @@
           "titulo": "Lista de precios para negocios",
           "texto": "Precio por unidad. Mezcla productos: el precio de 6 o de 12 vale para todo tu pedido de belleza.",
           "textos": {
-            "nota": "Son los mismos precios para todos. No necesitas registrarte. El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
+            "nota": "Son los mismos precios para todos. No necesitas registrarte. El envío se paga aparte. Lima: por inDrive, aprox. S/ 10 a S/ 30 según tu distrito. Provincia: por Shalom, aprox. S/ 20; sube si llevas más cantidad. Te confirmamos el monto exacto antes de pagar.",
             "col_1": "1 a 5",
             "col_6": "Desde 6",
             "col_12": "Desde 12",
@@ -1198,7 +1205,7 @@
             {
               "id": "coordina",
               "titulo": "Coordina el pago por WhatsApp",
-              "texto": "Aceptamos todos los medios de pago."
+              "texto": "Yape, Plin y todos los medios de pago."
             }
           ]
         },
@@ -1314,6 +1321,12 @@
           ]
         },
         {
+          "id": "redes",
+          "visible": true,
+          "titulo": "Dónde encontrarnos",
+          "texto": "Escríbenos o mira lo que publicamos."
+        },
+        {
           "id": "historia",
           "visible": false,
           "titulo": "Nuestra historia",
@@ -1365,7 +1378,7 @@
             {
               "id": "coordina",
               "titulo": "Coordina el pago por WhatsApp",
-              "texto": "Aceptamos todos los medios de pago. En la página no se cobra nada."
+              "texto": "Yape, Plin y todos los medios de pago. En la página no se cobra nada."
             }
           ]
         },
@@ -1394,14 +1407,14 @@
         {
           "id": "costo-envio",
           "titulo": "Costo de envío",
-          "texto": "El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
+          "texto": "El envío se paga aparte. Lima: por inDrive, aprox. S/ 10 a S/ 30 según tu distrito. Provincia: por Shalom, aprox. S/ 20; sube si llevas más cantidad. Te confirmamos el monto exacto antes de pagar.",
           "visible": true
         },
         {
           "id": "pago",
           "visible": true,
           "titulo": "Pago",
-          "texto": "Aceptamos todos los medios de pago. En la página no se cobra nada ni se pide tu tarjeta: el pago se coordina por WhatsApp, después de confirmar tu pedido.",
+          "texto": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío. En la página no se cobra nada ni se pide tu tarjeta.",
           "textos": {
             "encargo": "Los perfumes por encargo se separan con S/ 20 por unidad y el resto se paga cuando llegan."
           }
@@ -1713,7 +1726,7 @@
     {
       "slug": "serums",
       "nombre": "Sérums y ampollas",
-      "texto": "Para tratar algo puntual: tono desigual, poros, firmeza.",
+      "texto": "Para tratar algo puntual: manchas, tono desigual, poros, firmeza.",
       "singular": "un sérum",
       "visible": true,
       "imagen": {
@@ -2326,7 +2339,7 @@
       "id": "pago",
       "tema": "comprar",
       "pregunta": "¿Cómo pago?",
-      "respuesta": "Aceptamos todos los medios de pago. Se coordina por WhatsApp, después de confirmar tu pedido. En la página no se cobra nada.",
+      "respuesta": "Yape, Plin y todos los medios de pago. Pagas después de confirmar tu pedido, cuando ya sabes el total exacto con envío. En la página no se cobra nada.",
       "visible": true
     },
     {
@@ -2361,7 +2374,7 @@
       "id": "costo-envio",
       "tema": "envios",
       "pregunta": "¿Cuánto cuesta el envío?",
-      "respuesta": "El envío se paga aparte. Lima: por inDrive, según tu distrito. Provincia: por Shalom, unos S/ 15. Te decimos el monto exacto por WhatsApp antes de pagar.",
+      "respuesta": "El envío se paga aparte. Lima: por inDrive, aprox. S/ 10 a S/ 30 según tu distrito. Provincia: por Shalom, aprox. S/ 20; sube si llevas más cantidad. Te confirmamos el monto exacto antes de pagar.",
       "visible": true
     },
     {

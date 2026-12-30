@@ -407,8 +407,8 @@
       "nombre": "Pore + Dark Spot Brightening Care Sunscreen SPF50+ PA++++",
       "nombreCorto": "Pore + Dark Spot Sunscreen",
       "tipoProducto": "Protector solar",
-      "paraQue": "Protección solar SPF50+ PA++++ para todo tipo de piel.",
-      "paraQueCorto": "SPF50+, todo tipo de piel",
+      "paraQue": "Protección solar SPF50+ PA++++. Ayuda a mejorar el aspecto de las manchas oscuras.",
+      "paraQueCorto": "SPF50+, para poros y manchas",
       "tamano": "50 ml",
       "proteccion": "SPF50+ PA++++",
       "categoria": "proteccion-solar",
@@ -477,6 +477,7 @@
       ],
       "datos": [
         "Protector solar SPF50+ PA++++.",
+        "De la línea Pore + Dark Spot, para poros y manchas. Ayuda a mejorar el aspecto de las manchas oscuras.",
         "Lleva niacinamida al 5 %.",
         "Lleva ácido tranexámico al 1 %.",
         "Lleva pantenol al 0,1 %.",
@@ -584,7 +585,8 @@
       ],
       "datos": [
         "Booster con 0,1 % de retinal.",
-        "Pensado para arrugas y poros dilatados, para una piel más lisa y firme."
+        "Pensado para arrugas y poros dilatados, para una piel más lisa y firme.",
+        "Con piel sensible, la marca pide probarlo antes en una zona pequeña."
       ],
       "piel": [
         "todo tipo"
@@ -912,7 +914,7 @@
       "nombreCorto": "Centella Soothing Cream",
       "tipoProducto": "Gel crema calmante",
       "paraQue": "Hidrata y ayuda a la barrera natural de la piel.",
-      "paraQueCorto": "Hidrata la piel",
+      "paraQueCorto": "Para piel normal y sensible",
       "tamano": "75 ml",
       "proteccion": "",
       "categoria": "cremas",
@@ -1080,7 +1082,7 @@
         "Lleva PDRN al 1 % y un complejo de 5 péptidos.",
         "Pensado para el tono desigual y la elasticidad.",
         "Textura ligera e hidratante.",
-        "Probado dermatológicamente, de baja irritación."
+        "Probado dermatológicamente, de baja irritación. La marca lo indica también para piel sensible."
       ],
       "piel": [
         "todo tipo"
@@ -1415,8 +1417,8 @@
       "nombre": "Niacinamide 10% + TXA 4% Serum",
       "nombreCorto": "Niacinamide 10% + TXA 4%",
       "tipoProducto": "Sérum con niacinamida",
-      "paraQue": "Para marcas y tono desigual.",
-      "paraQueCorto": "Para marcas y tono desigual",
+      "paraQue": "Para manchas y tono desigual.",
+      "paraQueCorto": "Para manchas y tono desigual",
       "tamano": "30 ml",
       "proteccion": "",
       "categoria": "serums",
@@ -1477,7 +1479,7 @@
         "Lleva niacinamida al 10 % y ácido tranexámico al 4 %.",
         "Lleva 2 % de arbutina.",
         "Lleva ceramidas y ácido hialurónico.",
-        "Para marcas y tono desigual.",
+        "Para manchas y tono desigual.",
         "Sin fragancia y sin colorantes artificiales."
       ],
       "piel": [],
@@ -1792,6 +1794,7 @@
       "datos": [
         "Crema de doble textura: cápsulas de PDRN y gel transparente.",
         "Lleva niacinamida, y colágeno con ácido hialurónico.",
+        "Indicada para piel seca y mixta.",
         "Textura ligera, no pegajosa."
       ],
       "piel": [

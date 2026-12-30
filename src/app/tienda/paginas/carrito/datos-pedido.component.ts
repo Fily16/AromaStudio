@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, output, signal } from '@angular/core';
 import { DISTRITOS_LIMA } from '../../../data/distritos-lima';
 import { ContenidoService } from '../../nucleo/contenido.service';
+import { EnvioService } from '../../nucleo/envio.service';
 import { PedidoStore } from '../../nucleo/pedido.store';
-import { soles } from '../../nucleo/texto';
+import { montosEnteros, soles } from '../../nucleo/texto';
 import { BotonComponent } from '../../ui';
 import { AgenciaShalomComponent } from './agencia-shalom.component';
 
@@ -19,7 +20,9 @@ export class DatosPedidoComponent {
   private contenido = inject(ContenidoService);
   private host: HTMLElement = inject(ElementRef).nativeElement;
   protected readonly soles = soles;
+  protected readonly entero = montosEnteros;
   protected readonly distritos = DISTRITOS_LIMA;
+  protected readonly envio = inject(EnvioService);
   protected readonly datos = computed(() => this.contenido.seccion('bolsa', 'datos'));
   protected readonly cierre = computed(() => this.contenido.seccion('bolsa', 'cierre').textos);
   protected readonly tp = computed(() => this.contenido.seccion('bolsa', 'perfumes').textos);

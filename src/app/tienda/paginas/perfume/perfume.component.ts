@@ -11,7 +11,7 @@ import { CanalPerfume, ImagenEditable, VistaProducto } from '../../nucleo/modelo
 import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } from '../../nucleo/perfumes';
 import { soles } from '../../nucleo/texto';
 import {
-  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, EnvioComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+  AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, ImagenComponent, MigasComponent,
   TarjetaProductoComponent, plazoCorto, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -21,7 +21,7 @@ import { enFrase } from '../frase';
 @Component({
   selector: 'n-perfume',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, EnvioComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, ImagenComponent, MigasComponent, RouterLink,
     TarjetaProductoComponent,
   ],
   providers: [FichaPerfumeStore],
@@ -39,6 +39,7 @@ export class PerfumeComponent {
   protected readonly soles = soles;
   protected readonly separacion = SEPARACION_POR_UNIDAD;
 
+  protected readonly pago = computed(() => this.contenido.t('pago'));
   protected readonly titulos = computed(() => ({
     compra: this.contenido.seccion('perfume', 'compra').textos, notas: this.contenido.seccion('perfume', 'notas'), juntos: this.contenido.seccion('perfume', 'juntos'), similares: this.contenido.seccion('perfume', 'similares'),
   }));

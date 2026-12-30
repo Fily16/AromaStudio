@@ -128,7 +128,7 @@ export class BolsaBellezaService {
       return { ok: true, mensaje: tramo < tramoAntes && !this.vacia() ? `Con menos de ${tramoAntes} vuelve el precio ${tramo === 1 ? 'de 1 a 5' : `de ${tramo}`}.` : n ? '' : 'Quitado de tu bolsa.' };
     }
     eventoAgregar({ id: slug, nombre: `${p!.marca} - ${p!.nombre}`, precio: precioEn(p!, tramo) }, n - antes);
-    return { ok: true, mensaje: tramo > tramoAntes ? `Agregado. Todo tu pedido bajó al precio de ${tramo}.` : 'Agregado a tu bolsa.' };
+    return { ok: true, mensaje: `Agregaste ${p!.nombreCorto}.${tramo > tramoAntes ? ` Todo tu pedido bajó al precio de ${tramo}.` : ''}` };
   }
 
   quitar(slug: string): void { this.fijar(slug, 0); }

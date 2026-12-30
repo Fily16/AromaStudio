@@ -16,6 +16,7 @@ h1 span { display: block; margin-top: 6px; font-size: 1.0625rem; line-height: 1.
 .sirve { margin-top: 10px; } .piel { margin-top: 4px; font-weight: 600; }
 n-escala { margin-top: 16px; } .cuenta { margin-top: 8px; }
 .comprar { display: grid; grid-template-columns: 1fr 52px; gap: 8px; margin-top: 16px; align-items: center; } .comprar n-favorito { display: grid; justify-items: center; }
+n-destino { margin-top: 18px; }
 .sabe { list-style: none; padding: 0; margin-top: 14px; font-size: var(--n-t-chico); line-height: 1.45; } .sabe li { padding-block: 9px; border-top: 1px solid var(--n-linea); } .sabe li:last-child { border-bottom: 1px solid var(--n-linea); }
 .preguntar { margin-top: 6px; }
 .detalles { margin-top: 24px; } .detalles ul { list-style: none; padding: 0; } .detalles li { padding-block: 3px; } .detalles li > a { display: inline-block; padding-block: 11px; } .detalles li:has(> a) { padding-block: 0; } .detalles a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .25em; }

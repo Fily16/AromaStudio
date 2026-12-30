@@ -36,7 +36,7 @@ describe('buscador que entiende', () => {
     // 3. manchas: solo fichas o nombres que lo mencionan.
     r = q('manchas');
     expect(r.slugs).toContain('anua-niacinamide-txa-serum');
-    for (const v of r.lista) expect(`${v.nombre.toLowerCase()} ${datos(v)}`).toMatch(/dark spot|tono desigual|marcas/);
+    for (const v of r.lista) expect(`${v.nombre.toLowerCase()} ${datos(v)}`).toMatch(/manchas|dark spot|tono desigual|marcas/);
     // 4. acne: lo que la ficha dice de poros o sebo, y se aclara qué se buscó.
     r = q('acne');
     expect(r.lista.length).toBeGreaterThan(2);

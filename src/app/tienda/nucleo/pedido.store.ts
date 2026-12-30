@@ -11,6 +11,7 @@ import { BolsaBellezaService } from './bolsa-belleza.service';
 import { BolsaService } from './bolsa.service';
 import { CatalogoService } from './catalogo.service';
 import { ContenidoService } from './contenido.service';
+import { EnvioService, PROVINCIA, valido } from './envio.service';
 import { MemoriaPedidoService } from './memoria-pedido.service';
 import { PerfumesService } from './perfumes.service';
 import { Resultado } from './modelos';
@@ -43,6 +44,8 @@ export class PedidoStore {
   private belleza = inject(BolsaBellezaService);
   private bolsa = inject(BolsaService);
   private contenido = inject(ContenidoService);
+
+  private envio = inject(EnvioService);
 
   readonly fase = signal<FasePedido>('bolsa');
 
@@ -130,6 +133,15 @@ export class PedidoStore {
       const otro = !!d.recibeNombre && (d.recibeNombre !== d.nombre || d.recibeCelular !== d.celular);
       if (otro) { this.recibeOtro.set(true); this.recibeNombre.set(d.recibeNombre); this.recibeCelular.set(d.recibeCelular); }
     }
+    // «¿A dónde te lo enviamos?» y «Tus datos» son la misma respuesta: lo que cambia en un lado pasa al otro.
+    const rellenar = () => {
+      const d = this.envio.destino();
+      if (d === PROVINCIA) this.entrega.set('SHALOM');
+      else if (d) { this.entrega.set('LIMA'); if (valido(this.distrito()) !== d) this.distrito.set(d); }
+    };
+    rellenar();
+    effect(() => { this.envio.destino(); untracked(rellenar); });
+    effect(() => { const d = this.entrega() === 'SHALOM' ? PROVINCIA : valido(this.distrito()); untracked(() => this.envio.elegir(d)); });
     const previo = pedidoGuardado(this.bolsa.unidades(), (slug) => this.contenido.producto(slug));
     if (previo) { this.pedido.set(previo); this.fase.set('listo'); }
     this.datos.cargar();
@@ -421,6 +433,6 @@ export class PedidoStore {
   olvidarDatos(): void {
     olvidarDatos();
     for (const x of [this.nombre, this.celular, this.recibeNombre, this.recibeDni, this.recibeCelular, this.departamento, this.distrito]) x.set('');
-    this.entrega.set('LIMA'); this.agencia.set(null); this.recibeOtro.set(false);
+    this.entrega.set('LIMA'); this.agencia.set(null); this.recibeOtro.set(false); this.envio.elegir('');
   }
 }

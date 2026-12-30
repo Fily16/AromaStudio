@@ -67,7 +67,7 @@ describe('BolsaService', () => {
   });
   it('1 unidad de belleza ya se puede pedir; Madeca no se agrega', () => {
     const { b, cat } = abrir({});
-    expect(b.agregar(cat.bellezaPorSlug(TOCOBO)!)).toEqual({ ok: true, mensaje: 'Agregado a tu bolsa.' });
+    expect(b.agregar(cat.bellezaPorSlug(TOCOBO)!)).toEqual({ ok: true, mensaje: 'Agregaste Cica Cooling Sun Stick.' });
     expect(b.pedidos()).toMatchObject([{ tipo: 'belleza', unidades: 1, total: 64, listo: true, falta: '' }]);
     const m = cat.bellezaPorSlug(MADECA)!;
     expect(m).toMatchObject({ estado: 'consultar', comprable: false, precio: { valor: null, texto: 'Consultar precio', nota: '', lineas: [] }, accion: { tipo: 'consultar', habilitada: true } });

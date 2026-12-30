@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, effect, inject, Injector, input, output, untracked } from '@angular/core';
 import { ListadoCatalogo } from '../../../nucleo/catalogo.service';
 import { ContenidoService } from '../../../nucleo/contenido.service';
 import { OrdenCatalogo } from '../../../nucleo/filtros';
@@ -45,5 +45,23 @@ export class BarraListaComponent {
     { valor: 'nuevos', texto: 'Novedades' }, { valor: 'nombre', texto: 'Nombre A-Z' },
   ];
   protected readonly actual = computed(() => this.opciones.find((o) => o.valor === this.orden())?.texto ?? '');
+
+  constructor() {
+    const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, injector = inject(Injector);
+    let primera = true;
+    effect(() => {
+      this.lista.filtros();
+      if (primera) { primera = false; return; }
+      untracked(() => afterNextRender(() => alPrimero(el), { injector }));
+    });
+  }
   protected ordenar(ev: Event) { this.lista.cambiar({ orden: (ev.target as HTMLSelectElement).value as OrdenCatalogo }); }
+}
+
+/** Si ya bajó por la lista, ordenar o filtrar lo devuelve al primer resultado (la barra queda arriba), nunca más arriba. */
+function alPrimero(barra: HTMLElement): void {
+  const antes = barra.previousElementSibling as HTMLElement | null;
+  if (!antes || typeof scrollTo !== 'function') return;
+  const arriba = antes.getBoundingClientRect().bottom + scrollY - (parseFloat(getComputedStyle(barra).top) || 0);
+  if (scrollY > arriba + 40) scrollTo({ top: arriba, behavior: 'instant' });
 }

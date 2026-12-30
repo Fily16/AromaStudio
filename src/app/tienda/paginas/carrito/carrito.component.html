@@ -104,11 +104,14 @@
               <div class="fila"><dt>{{ dos() ? tp['resto_junto'] : tp['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>
             }
           </dl>
+          <n-destino />
+          <p class="pago"><b>Pago:</b> {{ pago() }}</p>
           @if (c.falta) { <p class="falta" role="status">{{ c.falta }}@if (c.soloBelleza) { {{ tc['solo_belleza'] }} }</p> }
           <button nBoton ancho class="principal" type="button" data-principal [disabled]="!c.listo" (click)="cerrar()">{{ c.boton }}</button>
           @if (c.listo) { <p class="nota">{{ c.nota }}</p> }
         }
         <dl class="info">@for (x of condiciones(); track x.titulo) { <div><dt>{{ x.titulo }}</dt><dd>{{ x.texto }}</dd></div> }</dl>
+        <div class="dudas"><p>{{ dudas() }}</p><n-redes /></div>
       </section>
     </div>
   </div>

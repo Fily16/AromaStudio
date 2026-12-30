@@ -2,7 +2,7 @@
   <h1 class="n-t1">{{ titulo() }}</h1>
   <p class="cuantos" role="status">{{ cuantos() }}</p>
 </div>
-<n-barra-lista #barra [conPiel]="!enPerfumes() && !lista.verPromociones()" (filtros)="filtrosAbiertos.set(true)" />
+<n-barra-lista [conPiel]="!enPerfumes() && !lista.verPromociones()" (filtros)="filtrosAbiertos.set(true)" />
 @if (!enPerfumes() && belleza().length) { <n-piel-puesta class="n-marco puestos-piel" /> }
 @if (lista.etiquetas().length) { <div class="puestos n-marco"><n-filtros-activos /></div> }
 

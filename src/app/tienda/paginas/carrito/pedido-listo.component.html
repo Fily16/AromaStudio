@@ -27,7 +27,7 @@
       @if (p.resto > 0) { <div class="fila"><dt>{{ p.belleza ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(p.resto) }}</dd></div> }
     </dl>
 
-    <p class="nota">{{ 'Envío: ' + cierre()['costo_envio'].replace('Se paga', 'se paga') }}</p>
+    <p class="nota">{{ costoEnvio(p.entrega) }}</p>
     <n-como-pagar />
 
     <h2 class="n-t3 sub">Entrega</h2>

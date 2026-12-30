@@ -45,7 +45,7 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
   it('solo belleza: datos, un solo registro aunque se toque dos veces, código, pago y WhatsApp', async () => {
     const respuesta = new Subject<Order>(), crear = vi.fn((_: unknown): Observable<Order> => respuesta);
     await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 2), { api: { createOrder: crear } });
-    expect([cierres(), texto().includes('Total sin envíoS/ 128'), texto().includes('por inDrive'), texto().includes('Aceptamos todos los medios de pago')]).toEqual([['Continuar'], true, true, true]);
+    expect([cierres(), texto().includes('Total sin envíoS/ 128'), texto().includes('¿A dónde te lo enviamos?'), texto().includes('Pago: Yape, Plin y todos los medios de pago')]).toEqual([['Continuar'], true, true, true]);
     await aDatos();
     expect([cierres(), texto().includes('Separación')]).toEqual([['Confirmar pedido'], false]);
     await enviarForm(2);
@@ -53,9 +53,21 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     expect(crear.mock.calls[0][0]).toMatchObject({ beautyItems: [{ slug: SOL, quantity: 2 }], items: [], deliveryMethod: 'LIMA', shippingAddress: 'Lince' });
     respuesta.next({ ...orden, totalPen: 128, beautyItems: [{ id: 1, slug: SOL, productName: 'Tocobo Cica Cooling Sun Stick', unitPricePen: 64, quantity: 2, subtotalPen: 128 }] } as unknown as Order); await pintar();
     for (const t of ['Pedido registrado', 'AS-0050', 'Total sin envíoS/ 128', 'Cómo pagar', 'Distrito: Lince. En Lima, por inDrive']) expect(texto()).toContain(t);
-    expect([texto().includes('encargo'), texto().includes('Yape'), TestBed.inject(BolsaBellezaService).vacia()]).toEqual([false, false, true]);
+    expect([texto().includes('encargo'), !!el.querySelector('.yape'), TestBed.inject(BolsaBellezaService).vacia()]).toEqual([false, false, true]);
     await tocar('Enviar por WhatsApp');
     expect([decodeURIComponent(abrir.mock.calls[0][0]).includes('AS-0050'), cierres(), !!boton('Abrir WhatsApp otra vez')]).toEqual([true, [], true]);
+  });
+  it('el destino elegido en la bolsa da el total aproximado y llega puesto a «Tus datos»', async () => {
+    await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 2));
+    const sel = el.querySelector<HTMLSelectElement>('n-destino select')!;
+    sel.value = 'Lince'; sel.dispatchEvent(new Event('change')); await pintar();
+    expect(texto()).toContain('Total de tu bolsa con envío: aprox. S/ 138 a S/ 143');
+    // El envío y el pago se leen antes del botón que pide los datos; WhatsApp y las redes, después.
+    const orden = [...el.querySelectorAll('n-destino, .pago, [data-principal], n-redes')].map((x) => x.tagName + (x.className === 'pago' ? '.pago' : ''));
+    expect(orden).toEqual(['N-DESTINO', 'P.pago', 'BUTTON', 'N-REDES']);
+    expect([...el.querySelectorAll<HTMLAnchorElement>('n-redes a')].map((a) => new URL(a.href).host)).toEqual(['wa.me', 'www.instagram.com', 'www.tiktok.com']);
+    await tocar('Continuar');
+    expect([el.querySelector<HTMLInputElement>('input[name=distrito]')!.value, texto().includes('Total aprox. con envíoS/ 138 a S/ 143')]).toEqual(['Lince', true]);
   });
   it('en Lima falta el distrito: lo dice, lleva ahí el foco y sugiere; en provincia no se pide', async () => {
     const crear = vi.fn((_: unknown) => new Subject<Order>());

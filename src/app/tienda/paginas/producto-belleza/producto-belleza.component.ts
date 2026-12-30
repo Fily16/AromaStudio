@@ -10,7 +10,7 @@ import { VistaProducto } from '../../nucleo/modelos';
 import { PielService } from '../../nucleo/piel.service';
 import { VistosService } from '../../nucleo/vistos.service';
 import {
-  AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, EnvioComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+  AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
   TarjetaProductoComponent, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
@@ -21,7 +21,7 @@ import { enlazarIngredientes } from './ingredientes';
 @Component({
   selector: 'n-producto-belleza',
   imports: [
-    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, EnvioComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
+    AcordeonComponent, BarraCompraComponent, BotonComponent, ComprarComponent, DestinoComponent, EnvioCortoComponent, EscalaComponent, FavoritoComponent, ImagenComponent, MigasComponent,
     RouterLink, TarjetaProductoComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +43,8 @@ export class ProductoBellezaComponent {
 
   protected s(id: string) { return this.textos.seccion('producto', id); }
   protected t(clave: string, respaldo = '') { return this.s('compra').textos[clave] || respaldo; }
+
+  protected readonly pago = computed(() => this.textos.t('pago'));
 
   protected readonly migas = computed(() => { const v = this.v(); return v ? [{ texto: 'Productos', ruta: '/catalogo' }, { texto: v.categoriaNombre, ruta: ['/categoria', v.categoria] }, { texto: v.nombreCorto }] : []; });
   /** Foto principal y, después, las oficiales. */

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogoService, ListadoCatalogo } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
@@ -82,8 +82,6 @@ export class CatalogoComponent {
   protected readonly vacio = computed(() =>
     !this.lista.verPromociones() && !this.lista.total() && (this.soloBelleza() || this.catalogo.estadoPerfumes() === 'listo'));
 
-  private barra = viewChild('barra', { read: ElementRef });
-
   constructor() {
     usarSeo('catalogo');
     this.lista.conectarUrl();
@@ -92,17 +90,8 @@ export class CatalogoComponent {
     effect(() => {
       this.f();
       if (primera) { primera = false; return; }
-      untracked(() => { this.tandaB.set(1); this.tandaP.set(1); this.alInicio(); });
+      untracked(() => { this.tandaB.set(1); this.tandaP.set(1); });
     });
-  }
-
-  /** Si ya bajó por la lista, un filtro nuevo lo devuelve al primer resultado (la barra queda arriba). */
-  private alInicio() {
-    const barra = this.barra()?.nativeElement as HTMLElement | undefined;
-    const antes = barra?.previousElementSibling as HTMLElement | null | undefined;
-    if (!barra || !antes || typeof scrollTo !== 'function') return;
-    const arriba = antes.offsetTop + antes.offsetHeight - (parseFloat(getComputedStyle(barra).top) || 0);
-    if (scrollY > arriba + 40) scrollTo({ top: arriba, behavior: 'instant' });
   }
 
   protected entrega(d: Disponibilidad) { this.lista.cambiar(d === 'todas' ? { disponibilidad: d } : { disponibilidad: d, tipo: 'perfume', categorias: [] }); }

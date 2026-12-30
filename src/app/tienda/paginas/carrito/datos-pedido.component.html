@@ -11,8 +11,8 @@
       <label class="campo"><span>{{ td['celular'] }}</span><input type="tel" name="tel" inputmode="tel" autocomplete="tel" required [value]="s.celular()" (input)="s.celular.set($any($event.target).value)"></label>
       <fieldset>
         <legend>Entrega</legend>
-        <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'LIMA'" (change)="s.entrega.set('LIMA')"><span><b>{{ td['lima'] }}</b>{{ td['lima_nota'] }}</span></label>
-        <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'SHALOM'" (change)="s.entrega.set('SHALOM')"><span><b>{{ td['provincia'] }}</b>{{ td['provincia_nota'] }}</span></label>
+        <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'LIMA'" (change)="s.entrega.set('LIMA')"><span><b>{{ td['lima'] }}</b>{{ entero(td['lima_nota']) }}</span></label>
+        <label class="opcion"><input type="radio" name="entrega" [checked]="s.entrega() === 'SHALOM'" (change)="s.entrega.set('SHALOM')"><span><b>{{ td['provincia'] }}</b>{{ entero(td['provincia_nota']) }}</span></label>
       </fieldset>
       @if (s.entrega() === 'LIMA') {
         <label class="campo"><span>Distrito</span><input type="text" name="distrito" list="n-distritos" autocomplete="off" maxlength="60" placeholder="Ej. Miraflores" required [value]="s.distrito()" (input)="s.distrito.set($any($event.target).value)"></label>
@@ -43,6 +43,10 @@
           <div class="fila"><dt>{{ titulos.perfumes() }}</dt><dd>{{ soles(ahora().perfumes) }}</dd></div>
         }
         <div class="total"><dt>{{ cierre()['total'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div>
+        @if (envio.rango(); as r) {
+          <div class="fila"><dt>Envío aprox. {{ envio.aProvincia() ? 'por Shalom' : 'a ' + envio.destino() }}</dt><dd>{{ r }}</dd></div>
+          <div class="fila fuerte"><dt>Total aprox. con envío</dt><dd>{{ envio.sumadoA(ahora().total) }}</dd></div>
+        }
         @if (s.separacion() && !s.soloBelleza()) {
           <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
           <div class="fila"><dt>{{ dos() ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>

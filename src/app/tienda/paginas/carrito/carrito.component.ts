@@ -9,7 +9,7 @@ import { precioEn } from '../../nucleo/cuenta-bolsa';
 import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
 import { DatosPedidoComponent } from './datos-pedido.component';
 import { PedidoListoComponent } from './pedido-listo.component';
 import { RenglonComponent } from './renglon.component';
@@ -21,7 +21,7 @@ interface Quitado { grupo: Grupo; indice: number; nombre: string; devolver: () =
 /** /cart: lo que lleva, cuánto cuesta y UN solo botón (`bolsa.cierre()`). Después vienen los datos y el pedido registrado. */
 @Component({
   selector: 'n-carrito',
-  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, DatosPedidoComponent, PedidoListoComponent, RenglonComponent, TarjetaProductoComponent],
+  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, DatosPedidoComponent, DestinoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
   providers: [PedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carrito.component.html',
@@ -55,10 +55,12 @@ export class CarritoComponent {
     if (!encargo) return t['entrega'];
     return this.dos() ? `${t['entrega']} ${t['entrega_encargo']}` : t['entrega_solo_encargo'];
   });
-  /** Lo que el dueño todavía no confirmó: sin texto no se pinta. */
+  protected readonly pago = computed(() => this.contenido.t('pago'));
+  protected readonly dudas = computed(() => this.contenido.t('dudas'));
+  /** El envío y el pago van antes del botón. Lo que el dueño todavía no confirmó: sin texto no se pinta. */
   protected readonly condiciones = computed(() => {
     const t = this.sec('cierre').textos;
-    return [['Entrega', this.entrega()], ['Costo de envío', t['costo_envio']], ['Pago', t['pago']], ['Medios de pago', t['medios_pago']], ['Cambios', t['cambios']], ['Comprobante', t['comprobante']]]
+    return [['Entrega', this.entrega()], ['Medios de pago', t['medios_pago']], ['Cambios', t['cambios']], ['Comprobante', t['comprobante']]]
       .filter(([, x]) => x).map(([titulo, texto]) => ({ titulo, texto }));
   });
 

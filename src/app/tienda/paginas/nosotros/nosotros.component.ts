@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { eventoVerPagina } from '../../nucleo/eventos';
-import { ImagenComponent, usarSeo } from '../../ui';
+import { ImagenComponent, RedesComponent, usarSeo } from '../../ui';
 import { AccionComponent } from '../servicio-comun/accion.component';
 
 /** Nosotros: solo hechos. Las cifras salen del catálogo y lo que falta (historia, equipo, RUC) se muestra cuando esté escrito. */
 @Component({
   selector: 'n-nosotros',
-  imports: [AccionComponent, ImagenComponent, RouterLink],
+  imports: [AccionComponent, ImagenComponent, RedesComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="hoja">
@@ -29,6 +29,7 @@ import { AccionComponent } from '../servicio-comun/accion.component';
             <div>
               @if (s.texto) { <p>{{ s.texto }}</p> }
               @for (i of s.items; track i.id) { <h3 class="n-t3">{{ i.titulo }}</h3><p>{{ i.texto }}</p> }
+              @if (s.id === 'redes') { <n-redes /> }
               @if (s.acciones.length) { <div class="acciones">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" [variante]="$first ? 'tinta' : 'linea'" /> }</div> }
             </div>
           </section>

@@ -31,10 +31,10 @@
           <p class="n-nota cuenta">{{ t('cuenta') }}</p>
           <div class="comprar" #comprar><n-comprar [producto]="p" grande /><n-favorito [producto]="p" /></div>
         }
+        <n-destino [precio]="p.precio.valor" />
         <ul class="sabe">
-          <li><n-envio /></li>
           @if (t('entrega')) { <li>{{ t('entrega') }}</li> }
-          @if (t('pago')) { <li>{{ t('pago') }}</li> }
+          @if (pago(); as x) { <li>{{ x }}</li> }
         </ul>
         @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
 
@@ -57,7 +57,7 @@
     }
 
     <n-barra-compra [visible]="!compraALaVista()">
-      <p class="resumen"><b class="n-cifra">{{ precioAhora() }}</b><span>{{ t('envio_barra', 'envío aparte') }}</span></p>
+      <p class="resumen"><b class="n-cifra">{{ precioAhora() }}</b><span><n-envio-corto /></span></p>
       <n-comprar [producto]="p" grande />
     </n-barra-compra>
   </article>

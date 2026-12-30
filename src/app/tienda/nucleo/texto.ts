@@ -18,6 +18,9 @@ export function aSlug(texto: string | null | undefined): string {
 }
 
 /** 1218 → 'S/ 1,218' · 59.9 → 'S/ 59.90' · -5 → '-S/ 5'. */
+/** «S/ 20» no se parte al final de la línea, tampoco dentro de un texto editable. */
+export const montosEnteros = (t: string): string => t.replace(/S\/ (?=\d)/g, 'S/\u00a0');
+
 export function soles(valor: number): string {
   const v = Math.round((valor + Number.EPSILON) * 100) / 100;
   const abs = Math.abs(v);

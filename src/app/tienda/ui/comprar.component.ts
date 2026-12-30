@@ -6,6 +6,7 @@ import { trackContact } from '../../shared/whatsapp.util';
 import { AvisosService } from './avisos.component';
 import { BotonComponent } from './boton.component';
 import { CantidadComponent } from './cantidad.component';
+import { despejar } from './despejar';
 
 /**
  * El botón de compra de un producto, igual en toda la tienda: «Agregar» y, en el mismo lugar, «− 1 +» cuando ya está en
@@ -47,6 +48,7 @@ export class ComprarComponent {
     const r = this.bolsa.agregar(this.producto());
     this.avisos.mostrar(r, { texto: 'Ver bolsa', ruta: '/cart' });
     if (r.ok) this.tras(() => this.contador()?.enfocar());
+    despejar(this.el);
   }
   protected cambiar(d: 1 | -1) {
     const r = this.bolsa.cambiar(this.producto(), d);
