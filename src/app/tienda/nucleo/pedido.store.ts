@@ -22,7 +22,7 @@ import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, SUGERIDO_REVENTA, marcaVisible, 
 import { eventoIniciarPedido, eventoPedidoCreado } from './eventos';
 import { Renglon } from './cuenta-bolsa';
 import {
-  Intento, PedidoGuardado, conPreciosDelServidor, datosRecordados, guardarPedido, intentoPara, marcarDudoso, mensajePedido, olvidarDatos, olvidarIntento, olvidarPedido,
+  Intento, PedidoCompleto, PedidoGuardado, conPreciosDelServidor, datosRecordados, envioDelServidor, guardarPedido, intentoPara, marcarDudoso, mensajePedido, olvidarDatos, olvidarIntento, olvidarPedido,
   pedidoGuardado, recordarDatos,
 } from './pedido-guardado';
 
@@ -290,7 +290,7 @@ export class PedidoStore {
     return src.startsWith('contenido/img/perfumes/') ? new URL(src, document.baseURI).href : p.imageUrl;
   }
 
-  /** Con precio fijo, el pedido lleva el monto de su envío; no si es gratis o se suma a otro pedido, que ya tenía el suyo. */
+  /** Con precio fijo, el pedido lleva el monto de su envío. No si es gratis o se suma a otro: el de ese se sabe cuando responde el servidor. */
   private envioFijo(): Pick<PedidoGuardado, 'envio'> {
     const c = this.envio.costoDe(this.entrega() === 'SHALOM' ? PROVINCIA : valido(this.distrito()));
     return c?.clase && !this.envioGratis() && !this.sumarAPedido() ? { envio: { monto: c.desde, ...(c.clase === 'desde' ? { desde: true } : {}) } } : {};
@@ -349,18 +349,41 @@ export class PedidoStore {
     });
   }
 
+  /** El pedido entero después de sumarle algo. `falta`: belleza que un servidor viejo no contó. */
+  private completo(o: Order, foto: PedidoGuardado, falta: number): PedidoCompleto {
+    const total = o.totalPen + falta, belleza = (o.beautyItems ?? []).reduce((s, x) => s + x.subtotalPen, falta), encargo = (o.channel ?? foto.canal) === 'CONSOLIDADO';
+    const separacion = encargo ? o.depositAmountPen ?? o.totalPen - o.remainingPen : 0;
+    const enPack = (id: number | null) => Math.max(1, this.datos.promociones().find((x) => x.id === id)?.items.length ?? 1);
+    return {
+      total, belleza, separacion, encargo: encargo && (separacion > 0 || !!o.items?.length),
+      unidades: [...(o.items ?? []), ...(o.beautyItems ?? [])].reduce((s, x) => s + x.quantity, 0) + (o.promos ?? []).reduce((s, x) => s + x.quantity * enPack(x.promotionId), 0),
+    };
+  }
+  /** El envío del pedido registrado: el del servidor o, si no lo manda, el de su destino con todo lo que lleva. */
+  private envioDe(o: Order, foto: PedidoGuardado, completo?: PedidoCompleto): Pick<PedidoGuardado, 'envio'> {
+    const suyo = envioDelServidor(o);
+    if (o.freeShipping ?? foto.envioGratis) return { envio: undefined };
+    if (suyo) return { envio: { monto: suyo } };
+    if (!completo) return { envio: foto.envio };
+    const c = this.envio.costoDe(foto.entrega.tipo === 'SHALOM' ? PROVINCIA : valido(foto.entrega.destino), completo.unidades);
+    return { envio: c?.clase ? { monto: c.desde, ...(c.clase === 'desde' ? { desde: true } : {}) } : undefined };
+  }
+
   private registrado(o: Order, foto: PedidoGuardado, intento: Intento): void {
     const belleza = foto.belleza && conPreciosDelServidor(foto.belleza, o.beautyItems);
     // Un servidor que todavía no conoce la belleza responde solo con el total de los perfumes.
     const bellezaCobrada = foto.belleza && o.beautyItems?.length ? belleza!.total : 0;
     const cobrado = o.totalPen - bellezaCobrada, distinto = !foto.sumado && Math.abs(cobrado - foto.totalEnviado) > 0.005;
+    const completo = foto.sumado ? this.completo(o, foto, (belleza?.total ?? 0) - bellezaCobrada) : undefined;
     const p: PedidoGuardado = {
-      ...foto, belleza, codigo: o.orderCode, totalPedido: o.totalPen, totalEnviado: distinto ? cobrado : foto.totalEnviado,
-      resto: foto.canal === 'CONSOLIDADO' ? o.remainingPen + (belleza?.total ?? 0) - bellezaCobrada : 0,
+      ...foto, completo, belleza, codigo: o.orderCode, totalPedido: o.totalPen, totalEnviado: distinto ? cobrado : foto.totalEnviado,
+      // Al sumar, el servidor conserva cómo se pagaba si ahora no se dijo.
+      alRecibir: foto.sumado ? o.payOnDelivery ?? foto.alRecibir : foto.alRecibir,
+      resto: completo ? (completo.encargo ? completo.total - completo.separacion : 0) : foto.canal === 'CONSOLIDADO' ? o.remainingPen + (belleza?.total ?? 0) - bellezaCobrada : 0,
       cambioPrecio: distinto || (!foto.sumado && !!belleza && Math.abs(belleza.total - foto.belleza!.total) > 0.005),
       // Un intento anterior sin respuesta pudo quedar con la otra forma de pago: el mensaje lleva la de ahora.
       cambioDatos: intento.dudoso && (!!o.detailsChanged || (o.payOnDelivery !== undefined && o.payOnDelivery !== foto.alRecibir)),
-      envioGratis: o.freeShipping ?? foto.envioGratis,
+      envioGratis: o.freeShipping ?? foto.envioGratis, ...this.envioDe(o, foto, completo),
       intentoPrevio: intento.previo,
     };
     this.vaciarPedido(p);
@@ -396,7 +419,7 @@ export class PedidoStore {
   enviarSinCodigo(): void {
     if (this.enviando() || !this.sinRegistro()) return;
     anotarPaso('whatsapp');
-    window.open(waLink(mensajePedido(this.foto(), this.recibeDni().trim(), this.pudoRegistrarse() ? 'pudo-registrarse' : 'no-registrado')), '_blank');
+    window.open(waLink(mensajePedido({ ...this.foto(), codigo: this.sumarAPedido() ? this.codigoExistente().trim().toUpperCase() : '' }, this.recibeDni().trim(), this.pudoRegistrarse() ? 'pudo-registrarse' : 'no-registrado')), '_blank');
     this.sinCodigoAbierto.set(true);
   }
   /** «Sí, ya lo envié»: el pedido queda en manos de WhatsApp y la bolsa se vacía. */

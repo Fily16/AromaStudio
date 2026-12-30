@@ -36,6 +36,8 @@ export class EditarPedidoStore {
   /** Packs y belleza no se editan aquí, pero el backend los suma al total y nunca los toca. */
   readonly packs = computed(() => this.pedido()?.promos ?? []);
   readonly belleza = computed(() => this.pedido()?.beautyItems ?? []);
+  /** Sin perfumes, el pedido sigue si le quedan packs o belleza: es la regla del servidor. */
+  readonly vacio = computed(() => !this.lineas().length && !this.packs().length && !this.belleza().length);
   readonly total = computed(() =>
     this.lineas().reduce((s, l) => s + l.quantity * l.unitPrice, 0) + [...this.packs(), ...this.belleza()].reduce((s, x) => s + x.subtotalPen, 0));
   /** Pedido de entrega inmediata: precio de stock, con tope de unidades y sin separación. */
@@ -133,7 +135,7 @@ export class EditarPedidoStore {
   guardar(): void {
     const o = this.pedido();
     if (!o || this.cargando()) return;
-    if (!this.lineas().length) { this.error.set('El pedido debe tener al menos un producto.'); return; }
+    if (this.vacio()) { this.error.set('El pedido debe tener al menos un producto.'); return; }
     this.error.set('');
     this.cargando.set(true);
     const cuerpo: OrderRequest = {

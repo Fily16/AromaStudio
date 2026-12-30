@@ -1,3 +1,4 @@
+import { Order } from '../../models/api.models';
 import { recordarAgencia } from './agencias';
 import { SHALOM_AGENCIES, ShalomAgency } from '../../data/shalom-agencies';
 import { borrarGuardado, guardar, leerGuardado } from './almacen';
@@ -41,10 +42,26 @@ export interface PedidoGuardado {
   envioGratis: boolean;
   /** Con precio fijo: lo que cuesta su envío. `desde`: lleva tantas unidades que se confirma. */
   envio?: { monto: number; desde?: boolean };
+  /** Solo si se sumó: cómo quedó el pedido entero según el servidor. Sin esto (no hubo respuesta) solo se sabe lo agregado. */
+  completo?: PedidoCompleto;
 }
+export interface PedidoCompleto { /** Sin envío. */ total: number; belleza: number; separacion: number; /** Lleva perfumes por encargo. */ encargo: boolean; unidades: number }
+
+/** Los montos que se dicen y se cobran: los del pedido entero, aunque ahora solo se le haya agregado algo. */
+export function cuentaDe(p: PedidoGuardado): PedidoCompleto & { agregado: number } {
+  const agregado = p.totalEnviado + (p.belleza?.total ?? 0);
+  return {
+    agregado, ...(p.completo ?? {
+      total: agregado, belleza: p.belleza?.total ?? 0, separacion: p.separacion, encargo: p.canal === 'CONSOLIDADO' && p.lineas.length > 0,
+      unidades: (p.belleza?.unidades ?? 0) + p.lineas.reduce((s, l) => s + l.cantidad, 0),
+    }),
+  };
+}
+/** `shippingPen`: el envío que calculó el servidor. null: no lo sabe o es uno que todavía no lo manda. */
+export const envioDelServidor = (o: Order | null | undefined): number | null => { const n = (o as { shippingPen?: unknown } | null | undefined)?.shippingPen; return typeof n === 'number' && n > 0 ? n : null; };
 
 /** Lleva perfumes que se separan con un adelanto: no entran en lo que se paga al recibir. */
-export const conEncargo = (p: PedidoGuardado): boolean => p.canal === 'CONSOLIDADO' && p.lineas.length > 0;
+export const conEncargo = (p: PedidoGuardado): boolean => cuentaDe(p).encargo;
 
 /* ── Mensaje ── */
 
@@ -54,10 +71,10 @@ export type SinCodigo = '' | 'no-registrado' | 'pudo-registrarse';
 export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo = ''): string {
   const limpio = (t: string) => t.replace(/[*_~`\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
   const s = (n: number) => `S/ ${n.toFixed(2)}`;
-  const { belleza: b, entrega: e } = p, dos = !!b && p.lineas.length > 0;
+  const { belleza: b, entrega: e } = p, c = cuentaDe(p), dos = !!b && p.lineas.length > 0;
   const out = [
     `Hola, soy *${limpio(p.cliente.nombre)}* (${limpio(p.cliente.celular)})`,
-    sinCodigo ? 'Quiero hacer este pedido.' : `Mi código de pedido es *${p.codigo}*`,
+    p.sumado && p.codigo ? `${sinCodigo ? 'Quiero agregar' : 'Agregué'} esto a mi pedido *${limpio(p.codigo)}*` : sinCodigo ? 'Quiero hacer este pedido.' : `Mi código de pedido es *${p.codigo}*`,
   ];
   if (sinCodigo) out.push(sinCodigo === 'pudo-registrarse'
     ? 'La página no me dio un código: puede que el pedido ya les haya llegado. Revisen que no esté dos veces, por favor.'
@@ -70,18 +87,21 @@ export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo 
   if (dos) out.push(`*Total perfumes:* ${s(p.totalEnviado)}`, '');
   if (b) out.push(dos ? '*Belleza:*' : '*Mi pedido:*', ...lineasBolsa(b, s), '');
   if (dos) out.push(`*Total belleza:* ${s(b!.total)} (${resumenBolsa(b!)})`, '');
-  out.push(`*Total${b && !p.envioGratis ? ' sin envío' : ''}:* ${s(p.totalEnviado + (b?.total ?? 0))}${b && !dos ? ` (${resumenBolsa(b)})` : ''}`);
-  if (p.separacion > 0) out.push(`*Separación (adelanto):* ${s(p.separacion)}`);
+  const nuevo = p.sumado ? 'Nuevo total' : 'Total', cuantas = b && !dos ? ` (${resumenBolsa(b)})` : '';
+  if (p.sumado) out.push(`*Agregado ahora:* ${s(c.agregado)}${cuantas}`);
+  if (p.completo) out.push(`*Ya tenía:* ${s(c.total - c.agregado)}`, '', `*${nuevo} del pedido${p.envioGratis ? '' : ' sin envío'}:* ${s(c.total)}`);
+  else if (!p.sumado) out.push(`*Total${b && !p.envioGratis ? ' sin envío' : ''}:* ${s(c.total)}${cuantas}`);
+  if (c.separacion > 0) out.push(`*Separación (adelanto):* ${s(c.separacion)}${p.separacion > 0 && p.separacion < c.separacion ? ` (de lo agregado: ${s(p.separacion)})` : ''}`);
   // Al recibir, la belleza no es parte del resto de los perfumes.
-  const resto = p.alRecibir ? p.resto - (b?.total ?? 0) : p.resto;
+  const resto = p.alRecibir ? p.resto - c.belleza : p.resto;
   if (p.resto > 0 && resto > 0) out.push(`*Resto ${p.alRecibir ? 'de los perfumes' : 'por pagar'}:* ${s(resto)}`);
   out.push('');
   if (e.tipo === 'SHALOM') {
     out.push('*Entrega:* Provincia (Shalom)', ...(dni ? [`DNI: ${limpio(dni)}`] : []), `Nombre: ${limpio(e.nombre)}`, `Destino: ${e.destino}`, `Teléfono: ${limpio(e.telefono)}`);
   } else out.push('*Entrega:* Lima (coordinar)', ...(e.destino ? [`Distrito: ${limpio(e.destino)}`] : []));
   if (p.envioGratis) out.push('*Envío:* gratis');
-  else if (p.envio) out.push(`*Envío:* ${p.envio.desde ? 'desde ' : ''}${s(p.envio.monto)}`, `*Total con envío:* ${p.envio.desde ? 'desde ' : ''}${s(p.totalEnviado + (b?.total ?? 0) + p.envio.monto)}`);
-  if (b || p.canal === 'STOCK') out.push(`*Pago:* ${p.alRecibir ? (conEncargo(p) ? 'belleza y su envío al recibir; perfumes por encargo, antes' : 'al recibir') : 'antes del envío'}`);
+  else if (p.envio) out.push(`*Envío:* ${p.envio.desde ? 'desde ' : ''}${s(p.envio.monto)}`, `*${nuevo} con envío:* ${p.envio.desde ? 'desde ' : ''}${s(c.total + p.envio.monto)}`);
+  if (c.belleza || p.canal === 'STOCK') out.push(`*Pago:* ${p.alRecibir ? (conEncargo(p) ? 'belleza y su envío al recibir; perfumes por encargo, antes' : 'al recibir') : 'antes del envío'}`);
   if (p.regalo) out.push('*Es un regalo:* lo recibe otra persona');
   return [...out, '', p.alRecibir && !conEncargo(p) ? 'Quiero coordinar la entrega. Gracias.' : 'Quiero coordinar el pago. Gracias.'].join('\n');
 }
@@ -141,6 +161,7 @@ export function pedidoGuardado(quedan: number, producto: (slug: string) => Produ
   if (!p) return null;
   const n = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
   const sano = g.quedan === quedan && typeof p.codigo === 'string' && !!p.codigo && n(p.totalPedido) && n(p.totalEnviado) && n(p.separacion) && n(p.resto)
+    && (!p.completo || (n(p.completo.total) && n(p.completo.belleza) && n(p.completo.separacion) && n(p.completo.unidades)))
     && Array.isArray(p.lineas) && p.lineas.every((l) => l && n(l.subtotal) && n(l.cantidad)) && Array.isArray(p.reventa)
     && !!p.cliente && typeof p.cliente.nombre === 'string' && typeof p.cliente.celular === 'string' && typeof p.entrega?.destino === 'string'
     && (p.belleza === null || (Array.isArray(p.belleza?.renglones) && n(p.belleza.total) && p.belleza.renglones.every((r) => r && n(r.cantidad) && n(r.subtotal) && n(r.precioUnidad) && typeof r.producto?.slug === 'string')));

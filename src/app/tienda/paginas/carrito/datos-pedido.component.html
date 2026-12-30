@@ -50,7 +50,9 @@
           <div class="fila"><dt>{{ titulos.perfumes() }}</dt><dd>{{ soles(ahora().perfumes) }}</dd></div>
         }
         @if (dias(); as d) { <div class="fila"><dt>Llega en</dt><dd>{{ d }}{{ s.pagaAlRecibir() ? '' : ' desde el pago' }}</dd></div> }
-        @if (s.envioGratis()) {
+        @if (s.sumarAPedido()) {
+          <div class="total"><dt>{{ td['sumar_agregas'] }}</dt><dd>{{ soles(ahora().total) }}</dd></div>
+        } @else if (s.envioGratis()) {
           <div class="fila"><dt>Envío a {{ envio.destino() }}</dt><dd>Gratis</dd></div>
           <div class="total con-envio"><dt>Total con envío</dt><dd>{{ soles(ahora().total) }}</dd></div>
         } @else if (envio.rango(); as r) {
@@ -63,8 +65,9 @@
           @if (mixto() && s.pagaAlRecibir()) { <div class="fila"><dt>Resto de los perfumes</dt><dd>{{ soles(s.resto() - ahora().belleza) }}</dd></div> }
           @else { <div class="fila"><dt>{{ dos() ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div> }
         }
-        @if (mixto() && s.pagaAlRecibir()) { <div class="fila"><dt>Al recibir: belleza y su envío</dt><dd>{{ alRecibir() }}</dd></div> }
+        @if (mixto() && s.pagaAlRecibir() && !s.sumarAPedido()) { <div class="fila"><dt>Al recibir: belleza y su envío</dt><dd>{{ alRecibir() }}</dd></div> }
       </dl>
+      @if (s.sumarAPedido()) { <p class="cobro">{{ td['sumar_total'] }}</p> }
       <p class="cobro">{{ s.pagaAlRecibir() ? (mixto() ? td['cobro_mixto'] : td['cobro_recibir']) : td['cobro'] }}</p>
       <div role="alert">
         @if (s.error(); as e) { <p class="alerta">{{ e }}</p> }
@@ -90,7 +93,7 @@
     <n-barra-compra [visible]="barra()">
       <p [class.falta]="s.error()">
         @if (s.error(); as e) { <b>{{ e }}</b> } @else {
-          <b class="n-cifra">{{ (!s.envioGratis() && envio.sumadoA(ahora().total)) || soles(ahora().total) }}</b>{{ s.envioGratis() ? 'con envío gratis' : envio.rango() ? envio.aprox() + td['barra_con_envio'] : cierre()['sin_envio'] }}<br>{{ td['barra_cobro'] }}
+          <b class="n-cifra">{{ (!s.sumarAPedido() && !s.envioGratis() && envio.sumadoA(ahora().total)) || soles(ahora().total) }}</b>{{ s.sumarAPedido() ? td['barra_sumar'] : s.envioGratis() ? 'con envío gratis' : envio.rango() ? envio.aprox() + td['barra_con_envio'] : cierre()['sin_envio'] }}<br>{{ td['barra_cobro'] }}
         }
       </p>
       <button nBoton type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : td['confirmar'] }}</button>
