@@ -12,7 +12,7 @@ import { MINIMO_ENCARGO, SEPARACION_POR_UNIDAD, ahorroPerfume, generoTexto } fro
 import { soles } from '../../nucleo/texto';
 import {
   AcordeonComponent, AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent,
-  TarjetaProductoComponent, plazoCorto, usarSeo,
+  OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent, plazoCorto, usarSeo,
 } from '../../ui';
 import { aLaVista } from '../a-la-vista';
 import { enFrase, olor } from '../frase';
@@ -22,7 +22,7 @@ import { enFrase, olor } from '../frase';
   selector: 'n-perfume',
   imports: [
     AcordeonComponent, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, EnvioCortoComponent, FavoritoComponent, CompromisosComponent, EnvioYPagoComponent, RegaloComponent, ImagenComponent, MigasComponent, RouterLink,
-    TarjetaProductoComponent,
+    OpinionesComponent, OpinionesCortoComponent, TarjetaProductoComponent,
   ],
   providers: [FichaPerfumeStore],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -149,10 +149,6 @@
         {
           "texto": "Contacto",
           "destino": "/contacto"
-        },
-        {
-          "texto": "Libro de Reclamaciones",
-          "destino": "/libro-de-reclamaciones"
         }
       ]
     }
@@ -181,7 +177,7 @@
     "envio_corto": "envío desde {envio_desde}",
     "envio_pregunta": "¿A dónde te lo enviamos?",
     "envio_elige": "Provincia o tu distrito de Lima",
-    "envio_provincia": "Provincia (Arequipa, Ica, Cusco…), por Shalom",
+    "envio_provincia": "Provincia (Arequipa, Cusco…)",
     "envio_sube": "Sube si llevas más cantidad.",
     "envio_hasta": "Ese precio vale hasta {n} unidades.",
     "envio_pasado": "Con {n} unidades o más, te confirmamos el monto del envío antes de pagar.",
@@ -221,6 +217,7 @@
     "sello_cobro": "Confirmar no te cobra.",
     "sello_original": "Original o te devolvemos tu dinero",
     "sello_mal": "Si llega mal, lo cambiamos",
+    "medios_pago": "Yape · Plin · Transferencia · Tarjeta con enlace",
     "envio_y_pago": "Envío y pago",
     "regalo": "Es un regalo: se lo mandamos a otra persona",
     "regalo_nota": "Coordinamos la entrega contigo.",
@@ -647,10 +644,11 @@
             "consultar": "Consultar precio por WhatsApp",
             "consultar_nota": "El precio de este producto se da por WhatsApp.",
             "duda": "Preguntar por WhatsApp",
+          "rapidas": "Preguntas rápidas",
+          "otra_duda": "¿Otra duda?",
           "fila_piel": "Piel",
           "fila_para": "Para qué",
           "fila_siente": "Se siente",
-          "fila_uso": "Se usa",
           "fila_precaucion": "Precaución",
           "embarazo": "Lleva retinol o retinal: si estás embarazada, consulta antes con tu médico.",
             "rutina": "Agregar todos"

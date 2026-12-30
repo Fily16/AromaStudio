@@ -5,6 +5,7 @@ import { Enlace } from '../nucleo/modelos';
 import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../shared/whatsapp.util';
 import { VendeComponent } from './compromiso.component';
 import { LogoComponent } from './estrella.component';
+import { IconoComponent } from './icono.component';
 
 /**
  * Pie de la tienda: quién vende, cómo contactar y a dónde ir. Columnas y redes salen de tienda.json.
@@ -12,7 +13,7 @@ import { LogoComponent } from './estrella.component';
  */
 @Component({
   selector: 'n-pie',
-  imports: [LogoComponent, RouterLink, VendeComponent],
+  imports: [IconoComponent, LogoComponent, RouterLink, VendeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = contenido.tienda();
@@ -22,6 +23,7 @@ import { LogoComponent } from './estrella.component';
           <a routerLink="/" class="logo" aria-label="Nurevia, inicio"><n-logo [claro]="true" /></a>
           <p>{{ t.textos['pie_quien'] || 'Productos de belleza y perfumes.' }} {{ t.contacto.ciudad }}.</p>
           <n-vende />
+          <a class="libro" routerLink="/libro-de-reclamaciones"><n-icono nombre="libro" />Libro de Reclamaciones</a>
         </div>
         @for (g of t.pie; track g.titulo) {
           <nav [attr.aria-label]="g.titulo">
@@ -50,6 +52,8 @@ import { LogoComponent } from './estrella.component';
     .arriba { display: grid; grid-template-columns: 1fr 1fr; gap: 28px var(--n-hueco); }
     .quien { grid-column: 1 / -1; color: #dcd9cf; } .quien p { max-width: 24em; } .quien n-vende { max-width: 24em; margin-top: 8px; font-size: var(--n-t-minimo); }
     .logo { display: flex; align-items: center; width: 124px; min-height: 44px; margin-bottom: 6px; } .logo n-logo { width: 100%; }
+    /* Aviso del Libro de Reclamaciones (DS 011-2011-PCM): a la vista en todas las páginas de la tienda. */
+    .libro { --icono: 30px; display: inline-flex; align-items: center; gap: 12px; min-height: 52px; margin-top: 16px; padding: 8px 18px 8px 14px; border: 1px solid #ffffff80; border-radius: var(--n-radio); color: #fff; font-size: var(--n-t-chico); font-weight: 600; } .libro:hover { border-color: #fff; text-decoration: underline; text-underline-offset: .25em; }
     h2 { font-size: var(--n-t-chico); font-weight: 600; margin-bottom: 4px; } ul { list-style: none; padding: 0; }
     li a { display: inline-flex; align-items: center; min-height: 44px; color: #dcd9cf; } li a:hover, .final a:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
     .final { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; margin-top: clamp(24px, 3vw, 48px); padding-top: 8px; border-top: 1px solid #ffffff2e; font-size: var(--n-t-minimo); color: #dcd9cf; }

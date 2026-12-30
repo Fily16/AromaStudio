@@ -19,10 +19,10 @@
       </div>
 
       <div class="datos">
-        <p class="marca"><a [routerLink]="['/marca', p.marcaSlug]">{{ p.marca }}</a></p>
+        <p class="marca"><a [routerLink]="['/marca', p.marcaSlug]">{{ p.marca }}</a><n-opiniones-corto [slug]="b.slug" /></p>
         <h1>{{ b.tipoProducto }}<span>{{ p.nombreCorto }}@if (p.tamano) {, {{ p.tamano }}}</span></h1>
         @if (meSirve().length) { <dl class="me-sirve">@for (x of meSirve(); track x.que) { <div><dt>{{ x.que }}</dt><dd>{{ x.dice }}</dd></div> }</dl> }
-        <n-guia-piel />
+        @if (b.piel.length) { <n-guia-piel /> }
 
         @if (p.estado === 'consultar') {
           <div class="consultar" #comprar><p>{{ t('consultar_nota') }}</p><n-comprar [producto]="p" grande /></div>
@@ -35,22 +35,29 @@
         <n-destino [precio]="p.precio.valor" belleza />
         <n-regalo />
 
+        @if (rapidas().length) {
+          <section class="rapidas" aria-labelledby="t-rapidas">
+            <h2 class="n-t3" id="t-rapidas">{{ t('rapidas', 'Preguntas rápidas') }}</h2>
+            <dl>@for (x of rapidas(); track x.que) { <div><dt>{{ x.que }}</dt><dd>{{ x.dice }}</dd></div> }</dl>
+            @if (p.estado !== 'consultar') { <p>{{ t('otra_duda', '¿Otra duda?') }} <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a></p> }
+          </section>
+        }
+
         <div class="detalles">
           <n-envio-y-pago belleza />
           @if (s('datos').visible && b.datos.length) { <n-acordeon [titulo]="s('datos').titulo" [chico]="true"><ul>@for (d of b.datos; track d) { <li>{{ d }}</li> }</ul></n-acordeon> }
           @if (s('uso').visible && b.modoUso) { <n-acordeon [titulo]="s('uso').titulo" [chico]="true">{{ b.modoUso }}</n-acordeon> }
-          @if (s('ingredientes').visible && ingredientes().length) {
-            <n-acordeon titulo="Ingredientes principales" [chico]="true"><ul>
+          @if (s('ingredientes').visible && (ingredientes().length || b.ingredientesCompletos)) {
+            <n-acordeon [titulo]="s('ingredientes').titulo || 'Ingredientes'" [chico]="true">@if (ingredientes().length) { <ul>
               @for (i of ingredientes(); track i.texto) { <li>@if (i.slug) { <a routerLink="/catalogo" [queryParams]="{ ingrediente: i.slug }">{{ i.texto }}</a> } @else { {{ i.texto }} }</li> }
-            </ul></n-acordeon>
+            </ul> }
+          @if (b.ingredientesCompletos) { <p class="todos">Lista completa</p><p class="completa" lang="en">{{ b.ingredientesCompletos }}</p>@if (b.ingredientesNota) { <p class="n-nota">{{ b.ingredientesNota }}</p> } }</n-acordeon>
           }
-          @if (s('ingredientes').visible && b.ingredientesCompletos) { <n-acordeon titulo="Ingredientes completos" [chico]="true"><p class="completa" lang="en">{{ b.ingredientesCompletos }}</p>@if (b.ingredientesNota) { <p class="n-nota">{{ b.ingredientesNota }}</p> }</n-acordeon> }
-          @if (contenido().length) { <n-acordeon titulo="Contenido y duración" [chico]="true"><ul>@for (c of contenido(); track c) { <li>{{ c }}</li> }</ul></n-acordeon> }
         </div>
-        @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
       </div>
     </section>
 
+    <n-opiniones class="n-bloque n-marco" [slug]="b.slug" [nombre]="p.marca + ' ' + p.nombreCorto" />
     @if (rutina(); as r) { <section class="n-bloque n-marco"><n-rutina [rutina]="r" [titulo]="tituloRutina()" [nivel]="2" /></section> }
     @for (g of grupos(); track g.id) {
       <section class="n-bloque"><div class="n-titulo"><h2 class="n-t2">{{ g.titulo }}</h2></div><div class="n-estante">@for (o of g.productos; track o.clave) { <n-tarjeta [producto]="o" /> }</div></section>

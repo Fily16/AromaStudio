@@ -91,6 +91,8 @@ try {
   // Título y descripción iguales a los de su página (paginas/libro-reclamaciones).
   paginas.libro = { seo: { titulo: 'Libro de Reclamaciones | Nurevia', descripcion: 'Registra un reclamo o una queja sobre tu compra en Nurevia. Respondemos por escrito en 15 días hábiles como máximo.' } };
   pagina('/libro-de-reclamaciones', 'libro', '', general, codigo('n-libro-reclamaciones'));
+  paginas.opinar = { seo: { titulo: 'Deja tu opinión | Nurevia', descripcion: 'Cuenta cómo te fue con tu compra en Nurevia. Solo opina quien compró.' } };
+  pagina('/opinar', 'opinar', '', general, codigo('n-opinar'));
   paginas.rutinas = { seo: leer('rutinas.json').seo };
   pagina('/rutinas', 'rutinas', '', general, codigo('n-rutinas'));
   // La bolsa no se comparte: conserva el título general.
