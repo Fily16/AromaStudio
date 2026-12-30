@@ -3,16 +3,16 @@ import { RouterLink } from '@angular/router';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { Enlace } from '../nucleo/modelos';
 import { WHATSAPP_DISPLAY, trackContact, waLink } from '../../shared/whatsapp.util';
+import { VendeComponent } from './compromiso.component';
 import { LogoComponent } from './estrella.component';
 
 /**
  * Pie de la tienda: quién vende, cómo contactar y a dónde ir. Columnas y redes salen de tienda.json.
- * La sección legal «empresa» (razón social, RUC, dirección) y las demás, con el Libro de Reclamaciones, tienen su sitio:
- * aparecen cuando el dueño las complete.
+ * Quién vende sale de legales/empresa; las demás secciones legales aparecen cuando el dueño las complete.
  */
 @Component({
   selector: 'n-pie',
-  imports: [LogoComponent, RouterLink],
+  imports: [LogoComponent, RouterLink, VendeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let t = contenido.tienda();
@@ -21,7 +21,7 @@ import { LogoComponent } from './estrella.component';
         <div class="quien">
           <a routerLink="/" class="logo" aria-label="Nurevia, inicio"><n-logo [claro]="true" /></a>
           <p>{{ t.textos['pie_quien'] || 'Productos de belleza y perfumes.' }} {{ t.contacto.ciudad }}.</p>
-          @if (empresa(); as e) { <p>{{ e }}</p> }
+          <n-vende />
         </div>
         @for (g of t.pie; track g.titulo) {
           <nav [attr.aria-label]="g.titulo">
@@ -48,7 +48,7 @@ import { LogoComponent } from './estrella.component';
     footer { background: var(--n-tinta); color: #fff; padding: clamp(36px, 4.4vw, 64px) var(--n-margen) calc(12px + var(--n-abajo) + env(safe-area-inset-bottom, 0px)); font-size: var(--n-t-chico); }
     a { color: inherit; text-decoration: none; }
     .arriba { display: grid; grid-template-columns: 1fr 1fr; gap: 28px var(--n-hueco); }
-    .quien { grid-column: 1 / -1; color: #dcd9cf; } .quien p { max-width: 24em; } .quien p + p { margin-top: 8px; }
+    .quien { grid-column: 1 / -1; color: #dcd9cf; } .quien p { max-width: 24em; } .quien n-vende { max-width: 24em; margin-top: 8px; font-size: var(--n-t-minimo); }
     .logo { display: flex; align-items: center; width: 124px; min-height: 44px; margin-bottom: 6px; } .logo n-logo { width: 100%; }
     h2 { font-size: var(--n-t-chico); font-weight: 600; margin-bottom: 4px; } ul { list-style: none; padding: 0; }
     li a { display: inline-flex; align-items: center; min-height: 44px; color: #dcd9cf; } li a:hover, .final a:hover { color: #fff; text-decoration: underline; text-underline-offset: .25em; }
@@ -70,7 +70,6 @@ export class PieComponent {
   protected readonly redes = computed(() => this.contenido.tienda().redes.filter((r) => r.visible));
   /** Solo aparecen cuando el dueño complete el texto y las haga visibles. */
   protected readonly legales = computed(() => this.contenido.secciones('legales'));
-  protected readonly empresa = computed(() => this.legales().find((s) => s.id === 'empresa')?.texto ?? '');
   protected ruta(e: Enlace) { return this.contenido.destino(e); }
   protected contacto() { trackContact({ content_name: 'WhatsApp pie' }); }
 }

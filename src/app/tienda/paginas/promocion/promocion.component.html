@@ -22,7 +22,7 @@
           <h1>{{ p.name }}@if (p.items.length) { <span>{{ textos()['incluye'] || 'Incluye' }} {{ plural(p.items.length, 'perfume', 'perfumes') }}</span> }</h1>
           <div class="precio">
             <strong class="n-cifra">{{ soles(p.pricePen) }}</strong>
-            <p>por el pack completo, con entrega inmediata. @if (ahorro(); as a) { Por separado cuestan <s>{{ soles(a.suelto) }}</s>: pagas {{ soles(a.ahorro) }} menos. }</p>
+            <p>por el pack completo, en stock. @if (ahorro(); as a) { Por separado cuestan <s>{{ soles(a.suelto) }}</s>: pagas {{ soles(a.ahorro) }} menos. }</p>
           </div>
           <div class="pack-boton" #comprar><button nBoton ancho type="button" [disabled]="s.agotada()" (click)="agregar()">{{ s.agotada() ? textos()['agotado'] || 'Agotado' : textos()['agregar'] || 'Agregar' }}</button></div>
           @if (!s.agotada()) { <n-sin-cobro /> }
@@ -31,9 +31,9 @@
           <ul class="sabe">
             @if (hasta(); as h) { <li>Disponible hasta el {{ h }}.</li> }
             @if (!s.agotada() && p.stockQty <= 5) { <li>{{ p.stockQty === 1 ? 'Queda 1 pack.' : 'Quedan ' + p.stockQty + ' packs.' }}</li> }
-            <li>{{ textos()['nota'] || 'Puedes combinarlo con perfumes de entrega inmediata u otros packs.' }}</li>
+            <li>{{ textos()['nota'] || 'Puedes combinarlo con perfumes en stock u otros packs.' }}</li>
+            <li><n-si-algo enlace /></li>
           </ul>
-          <n-si-algo />
         </div>
       </section>
       <n-barra-compra [visible]="!s.agotada() && !botonALaVista()"><p class="resumen"><b class="n-cifra">{{ soles(p.pricePen) }}</b><span>el pack, <n-envio-corto /></span></p><div class="accion"><button nBoton ancho type="button" (click)="agregar()">{{ textos()['agregar'] || 'Agregar' }}</button></div></n-barra-compra>

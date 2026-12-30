@@ -58,7 +58,7 @@ export function puedeStock(p: Product, stock: number): boolean {
 export function opcionesCanal(p: Product, stock: number, encargoAbierto: boolean): OpcionCanal[] {
   const out: OpcionCanal[] = [];
   if (puedeStock(p, stock)) {
-    out.push({ canal: 'STOCK', etiqueta: 'Entrega inmediata', precio: p.stockPricePen!, disponible: true, tope: stock, minimo: 1 });
+    out.push({ canal: 'STOCK', etiqueta: 'En stock', precio: p.stockPricePen!, disponible: true, tope: stock, minimo: 1 });
   }
   if (conPrecio(p)) {
     out.push({

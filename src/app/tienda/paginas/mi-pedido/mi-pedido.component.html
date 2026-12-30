@@ -17,7 +17,7 @@
   } @else if (s.pedido(); as p) {
     <div class="hallado">
       <h1 class="n-t1" tabindex="-1" #titulo>Pedido {{ p.orderCode }}</h1>
-      <p class="apoyo">@if (p.clientName) { {{ p.clientName }}. }@if (llevaPerfumes()) { {{ s.esStock() ? 'Perfumes con entrega inmediata' : 'Perfumes por encargo' }}. }</p>
+      <p class="apoyo">@if (p.clientName) { {{ p.clientName }}. }@if (llevaPerfumes()) { {{ s.esStock() ? 'Perfumes en stock' : 'Perfumes por encargo' }}. }</p>
       <button type="button" class="n-enlace" (click)="s.reiniciar()">{{ tb['otro'] }}</button>
     </div>
 

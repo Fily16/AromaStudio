@@ -36,6 +36,11 @@ export class PedidoListoComponent {
     return c ? `Envío aparte: aprox. ${this.envio.sumadoA(0, c)}. ${this.contenido.t('envio_exacto')}` : 'Envío: ' + this.cierre()['costo_envio'].replace('Se paga', 'se paga');
   }
 
+  /** Los perfumes por encargo tienen su propio plazo. */
+  protected llega(p: PedidoGuardado): string {
+    return p.canal === 'CONSOLIDADO' ? '' : this.envio.llega(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino || 'Lima');
+  }
+
   protected enviar() { this.s.enviarWhatsApp(); this.abierto.set(true); }
 
   protected copiar(codigo: string) {

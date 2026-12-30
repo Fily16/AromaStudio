@@ -47,6 +47,7 @@
           <div class="fila"><dt>Envío aprox. {{ envio.aProvincia() ? 'por Shalom' : 'a ' + envio.destino() }}</dt><dd>{{ r }}</dd></div>
           <div class="fila fuerte"><dt>Total aprox. con envío</dt><dd>{{ envio.sumadoA(ahora().total) }}</dd></div>
         }
+        @if (dias(); as d) { <div class="fila"><dt>Llega en</dt><dd>{{ d }} desde el pago</dd></div> }
         @if (s.separacion() && !s.soloBelleza()) {
           <div class="fila"><dt>{{ tp()['separacion'] }} <span class="nota">({{ tp()['separacion_nota'] }})</span></dt><dd>{{ soles(s.separacion()) }}</dd></div>
           <div class="fila"><dt>{{ dos() ? tp()['resto_junto'] : tp()['resto'] }}</dt><dd>{{ soles(s.resto()) }}</dd></div>
@@ -68,6 +69,7 @@
       } @else {
         <button nBoton ancho class="principal" type="submit" [disabled]="s.enviando()">{{ s.enviando() ? td['enviando'] : s.sinRegistro() ? td['reintentar'] : td['confirmar'] }}</button>
         @if (s.sinRegistro() && !s.enviando()) { <button nBoton="linea" ancho class="otra" type="button" (click)="s.enviarSinCodigo()">{{ td['sin_codigo'] }}</button> }
+        <n-vende class="nota" />
         <p class="nota">{{ td['recordar'] }}</p>
       }
     </div>

@@ -4,13 +4,13 @@ import { ContenidoService } from '../../nucleo/contenido.service';
 import { EnvioService } from '../../nucleo/envio.service';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { montosEnteros, soles } from '../../nucleo/texto';
-import { BotonComponent, SiAlgoComponent, SinCobroComponent } from '../../ui';
+import { BotonComponent, SiAlgoComponent, SinCobroComponent, VendeComponent } from '../../ui';
 import { AgenciaShalomComponent } from './agencia-shalom.component';
 
 /** Segundo paso, para belleza y perfumes: nombre, celular y entrega. El estado vive en PedidoStore, que da la página. */
 @Component({
   selector: 'n-datos-pedido',
-  imports: [AgenciaShalomComponent, BotonComponent, SiAlgoComponent, SinCobroComponent],
+  imports: [AgenciaShalomComponent, BotonComponent, SiAlgoComponent, SinCobroComponent, VendeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './datos-pedido.component.html',
   styleUrls: ['../servicio-comun/hoja.css', './datos-pedido.component.css'],
@@ -31,6 +31,8 @@ export class DatosPedidoComponent {
   protected readonly ahora = this.s.ahora;
 
   protected readonly dos = computed(() => this.ahora().belleza > 0 && this.ahora().perfumes > 0);
+  /** Los perfumes por encargo tienen su propio plazo. */
+  protected readonly dias = computed(() => (this.ahora().perfumes > 0 && !this.s.esStock() ? '' : this.envio.dias(this.envio.destino())));
   /** Venían de una compra anterior en este dispositivo. */
   protected readonly recordados = signal(!!this.s.nombre());
   /** El pedido salió por WhatsApp sin código. */

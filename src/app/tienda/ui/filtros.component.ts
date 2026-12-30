@@ -95,7 +95,7 @@ export class PanelFiltrosComponent {
   protected readonly tipos: { valor: FiltrosCatalogo['tipo']; texto: string }[] = [{ valor: 'todo', texto: 'Todo' }, { valor: 'belleza', texto: 'Cuidado de la piel' }, { valor: 'perfume', texto: 'Perfumes' }];
   protected readonly generos: { valor: NonNullable<FiltrosCatalogo['genero']>; texto: string }[] = [{ valor: 'women', texto: 'Mujer' }, { valor: 'men', texto: 'Hombre' }, { valor: 'unisex', texto: 'Unisex' }];
   protected readonly ocasiones: { valor: NonNullable<FiltrosCatalogo['ocasion']>; texto: string }[] = [{ valor: 'dia', texto: 'Día' }, { valor: 'noche', texto: 'Noche' }, { valor: 'versatil', texto: 'Versátil' }];
-  protected readonly entregas: { valor: FiltrosCatalogo['disponibilidad']; texto: string }[] = [{ valor: 'inmediata', texto: 'Entrega inmediata' }, { valor: 'encargo', texto: 'Por encargo' }, { valor: 'promos', texto: 'Promociones' }];
+  protected readonly entregas: { valor: FiltrosCatalogo['disponibilidad']; texto: string }[] = [{ valor: 'inmediata', texto: 'En stock' }, { valor: 'encargo', texto: 'Por encargo' }, { valor: 'promos', texto: 'Promociones' }];
 
   protected readonly grupos = computed<Grupo[]>(() => {
     const x = this.l.facetas();

@@ -1,6 +1,6 @@
 {
   "provincia": { "desde": 20, "hasta": 20 },
-  "plazo": { "lima": "", "provincia": "" },
+  "plazo": { "lima": "1 a 2 días", "provincia": "2 a 5 días" },
   "rangos": [
     {
       "desde": 10,

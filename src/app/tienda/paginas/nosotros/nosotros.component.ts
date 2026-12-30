@@ -30,7 +30,7 @@ import { AccionComponent } from '../servicio-comun/accion.component';
               @if (s.texto) { <p>{{ s.texto }}</p> }
               @for (i of s.items; track i.id) { <h3 class="n-t3">{{ i.titulo }}</h3><p>{{ i.texto }}</p> }
               @if (s.id === 'redes') { <n-redes /> }
-              @if (s.acciones.length) { <div class="acciones">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" [variante]="$first ? 'tinta' : 'linea'" /> }</div> }
+              @if (s.acciones.length) { <div class="acciones">@for (a of s.acciones; track a.texto) { <n-accion [enlace]="a" [variante]="$first && s.id !== 'equipo' ? 'tinta' : 'linea'" /> }</div> }
             </div>
           </section>
         }

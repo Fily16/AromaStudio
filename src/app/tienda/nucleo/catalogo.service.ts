@@ -234,7 +234,7 @@ export class CatalogoService {
     }
     const linea = (desde: 1 | 6 | 12, valor: number, d: string) => ({ etiqueta: t(`precio_desde_${desde}`, d), valor, texto: soles(valor) });
     return {
-      ...resto, estado: 'disponible', estadoTexto: t('entrega_inmediata', 'Entrega inmediata'), comprable: true,
+      ...resto, estado: 'disponible', estadoTexto: t('entrega_inmediata', 'En stock'), comprable: true,
       precio: {
         valor: unidad, texto: soles(unidad), explicacion: t('por_unidad', 'por unidad'),
         nota: this.contenido.t('precio_nota', '{precio} c/u desde 6', { precio: soles(caja6) }),
@@ -287,7 +287,7 @@ export class CatalogoService {
     const estado: EstadoCompra = principal?.canal === 'STOCK' ? 'inmediata' : comprable ? 'encargo' : 'encargo-cerrado';
     const pocas = estado === 'inmediata' && stock <= POCAS_UNIDADES;
     const estadoTexto = estado === 'inmediata'
-      ? pocas ? t('ultimas', 'Últimas unidades') : t('entrega_inmediata', 'Entrega inmediata')
+      ? pocas ? t('ultimas', 'Últimas unidades') : t('entrega_inmediata', 'En stock')
       : estado === 'encargo' ? t('por_encargo', 'Por encargo') : t('encargo_cerrado', 'Encargo cerrado');
     const ahorro = principal ? ahorroPerfume(p, principal.precio) : null;
     return {
@@ -295,7 +295,7 @@ export class CatalogoService {
       precio: {
         valor: principal?.precio ?? null,
         texto: principal ? soles(principal.precio) : t('consultar', 'Consultar'),
-        explicacion: estado === 'inmediata' ? 'con entrega inmediata' : 'por encargo, desde 3 unidades', nota: '',
+        explicacion: estado === 'inmediata' ? 'en stock, en Lima' : 'por encargo, desde 3 unidades', nota: '',
         lineas: canales.map((c) => ({ etiqueta: c.etiqueta, valor: c.precio, texto: soles(c.precio) })),
         antes: ahorro?.antes ?? null, ahorroPct: ahorro?.pct ?? null,
       },
@@ -441,7 +441,7 @@ export class ListadoCatalogo {
     if (f.genero) poner('genero', generoTexto(f.genero), { genero: null });
     if (f.ocasion) poner('ocasion', { dia: 'Día', noche: 'Noche', versatil: 'Versátil' }[f.ocasion], { ocasion: null });
     if (f.disponibilidad !== 'todas') {
-      poner('disponibilidad', { inmediata: 'Entrega inmediata', encargo: 'Por encargo', promos: 'Promociones' }[f.disponibilidad], { disponibilidad: 'todas' });
+      poner('disponibilidad', { inmediata: 'En stock', encargo: 'Por encargo', promos: 'Promociones' }[f.disponibilidad], { disponibilidad: 'todas' });
     }
     if (f.precioMin != null || f.precioMax != null) {
       const n = f.precioMin != null && f.precioMax != null ? `${soles(f.precioMin)} a ${soles(f.precioMax)}`

@@ -62,7 +62,7 @@ describe('El pedido de perfumes sobrevive a la recarga', () => {
     const { cart } = await abrir({ productos: lista(perfume(1), perfume(2)), stock: { 2: 1 } }, { canal: 'STOCK', perfumes: [[1, 1], [2, 4]], packs: [] });
     expect(cart.getOrderItems()).toEqual([{ productId: 2, quantity: 1, unitPricePen: 105 }]);
     const a = await avisoEnCarrito();
-    expect(a).toContain('Perfume 1 ya no tiene entrega inmediata; ahora va por encargo, en un pedido aparte.');
+    expect(a).toContain('Perfume 1 ya no está en stock; ahora va por encargo, en un pedido aparte.');
     expect(a).toContain('De Perfume 2 queda 1 unidad: ajustamos tu cantidad.');
     expect(a).toMatch(/Ya lo quitamos de tu pedido\.$/);
   });

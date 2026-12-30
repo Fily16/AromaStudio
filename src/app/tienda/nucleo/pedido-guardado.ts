@@ -53,7 +53,7 @@ export function mensajePedido(p: PedidoGuardado, dni = '', sinCodigo: SinCodigo 
   if (p.intentoPrevio) out.push('Antes lo intenté con otra lista y no tuve respuesta: vale solo este pedido.');
   if (p.cambioDatos) out.push('Corregí mis datos: valen los de este mensaje.');
   out.push('');
-  if (p.canal) out.push(`*Modalidad:* ${p.canal === 'STOCK' ? 'Entrega inmediata (stock)' : 'Por encargo (consolidado)'}`, '');
+  if (p.canal) out.push(`*Modalidad:* ${p.canal === 'STOCK' ? 'En stock' : 'Por encargo (consolidado)'}`, '');
   if (p.lineas.length) out.push(dos ? '*Perfumes:*' : '*Mi pedido:*', ...p.lineas.map((l) => `- ${l.nombre} x${l.cantidad}: ${s(l.subtotal)}`), '');
   if (dos) out.push(`*Total perfumes:* ${s(p.totalEnviado)}`, '');
   if (b) out.push(dos ? '*Belleza:*' : '*Mi pedido:*', ...lineasBolsa(b, s), '');

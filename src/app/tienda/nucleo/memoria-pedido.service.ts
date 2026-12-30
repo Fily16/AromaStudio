@@ -110,7 +110,7 @@ export class MemoriaPedidoService {
       const stock = this.datos.stockDe(id);
       if (p.canal === 'STOCK' && !puedeStock(x, stock)) {
         retirados++;
-        cambios.push(`${nombreVisible(x.name)} ya no tiene entrega inmediata${this.datos.encargoAbierto() ? '; ahora va por encargo, en un pedido aparte' : ''}.`);
+        cambios.push(`${nombreVisible(x.name)} ya no está en stock${this.datos.encargoAbierto() ? '; ahora va por encargo, en un pedido aparte' : ''}.`);
         continue;
       }
       const ya = this.cart.cartItems().find((i) => i.product.id === id)?.quantity ?? 0;

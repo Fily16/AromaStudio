@@ -63,13 +63,14 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     sel.value = 'Lince'; sel.dispatchEvent(new Event('change')); await pintar();
     expect(texto()).toContain('Total de tu bolsa con envío: aprox. S/ 138 a S/ 143');
     // El envío y el pago se leen antes del botón que pide los datos; WhatsApp y las redes, después.
-    const orden = [...el.querySelectorAll('n-destino, .pago, [data-principal], n-redes')].map((x) => x.tagName + (x.className === 'pago' ? '.pago' : ''));
-    expect(orden).toEqual(['N-DESTINO', 'P.pago', 'BUTTON', 'N-REDES']);
+    const orden = [...el.querySelectorAll('n-destino, .pago, n-vende, [data-principal], n-redes')].map((x) => x.tagName + (x.className === 'pago' ? '.pago' : ''));
+    expect(orden).toEqual(['N-DESTINO', 'P.pago', 'N-VENDE', 'BUTTON', 'N-REDES']);
     expect([...el.querySelectorAll<HTMLAnchorElement>('n-redes a')].map((a) => new URL(a.href).host)).toEqual(['wa.me', 'www.instagram.com', 'www.tiktok.com']);
     await tocar('Continuar');
     // Al inicio de «Tus datos», antes del primer campo, y una sola vez.
     const aviso = el.querySelector('n-sin-cobro')!;
-    expect([texto().split('Confirmar no te cobra.').length - 1, !!(aviso.compareDocumentPosition(el.querySelector('input')!) & 4), texto().includes('Si algo sale mal')]).toEqual([1, true, false]);
+    expect([texto().split('Confirmar no te cobra.').length - 1, !!(aviso.compareDocumentPosition(el.querySelector('input')!) & 4), texto().includes('te lo cambiamos o te devolvemos el dinero')]).toEqual([1, true, true]);
+    expect([texto().includes('Llega en1 a 2 días desde el pago'), texto().includes('RUC 10778522107')]).toEqual([true, true]);
     expect([el.querySelector<HTMLInputElement>('input[name=distrito]')!.value, texto().includes('Total aprox. con envíoS/ 138 a S/ 143')]).toEqual(['Lince', true]);
   });
   it('en Lima falta el distrito: lo dice, lleva ahí el foco y sugiere; en provincia no se pide', async () => {

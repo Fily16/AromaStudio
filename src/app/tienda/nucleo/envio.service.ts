@@ -42,8 +42,13 @@ export class EnvioService {
   readonly costo = computed(() => this.costoDe(this.destino()));
   /** «S/ 10 a S/ 15», «S/ 20» o ''. */
   readonly rango = computed(() => this.sumadoA(0));
-  /** En cuántos días llega al destino elegido. '' mientras el dueño no lo diga en envios.json. */
-  readonly plazo = computed(() => (!this.destino() ? '' : this.costos().plazo[this.aProvincia() ? 'provincia' : 'lima']));
+  /** «1 a 2 días», contados desde que se confirma el pago; '' si envios.json no lo dice. No vale para perfumes por encargo. */
+  dias(destino: string): string { return !destino ? '' : this.costos().plazo[destino === PROVINCIA ? 'provincia' : 'lima']; }
+  /** Lo mismo en una frase; sin destino, los dos plazos. */
+  llega(destino: string): string {
+    const { lima, provincia: lejos } = this.costos().plazo, d = this.dias(destino);
+    return d ? `Llega en ${d} desde que confirmas el pago.` : !destino && lima && lejos ? `Llega en ${lima} a Lima y en ${lejos} a provincia, desde que confirmas el pago.` : '';
+  }
 
   constructor() {
     this.leer();

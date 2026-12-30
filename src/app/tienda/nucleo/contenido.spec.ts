@@ -157,7 +157,7 @@ describe('leerTienda', () => {
   it('lo pendiente del dueño nunca se muestra', () => {
     const { tienda } = leerTienda({ paginas: { legales: { secciones: [{ id: 'empresa', visible: true, pendiente: 'RUC' }] } } });
     expect(tienda.paginas.legales.secciones[0].visible).toBe(false);
-    expect(base.paginas.legales.secciones.some((s) => s.visible)).toBe(false);
+    expect(base.paginas.legales.secciones.filter((s) => s.visible).map((s) => s.id)).toEqual(['empresa']);
   });
 });
 

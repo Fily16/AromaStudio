@@ -34,10 +34,9 @@
         }
         <n-destino [precio]="p.precio.valor" />
         <ul class="sabe">
-          @if (t('entrega')) { <li>{{ t('entrega') }}</li> }
           @if (pago(); as x) { <li>{{ x }}</li> }
+          <li><n-si-algo enlace /></li>
         </ul>
-        <n-si-algo />
         @if (p.estado !== 'consultar') { <a class="n-enlace preguntar" [href]="consulta()" target="_blank" rel="noopener">{{ t('duda', 'Preguntar por WhatsApp') }}</a> }
 
         <div class="detalles">

@@ -145,6 +145,10 @@
         {
           "texto": "Contacto",
           "destino": "/contacto"
+        },
+        {
+          "texto": "Libro de Reclamaciones",
+          "destino": "/libro-de-reclamaciones"
         }
       ]
     }
@@ -162,7 +166,7 @@
     "pago": "Yape, Plin, transferencia, tarjeta y los demás medios de pago.",
     "sin_cobro": "Confirmar no te cobra. Primero te decimos el total con envío.",
     "dudas": "¿Dudas antes de pedir? Aquí nos encuentras:",
-    "franja_perfumes": "Perfumes con entrega inmediata, desde 1 unidad.",
+    "franja_perfumes": "Perfumes en stock, desde 1 unidad.",
     "pie_quien": "Productos de belleza y perfumes, para uso personal y para negocios.",
     "agregar": "Agregar",
     "agregar_pedido": "Agregar al pedido",
@@ -182,7 +186,7 @@
     "mejor_precio": "Tienes el mejor precio.",
     "mensaje_precio": "Hola, Nurevia. ¿Qué precio tiene {producto}?",
     "mensaje_duda": "Hola, Nurevia. Tengo una consulta sobre {producto}.",
-    "entrega_inmediata": "Entrega inmediata",
+    "entrega_inmediata": "En stock",
     "por_encargo": "Por encargo",
     "encargo_cerrado": "Encargo cerrado",
     "ultimas": "Últimas unidades",
@@ -396,7 +400,7 @@
           "id": "perfumes",
           "visible": true,
           "titulo": "Perfumes",
-          "texto": "Perfumes árabes originales, con entrega inmediata o por encargo.",
+          "texto": "Perfumes árabes, en stock o por encargo.",
           "acciones": [
             {
               "texto": "Ver perfumes",
@@ -493,7 +497,7 @@
           "texto": "",
           "textos": {
             "abierto": "El consolidado está abierto: puedes encargar desde 3 unidades.",
-            "cerrado": "El consolidado está cerrado. Los que dicen «Entrega inmediata» sí se pueden pedir hoy.",
+            "cerrado": "El consolidado está cerrado. Los que dicen «En stock» sí se pueden pedir hoy.",
             "grupo_cerrado": "Por encargo, cuando abra",
             "grupo_cerrado_nota": "En su ficha puedes pedir que te avisemos por WhatsApp.",
             "panel": "También en la tienda"
@@ -585,7 +589,6 @@
             "tu_precio": "Tu precio ahora",
             "cuenta": "",
             "mezcla": "Puedes combinarlo con cualquier otro producto de belleza.",
-            "entrega": "Está en Lima, listo para enviar por inDrive o, a provincia, por Shalom.",
             "consultar": "Consultar precio por WhatsApp",
             "consultar_nota": "El precio de este producto se da por WhatsApp.",
             "duda": "Preguntar por WhatsApp",
@@ -661,7 +664,7 @@
             "ver_catalogo": "Ver catálogo",
             "no_existe_nota": "Mira los que sí tenemos.",
             "avisame": "Avísame por WhatsApp cuando abra",
-            "ver_inmediata": "Ver los de entrega inmediata",
+            "ver_inmediata": "Ver los que están en stock",
             "encargo_cerrado": "Por encargo: cerrado por ahora"
           }
         },
@@ -693,7 +696,7 @@
     "promocion": {
       "seo": {
         "titulo": "{nombre} | Nurevia",
-        "descripcion": "Pack de perfumes con entrega inmediata."
+        "descripcion": "Pack de perfumes en stock."
       },
       "secciones": [
         {
@@ -705,7 +708,7 @@
             "incluye": "Incluye",
             "agregar": "Agregar",
             "agotado": "Agotado",
-            "nota": "Entrega inmediata. Puedes combinarlo con perfumes en stock u otros packs.",
+            "nota": "Puedes combinarlo con perfumes en stock u otros packs.",
             "error_titulo": "No pudimos cargar esta promoción",
             "no_existe": "Esta promoción ya no está",
             "error": "Revisa tu conexión e inténtalo otra vez.",
@@ -1026,7 +1029,7 @@
           "titulo": "Perfumes",
           "texto": "",
           "textos": {
-            "inmediata": "Con entrega inmediata, desde 1 unidad.",
+            "inmediata": "En stock, desde 1 unidad.",
             "encargo": "Por encargo, desde {n} unidades. Llegan con el próximo consolidado.",
             "minimo_listo": "Ya llegas al mínimo.",
             "cerrado": "El consolidado se cerró. Estos perfumes son por encargo: espera la próxima apertura para enviar tu pedido, o escríbenos.",
@@ -1054,7 +1057,7 @@
             "nota_perfumes": "Confirmar no te cobra. Primero te decimos el total con envío.",
             "volviendo": "Estamos trayendo los perfumes de tu pedido.",
             "solo_belleza": "Por ahora se pide solo la belleza; los perfumes se quedan en tu bolsa.",
-            "entrega": "Lima: entrega inmediata, los productos ya están aquí. Provincia: por Shalom.",
+            "entrega": "Lima: 1 a 2 días. Provincia, por Shalom: 2 a 5 días. Cuentan desde que confirmas el pago.",
             "costo_envio": "Se paga aparte. Lima: por inDrive, aprox. S/ 10 a S/ 30 según tu distrito. Provincia: por Shalom, aprox. S/ 20; sube si llevas más cantidad. Te confirmamos el monto exacto antes de pagar.",
             "medios_pago": "",
             "cambios": "",
@@ -1210,15 +1213,15 @@
         },
         {
           "id": "comprobante",
-          "titulo": "Boleta o factura",
-          "texto": "",
-          "visible": false
+          "titulo": "Comprobante",
+          "texto": "Te damos boleta de venta.",
+          "visible": true
         },
         {
           "id": "perfumes",
           "visible": true,
           "titulo": "Perfumes para vender",
-          "texto": "Con entrega inmediata, desde 1 unidad. Por encargo, desde 3 unidades mientras el consolidado está abierto. No suman para el precio de 6 o de 12.",
+          "texto": "En stock, desde 1 unidad. Por encargo, desde 3 unidades mientras el consolidado está abierto. No suman para el precio de 6 o de 12.",
           "acciones": [
             {
               "texto": "Ver perfumes",
@@ -1281,9 +1284,22 @@
           "textos": {
             "productos": "productos de belleza",
             "marcas": "marcas de belleza",
-            "lima": "Entrega inmediata en Lima. A provincia enviamos por Shalom.",
+            "lima": "Entrega en Lima: 1 a 2 días. A provincia, por Shalom: 2 a 5 días. Cuentan desde que confirmas el pago.",
             "ver_marcas": "Marcas que vendemos"
           }
+        },
+        {
+          "id": "equipo",
+          "visible": true,
+          "solo_con_texto": true,
+          "titulo": "Quién vende",
+          "texto": "Nurevia es de Yan Fily Baca Torres, RUC 10778522107. Lima, Perú. Puedes comprobar el RUC en la consulta pública de SUNAT.",
+          "acciones": [
+            {
+              "texto": "Consultar en SUNAT",
+              "destino": "https://e-consultaruc.sunat.gob.pe/cl-ti-itmrconsruc/FrameCriterioBusquedaWeb.jsp"
+            }
+          ]
         },
         {
           "id": "como-trabajamos",
@@ -1329,13 +1345,6 @@
           "id": "historia",
           "visible": false,
           "titulo": "Nuestra historia",
-          "texto": ""
-        },
-        {
-          "id": "equipo",
-          "visible": true,
-          "solo_con_texto": true,
-          "titulo": "Quiénes somos",
           "texto": ""
         }
       ]
@@ -1391,12 +1400,17 @@
             {
               "id": "lima",
               "titulo": "Lima",
-              "texto": "Entrega inmediata: los productos están en Lima, listos para enviar. El lugar y la hora se coordinan por WhatsApp."
+              "texto": "Llega en 1 a 2 días desde que confirmas el pago. El lugar y la hora se coordinan por WhatsApp."
             },
             {
               "id": "provincia",
               "titulo": "Provincia",
-              "texto": "Enviamos por Shalom. Eliges tu departamento y tu agencia, y nos das el nombre, DNI y celular de quien recibe."
+              "texto": "Por Shalom, en 2 a 5 días desde que confirmas el pago. Eliges tu departamento y tu agencia, y nos das el nombre, DNI y celular de quien recibe."
+            },
+            {
+              "id": "encargo",
+              "titulo": "Perfumes por encargo",
+              "texto": "Tienen su propio plazo: llegan con el siguiente lote de importación."
             }
           ],
           "textos": {
@@ -1426,17 +1440,32 @@
           "visible": false
         },
         {
-          "id": "originalidad",
-          "titulo": "Productos originales y comprobante",
-          "texto": "",
-          "visible": false
+          "id": "comprobante",
+          "titulo": "Comprobante",
+          "texto": "Te damos boleta de venta.",
+          "visible": true
         },
         {
           "id": "si-algo-sale-mal",
           "visible": true,
           "solo_con_texto": true,
           "titulo": "Si algo sale mal",
-          "texto": ""
+          "texto": "Si tu pedido llega dañado, equivocado o no llega, te lo cambiamos o te devolvemos el dinero, y el envío de ese cambio lo pagamos nosotros. Avísanos por WhatsApp dentro de los 7 días de recibirlo, con una foto y tu código de pedido. Si no llegó, basta con tu código. Esto no reduce los derechos que te da la ley.",
+          "textos": {
+            "corto": "Si llega dañado, equivocado o no llega, te lo cambiamos o te devolvemos el dinero.",
+            "ver": "Ver cómo"
+          },
+          "acciones": [
+            {
+              "texto": "Avisar por WhatsApp",
+              "destino": "whatsapp",
+              "mensaje": "Hola, Nurevia. Tuve un problema con mi pedido. Mi código es: "
+            },
+            {
+              "texto": "Libro de Reclamaciones",
+              "destino": "/libro-de-reclamaciones"
+            }
+          ]
         },
         {
           "id": "consolidado",
@@ -1681,9 +1710,9 @@
       "secciones": [
         {
           "id": "empresa",
-          "visible": false,
-          "titulo": "Datos de la empresa",
-          "texto": ""
+          "visible": true,
+          "titulo": "Quién vende",
+          "texto": "Nurevia es de Yan Fily Baca Torres, RUC 10778522107."
         },
         {
           "id": "terminos",
@@ -1818,7 +1847,7 @@
     {
       "slug": "perfumes",
       "nombre": "Perfumes",
-      "texto": "Perfumes árabes originales, en stock o por encargo.",
+      "texto": "Perfumes árabes, en stock o por encargo.",
       "singular": "un perfume",
       "visible": true,
       "imagen": {
@@ -2311,7 +2340,7 @@
       "id": "desde-1",
       "tema": "precios",
       "pregunta": "¿Puedo comprar una sola unidad?",
-      "respuesta": "Sí. Los productos de belleza se compran desde 1 unidad, igual que los perfumes con entrega inmediata.",
+      "respuesta": "Sí. Los productos de belleza se compran desde 1 unidad, igual que los perfumes en stock.",
       "visible": true
     },
     {
@@ -2367,14 +2396,14 @@
       "id": "lima",
       "tema": "envios",
       "pregunta": "¿Cómo entregan en Lima?",
-      "respuesta": "Estamos en Lima, con entrega inmediata. El lugar y la hora se coordinan por WhatsApp.",
+      "respuesta": "Por inDrive, en 1 a 2 días desde que confirmas el pago. El lugar y la hora se coordinan por WhatsApp.",
       "visible": true
     },
     {
       "id": "provincia",
       "tema": "envios",
       "pregunta": "¿Envían a provincia?",
-      "respuesta": "Sí, por Shalom. Eliges tu departamento y tu agencia, y nos das el nombre, DNI y celular de quien recibe.",
+      "respuesta": "Sí, por Shalom, en 2 a 5 días desde que confirmas el pago. Eliges tu departamento y tu agencia, y nos das el nombre, DNI y celular de quien recibe.",
       "visible": true
     },
     {
@@ -2409,7 +2438,7 @@
       "id": "packs",
       "tema": "perfumes",
       "pregunta": "¿Con qué se combinan las promociones?",
-      "respuesta": "Los packs son de entrega inmediata: van con perfumes en stock y con otros packs.",
+      "respuesta": "Los packs van con perfumes en stock y con otros packs.",
       "visible": true
     },
     {
@@ -2431,6 +2460,20 @@
       "tema": "pedido",
       "pregunta": "¿Puedo cambiar mi pedido de belleza?",
       "respuesta": "Sí. Escríbenos por WhatsApp con tu código y lo cambiamos.",
+      "visible": true
+    },
+    {
+      "id": "llega-mal",
+      "tema": "pedido",
+      "pregunta": "¿Y si llega dañado, equivocado o no llega?",
+      "respuesta": "Te lo cambiamos o te devolvemos el dinero, y el envío de ese cambio lo pagamos nosotros. Avísanos por WhatsApp dentro de los 7 días de recibirlo, con una foto y tu código de pedido.",
+      "visible": true
+    },
+    {
+      "id": "boleta",
+      "tema": "comprar",
+      "pregunta": "¿Me dan comprobante?",
+      "respuesta": "Sí, te damos boleta de venta.",
       "visible": true
     }
   ],

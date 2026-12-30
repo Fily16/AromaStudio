@@ -9,7 +9,7 @@ import { precioEn } from '../../nucleo/cuenta-bolsa';
 import { Avance, RenglonBolsa } from '../../nucleo/modelos';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { plural, soles } from '../../nucleo/texto';
-import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, RedesComponent, TarjetaProductoComponent, usarSeo } from '../../ui';
+import { AvisosService, BarraCompraComponent, BotonComponent, CantidadComponent, DestinoComponent, RedesComponent, TarjetaProductoComponent, VendeComponent, usarSeo } from '../../ui';
 import { DatosPedidoComponent } from './datos-pedido.component';
 import { PedidoListoComponent } from './pedido-listo.component';
 import { RenglonComponent } from './renglon.component';
@@ -21,7 +21,7 @@ interface Quitado { grupo: Grupo; indice: number; nombre: string; devolver: () =
 /** /cart: lo que lleva, cuánto cuesta y UN solo botón (`bolsa.cierre()`). Después vienen los datos y el pedido registrado. */
 @Component({
   selector: 'n-carrito',
-  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, DatosPedidoComponent, DestinoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent],
+  imports: [NgTemplateOutlet, RouterLink, BarraCompraComponent, BotonComponent, CantidadComponent, DatosPedidoComponent, DestinoComponent, PedidoListoComponent, RedesComponent, RenglonComponent, TarjetaProductoComponent, VendeComponent],
   providers: [PedidoStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './carrito.component.html',
@@ -49,10 +49,11 @@ export class CarritoComponent {
   /** Dijo «Sí, ya lo envié» tras un pedido sin código. */
   protected readonly enviado = signal(false);
   protected readonly barra = signal(false);
-  /** Cuándo llega: cambia si lleva perfumes por encargo. */
+  protected readonly encargo = computed(() => this.hayPerfumes() && !this.s.esStock());
+  /** Cuándo llega, si lleva perfumes por encargo. Sin ellos ya lo dice `n-destino`. */
   protected readonly entrega = computed(() => {
-    const t = this.sec('cierre').textos, encargo = this.hayPerfumes() && !this.s.esStock();
-    if (!encargo) return t['entrega'];
+    const t = this.sec('cierre').textos;
+    if (!this.encargo()) return '';
     return this.dos() ? `${t['entrega']} ${t['entrega_encargo']}` : t['entrega_solo_encargo'];
   });
   protected readonly pago = computed(() => this.contenido.t('pago'));

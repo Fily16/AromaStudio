@@ -58,16 +58,16 @@
             } @else {
               <div class="espera">
                 <button nBoton ancho type="button" (click)="avisame(v)">{{ titulos().compra['avisame'] || 'Avísame por WhatsApp cuando abra' }}</button>
-                @if (hayInmediata()) { <a nBoton="linea" ancho routerLink="/categoria/perfumes" [queryParams]="{ disponibilidad: 'inmediata' }">{{ titulos().compra['ver_inmediata'] || 'Ver los de entrega inmediata' }}</a> }
+                @if (hayInmediata()) { <a nBoton="linea" ancho routerLink="/categoria/perfumes" [queryParams]="{ disponibilidad: 'inmediata' }">{{ titulos().compra['ver_inmediata'] || 'Ver los que están en stock' }}</a> }
               </div>
             }
           </div>
           @if (bolsa.cantidadDe(v); as n) { <p class="ya">Tienes {{ n }} en tu bolsa. <a class="n-enlace" routerLink="/cart">Ver bolsa</a></p> }
-          <n-destino />
+          <n-destino [encargo]="porEncargo()" />
           <ul class="sabe">
             <li>{{ pago() }}</li>
+            <li><n-si-algo enlace /></li>
           </ul>
-          <n-si-algo />
           @if (s.puedeComprar()) { <button type="button" class="n-enlace preguntar" (click)="preguntar(v)">Preguntar por WhatsApp</button> }
 
           <div class="detalles">

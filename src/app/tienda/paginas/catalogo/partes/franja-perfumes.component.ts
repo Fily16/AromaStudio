@@ -47,7 +47,7 @@ export class FranjaPerfumesComponent {
   /** El plazo, si lo hay, lo dice `n-aviso-consolidado`. */
   protected readonly estado = computed(() => {
     const n = this.enStock(), abierto = this.catalogo.encargoAbierto();
-    const hoy = n ? 'Entrega inmediata: ya están en Lima, listos para enviar, desde 1 unidad.' : '';
+    const hoy = n ? 'En stock: ya están en Lima, desde 1 unidad.' : '';
     const encargo = abierto ? `Por encargo: llegan con el siguiente lote, desde ${MINIMO_ENCARGO} unidades.` : 'Los encargos están cerrados hasta la próxima apertura.';
     return `${hoy} ${encargo}`.trim();
   });
@@ -55,7 +55,7 @@ export class FranjaPerfumesComponent {
   protected readonly opciones = computed(() => {
     const total = this.catalogo.perfumes().length, n = this.enStock(), promos = this.catalogo.promociones().length;
     const out: { valor: Disponibilidad; texto: string; total: number }[] = [];
-    if (n) out.push({ valor: 'inmediata', texto: 'Entrega inmediata', total: n });
+    if (n) out.push({ valor: 'inmediata', texto: 'En stock', total: n });
     if (total - n > 0) out.push({ valor: 'encargo', texto: 'Por encargo', total: total - n });
     if (promos) out.push({ valor: 'promos', texto: 'Promociones', total: promos });
     return out;

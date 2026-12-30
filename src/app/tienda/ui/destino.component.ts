@@ -24,13 +24,13 @@ import { montosEnteros } from '../nucleo/texto';
         }
       </select>
     </label>
-    <div role="status" [class.con-plazo]="e.plazo()">
+    <div role="status" [class.con-plazo]="llega()">
       @if (!e.destino()) { <p>{{ t('envio', '') }}</p> }
       @else if (e.rango()) {
         <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() + ', por inDrive' }}: aprox. {{ e.rango() }}.</b> @if (e.aProvincia()) { {{ t('envio_sube', 'Sube si llevas más cantidad.') }} }</p>
         @if (suma(); as s) { <p>Total {{ s.de }} con envío: aprox. <b>{{ e.sumadoA(s.total) }}</b>.</p> }
       } @else { <p><b>Envío {{ e.aProvincia() ? 'por Shalom' : 'a ' + e.destino() }}:</b> {{ t('envio_confirmar', 'se confirma por WhatsApp.') }}</p> }
-      @if (e.plazo(); as d) { <p>En cuántos días llega: {{ d }}</p> }
+      @if (llega(); as x) { <p>{{ x }}</p> }
       <p class="nota">{{ t('envio_exacto', 'Te confirmamos el monto exacto antes de pagar.') }}</p>
     </div>
   `,
@@ -53,6 +53,9 @@ export class DestinoComponent {
     const c = this.bolsa.cierre(), uno = this.precio();
     return c?.total ? { total: c.total, de: 'de tu bolsa' } : uno ? { total: uno, de: 'de 1 unidad' } : null;
   });
+  /** Con perfumes por encargo, que tienen su propio plazo, no se dicen días. */
+  readonly encargo = input(false);
+  protected readonly llega = computed(() => (this.encargo() ? '' : this.e.llega(this.e.destino())));
   protected readonly provincia = PROVINCIA;
   protected readonly grupos = [{ nombre: 'Lima', distritos: DISTRITOS_LIMA.slice(0, 43) }, { nombre: 'Callao', distritos: DISTRITOS_LIMA.slice(43) }];
   protected t(clave: string, respaldo: string) { return montosEnteros(this.contenido.t(clave, respaldo)); }

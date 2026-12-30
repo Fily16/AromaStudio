@@ -34,7 +34,7 @@ export function fotosDePack(p: Promotion, catalogo: CatalogoService): { nombre: 
           </span>
           <span class="n-t3">{{ p.name }}</span>
           <strong class="n-cifra">{{ soles(p.pricePen) }}</strong>
-          <span class="n-chico">{{ plural(p.items.length, 'perfume', 'perfumes') }}, entrega inmediata@if (p.stockQty <= 0) {. Agotado} @else if (p.stockQty <= 5) {. {{ p.stockQty === 1 ? 'Queda 1' : 'Quedan ' + p.stockQty }}}</span>
+          <span class="n-chico">{{ plural(p.items.length, 'perfume', 'perfumes') }}, en stock@if (p.stockQty <= 0) {. Agotado} @else if (p.stockQty <= 5) {. {{ p.stockQty === 1 ? 'Queda 1' : 'Quedan ' + p.stockQty }}}</span>
         </a></li>
       } @empty { <li class="n-cuerpo nada">{{ t()['sin_promos'] || 'Hoy no hay promociones.' }} <a class="n-enlace" routerLink="/catalogo" [queryParams]="{ tipo: 'perfume' }">{{ t()['ver_perfumes'] || 'Ver perfumes' }}</a></li> }
     </ul>

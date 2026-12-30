@@ -161,7 +161,7 @@ export class BolsaService {
   agregarPromo(promo: Promotion, cantidad = 1): Resultado {
     if (promoAgotada(promo)) return { ok: false, motivo: 'sin-stock', mensaje: 'Esta promoción se agotó.' };
     if (this.cart.catalogType() === 'CONSOLIDADO') {
-      return { ok: false, motivo: 'otro-canal', mensaje: 'Tu pedido tiene perfumes por encargo. Las promociones van con entrega inmediata.' };
+      return { ok: false, motivo: 'otro-canal', mensaje: 'Tu pedido tiene perfumes por encargo. Las promociones van con perfumes en stock.' };
     }
     const ya = this.cart.promoItems().find((x) => x.promo.id === promo.id)?.quantity ?? 0;
     if (ya + cantidad > promo.stockQty || !this.cart.addPromo(promo, cantidad)) {
@@ -176,7 +176,7 @@ export class BolsaService {
   private rechazoCanal(canal: CanalPerfume): Resultado {
     const mensaje = canal === 'STOCK'
       ? 'Tu pedido tiene perfumes por encargo, que llegan en otra fecha. Termina ese pedido primero o vacíalo.'
-      : 'Tu pedido tiene productos de entrega inmediata. Los encargos van en un pedido aparte.';
+      : 'Tu pedido tiene productos en stock. Los encargos van en un pedido aparte.';
     return { ok: false, motivo: 'otro-canal', mensaje };
   }
 }

@@ -27,7 +27,7 @@ export class AyudaComponent {
 
   protected readonly secciones = computed(() => this.contenido.secciones('ayuda'));
   /** El pie enlaza a /ayuda#<id>. */
-  protected readonly legales = computed(() => this.contenido.secciones('legales'));
+  protected readonly legales = computed(() => this.contenido.secciones('legales').filter((s) => s.id !== 'empresa'));
   protected readonly preguntasSec = computed(() => this.contenido.seccion('ayuda', 'preguntas'));
 
   /* ── Buscador ── */
