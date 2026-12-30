@@ -195,6 +195,10 @@
           "destino": "/ayuda#envios"
         },
         {
+          "texto": "Cambios y devoluciones",
+          "destino": "/ayuda#si-algo-sale-mal"
+        },
+        {
           "texto": "Para negocios",
           "destino": "/mayorista"
         },
@@ -231,6 +235,7 @@
     "sello_provincia_nota": "Pagas antes del envío.",
     "sello_todos_nota": "A provincia, por Shalom: {dias}.",
     "sello_mal_provincia": "Si no llega, te devolvemos tu dinero",
+    "sello_mal_provincia_nota": "Si llega dañado o equivocado, lo cambiamos: avísanos dentro de los 7 días de recibirlo.",
     "franja_mas": "· Productos originales",
     "envio": "Envío aparte. Lima: {envio_lima}, según distrito. Provincia: {envio_provincia}.",
     "envio_belleza": "Lima: {envio_lima}, gratis desde {envio_gratis} según distrito. Provincia: {envio_provincia}.",
@@ -313,7 +318,7 @@
     "comparar_casa": "Aquí, con envío: de {de} a {a} en Lima, {provincia} a provincia.",
     "comparar_incluye": "Original o te devolvemos tu dinero. En Lima pagas al recibir y llega en {dias}. Te damos boleta.",
     "comparar_incluye_recibir": "Original o te devolvemos tu dinero. Pagas al recibir, llega en {dias} y te damos boleta.",
-    "comparar_incluye_antes": "Original o te devolvemos tu dinero. Si llega mal, lo cambiamos. Te damos boleta.",
+    "comparar_incluye_antes": "Original o te devolvemos tu dinero. Si llega dañado o equivocado, lo cambiamos: avísanos dentro de los 7 días de recibirlo. Te damos boleta.",
     "comparar_incluye_provincia": "Original o te devolvemos tu dinero, también si no llega. Lo recoges en tu agencia y te damos boleta.",
     "comparar_ver": "Ver los {n} avisos",
     "comparar_ver_uno": "Ver el aviso",
@@ -346,7 +351,8 @@
     "guia_piel_todo": "Ver lo que sirve para todo tipo de piel",
     "sello_cobro": "Confirmar no te cobra.",
     "sello_original": "Original o te devolvemos tu dinero",
-    "sello_mal": "Si llega mal, lo cambiamos",
+    "sello_mal": "Cambio si llega dañado o equivocado",
+    "sello_mal_nota": "Avísanos dentro de los 7 días de recibirlo.",
     "pagas_lima": "Pagas al recibir con Yape, Plin o transferencia; o antes, con tarjeta.",
     "pagas_antes": "Pagas antes del envío con Yape, Plin, transferencia o tarjeta.",
     "pagas_general": "En Lima pagas al recibir; a provincia, antes del envío.",
@@ -448,7 +454,7 @@
           "titulo": "Productos de belleza originales",
           "texto": "Protectores solares, sérums, cremas y limpiadores.",
           "items": [
-            { "id": "lima", "titulo": "Lima y Callao", "texto": "Pagas al recibir · Llega en {dias_lima} · Envío desde {envio_desde} · Si llega mal, lo cambiamos" },
+            { "id": "lima", "titulo": "Lima y Callao", "texto": "Pagas al recibir · Llega en {dias_lima} · Envío desde {envio_desde} · Cambio si llega dañado o equivocado" },
             { "id": "provincia", "titulo": "Provincia", "texto": "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape, Plin, transferencia o tarjeta" },
             { "id": "original", "titulo": "Original o te devolvemos tu dinero", "texto": "Vale para belleza y perfumes" },
             { "id": "entregados", "titulo": "", "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú" }

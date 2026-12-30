@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import TIENDA from '../../../../public/contenido/tienda.json';
 import { ListadoCatalogo } from '../nucleo/catalogo.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { EnvioService, PROVINCIA } from '../nucleo/envio.service';
@@ -6,6 +7,7 @@ import { Palanca } from '../nucleo/modelos';
 import { montar } from '../nucleo/pruebas.ayuda';
 import { CompromisosComponent } from './compromiso.component';
 import { ConfianzaComponent } from './destino.component';
+import { PieComponent } from './pie.component';
 
 const limpio = (e: Element | null) => (e?.textContent ?? '').replace(/[\s\u00a0]+/g, ' ').trim();
 const abrir = (de: unknown, ...p: Palanca[]) => {
@@ -41,5 +43,25 @@ describe('la fecha de llegada, antes de elegir destino', () => {
   it('una búsqueda que solo trae perfumes tampoco la lleva', () => {
     montar({ providers: [{ provide: ListadoCatalogo, useValue: { resultados: () => [{ tipo: 'perfume' }] } }] });
     expect(abrir(ConfianzaComponent, 'fechaLlegada').dice('', 'p')).toMatch(/^Envío: Lima 1 a 2 días, provincia 2 a 5\./);
+  });
+});
+
+describe('plazo para avisar que llegó dañado o equivocado', () => {
+  afterEach(() => TestBed.resetTestingModule());
+  it('va junto al botón en Lima, provincia y bolsa, y nunca suena a cambio porque no gustó', () => {
+    montar(); const { f, dice } = abrir(CompromisosComponent, 'provinciaAdelanto');
+    for (const bolsa of [false, true]) {
+      f.componentRef.setInput('sinCobro', bolsa);
+      for (const d of ['', 'Lince', 'Ancón']) expect(dice(d)).toContain('Cambio si llega dañado o equivocadoAvísanos dentro de los 7 días de recibirlo.');
+      expect(dice(PROVINCIA)).toContain('Si no llega, te devolvemos tu dineroSi llega dañado o equivocado, lo cambiamos: avísanos dentro de los 7 días de recibirlo.');
+    }
+    // Cada texto que ofrece un cambio dice en qué casos.
+    const t = TIENDA.textos; for (const x of [t.sello_mal, t.sello_mal_provincia_nota, t.comparar_incluye_antes]) expect(x).toContain('dañado o equivocado');
+    expect(t.comparar_incluye_antes).toContain('7 días de recibirlo');
+  });
+  it('el pie lleva a esa parte de Ayuda, junto a «Envíos»', () => {
+    montar(); const { f, el } = abrir(PieComponent); f.detectChanges();
+    const a = [...el.querySelectorAll('nav a')], i = a.findIndex((x) => limpio(x) === 'Cambios y devoluciones');
+    expect([limpio(a[i - 1]), a[i].getAttribute('href')]).toEqual(['Envíos', '/ayuda#si-algo-sale-mal']);
   });
 });

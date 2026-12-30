@@ -91,7 +91,7 @@ describe('envío gratis y pago al recibir', () => {
     f.componentRef.setInput('sinCobro', true); f.detectChanges(); expect(f.nativeElement.textContent).not.toContain('Confirmar');
     // A provincia se le habla de lo suyo, sin callar que se paga antes.
     f.componentRef.setInput('sinCobro', false); dice('stock', PROVINCIA);
-    expect(f.nativeElement.textContent).toContain('Pagas antes del envío. Confirmar no te cobra.'); expect(f.nativeElement.querySelector('li').textContent).toBe('Si no llega, te devolvemos tu dinero');
+    expect(f.nativeElement.textContent).toContain('Pagas antes del envío. Confirmar no te cobra.'); expect(f.nativeElement.querySelector('li').textContent).toBe('Si no llega, te devolvemos tu dineroSi llega dañado o equivocado, lo cambiamos: avísanos dentro de los 7 días de recibirlo.');
     dice('stock', ''); expect(f.nativeElement.textContent).toContain('A provincia, por Shalom: 2 a 5 días.');
     // Ocho palabras como mucho por título.
     for (const x of [...f.nativeElement.querySelectorAll('b, a')] as HTMLElement[]) expect(x.textContent!.split(' ').length).toBeLessThanOrEqual(8);

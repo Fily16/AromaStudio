@@ -27,7 +27,7 @@ import { AcordeonComponent } from './menudencias.component';
       <li><n-icono nombre="original" /><p><b>{{ t('sello_original') }}</b><span>{{ t('entregados') }}</span></p></li>
       @if (!aProvincia() || adelanto()) { <ng-container [ngTemplateOutlet]="garantia" /> }
     </ul>
-    <ng-template #garantia>@if (mal().visible) { <li><n-icono nombre="devolver" />@if (enSitio()) { <details><summary>{{ siMal() }}</summary><p>{{ mal().texto }}</p></details> } @else { <p>@if (sinCobro()) { <b>{{ siMal() }}</b> } @else { <a routerLink="/ayuda" [fragment]="mal().id">{{ siMal() }}</a> }</p> }</li> }</ng-template>
+    <ng-template #garantia>@if (mal().visible) { <li><n-icono nombre="devolver" />@if (enSitio()) { <details><summary>{{ siMal() }}</summary><p>{{ mal().texto }}</p></details> } @else { <p>@if (sinCobro()) { <b>{{ siMal() }}</b> } @else { <a routerLink="/ayuda" [fragment]="mal().id">{{ siMal() }}</a> }<span>{{ t(aProvincia() ? 'sello_mal_provincia_nota' : 'sello_mal_nota') }}</span></p> }</li> }</ng-template>
   `,
   styles: `
     :host { display: block; }
