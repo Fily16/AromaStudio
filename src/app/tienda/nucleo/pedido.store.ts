@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
+import { Injectable, WritableSignal, computed, effect, inject, linkedSignal, signal, untracked } from '@angular/core';
 import { timeout } from 'rxjs';
 import { ApiService } from '../../services/api.service';
 import { CartService } from '../../services/cart.service';
@@ -7,8 +7,10 @@ import { SHALOM_AGENCIES, ShalomAgency } from '../../data/shalom-agencies';
 import { distritoEscrito } from '../../data/distritos-lima';
 import { removedItemsNotice, unavailableIdsFrom } from '../../shared/unavailable-items.util';
 import { waLink } from '../../shared/whatsapp.util';
+import { recordarAgencia } from './agencias';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { BolsaService } from './bolsa.service';
+import { Borrador, BorradorPedidoService } from './borrador-pedido.service';
 import { CatalogoService } from './catalogo.service';
 import { anotarPaso } from './camino';
 import { QueSePaga, envioGratis } from './condiciones.service';
@@ -49,6 +51,7 @@ export class PedidoStore {
   private contenido = inject(ContenidoService);
 
   private envio = inject(EnvioService);
+  private borrador = inject(BorradorPedidoService);
 
   readonly fase = signal<FasePedido>('bolsa');
 
@@ -138,13 +141,24 @@ export class PedidoStore {
   /** Si los perfumes iban en el pedido al pasar a datos. */
   private ibanPerfumes: boolean | null = null;
 
+  /** Lo escrito, como se conserva durante la visita (`BorradorPedidoService`). */
+  private readonly escrito = computed<Borrador>(() => ({
+    nombre: this.nombre(), celular: this.celular(), entrega: this.entrega(), distrito: this.distrito(), departamento: this.departamento(), agencia: this.agencia()?.nombre ?? '',
+    recibeOtro: this.recibeOtro(), recibeNombre: this.recibeNombre(), recibeCelular: this.recibeCelular(), recibeDni: this.recibeDni(),
+    sumarAPedido: this.sumarAPedido(), codigoExistente: this.codigoExistente(), regalo: this.regalo.es(), pago: this.pagoElegido(),
+    enDatos: this.fase() === 'datos', ibanPerfumes: !!this.ibanPerfumes,
+  }));
+  /** Lo último guardado, o con lo que se empezó: solo se guarda si cambia. */
+  private sinCambios = '';
+
   /* ── Listo ── */
   readonly pedido = signal<PedidoGuardado | null>(null);
   readonly generando = signal<{ hechos: number; total: number } | null>(null);
 
   constructor() {
-    const d = datosRecordados();
-    if (d) {
+    const d = datosRecordados(), b = this.borrador.borrador();
+    if (b) this.retomar(b);
+    else if (d) {
       this.nombre.set(d.nombre); this.celular.set(d.celular); this.entrega.set(d.entrega === 'SHALOM' || d.distrito ? d.entrega : ''); this.departamento.set(d.departamento);
       this.agencia.set(d.agencia); this.distrito.set(d.distrito);
       const otro = !!d.recibeNombre && (d.recibeNombre !== d.nombre || d.recibeCelular !== d.celular);
@@ -166,6 +180,22 @@ export class PedidoStore {
     effect(() => { if (this.regalo.es() && this.entrega() === 'SHALOM') untracked(() => this.cambiarQuienRecibe(true)); });
     const previo = pedidoGuardado(this.bolsa.unidades(), (slug) => this.contenido.producto(slug));
     if (previo) { this.pedido.set(previo); this.fase.set('listo'); }
+    // Salió desde «Tus datos» y volvió con la misma bolsa: sigue ahí. Si los perfumes todavía no cargan, se espera.
+    let volver = !previo && this.borrador.enDatos();
+    const aDatos = () => {
+      if (!volver) return;
+      if (!this.borrador.enDatos() || this.fase() !== 'bolsa') { volver = false; return; }
+      if (!this.puedeContinuar() || this.vanPerfumes() !== !!b?.ibanPerfumes) return;
+      volver = false; this.ibanPerfumes = this.vanPerfumes(); this.fase.set('datos');
+    };
+    aDatos();
+    if (volver) effect(() => { this.borrador.enDatos(); this.fase(); this.puedeContinuar(); this.vanPerfumes(); untracked(aDatos); });
+    this.sinCambios = JSON.stringify(this.escrito());
+    effect(() => {
+      const x = this.escrito(), j = JSON.stringify(x);
+      // Con el pedido registrado ya no hay nada que conservar. Mientras espera a los perfumes, no se olvida que estaba en datos.
+      if (j !== this.sinCambios && this.fase() !== 'listo' && !volver) untracked(() => { this.sinCambios = j; this.borrador.guardar(x); });
+    });
     this.datos.cargar();
     this.datos.cargarStock(true); // el tope de unidades se valida con el stock de ahora
     // Al recuperar el pedido guardado algo cambió: se dice con el mismo aviso de «no disponibles».
@@ -192,6 +222,15 @@ export class PedidoStore {
       });
     });
   }
+
+  /** Lo que escribió antes de salir de la página. */
+  private retomar(b: Borrador): void {
+    for (const k of ['nombre', 'celular', 'entrega', 'distrito', 'recibeOtro', 'recibeNombre', 'recibeCelular', 'recibeDni', 'sumarAPedido', 'codigoExistente', 'departamento'] as const) (this[k] as WritableSignal<unknown>).set(b[k]);
+    this.agencia.set(b.agencia ? recordarAgencia(SHALOM_AGENCIES, b.agencia, b.departamento) : null);
+    // Si marcó o quitó «Es un regalo» después, manda eso.
+    if (b.regalo === this.regalo.es()) this.pagoElegido.set(b.pago);
+  }
+  private olvidarBorrador(): void { this.borrador.borrar(); this.sinCambios = JSON.stringify(this.escrito()); }
 
   /** Tope de unidades de un perfume en la bolsa: el stock si va por STOCK; sin tope por encargo. */
   topeDe(productoId: number): number {
@@ -393,6 +432,7 @@ export class PedidoStore {
     eventoPedidoCreado(foto.sumado ? foto.totalEnviado + (belleza?.total ?? 0) : o.totalPen);
     this.sumarAPedido.set(false); this.codigoExistente.set(''); this.regalo.es.set(false);
     this.fase.set('listo');
+    this.olvidarBorrador();
   }
 
   /** Saca de la bolsa lo que ya se pidió. Los perfumes que no iban se quedan. */
@@ -428,6 +468,8 @@ export class PedidoStore {
     if (!this.sinCodigoAbierto()) return;
     this.vaciarPedido(this.foto());
     this.volverABolsa();
+    this.recibeDni.set(''); this.sumarAPedido.set(false); this.codigoExistente.set('');
+    this.olvidarBorrador();
   }
 
   /**
@@ -489,12 +531,13 @@ export class PedidoStore {
   }
 
   /** Vuelve a empezar después de «listo». */
-  terminar(): void { olvidarPedido(); this.pedido.set(null); this.fase.set('bolsa'); }
+  terminar(): void { olvidarPedido(); this.pedido.set(null); this.recibeDni.set(''); this.fase.set('bolsa'); this.olvidarBorrador(); }
 
   /** Borra de este navegador lo que se recuerda del cliente. */
   olvidarDatos(): void {
     olvidarDatos();
     for (const x of [this.nombre, this.celular, this.recibeNombre, this.recibeDni, this.recibeCelular, this.departamento, this.distrito]) x.set('');
     this.entrega.set(''); this.agencia.set(null); this.recibeOtro.set(false); this.envio.elegir('');
+    this.olvidarBorrador();
   }
 }

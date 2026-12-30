@@ -200,7 +200,7 @@
     "pago_mixto": "La belleza y su envío, al recibir. Los perfumes por encargo, antes: Yape, Plin, transferencia o tarjeta con enlace de pago.",
     "pago_mixto_general": "En Lima, la belleza y su envío al recibir. Los perfumes por encargo y todo lo de provincia, antes: Yape, Plin, transferencia o tarjeta con enlace de pago.",
     "sello_recibir": "Pagas al recibir",
-    "sello_medios": "Con Yape, Plin o transferencia.",
+    "sello_medios": "Con Yape, Plin o transferencia; o antes, con tarjeta.",
     "sello_recibir_lima": "En Lima pagas al recibir",
     "sello_antes": "Pagas antes del envío",
     "sello_encargo": "Lo separas con un adelanto",
@@ -223,7 +223,7 @@
     "sello_cobro": "Confirmar no te cobra.",
     "sello_original": "Original o te devolvemos tu dinero",
     "sello_mal": "Si llega mal, lo cambiamos",
-    "pagas_lima": "Pagas al recibir con Yape, Plin o transferencia.",
+    "pagas_lima": "Pagas al recibir con Yape, Plin o transferencia; o antes, con tarjeta.",
     "pagas_antes": "Pagas antes del envío con Yape, Plin, transferencia o tarjeta.",
     "pagas_general": "En Lima pagas al recibir; a provincia, antes del envío.",
     "pagas_encargo": "Lo separas con un adelanto: Yape, Plin, transferencia o tarjeta.",
@@ -1627,7 +1627,9 @@
           "textos": {
             "buscar": "Busca tu pregunta",
             "pagina": "Ayuda",
-            "apoyo": "Cómo comprar, entrega, pago y tus dudas."
+            "apoyo": "Cómo comprar, entrega, pago y tus dudas.",
+            "pedido_abierto": "Guardamos lo que escribiste.",
+            "pedido_volver": "Volver a tus datos"
           }
         },
         {

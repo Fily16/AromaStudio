@@ -1,5 +1,5 @@
 import { EnvioService } from '../../nucleo/envio.service';
-import { Type } from '@angular/core';
+import { Type, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationSkipped, Router } from '@angular/router';
 import { Observable, Subject, of, throwError } from 'rxjs';
@@ -7,11 +7,13 @@ import { CartService } from '../../../services/cart.service';
 import { SHALOM_AGENCIES } from '../../../data/shalom-agencies';
 import { Order } from '../../../models/api.models';
 import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
+import { BorradorPedidoService } from '../../nucleo/borrador-pedido.service';
 import { RegaloService } from '../../nucleo/regalo.service';
 import { EditarPedidoStore } from '../../nucleo/editar-pedido.store';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { Montaje, montar, pack, perfume } from '../../nucleo/pruebas.ayuda';
 import { CatalogoService } from '../../nucleo/catalogo.service';
+import { AyudaComponent } from '../ayuda/ayuda.component';
 import { MayoristaComponent } from '../mayorista/mayorista.component';
 import { MiPedidoComponent } from '../mi-pedido/mi-pedido.component';
 import { CarritoComponent } from './carrito.component';
@@ -153,6 +155,64 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     await enviarForm(); await tocar('Enviar por WhatsApp');
     expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingDepartment: 'Ayacucho', shippingAgency: 'Puquio (agencia por coordinar)', shippingAddress: 'Shalom Puquio (agencia por coordinar)' });
     expect(decodeURIComponent(abrir.mock.calls[0][0])).toContain('Destino: Ayacucho - Puquio (agencia por coordinar)');
+  });
+  describe('lo escrito en «Tus datos» dura la visita', () => {
+    const DNI = '45678912', CERRADO: Montaje = { consolidado: { state: signal(null), announcement: signal(null) } as unknown as Montaje['consolidado'] }, guardado = () => JSON.stringify({ ...sessionStorage }) + JSON.stringify({ ...localStorage });
+    const abrir2 = async (c: Type<unknown>) => { f.destroy(); el.remove(); f = TestBed.createComponent(c); el = f.nativeElement; document.body.append(el); await pintar(); };
+    /** Otra carga de la página en la misma pestaña: la memoria se pierde, el almacenamiento queda. */
+    const recargar = async (preparar: (b: BolsaBellezaService) => void) => {
+      f.destroy(); el.remove(); const s = { ...sessionStorage }, l = { ...localStorage }; TestBed.resetTestingModule();
+      montar({ stock: { 1: 5 }, productos: of([perfume(1)]) }); Object.assign(sessionStorage, s); Object.assign(localStorage, l); preparar(TestBed.inject(BolsaBellezaService));
+      f = TestBed.createComponent(CarritoComponent); el = f.nativeElement; document.body.append(el); await pintar();
+    };
+    const llenar = async () => {
+      const s = await aDatos(), a = SHALOM_AGENCIES.find((x) => x.departamento === 'Cusco')!;
+      s.entrega.set('SHALOM'); await pintar(); s.elegirDepartamento('Cusco'); s.agencia.set(a); s.cambiarQuienRecibe(true);
+      s.recibeNombre.set('Rosa'); s.recibeCelular.set('911222333'); s.recibeDni.set(DNI); s.sumarAPedido.set(true); s.codigoExistente.set('AS-0012'); await pintar();
+      return a;
+    };
+    const lee = () => { const s = f.debugElement.injector.get(PedidoStore); return [s.fase(), s.nombre(), s.celular(), s.entrega(), s.agencia()?.nombre, s.recibeOtro(), s.recibeNombre(), s.recibeCelular(), s.recibeDni(), s.codigoExistente()]; };
+    it('va a «Cómo comprar» y vuelve: sigue en «Tus datos», con todo, y el DNI nunca se escribe', async () => {
+      await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), CERRADO);
+      const a = await llenar(), todo = ['datos', 'Ana', '987654321', 'SHALOM', a.nombre, true, 'Rosa', '911222333', DNI, 'AS-0012'];
+      expect(lee()).toEqual(todo);
+      await abrir2(AyudaComponent); expect(el.querySelector('n-barra-compra a[href="/cart"]')!.textContent).toBe('Volver a tus datos');
+      await abrir2(CarritoComponent); expect([lee(), el.querySelector('h1')!.textContent, el.querySelector<HTMLInputElement>('input[name=dni], .dos fieldset input[maxlength="12"]')!.value]).toEqual([todo, 'Tus datos', DNI]);
+      expect([guardado().includes('Rosa'), guardado().includes(DNI)]).toEqual([true, false]);
+    });
+    it('recarga: vuelve todo menos el DNI', async () => {
+      await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), CERRADO);
+      const a = await llenar(); await recargar((b) => b.fijar(SOL, 1));
+      expect(lee()).toEqual(['datos', 'Ana', '987654321', 'SHALOM', a.nombre, true, 'Rosa', '911222333', '', 'AS-0012']);
+    });
+    it('si cambió la bolsa, primero la ve; al continuar sale todo lleno. «Volver a la bolsa» también se respeta', async () => {
+      await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), CERRADO);
+      await llenar(); TestBed.inject(BolsaBellezaService).fijar(SOL, 2);
+      await abrir2(AyudaComponent); expect(el.querySelector('n-barra-compra')).toBeNull();
+      await abrir2(CarritoComponent); expect(lee()[0]).toBe('bolsa');
+      await tocar('Continuar'); expect([lee()[0], lee()[1], lee()[8]]).toEqual(['datos', 'Ana', DNI]);
+      f.debugElement.injector.get(PedidoStore).volverABolsa(); await pintar();
+      await abrir2(CarritoComponent); expect([lee()[0], lee()[8]]).toEqual(['bolsa', DNI]);
+    });
+    it('manda el destino que cambió en otra página', async () => {
+      await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), CERRADO);
+      await llenar(); await abrir2(AyudaComponent); TestBed.inject(EnvioService).elegir('Lince');
+      await abrir2(CarritoComponent); const s = f.debugElement.injector.get(PedidoStore);
+      expect([s.fase(), s.entrega(), s.distrito(), s.nombre()]).toEqual(['datos', 'LIMA', 'Lince', 'Ana']);
+    });
+    it('con perfumes en stock también vuelve a «Tus datos»', async () => {
+      await montarPagina(CarritoComponent, (b, c) => { b.fijar(SOL, 1); c.addItem(perfume(1), 1, 'STOCK', 105); });
+      await aDatos(); await abrir2(CarritoComponent); expect(lee()[0]).toBe('datos');
+    });
+    it('al registrar se borra, y olvidar los datos también', async () => {
+      const crear = vi.fn((_: unknown): Observable<Order> => of({ ...orden, totalPen: 64 } as unknown as Order));
+      await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1), { api: { createOrder: crear } });
+      const s = await aDatos(); expect(sessionStorage.getItem('nurevia_borrador_v1')).toContain('Ana');
+      await enviarForm(); await pintar();
+      expect([s.fase(), sessionStorage.getItem('nurevia_borrador_v1'), TestBed.inject(BorradorPedidoService).borrador()]).toEqual(['listo', null, null]);
+      s.terminar(); s.nombre.set('Eva'); await pintar(); expect(sessionStorage.getItem('nurevia_borrador_v1')).toContain('Eva');
+      s.olvidarDatos(); await pintar(); expect([sessionStorage.getItem('nurevia_borrador_v1'), localStorage.getItem('nurevia_datos_v1')]).toEqual([null, null]);
+    });
   });
   it('es un regalo: se paga antes salvo que lo cambie, y el mensaje lo dice', async () => {
     const crear = vi.fn((_: unknown): Observable<Order> => of({ ...orden, totalPen: 64, beautyItems: [{ id: 1, slug: SOL, productName: 'x', unitPricePen: 64, quantity: 1, subtotalPen: 64 }] } as unknown as Order));

@@ -65,3 +65,6 @@
     <section class="bloque" [id]="s.id"><h2 class="n-t2">{{ s.titulo }}</h2><div><p class="largo">{{ s.texto }}</p></div></section>
   }
 </div>
+@if (pedido.enDatos()) {
+  <n-barra-compra enPc><p>{{ preguntasSec().textos['pedido_abierto'] }}</p><a nBoton routerLink="/cart">{{ preguntasSec().textos['pedido_volver'] }}</a></n-barra-compra>
+}
