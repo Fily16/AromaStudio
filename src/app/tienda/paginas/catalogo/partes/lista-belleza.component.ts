@@ -74,7 +74,7 @@ export class ListaBellezaComponent {
   protected readonly indecisa = computed(() => this.noSabe() || (!!this.piel.piel() && this.piel.guiada()));
   private catalogo = inject(CatalogoService);
   private listado = inject(ListadoCatalogo, { optional: true });
-  protected readonly ayuda = computed(() => this.contenido.palanca('ayudaElegir') && this.guia() && !this.listado?.filtros().texto.trim()
+  protected readonly ayuda = computed(() => this.contenido.palanca('ayudaElegir') && !this.regalo.paraOtro() && this.guia() && !this.listado?.filtros().texto.trim()
     && (this.categoria() ? this.indecisa() && !!elegir(this.catalogo.belleza(), this.piel.piel(), this.categoria(), true) : true));
   private empezar = viewChild(ParaEmpezarComponent);
   /** Acaba de responder: se le lleva a su producto. Si ya venía con la piel guardada, la página no se mueve. */

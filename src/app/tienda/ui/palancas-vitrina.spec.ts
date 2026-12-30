@@ -3,7 +3,6 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import BELLEZA from '../../../../public/contenido/belleza.json';
 import CLIENTES from '../../../../public/contenido/clientes.json';
-import MERCADO from '../../../../public/contenido/precios-mercado.json';
 import TIENDA from '../../../../public/contenido/tienda.json';
 import TIENDAS from '../../../../public/contenido/precios-tiendas.json';
 import { cercanas, deLima, leerClientes } from '../nucleo/clientes.service';
@@ -11,10 +10,13 @@ import { BolsaBellezaService } from '../nucleo/bolsa-belleza.service';
 import { CondicionesService } from '../nucleo/condiciones.service';
 import { ContenidoService } from '../nucleo/contenido.service';
 import { EnvioService } from '../nucleo/envio.service';
-import { compararTiendas, leerTiendas, mediana } from '../nucleo/mercado';
+import { compararTiendas, leerTiendas } from '../nucleo/mercado';
 import { Palanca } from '../nucleo/modelos';
 import { montar } from '../nucleo/pruebas.ayuda';
 import { InicioComponent } from '../paginas/inicio/inicio.component';
+import { RegaloService } from '../nucleo/regalo.service';
+import { PielService } from '../nucleo/piel.service';
+import { claveTiendas, conclusion, enOtrasTiendas, ventaja } from '../nucleo/tiendas';
 import { ProductoBellezaComponent } from '../paginas/producto-belleza/producto-belleza.component';
 
 const HOY = new Date('2026-12-30T12:00:00-05:00'), limpio = (e: Element | null) => (e?.textContent ?? '').replace(/[\s\u00a0]+/g, ' ').trim();
@@ -57,13 +59,15 @@ describe('interruptores clientesReales y compararPrecio', () => {
     expect([f.querySelector('img')!.alt, limpio(f.querySelector('.dicen li'))]).toEqual(['Pedido recibido en Miraflores', 'Rosa, CuscoDos']);
   });
 
-  it('comparar: la cuenta completa, entre 6, por cantidad y las tiendas con su fecha', () => {
-    const { el } = ver('tocobo-cotton-soft-sun-stick', ['compararPrecio']), d = limpio(el.querySelector('n-comparar-precio'));
-    for (const x of ['En Lima: S/ 66 + S/ 15 de envío = S/ 81. En los distritos más alejados, hasta S/ 96.', 'S/ 66 + S/ 20 = S/ 86', 'S/ 61 cada uno', 'Ahorran S/ 5 cada una, S/ 30 en total.', 'en Lima el envío les sale gratis', 'por 10 g', 'Falabella (10 avisos)', '16 avisos del mismo producto, vistos el 29/12/2026', 'Original o te devolvemos tu dinero']) expect(d).toContain(x);
+  it('comparar: a la vista la conclusión, el total y qué incluye; plegado, las tiendas, entre 6 y por medida', () => {
+    const { el } = ver('tocobo-cotton-soft-sun-stick', ['compararPrecio']), c = el.querySelector('n-comparar-precio')!, caja = c.querySelector('details')!, d = limpio(caja);
+    expect(caja.open).toBe(false);
+    expect([...c.querySelectorAll('section > p')].map(limpio)).toEqual(['En otras tiendas suele costar S/ 74 sin envío; aquí, S/ 66.', 'Aquí, con envío: de S/ 81 a S/ 96 en Lima, S/ 86 a provincia.', expect.stringMatching(/^Original o te devolvemos tu dinero\. En Lima pagas al recibir y llega en .+\. Te damos boleta\.$/)]);
+    for (const x of ['Ver los 16 avisos', 'Falabella (10 avisos)', 'El más bajo cobra S/ 68.90 y el más alto, S/ 105.90', '16 avisos del mismo producto, vistos el 29/12/2026', '10 no dicen el tamaño', 'S/ 61 cada uno', 'Ahorran S/ 5 cada una, S/ 30 en total.', 'en Lima el envío les sale gratis', 'por 10 g']) expect(d).toContain(x);
   });
   it('con destino, la cuenta va en su tarjeta y no se repite', () => {
     const { el } = ver('tocobo-cotton-soft-sun-stick', ['compararPrecio'], 'Miraflores');
-    expect([limpio(el.querySelector('n-destino .total')), limpio(el.querySelector('n-comparar-precio')).includes('Puesto en tu casa')]).toEqual(['Total puesto en tu casaS/ 66 + S/ 15 = S/ 81', false]);
+    expect([limpio(el.querySelector('n-destino .total')), limpio(el.querySelector('n-comparar-precio')).includes('Aquí, con envío')]).toEqual(['Total puesto en tu casaS/ 66 + S/ 15 = S/ 81', false]);
   });
   it('en las listas: elegir destino en un renglón y, en cada tarjeta, su total', () => {
     const { el } = ver('', [], 'Miraflores', InicioComponent); expect([limpio(el.querySelector('n-confianza')), el.querySelector('.hoy p')]).toEqual(['', null]);
@@ -79,21 +83,42 @@ describe('interruptores clientesReales y compararPrecio', () => {
     expect([c.puesto(v, 66), c.puesto({ belleza: null, estado: 'encargo' } as never, 90), c.puesto(v, null)].map((x) => x.replace(/\s/g, ' '))).toEqual(['S/ 81 con envío', '', '']);
     TestBed.inject(BolsaBellezaService).agregar('tocobo-cotton-soft-sun-stick', 3); expect(c.puesto(v, 66)).toBe('Envío gratis');
   });
-  it('parecido se dice; más caro no se compara y queda qué incluye comprar aquí', () => {
-    expect(limpio(ver('skin1004-hyalu-cica-sun-serum', ['compararPrecio']).el.querySelector('n-otras-tiendas'))).toContain('suele costar S/ 85 sin envío, parecido a nuestro precio');
-    TestBed.resetTestingModule();
-    const { el } = ver('skin1004-light-cleansing-oil', ['compararPrecio']);
-    expect([limpio(el.querySelector('n-otras-tiendas')), limpio(el.querySelector('n-comparar-precio')).includes('En otras tiendas'), limpio(el.querySelector('n-comparar-precio')).includes('Comprar aquí incluye')]).toEqual(['', false, true]);
+  it('cada ficha dice lo suyo: parecido, pocos avisos y donde afuera suele costar menos', () => {
+    const dice = (slug: string) => { TestBed.resetTestingModule(); const { el } = ver(slug, ['compararPrecio']); return [limpio(el.querySelector('n-otras-tiendas')), limpio(el.querySelector('n-comparar-precio .dice')), !!el.querySelector('n-comparar-precio .destaca')]; };
+    expect(dice('skin1004-hyalu-cica-sun-serum')).toEqual(['Está al precio de otras tiendas: suele costar S/ 85 sin envío. Ver los 24 avisos', 'Está al precio de otras tiendas: suele costar S/ 85 sin envío.', true]);
+    expect(dice('beautyofjoseon-relief-sun')).toEqual(['Vimos 4 avisos en otras tiendas: de S/ 80 a S/ 94.90, sin envío; aquí, S/ 74. Ver los 4 avisos', 'Vimos 4 avisos en otras tiendas: de S/ 80 a S/ 94.90, sin envío; aquí, S/ 74.', true]);
+    // Donde afuera suele costar menos: sin titular, con el rango y todos los avisos a un toque.
+    for (const [slug, n, rango] of [['beautyofjoseon-rice-milk', 6, 'S/ 90 a S/ 115'], ['skin1004-light-cleansing-oil', 25, 'S/ 69 a S/ 130'], ['skin1004-tone-brightening-ampoule', 26, 'S/ 70.49 a S/ 145']] as const)
+      expect(dice(slug)).toEqual([`Ver ${n} avisos de otras tiendas`, `En otras tiendas va de ${rango}, sin envío.`, false]);
   });
-  it('precios-tiendas.json: todo lo que trae se puede decir hoy, caduca y es el mismo dato que precios-mercado.json', () => {
-    const t = leerTiendas(TIENDAS); expect(t.productos.length).toBe(TIENDAS.productos.length);
-    for (const p of t.productos) {
-      const precio = BELLEZA.productos.find((b) => b.slug === p.slug)!.precios.unidad, r = compararTiendas(t, p.slug, precio, HOY), m = MERCADO.productos.find((x) => x.slug === p.slug);
-      expect([p.slug, !!r, r?.parecido]).toEqual([p.slug, true, !m]);
-      expect(compararTiendas(t, p.slug, precio, new Date('2027-02-13T12:00:00-05:00'))).toBeNull();
-      expect(compararTiendas(t, p.slug, mediana(p.avisos.map((a) => a[1])) * 1.05, HOY)).toBeNull();
-      if (m) expect([...m.precios].sort((a, b) => a - b)).toEqual(p.avisos.map((a) => a[1]).sort((a, b) => a - b));
+  it('perfumes: solo en stock, con el mismo número y tamaño', () => {
+    const v = (id: number, ml: number, estado: string, valor: number) => ({ belleza: null, perfume: { id, ml }, estado, precio: { valor } }) as never, r = enOtrasTiendas(v(529, 100, 'inmediata', 111), HOY)!;
+    expect([r.clase, r.mediana, r.avisos, r.de, r.fecha, conclusion(r, 111)[0]]).toEqual(['menos', 169, 11, 105.9, '30/12/2026', 'comparar_dice_menos']);
+    expect([enOtrasTiendas(v(529, 50, 'inmediata', 111), HOY), enOtrasTiendas(v(529, 100, 'encargo', 90), HOY), enOtrasTiendas(v(2304, 100, 'inmediata', 135), HOY), claveTiendas({ belleza: null, perfume: null })]).toEqual([null, null, null, '']);
+    expect([[513, 100, 112], [2307, 100, 134], [152, 105, 138], [1603, 100, 141], [1624, 100, 177]].map(([id, ml, p]) => enOtrasTiendas(v(id, ml, 'inmediata', p), HOY)!.clase)).toEqual(Array(5).fill('menos'));
+    vi.useFakeTimers({ now: HOY, toFake: ['Date'] }); expect([ventaja(v(529, 100, 'inmediata', 111)).toFixed(2), ventaja(v(529, 100, 'inmediata', 200)), ventaja(v(1, 1, 'inmediata', 9))]).toEqual(['0.34', 0, 0]); vi.useRealTimers();
+  });
+  it('regla: 1 a 4 avisos se cuentan sin decir «suele costar»; el envío de afuera, solo si consta', () => {
+    const t = (...avisos: unknown[][]) => leerTiendas({ fecha: '2026-12-29', productos: [{ slug: 'x', avisos }] }), r = (precio: number, ...a: unknown[][]) => compararTiendas(t(...a), 'x', precio, HOY), clave = (precio: number, ...a: unknown[][]) => conclusion(r(precio, ...a)!, precio)[0];
+    expect([clave(70, ['A', 80, 1]), clave(80, ['A', 80, 1]), clave(70, ['A', 80, 1], ['', 90, 0]), clave(85, ['A', 80, 1], ['', 90, 0])]).toEqual(['comparar_dice_uno_mas', 'comparar_dice_uno', 'comparar_dice_pocos_mas', 'comparar_dice_pocos']);
+    // 5 avisos, pero los que dicen el tamaño cobran menos que nosotros: no se dice «suele costar».
+    expect(clave(80, ['A', 70, 1], ['B', 90, 0], ['C', 91, 0], ['D', 92, 0], ['E', 93, 0])).toBe('comparar_dice_rango');
+    expect(r(70, ['A', 80, 1, 10, '2 días'], ['', 75, 1, 0], ['B', 60, 1], ['C', 61, 1, null])!.puestos).toEqual([{ nombre: '', precio: 75, envio: 0, plazo: '' }, { nombre: 'A', precio: 80, envio: 10, plazo: '2 días' }]);
+    expect([t(['A', 80, 1, -3]), t(['A', 0, 1]), t([1, 80, 1])].map((x) => x.productos.length)).toEqual([0, 0, 0]);
+    expect([r(0, ['A', 80, 1]), compararTiendas(t(['A', 80, 1]), 'otro', 70, HOY)]).toEqual([null, null]);
+  });
+  it('precios-tiendas.json: cada ficha de belleza con precio dice algo, y caduca a los 45 días', () => {
+    const t = leerTiendas(TIENDAS), textos = TIENDA.textos as Record<string, string>; expect(t.productos.length).toBe(TIENDAS.productos.length);
+    for (const b of BELLEZA.productos.filter((x) => x.precios.unidad)) {
+      const r = compararTiendas(t, b.slug, b.precios.unidad, HOY); expect([b.slug, !!r, !!r && !!textos[conclusion(r, b.precios.unidad)[0]]]).toEqual([b.slug, true, true]);
+      expect(compararTiendas(t, b.slug, b.precios.unidad, new Date('2027-02-14T12:00:00-05:00'))).toBeNull();
     }
     expect([leerTiendas(null), leerTiendas({ fecha: '29/12', productos: [] })].map((x) => x.productos.length)).toEqual([0, 0]);
+  });
+  it('ayudaElegir: no sale a quien compra un regalo, y vuelve si elige una piel', () => {
+    const hay = () => { f.detectChanges(); return !!limpio((f.nativeElement as HTMLElement).querySelector('n-para-empezar')); };
+    montar(); prender('ayudaElegir'); const f = TestBed.createComponent(InicioComponent), r = TestBed.inject(RegaloService);
+    expect(hay()).toBe(true); r.busca.set(true); expect(hay()).toBe(false);
+    TestBed.inject(PielService).elegir('grasa'); expect(hay()).toBe(true); r.es.set(true); expect(hay()).toBe(false); r.terminar(); expect(hay()).toBe(true);
   });
 });

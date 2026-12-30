@@ -50,7 +50,7 @@ export function pielEnTarjeta(piel: string[]): string {
           @if (piel(); as x) { <span class="piel">{{ x }}</span> }
           <span class="nombre">@if (v.tamano) {<span class="tam primero">{{ v.tamano }} · </span>}{{ v.marca }}{{ v.belleza ? ' ' + v.nombreCorto : '' }}@if (v.tamano) {<span class="tam ultimo"> · {{ v.tamano }}</span>}</span>
         </a></h3>
-      <div class="hoy"><n-precio [precio]="precio()" />@if (v.belleza; as b) { <n-otras-tiendas-corto [slug]="b.slug" [precio]="b.precios.unidad" /> }@if (conEnvio() || sumado(); as x) { <p>{{ x }}</p> }</div>
+      <div class="hoy"><n-precio [precio]="precio()" /><n-otras-tiendas-corto [producto]="v" />@if (conEnvio() || sumado(); as x) { <p>{{ x }}</p> }</div>
       <n-comprar [producto]="v" />
     </article>
   `,

@@ -34,7 +34,7 @@
         <n-compromisos [precio]="p.precio.valor" />
         <n-clientes [slug]="b.slug" />
         <n-destino [precio]="p.precio.valor" belleza />
-        <n-comparar-precio [producto]="b" />
+        <n-comparar-precio [clave]="b.slug" [precio]="b.precios.unidad" [seis]="b.precios.caja6" [tamano]="b.tamano" />
         <n-regalo />
 
         @if (rapidas().length) {
