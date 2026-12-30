@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { CostoEnvio, EnvioService, PROVINCIA } from '../../nucleo/envio.service';
-import { PedidoGuardado, conEncargo } from '../../nucleo/pedido-guardado';
+import { PedidoGuardado, conEncargo, cuentaDe } from '../../nucleo/pedido-guardado';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { soles } from '../../nucleo/texto';
 import { AvisosService, BotonComponent, EntregadosComponent } from '../../ui';
@@ -33,32 +33,34 @@ export class PedidoListoComponent {
   /** El del destino de este pedido, no el que se elija después en otra página. */
   private costo(p: PedidoGuardado): CostoEnvio | null {
     if (p.envio) return { desde: p.envio.monto, hasta: p.envio.monto, gratisDesde: 0, clase: p.envio.desde ? 'desde' : 'exacto' };
-    return this.envio.costoDe(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino, (p.belleza?.unidades ?? 0) + p.lineas.reduce((s, l) => s + l.cantidad, 0));
+    return this.envio.costoDe(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino, cuentaDe(p).unidades);
   }
-  /** Con precio fijo: su envío y el total final. Si se sumó a otro pedido, no: ese ya tenía el suyo. */
+  /** Si se sumó a otro, los montos son los del pedido entero. */
+  protected readonly cuenta = cuentaDe;
+  /** Con precio fijo: su envío y el total final. */
   protected exacto(p: PedidoGuardado) {
-    const c = p.envioGratis || p.sumado ? null : this.costo(p);
-    return c?.clase ? { dt: `Envío ${p.entrega.tipo === 'SHALOM' ? 'por Shalom' : `a ${p.entrega.destino}`}`, envio: this.envio.sumadoA(0, c), total: this.envio.sumadoA(p.totalEnviado + (p.belleza?.total ?? 0), c) } : null;
+    const c = p.envioGratis || (p.sumado && !p.completo) ? null : this.costo(p);
+    return c?.clase ? { dt: `Envío ${p.entrega.tipo === 'SHALOM' ? 'por Shalom' : `a ${p.entrega.destino}`}`, envio: this.envio.sumadoA(0, c), total: this.envio.sumadoA(cuentaDe(p).total, c) } : null;
   }
   protected costoEnvio(p: PedidoGuardado): string {
     const c = this.costo(p);
     if (p.envioGratis) return `Envío a ${p.entrega.destino}: gratis.`;
-    if (c?.clase && !p.sumado) return c.clase === 'desde' ? this.contenido.t('envio_exacto') : '';
+    if (c?.clase) return c.clase === 'desde' ? this.contenido.t('envio_exacto') : '';
     return c ? `Envío aparte: ${this.envio.aprox(c)}${this.envio.sumadoA(0, c)}. ${this.contenido.t('envio_exacto')}` : 'Envío: ' + this.cierre()['costo_envio'].replace('Se confirma', 'se confirma');
   }
   /** A nombre de quién sale el Yape: se dice al confirmar, junto al RUC. */
   protected readonly titular = computed(() => this.contenido.t('titular'));
   /** No hay nada que pagar antes. */
   protected soloAlRecibir(p: PedidoGuardado): boolean { return p.alRecibir && !conEncargo(p); }
-  /** Lo que paga en la puerta, con el envío: «S/ 194 (envío gratis)» o «aprox. S/ 74 a S/ 79 (con envío)». Si se sumó a otro pedido, lo de ahora. */
+  /** Lo que paga en la puerta, con el envío: «S/ 194 (envío gratis)» o «aprox. S/ 74 a S/ 79 (con envío)». Si se sumó a otro pedido, por el pedido entero. */
   protected enLaPuerta(p: PedidoGuardado): string {
-    const b = (p.belleza?.total ?? 0) + (conEncargo(p) ? 0 : p.totalEnviado);
+    const c = cuentaDe(p), b = c.encargo ? c.belleza : c.total;
     return p.envioGratis ? `${soles(b)} (envío gratis)` : `${this.envio.aprox(this.costo(p))}${this.envio.sumadoA(b, this.costo(p))} (con envío)`;
   }
 
   /** Los perfumes por encargo tienen su propio plazo. */
   protected llega(p: PedidoGuardado): string {
-    return p.canal === 'CONSOLIDADO' ? '' : this.envio.llega(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino || 'Lima', this.soloAlRecibir(p));
+    return conEncargo(p) ? '' : this.envio.llega(p.entrega.tipo === 'SHALOM' ? PROVINCIA : p.entrega.destino || 'Lima', this.soloAlRecibir(p));
   }
 
   protected enviar() { this.s.enviarWhatsApp(); this.abierto.set(true); }

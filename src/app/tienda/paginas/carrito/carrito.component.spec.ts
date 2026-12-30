@@ -8,6 +8,7 @@ import { SHALOM_AGENCIES } from '../../../data/shalom-agencies';
 import { Order } from '../../../models/api.models';
 import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
 import { RegaloService } from '../../nucleo/regalo.service';
+import { EditarPedidoStore } from '../../nucleo/editar-pedido.store';
 import { PedidoStore } from '../../nucleo/pedido.store';
 import { Montaje, montar, pack, perfume } from '../../nucleo/pruebas.ayuda';
 import { MayoristaComponent } from '../mayorista/mayorista.component';
@@ -280,6 +281,23 @@ describe('compra: bolsa, para negocios y mi pedido', () => {
     b.fijar(SOL, 6); await pintar();
     expect([el.querySelector('dl .vigente dt')!.textContent, el.querySelector('n-barra-compra')!.textContent!.includes('Ahorras S/ 30')]).toEqual(['Desde 6', true]);
     expect(el.querySelector('n-barra-compra a')!.getAttribute('href')).toBe('/cart');
+  });
+  it('mi pedido: con solo un pack no pide perfumes, y dice el envío si el servidor lo manda', async () => {
+    const PACK = { id: 1, promotionId: 3, promoName: 'Pack 3', unitPricePen: 214, quantity: 1, subtotalPen: 214, profitPen: 0 };
+    for (const [envio, gratis] of [[15, false], [null, false], [undefined, false], [15, true]] as const) {
+      const pedido = { orderCode: 'AS-0007', channel: 'STOCK', totalPen: 214, items: [], promos: [PACK], beautyItems: [], freeShipping: gratis, ...(envio === undefined ? {} : { shippingPen: envio }) } as unknown as Order;
+      await montarPagina(MiPedidoComponent, () => {}, { api: { getOrderByCode: () => of(pedido) } });
+      const s = f.debugElement.injector.get(EditarPedidoStore); s.codigo.set('AS-0007'); s.celular.set('987654321'); s.buscar(); await pintar();
+      expect([texto().includes('Pack Pack 3'), texto().includes('al menos un perfume'), texto().includes('EnvíoS/ 15'), texto().includes('Total con envíoS/ 229')]).toEqual([true, false, envio === 15 && !gratis, envio === 15 && !gratis]);
+      if (gratis) break;
+      f.destroy(); el.remove(); TestBed.resetTestingModule();
+    }
+  });
+  it('datos: al sumar a otro pedido no anuncia un total con envío que no es el final', async () => {
+    await montarPagina(CarritoComponent, (b) => b.fijar(SOL, 1));
+    const s = await aDatos(); expect(texto()).toContain('Total con envíoS/ 79');
+    s.sumarAPedido.set(true); await pintar();
+    expect([texto().includes('S/ 79'), texto().includes('Lo que agregas, sin envíoS/ 64'), texto().includes('El nuevo total de tu pedido, con su envío, sale al confirmar.')]).toEqual([false, true, true]);
   });
   it('mi pedido: repite el último pedido con los precios de hoy', async () => {
     await montarPagina(MiPedidoComponent, (b) => { b.fijar(SOL, 2); b.anotarEnvio(); b.confirmarEnvio(); });

@@ -29,11 +29,11 @@ export function anotarPaso(paso: PasoCamino): void {
   } catch { /* la tienda sigue igual */ }
 }
 
-/** Al abrir la tienda: cuenta la visita y las fichas de producto. El panel no cuenta. */
+/** Al abrir la tienda: cuenta la visita y las fichas de producto, packs incluidos. El panel no cuenta. */
 export function iniciarCamino(): void {
   inject(Router).events.subscribe((e) => {
     if (!(e instanceof NavigationEnd) || e.urlAfterRedirects.startsWith('/admin')) return;
-    anotarPaso(/^\/(producto|belleza)\/./.test(e.urlAfterRedirects) ? 'producto' : 'visita');
+    anotarPaso(/^\/(producto|belleza|promocion)\/./.test(e.urlAfterRedirects) ? 'producto' : 'visita');
   });
 }
 

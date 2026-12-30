@@ -9,6 +9,8 @@ import { AvisosPerfumesService } from './avisos-perfumes.service';
 import { BolsaBellezaService } from './bolsa-belleza.service';
 import { EditarPedidoStore } from './editar-pedido.store';
 import { FichaPerfumeStore, PromocionStore } from './ficha-perfume.store';
+import { PedidoListoComponent } from '../paginas/carrito/pedido-listo.component';
+import { PROVINCIA } from './envio.service';
 import { PedidoGuardado, mensajePedido } from './pedido-guardado';
 import { ESPERA_MS, PedidoStore } from './pedido.store';
 import { ApplicationRef, signal } from '@angular/core';
@@ -230,6 +232,64 @@ describe('un solo pedido registrado', () => {
     s.sumarAPedido.set(true); s.codigoExistente.set('as-0050'); s.confirmar();
     expect(s.pedido()).toMatchObject({ sumado: true, totalPedido: 354, cambioPrecio: false, belleza: { unidades: 2, total: 118, tramo: 6 } });
   });
+  describe('sumar a otro pedido: los montos son los del pedido entero', () => {
+    const linea = (quantity: number, precio: number) => ({ id: 1, product: perfume(9), quantity, unitPricePen: precio, subtotalPen: quantity * precio });
+    /** Lo que ve en pantalla y lo que manda, después de sumar. */
+    const sumar = (o: Partial<Order>, { destino = 'Lince', pago = 'recibir', encargo = 0, ...m }: { destino?: string; pago?: 'recibir' | 'antes'; encargo?: number; perfumes?: number; belleza?: number } = {}) => {
+      const { s, cart } = armar(() => of(orden({ orderCode: 'AS-0001', channel: 'STOCK', depositAmountPen: 0, promos: [], ...o } as Partial<Order>)), m);
+      if (encargo) cart.addItem(perfume(2), encargo, 'CONSOLIDADO', 90);
+      if (destino === PROVINCIA) { s.entrega.set('SHALOM'); s.recibeDni.set('45678912'); s.departamento.set('Ayacucho'); s.agencia.set(SHALOM_AGENCIES.find((a) => a.departamento === 'Ayacucho')!); } else s.distrito.set(destino);
+      s.pagoElegido.set(pago); s.sumarAPedido.set(true); s.codigoExistente.set('as-0001'); s.confirmar();
+      const f = TestBed.createComponent(PedidoListoComponent); f.detectChanges();
+      const limpio = (x: string) => x.replace(/[\s\u00a0]+/g, ' ').trim(), el: HTMLElement = f.nativeElement;
+      return { p: s.pedido()!, filas: Object.fromEntries([...el.querySelectorAll('dl > div')].map((d) => [limpio(d.querySelector('dt')!.textContent!), limpio(d.querySelector('dd')!.textContent!)])), ve: limpio(el.textContent!), manda: limpio(s.mensajeWhatsApp()) };
+    };
+    const dice = (x: string, si: string[], no: string[] = []) => { for (const t of si) expect(x).toContain(t); for (const t of no) expect(x).not.toContain(t); };
+
+    it('belleza sobre perfumes en stock: el caso que se vio, con envío gratis alcanzado', () => {
+      const r = sumar({ totalPen: 466, items: [linea(2, 115)], beautyItems: [renglon(4, 59)], payOnDelivery: true, freeShipping: true }, { perfumes: 0, belleza: 4 });
+      expect(r.filas).toEqual({ 'Lo que agregaste': 'S/ 236', 'Lo que ya tenías': 'S/ 230', 'Nuevo total': 'S/ 466' });
+      dice(r.ve, ['Agregamos esto a tu pedido AS-0001', 'Envío a Lince: gratis.', 'Pagas S/ 466 (envío gratis) cuando te entregamos el pedido completo'], ['Pagas S/ 236']);
+      dice(r.manda, ['Agregué esto a mi pedido *AS-0001*', '*Agregado ahora:* S/ 236.00 (4 unidades)', '*Ya tenía:* S/ 230.00', '*Nuevo total del pedido:* S/ 466.00', '*Envío:* gratis', '*Pago:* al recibir'], ['*Total:*', 'sin envío']);
+    });
+    it('belleza sobre belleza, sin llegar al envío gratis: el envío va una sola vez y sobre el total', () => {
+      const r = sumar({ totalPen: 128, beautyItems: [renglon(2, 64)], payOnDelivery: true, freeShipping: false }, { perfumes: 0, belleza: 1 });
+      expect(r.filas).toEqual({ 'Lo que agregaste': 'S/ 64', 'Lo que ya tenías': 'S/ 64', 'Nuevo total sin envío': 'S/ 128', 'Envío a Lince': 'S/ 15', 'Nuevo total con envío': 'S/ 143' });
+      dice(r.ve, ['Pagas S/ 143 (con envío)']); dice(r.manda, ['*Nuevo total del pedido sin envío:* S/ 128.00', '*Envío:* S/ 15.00', '*Nuevo total con envío:* S/ 143.00']);
+    });
+    it('perfumes en stock sobre belleza, pagando antes: todo el pedido, y lo ya pagado se descuenta', () => {
+      const r = sumar({ totalPen: 169, items: [linea(1, 105)], beautyItems: [renglon(1, 64)], payOnDelivery: false, freeShipping: false }, { perfumes: 1, belleza: 0, pago: 'antes' });
+      expect([r.filas['Nuevo total con envío'], r.p.alRecibir, r.ve.includes('Pagas al recibir')]).toEqual(['S/ 184', false, false]);
+      dice(r.ve, ['Si ya pagaste una parte de este pedido, se descuenta.']); dice(r.manda, ['*Nuevo total con envío:* S/ 184.00', '*Pago:* antes del envío']);
+    });
+    it('belleza sobre un encargo: al recibir solo la belleza y su envío; la separación y el resto, los del pedido', () => {
+      const r = sumar({ channel: 'CONSOLIDADO', totalPen: 334, depositAmountPen: 60, remainingPen: 274, items: [linea(3, 90)], beautyItems: [renglon(1, 64)], payOnDelivery: true, freeShipping: false }, { perfumes: 0, belleza: 1 });
+      expect(r.filas).toMatchObject({ 'Lo que agregaste': 'S/ 64', 'Lo que ya tenías': 'S/ 270', 'Nuevo total con envío': 'S/ 349', 'Separación de los perfumes (S/ 20 por unidad de perfume)': 'S/ 60', 'Resto de los perfumes': 'S/ 210' });
+      dice(r.ve, ['La belleza y su envío se pagan al recibir: S/ 79 (con envío)'], ['No tienes que adelantar nada']);
+      dice(r.manda, ['*Separación (adelanto):* S/ 60.00', '*Resto de los perfumes:* S/ 210.00', 'belleza y su envío al recibir; perfumes por encargo, antes'], ['de lo agregado']);
+    });
+    it('encargo sobre encargo con belleza: conserva el pago al recibir de la belleza y dice las dos separaciones', () => {
+      const r = sumar({ channel: 'CONSOLIDADO', totalPen: 604, depositAmountPen: 120, remainingPen: 484, items: [linea(6, 90)], beautyItems: [renglon(1, 64)], payOnDelivery: true, freeShipping: false }, { perfumes: 0, belleza: 0, encargo: 3 });
+      expect(r.filas).toMatchObject({ 'Lo que agregaste': 'S/ 270', 'Lo que ya tenías': 'S/ 334', 'Separación de los perfumes (S/ 20 por unidad de perfume)': 'S/ 120', 'Separación de lo que agregaste': 'S/ 60', 'Resto de los perfumes': 'S/ 420' });
+      expect(r.p.alRecibir).toBe(true); dice(r.ve, ['se pagan al recibir: S/ 79 (con envío)']);
+      dice(r.manda, ['*Separación (adelanto):* S/ 120.00 (de lo agregado: S/ 60.00)', '*Resto de los perfumes:* S/ 420.00', '*Pago:* belleza y su envío al recibir']);
+    });
+    it('provincia: el envío cuenta las unidades de todo el pedido, y manda el monto del servidor si viene', () => {
+      const base = { beautyItems: [renglon(7, 59)], totalPen: 413, payOnDelivery: false, freeShipping: false };
+      const r = sumar(base, { perfumes: 0, belleza: 1, destino: PROVINCIA });
+      expect([r.filas['Envío por Shalom'], r.filas['Nuevo total con envío']]).toEqual(['desde S/ 20', 'desde S/ 433']); dice(r.manda, ['*Nuevo total con envío:* desde S/ 433.00']);
+      TestBed.resetTestingModule();
+      const q = sumar({ ...base, shippingPen: 28 } as Partial<Order>, { perfumes: 0, belleza: 1, destino: PROVINCIA });
+      expect([q.filas['Envío por Shalom'], q.filas['Nuevo total con envío']]).toEqual(['S/ 28', 'S/ 441']); dice(q.manda, ['*Nuevo total con envío:* S/ 441.00']);
+    });
+    it('al recargar sigue igual; sin respuesta del servidor dice a qué pedido se suma y solo lo agregado', () => {
+      const a = sumar({ totalPen: 128, beautyItems: [renglon(2, 64)], payOnDelivery: true, freeShipping: false }, { perfumes: 0, belleza: 1 });
+      expect(recargar().mensajeWhatsApp().replace(/[\s\u00a0]+/g, ' ')).toBe(a.manda); TestBed.resetTestingModule();
+      const { s, ventana } = armar(caida(503), { perfumes: 0, belleza: 1 });
+      s.sumarAPedido.set(true); s.codigoExistente.set('as-0001'); s.confirmar(); s.enviarSinCodigo();
+      dice(texto(ventana), ['Quiero agregar esto a mi pedido *AS-0001*', '*Agregado ahora:* S/ 64.00'], ['Nuevo total', 'Ya tenía']);
+    });
+  });
   it('servidor que todavía no conoce la belleza: no se pierde del mensaje ni del total', () => {
     const { s } = armar(() => of(orden({ totalPen: 105 })));
     s.confirmar();
@@ -429,6 +489,13 @@ describe('EditarPedidoStore', () => {
     expect([s.total(), s.separacion(), s.resto()]).toEqual([398, 60, 338]);
     s.cambiarCantidad(0, 1); s.guardar();
     expect(cuerpo).not.toHaveProperty('beautyItems');
+  });
+  it('sin perfumes: vale si queda un pack o belleza, como en el servidor', () => {
+    const editar = vi.fn((_: OrderRequest) => of(orden()));
+    const abre = (x: Partial<Order>) => { const { s } = abrir(EditarPedidoStore, { api: { getOrderByCode: () => of(orden({ channel: 'STOCK', items: [], promos: [], ...x })), editOrderByClient: editar } }); s.codigo.set('AS-0050'); s.celular.set('987654321'); s.buscar(); return s; };
+    const solo = { id: 1, promotionId: 3, promoName: 'Pack 3', unitPricePen: 200, quantity: 1, subtotalPen: 200, profitPen: 0 };
+    expect(abre({ promos: [solo] }).vacio()).toBe(false); TestBed.resetTestingModule();
+    const s = abre({}); s.guardar(); expect([s.vacio(), s.error(), editar.mock.calls.length]).toEqual([true, 'El pedido debe tener al menos un producto.', 0]);
   });
   it('encargo con el consolidado cerrado: se ve, pero no se cambia', () => {
     const s = entrar({ abierto: false, api: { getOrderByCode: () => of({ ...mio, channel: 'CONSOLIDADO' } as Order) } });

@@ -5,6 +5,7 @@ import { BolsaBellezaService } from '../../nucleo/bolsa-belleza.service';
 import { CatalogoService } from '../../nucleo/catalogo.service';
 import { ContenidoService } from '../../nucleo/contenido.service';
 import { EditarPedidoStore } from '../../nucleo/editar-pedido.store';
+import { envioDelServidor } from '../../nucleo/pedido-guardado';
 import { soles } from '../../nucleo/texto';
 import { AvisosService, BotonComponent, CantidadComponent, HojaDirective, ImagenComponent, usarSeo } from '../../ui';
 import { RenglonComponent } from '../carrito/renglon.component';
@@ -38,6 +39,8 @@ export class MiPedidoComponent {
   /** Puede faltar en pedidos viejos. */
   protected readonly deBelleza = computed(() => this.s.pedido()?.beautyItems ?? []);
   protected readonly alRecibir = computed(() => !!this.s.pedido()?.payOnDelivery);
+  /** El envío que calculó el servidor para el pedido guardado; con cambios sin guardar o gratis, no se dice. */
+  protected readonly envio = computed(() => (this.s.pedido()?.freeShipping || (this.s.paso() === 'editar' && this.hayCambios()) ? null : envioDelServidor(this.s.pedido())));
   protected readonly totalBelleza = computed(() => this.deBelleza().reduce((t, b) => t + b.subtotalPen, 0));
   protected readonly llevaPerfumes = computed(() => !!(this.s.pedido()?.items.length || this.s.packs().length));
   protected readonly cambiarBelleza = computed(() => waLink(this.belleza().textos['cambiar_mensaje'].replace('{codigo}', this.s.pedido()?.orderCode ?? '')));

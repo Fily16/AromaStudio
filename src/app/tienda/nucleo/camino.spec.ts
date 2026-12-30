@@ -37,6 +37,13 @@ describe('Camino a la compra', () => {
     expect(salen).toEqual(['http://localhost:1/api/funnel?paso=visita&equipo=pc', 'http://localhost:1/api/funnel?paso=producto&equipo=pc']);
   });
 
+  it('abrir un pack cuenta como ver un producto; la lista de promociones, no', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', children: [] }]), provideEnvironmentInitializer(iniciarCamino)] });
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/promociones'); expect(pasos()).toEqual(['visita']);
+    await router.navigateByUrl('/promocion/3'); expect(pasos()).toEqual(['visita', 'producto']);
+  });
+
   it('bolsa, datos, pedido y WhatsApp salen de los eventos que ya existían, sin mandar qué ni cuánto', () => {
     eventoAgregar({ id: 'x', nombre: 'Secreto', precio: 64 }, 2);
     eventoIniciarPedido(128, 2);
