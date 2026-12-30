@@ -49,6 +49,7 @@ export class DatosPedidoComponent {
   protected readonly garantia = computed(() => `${this.contenido.t('sello_mal_provincia')}.`);
   /** Cuánto, cómo se paga y la garantía van arriba del nombre, y el DNI se pide después por WhatsApp. (tienda.json → palancas.sinSalir) */
   protected readonly sinSalir = computed(() => this.contenido.palanca('sinSalir'));
+  protected readonly simple = computed(() => this.contenido.palanca('destinoSimple'));
   protected readonly cuanto = computed(() => (!this.s.sumarAPedido() && !this.s.envioGratis() && this.envio.sumadoA(this.total())) || soles(this.total()));
   /** A provincia, todo en stock: el envío al pedir y el resto cuando llega. */
   protected readonly adelanto = this.s.conAdelanto;

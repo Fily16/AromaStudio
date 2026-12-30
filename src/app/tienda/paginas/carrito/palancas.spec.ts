@@ -45,7 +45,7 @@ describe('palancas', () => {
 
   it('en el archivo van todas apagadas, y apagadas no cambian ni un texto', () => {
     const { tienda } = leerTienda(TIENDA);
-    expect(tienda.palancas).toEqual({ provinciaAdelanto: false, clientesReales: false, regalo: false, compararPrecio: false, ayudaElegir: false, sinSalir: false, fechaLlegada: false, vuelta3: false });
+    expect(tienda.palancas).toEqual({ provinciaAdelanto: false, clientesReales: false, regalo: false, compararPrecio: false, ayudaElegir: false, sinSalir: false, fechaLlegada: false, vuelta3: false, destinoSimple: false });
     expect(conPalancas(tienda)).toBe(tienda);
   });
   it('cada frase que se cambia existe en la tienda, y prendida no queda la de antes', () => {
@@ -136,5 +136,30 @@ describe('palancas', () => {
     expect(texto('.arriba')).toContain('Pagas S/ 20 ahora y S/ 64 cuando llega a tu agencia.');
     await confirmar(); expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'SHALOM', shippingDni: '' });
     await tocar('Enviar por WhatsApp'); expect(mensaje()).toContain('DNI: se lo envío en este chat');
+  });
+  it('destinoSimple: dos botones; Provincia ya queda resuelta y Lima pide el distrito', async () => {
+    const crear = vi.fn((_: unknown): Observable<Order> => of({ ...orden, shippingPen: 15 } as Order));
+    await pagina(['destinoSimple', 'provinciaAdelanto'], CarritoComponent, undefined, { api: { createOrder: crear } });
+    const e = TestBed.inject(EnvioService), zona = (v: string) => el.querySelector<HTMLInputElement>(`n-destino input[value=${v}]`)!;
+    expect([texto('n-destino fieldset'), el.querySelector('n-destino select'), el.querySelector('n-destino input:checked')]).toEqual(['¿A dónde te lo enviamos?Lima y CallaoA domicilio, desde S/ 15ProvinciaCualquier otra ciudad, S/ 20', null, null]);
+    zona('provincia').click(); await pintar();
+    expect([e.destino(), el.querySelector('n-destino select'), texto('n-destino').includes('Tu agencia Shalom la eliges después')]).toEqual([PROVINCIA, null, true]);
+    zona('lima').click(); await pintar();
+    expect([e.destino(), el.querySelectorAll('n-destino option').length, texto('n-destino').includes('Elige tu distrito y te decimos el total')]).toEqual(['', 51, true]);
+    // En «Tus datos» sigue en Lima; sin distrito no se confirma y el foco va ahí.
+    await tocar('Continuar'); const s = f.debugElement.injector.get(PedidoStore); s.nombre.set('Ana'); s.celular.set('987654321'); await pintar(); await confirmar();
+    const sel = el.querySelector<HTMLSelectElement>('select[name=destino]')!; expect([crear.mock.calls.length, zona('lima').checked, document.activeElement === sel]).toEqual([0, true, true]);
+    sel.value = 'Lince'; sel.dispatchEvent(new Event('change')); await pintar();
+    expect([s.entrega(), s.distrito(), texto().includes('Total con envíoS/ 79'), texto('.pagos').includes('Pago antes, también con tarjeta')]).toEqual(['LIMA', 'Lince', true, true]);
+    zona('provincia').click(); await pintar(); expect([s.entrega(), !!el.querySelector('n-agencia-shalom')]).toEqual(['SHALOM', true]);
+    zona('lima').click(); await pintar(); expect([s.entrega(), s.distrito(), zona('lima').checked]).toEqual(['', '', true]);
+    el.querySelector<HTMLSelectElement>('select[name=destino]')!.value = 'Lince'; el.querySelector('select[name=destino]')!.dispatchEvent(new Event('change')); await pintar(); await confirmar();
+    expect(crear.mock.calls[0][0]).toMatchObject({ deliveryMethod: 'LIMA', shippingAddress: expect.stringContaining('Lince') });
+  });
+  it('destinoSimple: sin elegir nada, el foco va a los botones; un lugar fuera de la lista cuenta como Lima', async () => {
+    await pagina(['destinoSimple']); await tocar('Continuar'); const s = f.debugElement.injector.get(PedidoStore); s.nombre.set('Ana'); s.celular.set('987654321'); await pintar(); await confirmar();
+    expect([texto().includes('Elige a dónde te lo enviamos.'), (document.activeElement as HTMLInputElement).value]).toEqual([true, 'lima']);
+    s.entrega.set('LIMA'); s.distrito.set('Huachipa'); await pintar();
+    expect([el.querySelector<HTMLInputElement>('n-destino input[value=lima]')!.checked, el.querySelector<HTMLSelectElement>('select[name=destino]')!.value]).toEqual([true, 'Huachipa']);
   });
 });

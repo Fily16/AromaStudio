@@ -68,7 +68,7 @@ export class CondicionesService {
     if (!d || !precio || !this.contenido.palanca('compararPrecio') || !(v.belleza || v.estado === 'inmediata')) return '';
     if (v.belleza && this.gratis()) return this.contenido.t('comparar_tarjeta_gratis');
     const c = this.envio.costoDe(d, 1), total = this.envio.sumadoA(precio, c);
-    return total && `${this.envio.aprox(c)}${this.contenido.t('comparar_tarjeta', '', { total })}`;
+    return total && `${this.envio.aprox(c)}${this.contenido.t('comparar_tarjeta', '', { total, destino: d })}`;
   }
   /** De 0 a 100, para la barra. */
   readonly avancePct = computed(() => (this.gratisDesde() ? Math.min(100, Math.round((this.belleza.total() / this.gratisDesde()) * 100)) : 0));

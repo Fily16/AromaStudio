@@ -42,7 +42,7 @@
         <fieldset class="pagos">
           <legend>{{ td['pago_titulo'] }}</legend>
           <label class="opcion"><input type="radio" name="pago" value="recibir" [checked]="s.pagoElegido() === 'recibir'" (change)="s.pagoElegido.set('recibir')"><span><b>{{ td['pago_recibir'] }}</b>{{ mixto() ? td['pago_recibir_mixto'] : td['pago_recibir_nota'] }}</span></label>
-          <label class="opcion"><input type="radio" name="pago" value="antes" [checked]="s.pagoElegido() === 'antes'" (change)="s.pagoElegido.set('antes')"><span><b>{{ td['pago_antes'] }}</b>{{ medios() }}</span></label>
+          <label class="opcion"><input type="radio" name="pago" value="antes" [checked]="s.pagoElegido() === 'antes'" (change)="s.pagoElegido.set('antes')"><span><b>{{ simple() ? contenidoT('pago_antes_tarjeta') : td['pago_antes'] }}</b>{{ medios() }}</span></label>
         </fieldset>
       } @else if (sinSalir() && s.entrega()) { <p class="medios">{{ medios() }}</p> }
       @else if (adelanto()) { <p class="medios"><b>{{ frase() }}</b> {{ td['adelanto_nota'] }} {{ garantia() }} {{ medios() }}</p> }

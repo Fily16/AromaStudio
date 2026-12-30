@@ -35,7 +35,7 @@ export function pielEnTarjeta(piel: string[]): string {
   template: `
     @let v = producto();
     <article data-tarjeta>
-      <div class="foto" (pointerenter)="mira($event)">
+      <div class="foto" [class.baja]="simple()" [class.frasco]="!v.belleza" (pointerenter)="mira($event)">
         <a [routerLink]="v.ruta" nViaja tabindex="-1" aria-hidden="true" (scroll)="desliza($event)">
           @if (v.foto; as f) { <n-imagen data-viaja [imagen]="f" alt="" encaje="cubrir" [tamanos]="tamanos" [prioridad]="prioridad()" /> }
           @if (segunda(); as s) { <span class="otra">@if (cerca()) { <n-imagen [imagen]="s" alt="" encaje="cubrir" [tamanos]="tamanos" /> }</span> }
@@ -88,6 +88,8 @@ export function pielEnTarjeta(piel: string[]): string {
       .tipo { padding-top: 8px; line-height: 1.25; } .sirve, .piel { margin-top: 1px; font-size: .8125rem; } .nombre { margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .primero { display: inline; } .ultimo { display: none; } .hoy { padding-top: 5px; } n-comprar { padding-top: 8px; }
     }
+    /* En computadora el precio se ve sin bajar. */
+    @media (min-width: 1000px) { .foto.baja { aspect-ratio: 9 / 10; } .foto.baja.frasco { aspect-ratio: 5 / 4; } }
     @media (min-width: 1000px) { .tipo { padding-top: 16px; } h3 { font-size: 1.0625rem; } .sirve, .piel { font-size: .9375rem; } .nombre { font-size: .875rem; } .hoy { padding-top: 14px; } n-comprar { padding-top: 14px; } }
   `,
 })
@@ -103,8 +105,9 @@ export class TarjetaProductoComponent {
   private tuPiel = inject(PielService);
   private contenido = inject(ContenidoService);
   private regalo = inject(RegaloService);
-  /** Perfumes: «Para ella», «Para él» o «Unisex», solo si su ficha lo dice. (tienda.json → palancas.regalo) */
-  protected readonly paraQuien = computed(() => { const p = this.producto().perfume, c = p?.category; return !!this.regalo.precio() && !this.producto().belleza && !!c && ['men', 'women', 'unisex'].includes(c) ? generoTexto(c) : ''; });
+  protected readonly simple = computed(() => this.contenido.palanca('destinoSimple'));
+  /** Perfumes: «Para ella», «Para él» o «Unisex», solo si su ficha lo dice. (tienda.json → palancas.regalo o destinoSimple) */
+  protected readonly paraQuien = computed(() => { const p = this.producto().perfume, c = p?.category; return (!!this.regalo.precio() || this.simple()) && !this.producto().belleza && !!c && ['men', 'women', 'unisex'].includes(c) ? generoTexto(c) : ''; });
   private condiciones = inject(CondicionesService);
   /** «Lleva retinol», antes de entrar: a quien regala lo frenaba enterarse al final. Solo donde la ficha no dice para qué piel es. (interruptor `vuelta3`) */
   protected readonly retinol = computed(() => {

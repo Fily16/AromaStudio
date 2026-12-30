@@ -79,6 +79,14 @@ describe('interruptores clientesReales y compararPrecio', () => {
     const h = ver('', ['compararPrecio'], 'provincia', InicioComponent).el.querySelector('n-tarjeta .hoy')!, n = +/S\/ (\d+)/.exec(limpio(h.querySelector('strong')))![1];
     expect(limpio(h.querySelector('p'))).toBe(`S/ ${n + 20} con envío`);
   });
+  it('destinoSimple: en las listas no hay nada que elegir; con destino, cada tarjeta dice el total y a dónde', () => {
+    const g = ver('', ['compararPrecio', 'destinoSimple'], '', InicioComponent).el; expect([g.querySelector('n-confianza select, .productos select'), g.querySelector('.hoy p')]).toEqual([null, null]);
+    TestBed.resetTestingModule();
+    const h = ver('', ['compararPrecio', 'destinoSimple'], 'provincia', InicioComponent).el.querySelector('n-tarjeta .hoy p'); expect(limpio(h)).toMatch(/^S\/ \d+ con envío a provincia$/);
+    TestBed.resetTestingModule(); montar(); prender('destinoSimple'); const e = TestBed.inject(EnvioService);
+    expect(e.enLista().replace(/\s/g, ' ')).toBe('Envío: Lima desde S/ 15, 1 a 2 días. Provincia S/ 20, 2 a 5 días.');
+    e.elegir('Los Olivos'); expect(e.enLista().replace(/\s/g, ' ')).toBe('Los Olivos: envío S/ 18, 1 a 2 días.');
+  });
   it('con la bolsa ya en envío gratis, la tarjeta lo dice; lo que es por encargo no suma', () => {
     ver('', ['compararPrecio'], 'Miraflores', InicioComponent);
     const c = TestBed.inject(CondicionesService), v = { belleza: {}, estado: 'disponible' } as never;

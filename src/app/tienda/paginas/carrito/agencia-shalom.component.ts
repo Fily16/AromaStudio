@@ -42,7 +42,7 @@ const CORTAS = 6;
   `,
   styleUrl: '../servicio-comun/hoja.css',
   styles: `
-    .nota { margin-top: 8px; } .nota:empty { display: none; }
+    :host { display: block; } .nota { margin-top: 8px; } .nota:empty { display: none; }
     .agencias { margin-top: 8px; border-bottom: 1px solid var(--n-linea); }
     .agencias button { display: block; width: 100%; min-height: 48px; padding: 10px 0; border: 0; border-top: 1px solid var(--n-linea); background: none; color: inherit; font: inherit; font-size: .875rem; line-height: 1.4; text-align: left; cursor: pointer; }
     .agencias b, .elegida b { display: block; font-weight: 600; font-size: 1rem; }
@@ -71,7 +71,15 @@ export class AgenciaShalomComponent {
     return cuentaAgencias(this.hallazgo(), this.texto(), (clave, v) => this.contenido.t(clave, '', v));
   });
 
-  protected escribir(t: string) { this.texto.set(t); this.todas.set(false); }
+  protected escribir(t: string) {
+    this.texto.set(t); this.todas.set(false);
+    if (t && this.visibles().length && this.contenido.palanca('destinoSimple')) setTimeout(() => this.mostrar());
+  }
+  /** En celular la lista quedaba debajo de la barra de confirmar: si no se ven al menos dos agencias, el campo sube. */
+  private mostrar() {
+    const filas = this.host.querySelectorAll('.agencias button'), fila = filas[Math.min(1, filas.length - 1)], alto = globalThis.visualViewport?.height ?? innerHeight;
+    if (fila && fila.getBoundingClientRect().bottom > alto - 100) this.host.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  }
   protected elegir(a: ShalomAgency) {
     this.s.elegirDepartamento(a.departamento);
     this.s.agencia.set(a);

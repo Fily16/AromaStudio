@@ -7,10 +7,15 @@
     "ayudaElegir": false,
     "sinSalir": false,
     "fechaLlegada": false,
-    "vuelta3": false
+    "vuelta3": false,
+    "destinoSimple": false
   },
   "empaqueRegalo": 10,
   "siPalanca": {
+    "destinoSimple": {
+      "textos": { "comparar_tarjeta": "{total} con envío a {destino}" },
+      "frases": {}
+    },
     "vuelta3": {
       "textos": {
         "comparar_nota": "{n} avisos del mismo producto, vistos el {fecha}. No contamos tiendas que solo venden al por mayor. Solo comparamos donde nuestro precio es parecido o menor.",
@@ -276,6 +281,16 @@
     "comparar_total_agencia": "Total puesto en tu agencia",
     "clientes_titulo": "Pedidos que ya llegaron",
     "clientes_fotos": "Fotos de pedidos recibidos",
+    "destino_lima": "Lima y Callao",
+    "destino_lima_nota": "A domicilio, {envio}",
+    "destino_provincia": "Provincia",
+    "destino_provincia_nota": "Cualquier otra ciudad, {envio}",
+    "destino_distrito": "Tu distrito",
+    "destino_distrito_elige": "Elige tu distrito",
+    "destino_distrito_falta": "Elige tu distrito y te decimos el total y cuándo llega.",
+    "destino_agencia": "Tu agencia Shalom la eliges después, con tus datos.",
+    "destino_lista": "Envío: Lima {lima}, {dias_lima}. Provincia {provincia}, {dias_provincia}.",
+    "pago_antes_tarjeta": "Pago antes, también con tarjeta",
     "comparar_lista": "Ver total con envío a",
     "comparar_lista_ya": "Total con envío a",
     "comparar_lista_elige": "Elige destino",

@@ -20,14 +20,14 @@ import { DestinoComponent, RegaloComponent, TOPES_REGALO } from '../../../ui';
       <div class="montos" role="group" aria-labelledby="n-cuanto">
         @for (m of totales; track m) { <button type="button" class="n-filtro" [attr.aria-pressed]="r.tope() === m" (click)="hasta(m)">{{ m ? 'Hasta ' + dinero(m) : 'Todos' }}</button> }
       </div>
-      <n-destino class="destino" campo /><p id="n-destino-nota" class="n-solo-lector">{{ t()['regalo_envio'] }}</p>
+      @if (!simple()) { <n-destino class="destino" campo /><p id="n-destino-nota" class="n-solo-lector">{{ t()['regalo_envio'] }}</p> }
       <n-regalo corto />
       <p class="hay" role="status">{{ hay() }}</p>
     } @else {
     <div class="montos" role="group" aria-label="Presupuesto">
       @for (m of montos; track m) { <button type="button" class="n-filtro" [attr.aria-pressed]="tope() === m" (click)="l.cambiar({ precioMax: m })">{{ m ? 'Hasta ' + dinero(m) : 'Todos' }}</button> }
     </div>
-    <div class="destino"><n-destino campo /><p id="n-destino-nota">{{ t()['regalo_envio'] }}</p></div>
+    @if (!simple()) { <div class="destino"><n-destino campo /><p id="n-destino-nota">{{ t()['regalo_envio'] }}</p></div> }
     <p class="hay" role="status">{{ aviso() }}</p>
     }
     <p class="otros"><a class="n-enlace" routerLink="/categoria/perfumes" [queryParams]="{ disponibilidad: 'inmediata' }">{{ t()['regalo_perfumes'] }}</a> <button type="button" class="n-enlace" (click)="r.tope.set(null); l.limpiar()">{{ t()['regalo_salir'] }}</button></p>
@@ -45,6 +45,7 @@ export class RegalosComponent {
   private contenido = inject(ContenidoService);
   protected readonly r = inject(RegaloService);
   private envio = inject(EnvioService);
+  protected readonly simple = computed(() => this.contenido.palanca('destinoSimple'));
   /** Con la palanca `regalo`, el presupuesto es por el total: producto, envío y empaque. */
   protected readonly totales = TOPES_REGALO;
   /** Lo que se suma a cada producto. Sin destino se cuenta el de provincia, y se dice. */

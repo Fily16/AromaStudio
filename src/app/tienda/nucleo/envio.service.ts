@@ -27,6 +27,9 @@ export class EnvioService {
   private readonly elegido = signal('');
   /** Un distrito de la lista, `PROVINCIA`, o '' si no se sabe. */
   readonly destino = this.elegido.asReadonly();
+  /** Dijo que es para Lima o Callao y le falta el distrito. (interruptor `destinoSimple`) */
+  private readonly enLima = signal(false);
+  readonly zona = computed(() => (this.aProvincia() ? 'provincia' : this.destino() || this.enLima() ? 'lima' : ''));
   readonly aProvincia = computed(() => this.destino() === PROVINCIA);
   /** null = sin destino, o un distrito del que no hay dato. */
   readonly costo = computed(() => this.costoDe(this.destino()));
@@ -68,6 +71,8 @@ export class EnvioService {
   /** Para una lista, en una línea de celular: «Lima 1 a 2 días, provincia 2 a 5.» o, con destino, su envío. */
   enLista(gratis = false): string {
     const d = this.destino(), { lima, provincia: lejos } = this.costos().plazo, dias = this.dias(d);
+    if (!d && this.contenido.palanca('destinoSimple') && lima && lejos && this.cuestaDesde('lima') && this.cuestaDesde('provincia'))
+      return this.contenido.t('destino_lista', '', { lima: this.cuestaDesde('lima'), dias_lima: lima, provincia: this.cuestaDesde('provincia'), dias_provincia: lejos });
     if (!d) return lima && lejos ? `Lima ${lima}, provincia ${lejos.replace(/ días?$/, '')}.` : '';
     return `${this.aProvincia() ? 'Provincia' : d}: ${[gratis ? 'envío gratis' : this.rango() && `envío ${this.aprox()}${this.rango()}`, dias].filter(Boolean).join(', ') || 'el envío se confirma por WhatsApp'}.`;
   }
@@ -79,8 +84,15 @@ export class EnvioService {
     document.addEventListener('visibilitychange', () => this.hoy.set(hoyEnLima()));
   }
 
+  aLima(): void { this.enLima.set(true); this.elegir(''); }
+  /** «desde S/ 15» y «S/ 20», antes de elegir. */
+  cuestaDesde(zona: 'lima' | 'provincia'): string {
+    const lima = [...this.costos().distritos.values()].map((c) => c.desde), lejos = this.costoDe(PROVINCIA);
+    return zona === 'provincia' ? this.aprox(lejos) + this.sumadoA(0, lejos) : lima.length ? `desde ${soles(Math.min(...lima))}` : '';
+  }
   elegir(destino: string): void {
     const d = valido(destino);
+    if (d) this.enLima.set(false);
     if (d === this.elegido()) return;
     this.elegido.set(d);
     guardar(CLAVE, { destino: d });
