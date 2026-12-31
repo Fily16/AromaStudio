@@ -87,7 +87,7 @@ describe('envío gratis y pago al recibir', () => {
     dice('stock', 'Lince'); expect(f.nativeElement.textContent).toContain('Pagas al recibirCon Yape, Plin o transferencia; o antes, con tarjeta. Confirmar');
     for (const [p, d] of [['stock', 'Ancón'], ['mixto', 'Lince'], ['encargo', 'Lince']]) { dice(p, d); expect(f.nativeElement.textContent).not.toContain('Con Yape'); }
     const li = [...f.nativeElement.querySelectorAll('li')] as HTMLElement[];
-    expect([li.length, li[0].textContent!.includes('Confirmar no te cobra.'), li[1].textContent!.trim(), li[2].querySelector('a')!.getAttribute('href')]).toEqual([3, true, 'Original o te devolvemos tu dinero90 pedidos entregados en Lima y 13 departamentos del Perú.', '/ayuda#si-algo-sale-mal']);
+    expect([li.length, li[0].textContent!.includes('Confirmar no te cobra.'), li[1].textContent!.trim(), li[2].querySelector('a')!.getAttribute('href')]).toEqual([3, true, 'Original o te devolvemos tu dineroPedidos entregados en Lima y provincias.', '/ayuda#si-algo-sale-mal']);
     f.componentRef.setInput('sinCobro', true); f.detectChanges(); expect(f.nativeElement.textContent).not.toContain('Confirmar');
     // A provincia se le habla de lo suyo, sin callar que se paga antes.
     f.componentRef.setInput('sinCobro', false); dice('stock', PROVINCIA);

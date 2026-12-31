@@ -406,7 +406,7 @@
     "pago_lima": "Al recibir, con Yape, Plin o transferencia. O antes, si prefieres, también con tarjeta por enlace de pago.",
     "pago_general": "En Lima, al recibir, con Yape, Plin o transferencia. A provincia, antes del envío: Yape, Plin, transferencia o tarjeta con enlace de pago.",
     "originales": "Productos originales. Si alguno no lo es, te devolvemos tu dinero.",
-    "entregados": "90 pedidos entregados en Lima y 13 departamentos del Perú.",
+    "entregados": "Pedidos entregados en Lima y provincias.",
     "sin_cobro": "Confirmar no te cobra. {envio_luego}",
     "dudas": "¿Dudas antes de pedir? Aquí nos encuentras:",
     "franja_perfumes": "Perfumes en stock: en Lima pagas al recibir",
@@ -469,7 +469,7 @@
             { "id": "lima", "titulo": "Lima y Callao", "texto": "Pagas al recibir · Llega en {dias_lima} · Envío desde {envio_desde} · Cambio si llega dañado o equivocado" },
             { "id": "provincia", "titulo": "Provincia", "texto": "Si no llega, te devolvemos tu dinero · Agencia Shalom, {dias_provincia} · Envío {envio_provincia} · Pagas antes: Yape, Plin, transferencia o tarjeta" },
             { "id": "original", "titulo": "Original o te devolvemos tu dinero", "texto": "Vale para belleza y perfumes" },
-            { "id": "entregados", "titulo": "", "texto": "90 pedidos entregados en Lima y 13 departamentos del Perú" }
+            { "id": "entregados", "titulo": "", "texto": "Pedidos entregados en Lima y provincias" }
           ],
           "acciones": [
             {
@@ -1742,7 +1742,7 @@
             },
             {
               "id": "entregados",
-              "titulo": "90 pedidos entregados en Lima y 13 departamentos del Perú",
+              "titulo": "Pedidos entregados en Lima y provincias",
               "texto": "Son los de junio y julio de 2026, sobre todo perfumes."
             },
             {

@@ -78,9 +78,10 @@ expect(paginas.ayuda.secciones.find((s) => s.id === 'pago')!.texto).toContain('p
   });
   it('originales y pedidos entregados: la frase exacta, sin adornos', () => {
     const { textos: t } = TIENDA, todos = [...textos(TIENDA), ...textos(BELLEZA)];
-    expect([t.originales, t.entregados]).toEqual(['Productos originales. Si alguno no lo es, te devolvemos tu dinero.', '90 pedidos entregados en Lima y 13 departamentos del Perú.']);
+    expect([t.originales, t.entregados]).toEqual(['Productos originales. Si alguno no lo es, te devolvemos tu dinero.', 'Pedidos entregados en Lima y provincias.']);
     expect(todos.filter((x) => /100 ?%|garantizad|certificad|aut[ée]ntic|clientes felices|m[aá]s vendid/i.test(x))).toEqual([]);
-    for (const x of todos.filter((y) => /\b90\b/.test(y))) expect(x).toContain('90 pedidos entregados en Lima y 13 departamentos del Perú');
+    // Sin cifra: en el panel, varios de los 90 pedidos son pruebas.
+    expect(todos.filter((x) => /\d+ pedidos entregados|\d+ departamentos/i.test(x))).toEqual([]);
     // Fueron sobre todo perfumes: donde se explica, se dice.
     expect(todos.filter((x) => /pedidos.*belleza entregad|90 .*belleza/i.test(x))).toEqual([]);
   });

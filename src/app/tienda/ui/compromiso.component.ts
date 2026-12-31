@@ -104,7 +104,7 @@ export class EnvioYPagoComponent {
   });
 }
 
-/** «90 pedidos entregados…», en el paso de pagar y en la confirmación. (tienda.json → textos.entregados) */
+/** «Pedidos entregados…», en el paso de pagar y en la confirmación. (tienda.json → textos.entregados) */
 @Component({
   selector: 'n-entregados',
   changeDetection: ChangeDetectionStrategy.OnPush,
